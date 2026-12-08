@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "FEEDX",
+    "slug": "feedx",
+    "version": "1.2.8",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "feedx",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bhanu121245.feedx"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0F1D",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "allowBackup": false,
+      "edgeToEdgeEnabled": false,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.bhanu121245.feedx",
+      "versionCode": 14
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "image": "./assets/images/icon.png",
+            "backgroundColor": "#0A0F1D"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow FEEDX to access your camera to scan event QR codes for attendance verification.",
+          "microphonePermission": "Allow FEEDX to access your microphone.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-font",
+      "expo-video",
+      "expo-image",
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": false
+    },
+    "extra": {
+      "supabaseUrl": "https://ktontqbfcinzqvalxyqd.supabase.co",
+      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0b250cWJmY2luenF2YWx4eXFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NTE0MzUsImV4cCI6MjA5MzIyNzQzNX0.XZPB5rzKKyHQW6HrKsiwFJoPJnQDEhqOT5jzYKEhQp8",
+      "router": {},
+      "eas": {
+        "projectId": "6a4bbad8-112e-4e58-93fe-37a61a28b37d"
+      }
+    }
+  }
+}
