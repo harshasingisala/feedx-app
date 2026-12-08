@@ -14,12 +14,12 @@ import {
   Dimensions,
   KeyboardAvoidingView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { useUser } from '@/context/UserContext';
-import { COLORS, SPACING } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { COLORS, FONT_FAMILY, SPACING } from '@/constants/theme';
 import GlassCard from '@/components/ui/GlassCard';
 import {
   getCommunityPosts,
@@ -47,6 +47,7 @@ const CATEGORIES = [
 export default function SuperAdminCommunityScreen() {
   const router = useRouter();
   const { user } = useUser();
+  const { colors, isDark } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -285,9 +286,7 @@ export default function SuperAdminCommunityScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View
         style={[
@@ -296,24 +295,27 @@ export default function SuperAdminCommunityScreen() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/super-admin')}>
-          <Feather name="arrow-left" size={22} color="#FFF" />
+        <TouchableOpacity
+          style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}
+          onPress={() => safeBack('/super-admin')}
+        >
+          <Feather name="arrow-left" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Community Manager</Text>
-          <Text style={styles.headerSub}>Publish, Feature & Moderate Posts</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Community Manager</Text>
+          <Text style={[styles.headerSub, { color: colors.textMuted }]}>Publish, Feature & Moderate Posts</Text>
         </View>
-        <TouchableOpacity style={styles.createBtn} onPress={handleOpenCreateModal}>
+        <TouchableOpacity style={[styles.createBtn, { backgroundColor: colors.primary }]} onPress={handleOpenCreateModal}>
           <Feather name="plus" size={20} color="#FFF" />
         </TouchableOpacity>
       </View>
 
       {/* Spotlight & Pin Feature Explanation Banner */}
-      <View style={styles.spotlightBanner}>
-        <MaterialCommunityIcons name="information" size={18} color="#38BDF8" />
-        <Text style={styles.spotlightBannerText}>
-          <Text style={{ fontWeight: '800', color: '#38BDF8' }}>📌 Pin:</Text> Sticks post to top of feed.  
-          <Text style={{ fontWeight: '800', color: '#F59E0B' }}> 🌟 Spotlight:</Text> Awards gold badge and prioritizes next in feed.
+      <View style={[styles.spotlightBanner, { backgroundColor: colors.orangeTint, borderColor: colors.orange + '40' }]}>
+        <MaterialCommunityIcons name="information" size={18} color={colors.primary} />
+        <Text style={[styles.spotlightBannerText, { color: colors.textSecondary }]}>
+          <Text style={{ fontFamily: FONT_FAMILY.bodyBold, color: colors.primary }}>📌 Pin:</Text> Sticks post to top of feed.  
+          <Text style={{ fontFamily: FONT_FAMILY.bodyBold, color: colors.orangeDark }}> 🌟 Spotlight:</Text> Awards spotlight badge and prioritizes next in feed.
         </Text>
       </View>
 
@@ -329,7 +331,11 @@ export default function SuperAdminCommunityScreen() {
             return (
               <TouchableOpacity
                 key={t}
-                style={[styles.tabChip, isActive && styles.tabChipActive]}
+                style={[
+                  styles.tabChip,
+                  { backgroundColor: colors.card, borderColor: colors.cardBorder },
+                  isActive && { backgroundColor: colors.primary, borderColor: colors.primary },
+                ]}
                 onPress={() => setActiveTab(t)}
                 activeOpacity={0.7}
               >
@@ -337,7 +343,7 @@ export default function SuperAdminCommunityScreen() {
                   <MaterialCommunityIcons
                     name="pin"
                     size={14}
-                    color={isActive ? '#FFF' : '#38BDF8'}
+                    color={isActive ? '#FFF' : colors.primary}
                     style={{ marginRight: 4 }}
                   />
                 )}
@@ -345,11 +351,11 @@ export default function SuperAdminCommunityScreen() {
                   <MaterialCommunityIcons
                     name="star"
                     size={14}
-                    color={isActive ? '#FFF' : '#F59E0B'}
+                    color={isActive ? '#FFF' : colors.orange}
                     style={{ marginRight: 4 }}
                   />
                 )}
-                <Text style={[styles.tabChipText, isActive && styles.tabChipTextActive]}>{t}</Text>
+                <Text style={[styles.tabChipText, { color: colors.textSecondary }, isActive && styles.tabChipTextActive]}>{t}</Text>
               </TouchableOpacity>
             );
           })}
@@ -359,13 +365,13 @@ export default function SuperAdminCommunityScreen() {
       {/* Posts List */}
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : posts.length === 0 ? (
         <View style={styles.centerContainer}>
-          <MaterialCommunityIcons name="folder-open-outline" size={54} color="rgba(255,255,255,0.2)" />
-          <Text style={styles.emptyText}>No community posts found.</Text>
-          <TouchableOpacity style={styles.createFirstBtn} onPress={handleOpenCreateModal}>
+          <MaterialCommunityIcons name="folder-open-outline" size={54} color={colors.textMuted} />
+          <Text style={[styles.emptyText, { color: colors.textMuted }]}>No community posts found.</Text>
+          <TouchableOpacity style={[styles.createFirstBtn, { backgroundColor: colors.primary }]} onPress={handleOpenCreateModal}>
             <Text style={styles.createFirstText}>Create First Post</Text>
           </TouchableOpacity>
         </View>
@@ -373,42 +379,43 @@ export default function SuperAdminCommunityScreen() {
         <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
           {posts.map((item, index) => (
             <Animated.View key={item.id} entering={FadeInDown.delay(index * 40)}>
-              <GlassCard style={[styles.postCard, { backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)' }]}>
+              <GlassCard style={styles.postCard}>
                 <View style={styles.cardHeader}>
-                  <View style={styles.categoryBadge}>
-                    <Text style={styles.categoryText}>{item.category || 'General'}</Text>
+                  <View style={[styles.categoryBadge, { backgroundColor: colors.blueTint }]}>
+                    <Text style={[styles.categoryText, { color: colors.primary }]}>{item.category || 'General'}</Text>
                   </View>
                   <View style={styles.badgeRow}>
                     {item.pinned && (
-                      <View style={[styles.miniBadge, { backgroundColor: 'rgba(56, 189, 248, 0.15)', borderWidth: 1, borderColor: 'rgba(56, 189, 248, 0.4)' }]}>
-                        <MaterialCommunityIcons name="pin" size={11} color="#38BDF8" />
-                        <Text style={[styles.miniBadgeText, { color: '#38BDF8' }]}>PINNED</Text>
+                      <View style={[styles.miniBadge, { backgroundColor: colors.activeBlueLens, borderWidth: 1, borderColor: colors.primary + '50' }]}>
+                        <MaterialCommunityIcons name="pin" size={11} color={colors.primary} />
+                        <Text style={[styles.miniBadgeText, { color: colors.primary }]}>PINNED</Text>
                       </View>
                     )}
                     {item.featured && (
-                      <View style={[styles.miniBadge, { backgroundColor: 'rgba(245, 158, 11, 0.15)', borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.4)' }]}>
-                        <MaterialCommunityIcons name="star" size={11} color="#F59E0B" />
-                        <Text style={[styles.miniBadgeText, { color: '#F59E0B' }]}>SPOTLIGHT</Text>
+                      <View style={[styles.miniBadge, { backgroundColor: colors.orangeTint, borderWidth: 1, borderColor: colors.orange + '50' }]}>
+                        <MaterialCommunityIcons name="star" size={11} color={colors.orange} />
+                        <Text style={[styles.miniBadgeText, { color: colors.orangeDark }]}>SPOTLIGHT</Text>
                       </View>
                     )}
                   </View>
                 </View>
 
-                <Text style={styles.postTitle}>{item.title}</Text>
-                <Text style={styles.postDesc} numberOfLines={2}>{item.description || item.caption}</Text>
+                <Text style={[styles.postTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                <Text style={[styles.postDesc, { color: colors.textSecondary }]} numberOfLines={2}>{item.description || item.caption}</Text>
 
                 {item.image_url ? (
                   <Image source={{ uri: convertDriveUrlToImageUrl(item.image_url) || item.image_url }} style={styles.cardImagePreview} contentFit="cover" />
                 ) : null}
 
-                <View style={styles.cardFooter}>
-                  <Text style={styles.authorText}>By {item.author_name || 'Admin'}</Text>
+                <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
+                  <Text style={[styles.authorText, { color: colors.textMuted }]}>By {item.author_name || 'Admin'}</Text>
                   <View style={styles.actionGroup}>
                     {/* Pin Action Button */}
                     <TouchableOpacity
                       style={[
                         styles.pinActionBtn,
-                        item.pinned && styles.pinActionBtnActive,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
+                        item.pinned && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary + '60' },
                       ]}
                       onPress={() => handleTogglePin(item)}
                       activeOpacity={0.7}
@@ -416,12 +423,13 @@ export default function SuperAdminCommunityScreen() {
                       <MaterialCommunityIcons
                         name={item.pinned ? 'pin' : 'pin-outline'}
                         size={14}
-                        color={item.pinned ? '#38BDF8' : 'rgba(255,255,255,0.6)'}
+                        color={item.pinned ? colors.primary : colors.textSecondary}
                       />
                       <Text
                         style={[
                           styles.pinActionText,
-                          item.pinned && { color: '#38BDF8', fontWeight: '800' },
+                          { color: colors.textSecondary },
+                          item.pinned && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold },
                         ]}
                       >
                         {item.pinned ? 'Pinned' : 'Pin'}
@@ -432,7 +440,8 @@ export default function SuperAdminCommunityScreen() {
                     <TouchableOpacity
                       style={[
                         styles.featureActionBtn,
-                        item.featured && styles.featureActionBtnActive,
+                        { backgroundColor: colors.surface, borderColor: colors.border },
+                        item.featured && { backgroundColor: colors.orangeTint, borderColor: colors.orange + '60' },
                       ]}
                       onPress={() => handleToggleFeature(item)}
                       activeOpacity={0.7}
@@ -440,22 +449,23 @@ export default function SuperAdminCommunityScreen() {
                       <MaterialCommunityIcons
                         name={item.featured ? 'star' : 'star-outline'}
                         size={14}
-                        color={item.featured ? '#F59E0B' : 'rgba(255,255,255,0.6)'}
+                        color={item.featured ? colors.orange : colors.textSecondary}
                       />
                       <Text
                         style={[
                           styles.featureActionText,
-                          item.featured && { color: '#F59E0B', fontWeight: '800' },
+                          { color: colors.textSecondary },
+                          item.featured && { color: colors.orangeDark, fontFamily: FONT_FAMILY.bodyBold },
                         ]}
                       >
                         {item.featured ? 'Spotlight' : 'Feature'}
                       </Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.iconAction} onPress={() => handleOpenEditModal(item)}>
-                      <Feather name="edit-3" size={16} color={COLORS.primary} />
+                      <Feather name="edit-3" size={16} color={colors.primary} />
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.iconAction} onPress={() => handleDelete(item.id)}>
-                      <Feather name="trash-2" size={16} color="#EF4444" />
+                      <Feather name="trash-2" size={16} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -468,22 +478,22 @@ export default function SuperAdminCommunityScreen() {
       {/* Create / Edit Modal */}
       <Modal visible={modalVisible} animationType="slide" transparent>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.cardBorder }]}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{editingPostId ? 'Edit Post' : 'Create Community Post'}</Text>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>{editingPostId ? 'Edit Post' : 'Create Community Post'}</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Feather name="x" size={22} color="#FFF" />
+                <Feather name="x" size={22} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
             <ScrollView style={styles.modalForm} showsVerticalScrollIndicator={false}>
               {/* Post Title */}
               <View style={styles.formGroup}>
-                <Text style={styles.label}>POST TITLE *</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>POST TITLE *</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   placeholder="Enter high-impact post title..."
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   value={title}
                   onChangeText={setTitle}
                 />
@@ -491,15 +501,19 @@ export default function SuperAdminCommunityScreen() {
 
               {/* Category Dropdown */}
               <View style={styles.formGroup}>
-                <Text style={styles.label}>CATEGORY</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>CATEGORY</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 6 }}>
                   {CATEGORIES.map((cat) => (
                     <TouchableOpacity
                       key={cat}
-                      style={[styles.catBtn, category === cat && styles.catBtnActive]}
+                      style={[
+                        styles.catBtn,
+                        { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                        category === cat && { backgroundColor: colors.primary, borderColor: colors.primary },
+                      ]}
                       onPress={() => setCategory(cat)}
                     >
-                      <Text style={[styles.catBtnText, category === cat && styles.catBtnTextActive]}>{cat}</Text>
+                      <Text style={[styles.catBtnText, { color: colors.textSecondary }, category === cat && styles.catBtnTextActive]}>{cat}</Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
@@ -507,11 +521,11 @@ export default function SuperAdminCommunityScreen() {
 
               {/* Video URL Input */}
               <View style={styles.formGroup}>
-                <Text style={styles.label}>VIDEO URL / YOUTUBE STREAM (OPTIONAL)</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>VIDEO URL / YOUTUBE STREAM (OPTIONAL)</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   placeholder="Paste YouTube, MP4, Vimeo, or Loom video link..."
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   value={videoUrl}
                   onChangeText={setVideoUrl}
                   autoCapitalize="none"
@@ -520,33 +534,38 @@ export default function SuperAdminCommunityScreen() {
 
               {/* Google Drive URL Input */}
               <View style={styles.formGroup}>
-                <Text style={styles.label}>GOOGLE DRIVE IMAGE URL (PUBLISHABLE)</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>GOOGLE DRIVE IMAGE URL (PUBLISHABLE)</Text>
                 <TextInput
-                  style={[styles.input, !isUrlValid && { borderColor: '#EF4444' }]}
+                  style={[
+                    styles.input,
+                    { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary },
+                    !isUrlValid && { borderColor: colors.danger },
+                  ]}
                   placeholder="Paste Drive Share URL (e.g., https://drive.google.com/file/d/...)"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   value={driveUrl}
                   onChangeText={setDriveUrl}
                   autoCapitalize="none"
                 />
                 {!isUrlValid && (
-                  <Text style={styles.urlErrorText}>⚠️ Please enter a valid Google Drive image link.</Text>
+                  <Text style={[styles.urlErrorText, { color: colors.danger }]}>⚠️ Please enter a valid Google Drive image link.</Text>
                 )}
               </View>
 
               {/* Display Fit Mode Selector */}
               <View style={styles.formGroup}>
-                <Text style={styles.label}>PREVIEW DISPLAY CROP MODE</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>PREVIEW DISPLAY CROP MODE</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
                   <TouchableOpacity
                     style={[
                       styles.catBtn,
-                      contentFit === 'cover' && styles.catBtnActive,
+                      { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                      contentFit === 'cover' && { backgroundColor: colors.primary, borderColor: colors.primary },
                       { flex: 1, alignItems: 'center', justifyContent: 'center' },
                     ]}
                     onPress={() => setContentFit('cover')}
                   >
-                    <Text style={[styles.catBtnText, contentFit === 'cover' && styles.catBtnTextActive]}>
+                    <Text style={[styles.catBtnText, { color: colors.textSecondary }, contentFit === 'cover' && styles.catBtnTextActive]}>
                       🖼️ Cover (Fill Card)
                     </Text>
                   </TouchableOpacity>
@@ -554,12 +573,13 @@ export default function SuperAdminCommunityScreen() {
                   <TouchableOpacity
                     style={[
                       styles.catBtn,
-                      contentFit === 'contain' && styles.catBtnActive,
+                      { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+                      contentFit === 'contain' && { backgroundColor: colors.primary, borderColor: colors.primary },
                       { flex: 1, alignItems: 'center', justifyContent: 'center' },
                     ]}
                     onPress={() => setContentFit('contain')}
                   >
-                    <Text style={[styles.catBtnText, contentFit === 'contain' && styles.catBtnTextActive]}>
+                    <Text style={[styles.catBtnText, { color: colors.textSecondary }, contentFit === 'contain' && styles.catBtnTextActive]}>
                       🔍 Contain (Show Full)
                     </Text>
                   </TouchableOpacity>
@@ -568,7 +588,7 @@ export default function SuperAdminCommunityScreen() {
 
               {/* Real-time Image Preview */}
               {processedPreviewUrl ? (
-                <View style={styles.previewContainer}>
+                <View style={[styles.previewContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                   <Image
                     source={{
                       uri: processedPreviewUrl,
@@ -582,8 +602,8 @@ export default function SuperAdminCommunityScreen() {
                   />
                   {extractDriveFileId(driveUrl) ? (
                     <View style={{ marginTop: 6 }}>
-                      <Text style={styles.fileIdText}>Extracted Drive File ID: {extractDriveFileId(driveUrl)}</Text>
-                      <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)', marginTop: 2 }}>
+                      <Text style={[styles.fileIdText, { color: colors.secondary }]}>Extracted Drive File ID: {extractDriveFileId(driveUrl)}</Text>
+                      <Text style={{ fontSize: 10, color: colors.textMuted, fontFamily: FONT_FAMILY.body, marginTop: 2 }}>
                         💡 Note: Ensure file permission on Google Drive is set to &quot;Anyone with the link can view&quot;.
                       </Text>
                     </View>
@@ -593,11 +613,11 @@ export default function SuperAdminCommunityScreen() {
 
               {/* Description */}
               <View style={styles.formGroup}>
-                <Text style={styles.label}>DESCRIPTION / CONTENT *</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>DESCRIPTION / CONTENT *</Text>
                 <TextInput
-                  style={[styles.input, { height: 100, textAlignVertical: 'top' }]}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary, height: 100, textAlignVertical: 'top', paddingTop: 12, borderRadius: 20 }]}
                   placeholder="Write post content, guidelines, and opportunity details..."
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   multiline
                   value={description}
                   onChangeText={setDescription}
@@ -606,11 +626,11 @@ export default function SuperAdminCommunityScreen() {
 
               {/* Tags */}
               <View style={styles.formGroup}>
-                <Text style={styles.label}>TAGS (COMMA SEPARATED)</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>TAGS (COMMA SEPARATED)</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   placeholder="e.g. Hackathon, Placements, Diploma, AI"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   value={tagsInput}
                   onChangeText={setTagsInput}
                 />
@@ -619,30 +639,30 @@ export default function SuperAdminCommunityScreen() {
               {/* Schedule Post Toggle */}
               <View style={styles.toggleRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.toggleTitle}>📅 Schedule Post Release</Text>
-                  <Text style={styles.toggleSub}>Publish automatically at a future date/time.</Text>
+                  <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>📅 Schedule Post Release</Text>
+                  <Text style={[styles.toggleSub, { color: colors.textMuted }]}>Publish automatically at a future date/time.</Text>
                 </View>
-                <Switch value={isScheduled} onValueChange={setIsScheduled} trackColor={{ false: '#1E293B', true: '#10B981' }} />
+                <Switch value={isScheduled} onValueChange={setIsScheduled} trackColor={{ false: colors.borderStrong, true: colors.secondary }} />
               </View>
 
               {isScheduled && (
                 <View style={[styles.formGroup, { marginTop: 8 }]}>
-                  <Text style={[styles.label, { color: '#10B981', marginBottom: 8 }]}>
+                  <Text style={[styles.label, { color: colors.secondary, marginBottom: 8 }]}>
                     📅 SCHEDULED PUBLISH DATE & TIME
                   </Text>
                   <View style={{ flexDirection: 'row', gap: 10 }}>
                     {/* Date Picker Button */}
                     <TouchableOpacity
-                      style={styles.pickerBtn}
+                      style={[styles.pickerBtn, { backgroundColor: colors.surface, borderColor: colors.secondary + '60' }]}
                       activeOpacity={0.8}
                       onPress={() => setShowDatePicker(true)}
                     >
-                      <View style={styles.pickerIconWrap}>
-                        <Feather name="calendar" size={18} color="#10B981" />
+                      <View style={[styles.pickerIconWrap, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5' }]}>
+                        <Feather name="calendar" size={18} color={colors.secondary} />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.pickerSubLabel}>Release Date</Text>
-                        <Text style={styles.pickerValueText}>
+                        <Text style={[styles.pickerSubLabel, { color: colors.textMuted }]}>Release Date</Text>
+                        <Text style={[styles.pickerValueText, { color: colors.textPrimary }]}>
                           {scheduledDateTime.toLocaleDateString(undefined, {
                             weekday: 'short',
                             year: 'numeric',
@@ -651,21 +671,21 @@ export default function SuperAdminCommunityScreen() {
                           })}
                         </Text>
                       </View>
-                      <Feather name="chevron-down" size={16} color="rgba(255,255,255,0.4)" />
+                      <Feather name="chevron-down" size={16} color={colors.textMuted} />
                     </TouchableOpacity>
 
                     {/* Time Picker Button */}
                     <TouchableOpacity
-                      style={styles.pickerBtn}
+                      style={[styles.pickerBtn, { backgroundColor: colors.surface, borderColor: colors.secondary + '60' }]}
                       activeOpacity={0.8}
                       onPress={() => setShowTimePicker(true)}
                     >
-                      <View style={styles.pickerIconWrap}>
-                        <Feather name="clock" size={18} color="#10B981" />
+                      <View style={[styles.pickerIconWrap, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5' }]}>
+                        <Feather name="clock" size={18} color={colors.secondary} />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.pickerSubLabel}>Release Time</Text>
-                        <Text style={styles.pickerValueText}>
+                        <Text style={[styles.pickerSubLabel, { color: colors.textMuted }]}>Release Time</Text>
+                        <Text style={[styles.pickerValueText, { color: colors.textPrimary }]}>
                           {scheduledDateTime.toLocaleTimeString([], {
                             hour: '2-digit',
                             minute: '2-digit',
@@ -673,14 +693,14 @@ export default function SuperAdminCommunityScreen() {
                           })}
                         </Text>
                       </View>
-                      <Feather name="chevron-down" size={16} color="rgba(255,255,255,0.4)" />
+                      <Feather name="chevron-down" size={16} color={colors.textMuted} />
                     </TouchableOpacity>
                   </View>
 
                   {/* Scheduled Summary Badge */}
-                  <View style={styles.scheduledSummaryBadge}>
-                    <Feather name="check-circle" size={13} color="#10B981" />
-                    <Text style={styles.scheduledSummaryText}>
+                  <View style={[styles.scheduledSummaryBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5', borderColor: colors.secondary + '40' }]}>
+                    <Feather name="check-circle" size={13} color={colors.secondary} />
+                    <Text style={[styles.scheduledSummaryText, { color: colors.secondary }]}>
                       Will automatically publish on{' '}
                       {scheduledDateTime.toLocaleDateString(undefined, {
                         month: 'short',
@@ -720,26 +740,26 @@ export default function SuperAdminCommunityScreen() {
               {/* Pin Post Toggle */}
               <View style={styles.toggleRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.toggleTitle}>📌 Pin Post to Top</Text>
-                  <Text style={styles.toggleSub}>Stick to the absolute top of the student community feed.</Text>
+                  <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>📌 Pin Post to Top</Text>
+                  <Text style={[styles.toggleSub, { color: colors.textMuted }]}>Stick to the absolute top of the student community feed.</Text>
                 </View>
-                <Switch value={pinned} onValueChange={setPinned} trackColor={{ false: '#1E293B', true: '#38BDF8' }} />
+                <Switch value={pinned} onValueChange={setPinned} trackColor={{ false: colors.borderStrong, true: colors.primary }} />
               </View>
 
               {/* Feature Post Toggle */}
               <View style={styles.toggleRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.toggleTitle}>🌟 Spotlight Feature</Text>
-                  <Text style={styles.toggleSub}>Highlight with a gold badge in the community feed.</Text>
+                  <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>🌟 Spotlight Feature</Text>
+                  <Text style={[styles.toggleSub, { color: colors.textMuted }]}>Highlight with a spotlight badge in the community feed.</Text>
                 </View>
-                <Switch value={featured} onValueChange={setFeatured} trackColor={{ false: '#1E293B', true: '#F59E0B' }} />
+                <Switch value={featured} onValueChange={setFeatured} trackColor={{ false: colors.borderStrong, true: colors.orange }} />
               </View>
 
               {/* Action Buttons */}
               <View style={styles.modalActions}>
                 {isScheduled ? (
                   <TouchableOpacity
-                    style={[styles.modalSubmitBtn, { backgroundColor: '#10B981' }]}
+                    style={[styles.modalSubmitBtn, { backgroundColor: colors.secondary }]}
                     onPress={() => handleSubmit('Scheduled')}
                     disabled={submitting}
                   >
@@ -747,7 +767,7 @@ export default function SuperAdminCommunityScreen() {
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
-                    style={[styles.modalSubmitBtn, { backgroundColor: '#3B82F6' }]}
+                    style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]}
                     onPress={() => handleSubmit('Published')}
                     disabled={submitting}
                   >
@@ -756,11 +776,11 @@ export default function SuperAdminCommunityScreen() {
                 )}
 
                 <TouchableOpacity
-                  style={[styles.modalSubmitBtn, { backgroundColor: 'rgba(255,255,255,0.1)' }]}
+                  style={[styles.modalSubmitBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]}
                   onPress={() => handleSubmit('Draft')}
                   disabled={submitting}
                 >
-                  <Text style={[styles.modalSubmitText, { color: 'rgba(255,255,255,0.7)' }]}>Save as Draft</Text>
+                  <Text style={[styles.modalSubmitText, { color: colors.textSecondary }]}>Save as Draft</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>
@@ -772,7 +792,7 @@ export default function SuperAdminCommunityScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -784,17 +804,15 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.05)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerTitle: { fontSize: 20, fontWeight: '800', color: '#FFF' },
-  headerSub: { fontSize: 12, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
+  headerTitle: { fontSize: 20, fontFamily: FONT_FAMILY.heading },
+  headerSub: { fontSize: 12, fontFamily: FONT_FAMILY.bodyMedium },
   createBtn: {
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -804,125 +822,103 @@ const styles = StyleSheet.create({
   tabChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
     flexDirection: 'row',
     alignItems: 'center',
   },
-  tabChipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  tabChipText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '600' },
-  tabChipTextActive: { color: '#FFF', fontWeight: '800' },
+  tabChipText: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold },
+  tabChipTextActive: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold },
   centerContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40 },
-  emptyText: { color: 'rgba(255,255,255,0.4)', fontSize: 14, marginTop: 12 },
-  createFirstBtn: { marginTop: 16, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: COLORS.primary, borderRadius: 12 },
-  createFirstText: { color: '#FFF', fontWeight: '700' },
+  emptyText: { fontSize: 14, fontFamily: FONT_FAMILY.bodyMedium, marginTop: 12 },
+  createFirstBtn: { marginTop: 16, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 25 },
+  createFirstText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold },
   listContent: { paddingHorizontal: 20, paddingBottom: 40 },
-  postCard: { padding: 16, borderRadius: 16, marginBottom: 12 },
+  postCard: { padding: 16, borderRadius: 20, marginBottom: 12 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  categoryBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, backgroundColor: 'rgba(96,165,250,0.1)' },
-  categoryText: { color: COLORS.primary, fontSize: 11, fontWeight: '800' },
+  categoryBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  categoryText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold },
   badgeRow: { flexDirection: 'row', gap: 6 },
-  miniBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  miniBadgeText: { fontSize: 9, fontWeight: '800' },
-  postTitle: { fontSize: 16, fontWeight: '800', color: '#FFF', marginBottom: 6 },
-  postDesc: { fontSize: 13, color: 'rgba(255,255,255,0.6)', lineHeight: 18, marginBottom: 12 },
-  cardImagePreview: { width: '100%', height: 160, borderRadius: 12, marginBottom: 12 },
-  cardFooter: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
-  authorText: { fontSize: 11, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
+  miniBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  miniBadgeText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold },
+  postTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading, marginBottom: 6 },
+  postDesc: { fontSize: 13, fontFamily: FONT_FAMILY.body, lineHeight: 18, marginBottom: 12 },
+  cardImagePreview: { width: '100%', height: 160, borderRadius: 14, marginBottom: 12 },
+  cardFooter: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingTop: 10, borderTopWidth: 1 },
+  authorText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyMedium },
   actionGroup: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   iconAction: { padding: 4 },
   pinActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-  },
-  pinActionBtnActive: {
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
-    borderColor: 'rgba(56, 189, 248, 0.4)',
   },
   pinActionText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.6)',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   featureActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-  },
-  featureActionBtnActive: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderColor: 'rgba(245, 158, 11, 0.4)',
   },
   featureActionText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.6)',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   spotlightBanner: {
-    marginHorizontal: 24,
+    marginHorizontal: 20,
     marginBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(245, 158, 11, 0.08)',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.2)',
   },
   spotlightBannerText: {
     fontSize: 11,
-    color: 'rgba(255,255,255,0.7)',
+    fontFamily: FONT_FAMILY.body,
     flex: 1,
     lineHeight: 16,
   },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#0F172A', borderTopLeftRadius: 24, borderTopRightRadius: 24, height: '85%', padding: 24 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'flex-end' },
+  modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, height: '85%', padding: 24 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: '#FFF' },
+  modalTitle: { fontSize: 18, fontFamily: FONT_FAMILY.heading },
   modalForm: { flex: 1 },
   formGroup: { marginBottom: 16 },
-  label: { color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: '800', marginBottom: 8 },
-  input: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, paddingHorizontal: 16, height: 48, color: '#FFF', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  catBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.05)', marginRight: 8 },
-  catBtnActive: { backgroundColor: COLORS.primary },
-  catBtnText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '600' },
-  catBtnTextActive: { color: '#FFF', fontWeight: '800' },
-  urlErrorText: { color: '#EF4444', fontSize: 11, marginTop: 4, fontWeight: '600' },
-  previewContainer: { marginBottom: 16, padding: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  previewLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: '800', marginBottom: 8 },
-  imagePreview: { width: '100%', height: 180, borderRadius: 10 },
-  fileIdText: { color: '#10B981', fontSize: 10, fontWeight: '700', marginTop: 6 },
+  label: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginBottom: 8 },
+  input: { borderRadius: 24, paddingHorizontal: 16, height: 48, borderWidth: 1, fontSize: 14, fontFamily: FONT_FAMILY.body },
+  catBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, marginRight: 8 },
+  catBtnText: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold },
+  catBtnTextActive: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold },
+  urlErrorText: { fontSize: 11, marginTop: 4, fontFamily: FONT_FAMILY.bodySemiBold },
+  previewContainer: { marginBottom: 16, padding: 12, borderRadius: 16, borderWidth: 1 },
+  previewLabel: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, marginBottom: 8 },
+  imagePreview: { width: '100%', height: 180, borderRadius: 12 },
+  fileIdText: { fontSize: 10, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 6 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  toggleTitle: { color: '#FFF', fontSize: 14, fontWeight: '700' },
-  toggleSub: { color: 'rgba(255,255,255,0.4)', fontSize: 11 },
+  toggleTitle: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
+  toggleSub: { fontSize: 11, fontFamily: FONT_FAMILY.body },
   modalActions: { gap: 10, marginTop: 20, marginBottom: 40 },
-  modalSubmitBtn: { height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  modalSubmitText: { color: '#FFF', fontSize: 14, fontWeight: '800' },
+  modalSubmitBtn: { height: 48, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
+  modalSubmitText: { color: '#FFF', fontSize: 14, fontFamily: FONT_FAMILY.bodyBold },
   pickerBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.4)',
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 8,
@@ -930,40 +926,34 @@ const styles = StyleSheet.create({
   pickerIconWrap: {
     width: 32,
     height: 32,
-    borderRadius: 8,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pickerSubLabel: {
     fontSize: 9,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.4)',
+    fontFamily: FONT_FAMILY.bodyBold,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   pickerValueText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     marginTop: 1,
   },
   scheduledSummaryBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     marginTop: 10,
   },
   scheduledSummaryText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#10B981',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     flex: 1,
   },
 });

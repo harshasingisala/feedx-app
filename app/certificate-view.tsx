@@ -18,7 +18,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
-import { SPACING, RADIUS, FONT, SHADOWS } from '@/constants/theme';
+import { SPACING, RADIUS, FONT, FONT_FAMILY, SHADOWS } from '@/constants/theme';
 import CertificateModal from '@/components/ui/CertificateModal';
 import { resolveStandardFeedXId } from '@/services/idService';
 import { downloadOrOpenFile } from '@/services/downloadService';
@@ -99,7 +99,7 @@ export default function CertificateViewScreen() {
               issueDate: new Date(item.created_at || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
               certificateId: item.certificate_id || `FX-RD-${item.id.slice(0, 8).toUpperCase()}`,
               issuer: 'FEEDX Academic Board',
-              badgeColor: isExcellence ? '#3B82F6' : '#10B981',
+              badgeColor: isExcellence ? '#0B63F6' : '#FF963D',
               icon: 'award',
               isUnlocked: true,
             });
@@ -124,7 +124,7 @@ export default function CertificateViewScreen() {
                 issueDate: new Date(reg.created_at || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
                 certificateId: `FX-EV-${reg.id.slice(0, 8).toUpperCase()}`,
                 issuer: collegeName,
-                badgeColor: '#3B82F6',
+                badgeColor: '#0B63F6',
                 icon: 'calendar',
                 isUnlocked: true,
               });
@@ -232,7 +232,7 @@ export default function CertificateViewScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {isDark && (
         <LinearGradient
-          colors={['#0F172A', '#020617']}
+          colors={[colors.surface, colors.background]}
           style={StyleSheet.absoluteFill}
         />
       )}
@@ -260,9 +260,9 @@ export default function CertificateViewScreen() {
           </Text>
         </View>
 
-        <View style={styles.badgeCount}>
-          <Feather name="shield" size={14} color="#10B981" />
-          <Text style={styles.badgeCountText}>{dbCertificates.length}</Text>
+        <View style={[styles.badgeCount, { backgroundColor: colors.blueTint }]}>
+          <Feather name="shield" size={14} color={colors.primary} />
+          <Text style={[styles.badgeCountText, { color: colors.primary }]}>{dbCertificates.length}</Text>
         </View>
       </View>
 
@@ -336,7 +336,7 @@ export default function CertificateViewScreen() {
           </View>
         ) : filteredCertificates.length === 0 ? (
           <View style={[styles.emptyBox, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <MaterialCommunityIcons name="certificate-outline" size={48} color="#F59E0B" />
+            <MaterialCommunityIcons name="certificate-outline" size={48} color={colors.orange} />
             <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Certificates Earned Yet</Text>
             <Text style={[styles.emptySub, { color: colors.textMuted, textAlign: 'center', lineHeight: 20 }]}>
               {searchQuery
@@ -344,11 +344,11 @@ export default function CertificateViewScreen() {
                 : 'Exchange Task Tokens for Gold Coins to redeem verified certificates:\n• Verified Learner Certificate: 5 Gold Coins (5,000 Tokens)\n• Academic Excellence Certificate: 10 Gold Coins (10,000 Tokens)'}
             </Text>
             <TouchableOpacity
-              style={{ marginTop: 16, backgroundColor: '#F59E0B', paddingHorizontal: 20, paddingVertical: 12, borderRadius: 14 }}
+              style={{ marginTop: 16, backgroundColor: colors.orange, minHeight: 48, paddingHorizontal: 22, paddingVertical: 12, borderRadius: RADIUS.button, justifyContent: 'center' }}
               onPress={() => router.push('/rewards')}
               activeOpacity={0.8}
             >
-              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>Visit Rewards Store →</Text>
+              <Text style={{ color: '#FFFFFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 }}>Visit Rewards Store →</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -400,7 +400,7 @@ export default function CertificateViewScreen() {
                   </View>
                   <View style={styles.metaCol}>
                     <Text style={[styles.metaLabel, { color: colors.textMuted }]}>STATUS</Text>
-                    <Text style={[styles.metaVal, { color: cert.isUnlocked ? '#10B981' : '#F59E0B' }]}>
+                    <Text style={[styles.metaVal, { color: cert.isUnlocked ? colors.primary : colors.orange }]}>
                       {cert.isUnlocked ? cert.issueDate : `Locked (${cert.requiredCoins} Coins)`}
                     </Text>
                   </View>
@@ -429,7 +429,7 @@ export default function CertificateViewScreen() {
                     </>
                   ) : (
                     <TouchableOpacity
-                      style={[styles.actionBtnPrimary, { backgroundColor: '#F59E0B', flex: 1 }]}
+                      style={[styles.actionBtnPrimary, { backgroundColor: colors.orange, flex: 1 }]}
                       onPress={() => router.push('/rewards' as any)}
                       activeOpacity={0.8}
                     >
@@ -487,26 +487,26 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.heading,
   },
   headerSubtitle: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     marginTop: 1,
   },
   badgeCount: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: '#F0F5FF',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: RADIUS.full,
   },
   badgeCountText: {
     fontSize: 12,
-    fontWeight: '900',
-    color: '#10B981',
+    fontFamily: FONT_FAMILY.bodyBold,
+    color: '#0B63F6',
   },
   scrollContent: {
     padding: 16,
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: RADIUS.input,
     borderWidth: 1,
     gap: 10,
     marginBottom: 14,
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 13.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
     padding: 0,
   },
   tabsRow: {
@@ -536,15 +536,15 @@ const styles = StyleSheet.create({
   tabBtn: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: RADIUS.full,
     borderWidth: 1,
   },
   tabBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   certCard: {
-    borderRadius: 20,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     padding: 16,
     marginBottom: 14,
@@ -559,18 +559,18 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 42,
     height: 42,
-    borderRadius: 12,
+    borderRadius: RADIUS.tile,
     alignItems: 'center',
     justifyContent: 'center',
   },
   certTitle: {
     fontSize: 14,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.heading,
     lineHeight: 18,
   },
   issuerText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     marginTop: 2,
   },
   verifiedBadge: {
@@ -579,15 +579,16 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: RADIUS.full,
   },
   verifiedBadgeText: {
     fontSize: 9.5,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.5,
   },
   certDesc: {
     fontSize: 12,
+    fontFamily: FONT_FAMILY.body,
     lineHeight: 17,
     marginBottom: 12,
   },
@@ -605,12 +606,12 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontSize: 9.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.5,
   },
   metaVal: {
     fontSize: 11.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   btnRow: {
     flexDirection: 'row',
@@ -622,25 +623,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    minHeight: 44,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: RADIUS.button,
   },
   actionBtnPrimaryText: {
     color: '#FFF',
     fontSize: 12.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   actionBtnSecondary: {
-    width: 42,
-    height: 40,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
   },
   emptyBox: {
     padding: 32,
-    borderRadius: 20,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -649,10 +651,11 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
   },
   emptySub: {
     fontSize: 12,
+    fontFamily: FONT_FAMILY.body,
     textAlign: 'center',
     lineHeight: 18,
     maxWidth: 240,

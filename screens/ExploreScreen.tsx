@@ -39,6 +39,7 @@ import { storage } from '@/store/storage';
 import BookmarkButton from '@/components/ui/BookmarkButton';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useGamification } from '@/context/GamificationContext';
 import { exploreService, QuickLearnLesson, ExploreQuiz } from '@/services/exploreService';
 import { supabase } from '@/lib/supabase';
@@ -1118,40 +1119,40 @@ const styles = StyleSheet.create({
     marginTop: rs(4),
   },
   fxBadgePill: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    paddingHorizontal: rs(8),
+    backgroundColor: '#FFF1E5',
+    paddingHorizontal: rs(10),
     paddingVertical: rs(4),
-    borderRadius: rs(6),
+    borderRadius: 999,
   },
   fxBadgeText: {
-    color: '#F59E0B',
+    fontFamily: FONT_FAMILY.bodyBold,
+    color: '#A94300',
     fontSize: rf(10.5),
-    fontWeight: '700',
   },
   readLessonBtn: {
-    backgroundColor: '#2563EB',
-    paddingHorizontal: rs(12),
-    paddingVertical: rs(7),
-    borderRadius: rs(8),
+    backgroundColor: '#0B63F6',
+    paddingHorizontal: rs(14),
+    paddingVertical: rs(8),
+    borderRadius: RADIUS.button,
   },
   readLessonBtnText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     color: '#FFFFFF',
     fontSize: rf(11.5),
-    fontWeight: '600',
   },
   categoryScroll: {
     gap: rs(6),
     paddingVertical: rs(2),
   },
   categoryPill: {
-    paddingHorizontal: rs(11),
-    paddingVertical: rs(5.5),
-    borderRadius: rs(16),
+    paddingHorizontal: rs(12),
+    paddingVertical: rs(6),
+    borderRadius: 999,
     borderWidth: 1,
   },
   categoryPillActive: {
-    backgroundColor: '#2563EB',
-    borderColor: '#2563EB',
+    backgroundColor: '#0B63F6',
+    borderColor: '#0B63F6',
   },
   categoryPillInactive: {
     backgroundColor: '#111827',
@@ -1167,8 +1168,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   resourceCard: {
-    borderRadius: rs(14),
-    padding: rs(12),
+    borderRadius: RADIUS.card,
+    padding: rs(14),
     borderWidth: 1,
     gap: rs(7),
   },
@@ -1178,19 +1179,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   resourceBadge: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    paddingHorizontal: rs(7),
-    paddingVertical: rs(2.5),
-    borderRadius: rs(5),
+    backgroundColor: 'rgba(11, 99, 246, 0.12)',
+    paddingHorizontal: rs(8),
+    paddingVertical: rs(3),
+    borderRadius: 999,
   },
   resourceBadgeText: {
-    color: '#60A5FA',
+    fontFamily: FONT_FAMILY.bodyBold,
+    color: '#0B63F6',
     fontSize: rf(10),
-    fontWeight: '700',
   },
   resourceTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: rf(13.5),
-    fontWeight: '700',
     lineHeight: rf(17),
   },
   resourceSubject: {
@@ -1218,15 +1219,15 @@ const styles = StyleSheet.create({
   openDocBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2563EB',
-    paddingHorizontal: rs(11),
-    paddingVertical: rs(6.5),
-    borderRadius: rs(8),
+    backgroundColor: '#0B63F6',
+    paddingHorizontal: rs(14),
+    paddingVertical: rs(8),
+    borderRadius: RADIUS.button,
   },
   openDocText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     color: '#FFFFFF',
     fontSize: rf(11),
-    fontWeight: '700',
   },
   loadingBox: {
     padding: rs(20),

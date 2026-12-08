@@ -13,7 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import AuthShell from '@/components/auth/AuthShell';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
 import { sendOtpToEmail, verifyOtpCode } from '@/services/supabaseService';
@@ -247,12 +247,12 @@ export default function ForgotPasswordScreen() {
           style={[
             styles.lockHalo,
             {
-              backgroundColor: isDark ? 'rgba(59, 130, 246, 0.16)' : '#EFF6FF',
-              borderColor: isDark ? 'rgba(96, 165, 250, 0.35)' : '#BFDBFE',
+              backgroundColor: colors.blueTint,
+              borderColor: colors.activeBlueLens,
             },
           ]}
         >
-          <Feather name="lock" size={26} color={isDark ? '#60A5FA' : '#2563EB'} />
+          <Feather name="lock" size={26} color={colors.primary} />
         </View>
       }
       title="Forgot password?"
@@ -279,7 +279,7 @@ export default function ForgotPasswordScreen() {
                 <Feather
                   name="mail"
                   size={18}
-                  color={isFocused ? '#3B82F6' : colors.textMuted}
+                  color={isFocused ? colors.primary : colors.textMuted}
                   style={styles.inputIcon}
                 />
 
@@ -299,7 +299,7 @@ export default function ForgotPasswordScreen() {
                   autoCapitalize="none"
                   autoCorrect={false}
                   textContentType="emailAddress"
-                  selectionColor="#3B82F6"
+                  selectionColor={colors.primary}
                 />
 
                 {emailInput.length > 0 && (
@@ -345,16 +345,16 @@ export default function ForgotPasswordScreen() {
               onPress={() => router.replace('/login')}
               activeOpacity={0.7}
             >
-              <Text style={[styles.backToLoginText, { color: isDark ? '#60A5FA' : '#2563EB' }]}>
+              <Text style={[styles.backToLoginText, { color: colors.primary }]}>
                 Back to login
               </Text>
             </TouchableOpacity>
 
             {/* Non-enumerating confirmation banner matching Reference #3 */}
             {recoverySubmitted && (
-              <View style={styles.confirmBanner}>
-                <Feather name="check-circle" size={16} color="#10B981" />
-                <Text style={styles.confirmBannerText}>
+              <View style={[styles.confirmBanner, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                <Feather name="check-circle" size={16} color={colors.primary} />
+                <Text style={[styles.confirmBannerText, { color: colors.primary }]}>
                   If an account exists, we&apos;ve sent recovery instructions.
                 </Text>
               </View>
@@ -364,9 +364,9 @@ export default function ForgotPasswordScreen() {
 
         {step === 2 && (
           <View>
-            <View style={styles.confirmBanner}>
-              <Feather name="mail" size={16} color="#10B981" />
-              <Text style={styles.confirmBannerText}>
+            <View style={[styles.confirmBanner, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+              <Feather name="mail" size={16} color={colors.primary} />
+              <Text style={[styles.confirmBannerText, { color: colors.primary }]}>
                 If an account exists, we&apos;ve sent recovery instructions to {student?.email}.
               </Text>
             </View>
@@ -380,7 +380,7 @@ export default function ForgotPasswordScreen() {
                     styles.otpBox,
                     {
                       backgroundColor: inputBg,
-                      borderColor: digit ? '#3B82F6' : inputBorder,
+                      borderColor: digit ? colors.primary : inputBorder,
                       color: colors.textPrimary,
                     },
                     digit ? styles.otpBoxFilled : null,
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.2,
     marginBottom: 8,
     marginLeft: 2,
@@ -481,13 +481,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: 54,
-    borderRadius: 15,
+    borderRadius: RADIUS.input,
     paddingHorizontal: 15,
     borderWidth: 1.5,
   },
   inputWrapperFocused: {
-    borderColor: '#3B82F6',
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderColor: '#0B63F6',
+    backgroundColor: 'rgba(11, 99, 246, 0.08)',
   },
   inputIcon: {
     marginRight: 10,
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     fontSize: 15.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   clearBtn: {
     padding: 4,
@@ -505,19 +505,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    borderRadius: 14,
+    backgroundColor: '#F0F5FF',
+    borderRadius: RADIUS.tile,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.35)',
+    borderColor: '#DCE9FF',
     marginTop: 14,
     marginBottom: 16,
   },
   confirmBannerText: {
     flex: 1,
-    color: '#10B981',
+    color: '#0B63F6',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     lineHeight: 18,
   },
   otpContainer: {
@@ -529,16 +529,16 @@ const styles = StyleSheet.create({
   otpBox: {
     flex: 1,
     height: 54,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     borderWidth: 1.5,
     fontSize: 21,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
     textAlign: 'center',
     includeFontPadding: false,
     paddingVertical: 0,
   },
   otpBoxFilled: {
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(11, 99, 246, 0.10)',
   },
   pasteBtn: {
     flexDirection: 'row',
@@ -548,37 +548,37 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     paddingVertical: 7,
     paddingHorizontal: 14,
-    borderRadius: 20,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderRadius: RADIUS.full,
+    backgroundColor: '#F0F5FF',
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
+    borderColor: '#DCE9FF',
   },
   pasteText: {
-    color: '#60A5FA',
+    color: '#0B63F6',
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    borderRadius: 14,
+    backgroundColor: 'rgba(220, 38, 38, 0.10)',
+    borderRadius: RADIUS.tile,
     padding: 13,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
+    borderColor: 'rgba(220, 38, 38, 0.25)',
     marginBottom: 14,
   },
   errorText: {
     color: COLORS.danger,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     flex: 1,
     fontSize: 13,
     lineHeight: 18,
   },
   cta: {
     height: 54,
-    borderRadius: 15,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
     ...SHADOWS.glow(COLORS.primary),
   },
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     color: '#FFFFFF',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 16,
     letterSpacing: 0.3,
   },
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   backToLoginText: {
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 14,
   },
   otpActionsRow: {
@@ -622,8 +622,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   resendText: {
-    color: '#60A5FA',
-    fontWeight: '700',
+    color: '#0B63F6',
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 13.5,
   },
   resendDisabled: {
@@ -636,7 +636,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   changeEmailText: {
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 13.5,
   },
 });

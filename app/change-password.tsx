@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInUp, FadeInDown } from 'react-native-reanimated';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import GlassCard from '@/components/ui/GlassCard';
 import { useUser } from '@/context/UserContext';
 import { passwordsMatch, validatePassword } from '@/utils/passwordValidation';
@@ -99,7 +99,7 @@ export default function ChangePasswordScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background, padding: horizontalPadding, paddingTop: safeTop }]}>
-      {isDark && <LinearGradient colors={['#070A13', '#0F172A', '#131C31']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.background, colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
 
       <View style={styles.topNav}>
         <TouchableOpacity
@@ -198,7 +198,7 @@ export default function ChangePasswordScreen() {
                     <Text style={[styles.strengthLabel, { color: colors.textMuted }]}>Complexity Score</Text>
                     <Text style={[
                       styles.strengthText,
-                      { color: validation.strength === 'strong' ? '#10B981' : validation.strength === 'medium' ? '#F59E0B' : '#EF4444' }
+                      { color: validation.strength === 'strong' ? colors.primary : validation.strength === 'medium' ? colors.orange : colors.danger }
                     ]}>
                       {validation.strength.toUpperCase()}
                     </Text>
@@ -209,7 +209,7 @@ export default function ChangePasswordScreen() {
                         styles.strengthBarFill,
                         {
                           width: `${(validation.score / 5) * 100}%`,
-                          backgroundColor: validation.strength === 'strong' ? '#10B981' : validation.strength === 'medium' ? '#F59E0B' : '#EF4444'
+                          backgroundColor: validation.strength === 'strong' ? colors.primary : validation.strength === 'medium' ? colors.orange : colors.danger
                         }
                       ]}
                     />
@@ -225,23 +225,23 @@ export default function ChangePasswordScreen() {
                       <Feather
                         name={checked ? 'check-circle' : 'circle'}
                         size={12}
-                        color={checked ? '#10B981' : colors.textMuted}
+                        color={checked ? colors.primary : colors.textMuted}
                       />
-                      <Text style={[styles.ruleText, { color: colors.textSecondary }, checked && styles.ruleTextOk]}>{rule.label}</Text>
+                      <Text style={[styles.ruleText, { color: colors.textSecondary }, checked && { color: colors.primary }]}>{rule.label}</Text>
                     </View>
                   );
                 })}
               </View>
 
               {error ? (
-                <Animated.View entering={FadeInUp} style={styles.errorBox}>
-                  <Feather name="alert-triangle" size={14} color="#EF4444" style={{ marginRight: 8 }} />
+                <Animated.View entering={FadeInUp} style={[styles.errorBox, { backgroundColor: colors.dangerTint, borderColor: colors.danger }]}>
+                  <Feather name="alert-triangle" size={14} color={colors.danger} style={{ marginRight: 8 }} />
                   <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
                 </Animated.View>
               ) : null}
 
               <TouchableOpacity style={styles.cta} onPress={handleSave} disabled={saving} activeOpacity={0.8}>
-                <LinearGradient colors={['#3D83F6', '#2563EB']} style={styles.btnGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+                <LinearGradient colors={COLORS.gradientPrimary} style={styles.btnGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
                   {saving ? <ActivityIndicator color="#FFF" /> : <Text style={styles.ctaText}>Set Password & Continue</Text>}
                 </LinearGradient>
               </TouchableOpacity>
@@ -254,46 +254,46 @@ export default function ChangePasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, backgroundColor: '#070A13' },
+  container: { flex: 1, padding: 24, backgroundColor: '#FFFFFF' },
   topNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 30, marginBottom: 24 },
   backBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#FFF' },
+  headerTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading, color: '#101626' },
   headerSection: { alignItems: 'center', marginBottom: 24, position: 'relative' },
-  badgeGlowRing: { position: 'absolute', top: -3, width: 66, height: 66, borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(59, 130, 246, 0.4)' },
-  badge: { width: 60, height: 60, borderRadius: 18, backgroundColor: 'rgba(59, 130, 246, 0.15)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.3)' },
-  title: { fontSize: 20, fontWeight: '900', color: '#FFF', marginTop: 14, textAlign: 'center' },
-  subtitle: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 6, textAlign: 'center', lineHeight: 18, paddingHorizontal: 16 },
+  badgeGlowRing: { position: 'absolute', top: -3, width: 66, height: 66, borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(11, 99, 246, 0.35)' },
+  badge: { width: 60, height: 60, borderRadius: RADIUS.md, backgroundColor: 'rgba(11, 99, 246, 0.12)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(11, 99, 246, 0.28)' },
+  title: { fontSize: 20, fontFamily: FONT_FAMILY.display, color: '#101626', marginTop: 14, textAlign: 'center' },
+  subtitle: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: '#6B7280', marginTop: 6, textAlign: 'center', lineHeight: 18, paddingHorizontal: 16 },
   card: { padding: 20, gap: 16 },
   inputGroup: { gap: 8 },
-  label: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: 1, marginLeft: 4 },
+  label: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: '#6B7280', textTransform: 'uppercase', letterSpacing: 1, marginLeft: 4 },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 56,
+    height: 54,
     backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 14,
+    borderRadius: RADIUS.input,
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.05)',
   },
-  input: { flex: 1, marginLeft: 12, color: '#FFF', fontSize: 15, fontWeight: '500' },
+  input: { flex: 1, marginLeft: 12, color: '#101626', fontSize: 15, fontFamily: FONT_FAMILY.bodyMedium },
   eyeBtn: { padding: 4 },
   strengthWrap: { gap: 6, marginVertical: 2 },
   strengthHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  strengthLabel: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase' },
-  strengthText: { fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+  strengthLabel: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: '#6B7280', textTransform: 'uppercase' },
+  strengthText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.5 },
   strengthBarTrack: { height: 4, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 2, overflow: 'hidden' },
   strengthBarFill: { height: '100%', borderRadius: 2 },
   rulesGrid: { gap: 8, marginVertical: 4 },
   ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, opacity: 0.6 },
   ruleRowOk: { opacity: 1 },
-  ruleText: { fontSize: 11.5, color: 'rgba(255,255,255,0.5)', fontWeight: '600' },
-  ruleTextOk: { color: '#10B981' },
-  errorBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(239, 68, 68, 0.08)', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 0.5, borderColor: 'rgba(239, 68, 68, 0.2)' },
-  errorText: { color: '#FCA5A5', fontSize: 12, fontWeight: '600', flex: 1 },
-  cta: { height: 52, borderRadius: 14, overflow: 'hidden', marginTop: 8 },
+  ruleText: { fontSize: 11.5, color: '#525866', fontFamily: FONT_FAMILY.bodySemiBold },
+  ruleTextOk: { color: '#0B63F6' },
+  errorBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FEF2F2', paddingHorizontal: 12, paddingVertical: 10, borderRadius: RADIUS.tile, borderWidth: 0.5, borderColor: '#DC2626' },
+  errorText: { color: '#DC2626', fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, flex: 1 },
+  cta: { height: 52, borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 8 },
   btnGradient: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  ctaText: { color: '#FFF', fontWeight: '800', fontSize: 15, letterSpacing: 0.5 },
+  ctaText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 15, letterSpacing: 0.5 },
   textBtn: { paddingHorizontal: 8, paddingVertical: 6 },
-  exitText: { fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.6)' },
+  exitText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, color: '#525866' },
 });

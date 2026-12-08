@@ -14,20 +14,20 @@ import {
   Switch,
   Image
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
 import { saGetPlatformMetrics, saListColleges, withTimeout } from '@/services/supabaseService';
 import { exportReportAsCsv } from '@/services/downloadService';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
+import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { useResponsive } from '@/constants/responsive';
 
 export default function SuperAdminDashboard() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { user, signOut, globalSettings, refreshSettings } = useUser();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [currentTab, setCurrentTab] = useState<'deck' | 'console' | 'analytics'>('deck');
@@ -450,66 +450,75 @@ export default function SuperAdminDashboard() {
   const StatCard = ({ icon, label, value, color, delay, family = 'Feather' }: any) => {
     const IconComponent = family === 'MaterialCommunityIcons' ? MaterialCommunityIcons : Feather;
     return (
-      <Animated.View entering={FadeInDown.delay(delay).duration(500)} style={[styles.statCard, { borderColor: color + '30' }]}>
-        <View style={[styles.iconBox, { backgroundColor: color + '15' }]}>
+      <Animated.View
+        entering={FadeInDown.delay(delay).duration(500)}
+        style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+      >
+        <View style={[styles.iconBox, { backgroundColor: color + '18' }]}>
           <IconComponent name={icon} size={22} color={color} />
         </View>
-        <Text style={styles.statValue}>{value}</Text>
-        <Text style={styles.statLabel}>{label}</Text>
+        <Text style={[styles.statValue, { color: colors.textPrimary }]}>{value}</Text>
+        <Text style={[styles.statLabel, { color: colors.textMuted }]}>{label}</Text>
       </Animated.View>
     );
   };
 
   const ActionCard = ({ icon, title, desc, tag, onPress, iconBg, color }: any) => (
-    <TouchableOpacity style={styles.actionCard} onPress={onPress} activeOpacity={0.8}>
-      <BlurView intensity={10} tint="dark" style={styles.actionBlur}>
+    <TouchableOpacity
+      style={[styles.actionCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+      onPress={onPress}
+      activeOpacity={0.8}
+    >
+      <View style={styles.actionBlur}>
         <View style={[styles.actionIconBox, { backgroundColor: iconBg }]}>
           <MaterialCommunityIcons name={icon} size={24} color={color} />
         </View>
         <View style={styles.actionContent}>
           <View style={styles.actionTitleRow}>
-            <Text style={styles.actionTitle}>{title}</Text>
-            {tag && <View style={styles.tagBadge}><Text style={styles.tagText}>{tag}</Text></View>}
+            <Text style={[styles.actionTitle, { color: colors.textPrimary }]}>{title}</Text>
+            {tag && (
+              <View style={[styles.tagBadge, { backgroundColor: colors.orangeTint }]}>
+                <Text style={[styles.tagText, { color: colors.orangeDark }]}>{tag}</Text>
+              </View>
+            )}
           </View>
-          <Text style={styles.actionDesc}>{desc}</Text>
+          <Text style={[styles.actionDesc, { color: colors.textMuted }]}>{desc}</Text>
         </View>
-        <Feather name="chevron-right" size={20} color="rgba(255,255,255,0.3)" />
-      </BlurView>
+        <Feather name="chevron-right" size={20} color={colors.textMuted} />
+      </View>
     </TouchableOpacity>
   );
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0B0F19', '#020408']} style={StyleSheet.absoluteFill} />
-      
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView 
         contentContainerStyle={[
           styles.scrollContent,
           { paddingTop: safeTop, paddingHorizontal: horizontalPadding, paddingBottom: Math.max(safeBottom + 96, 130) },
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFF" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
         <Animated.View entering={FadeInUp.duration(600)} style={styles.header}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>Platform Hub</Text>
-            <Text style={styles.headerSubtitle}>Super Admin Control Center</Text>
+            <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Platform Hub</Text>
+            <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>Super Admin Control Center</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={styles.healthBadge}>
-              <View style={[styles.statusDot, { backgroundColor: metrics.health === 'Degraded' ? '#EF4444' : '#10B981' }]} />
-              <Text style={styles.healthText}>{metrics.health}</Text>
+            <View style={[styles.healthBadge, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+              <View style={[styles.statusDot, { backgroundColor: metrics.health === 'Degraded' ? colors.danger : colors.secondary }]} />
+              <Text style={[styles.healthText, { color: colors.textPrimary }]}>{metrics.health}</Text>
             </View>
-            <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-              <Feather name="log-out" size={18} color="#EF4444" />
+            <TouchableOpacity style={[styles.logoutBtn, { backgroundColor: colors.dangerTint, borderColor: colors.danger + '40' }]} onPress={handleLogout}>
+              <Feather name="log-out" size={18} color={colors.danger} />
             </TouchableOpacity>
           </View>
         </Animated.View>
 
         {/* Tab Switcher Segment */}
-        <View style={styles.tabBarSegment}>
+        <View style={[styles.tabBarSegment, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {[
             { id: 'deck', label: 'Control Deck', icon: 'grid' },
             { id: 'console', label: 'Console', icon: 'cpu' },
@@ -517,11 +526,11 @@ export default function SuperAdminDashboard() {
           ].map(t => (
             <TouchableOpacity 
               key={t.id} 
-              style={[styles.tabSegmentBtn, currentTab === t.id && styles.tabSegmentBtnActive]}
+              style={[styles.tabSegmentBtn, currentTab === t.id && { backgroundColor: colors.primary }]}
               onPress={() => setCurrentTab(t.id as any)}
             >
-              <Feather name={t.icon as any} size={14} color={currentTab === t.id ? '#000' : 'rgba(255,255,255,0.6)'} />
-              <Text style={[styles.tabSegmentText, currentTab === t.id && styles.tabSegmentTextActive]}>{t.label}</Text>
+              <Feather name={t.icon as any} size={14} color={currentTab === t.id ? '#FFF' : colors.textSecondary} />
+              <Text style={[styles.tabSegmentText, { color: colors.textSecondary }, currentTab === t.id && styles.tabSegmentTextActive]}>{t.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -529,7 +538,7 @@ export default function SuperAdminDashboard() {
         {currentTab === 'deck' && (
           <Animated.View entering={FadeInDown.duration(400)}>
             {/* Operational Console Shortcuts */}
-            <Text style={styles.sectionHeader}>Operational Shortcuts & Modules</Text>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Operational Shortcuts & Modules</Text>
             <View style={styles.actionGrid}>
               <ActionCard 
                 icon="chart-timeline-variant" 
@@ -537,8 +546,8 @@ export default function SuperAdminDashboard() {
                 desc="Deep dive into active students, college telemetry, quiz rates & health" 
                 tag="Live Insights"
                 onPress={() => setCurrentTab('analytics')}
-                iconBg="rgba(59, 130, 246, 0.15)"
-                color="#3B82F6"
+                iconBg={colors.blueTint}
+                color={colors.primary}
                 family="MaterialCommunityIcons"
               />
 
@@ -548,8 +557,8 @@ export default function SuperAdminDashboard() {
                 desc="Create, edit 10 MCQs, set coin rewards & publish Daily Quiz for students" 
                 tag="10 MCQs"
                 onPress={() => router.push('/admin/quiz-manager')}
-                iconBg="rgba(245, 158, 11, 0.15)"
-                color="#F59E0B"
+                iconBg={colors.orangeTint}
+                color={colors.orange}
               />
 
               <ActionCard 
@@ -557,8 +566,8 @@ export default function SuperAdminDashboard() {
                 title="Campus Polls & Surveys" 
                 desc="Create live student polls, track voting breakdown & close polls" 
                 onPress={() => router.push('/admin/polls')}
-                iconBg="rgba(139, 92, 246, 0.15)"
-                color="#8B5CF6"
+                iconBg={colors.blueTint}
+                color={colors.primary}
               />
 
               <ActionCard 
@@ -567,8 +576,8 @@ export default function SuperAdminDashboard() {
                 desc="Resolve platform tickets, issues and user feedback" 
                 tag={metrics.pendingIssuesCount > 0 ? `${metrics.pendingIssuesCount} active` : null}
                 onPress={() => router.push('/super-admin/support')}
-                iconBg="rgba(239, 68, 68, 0.1)"
-                color="#EF4444"
+                iconBg={colors.dangerTint}
+                color={colors.danger}
               />
 
               <ActionCard 
@@ -576,8 +585,8 @@ export default function SuperAdminDashboard() {
                 title="Event Hub" 
                 desc="Publish and manage global & college events" 
                 onPress={() => router.push('/super-admin/events')}
-                iconBg="rgba(244, 63, 94, 0.1)"
-                color="#F43F5E"
+                iconBg={colors.orangeTint}
+                color={colors.orange}
               />
 
               <ActionCard 
@@ -585,8 +594,8 @@ export default function SuperAdminDashboard() {
                 title="Broadcast Center" 
                 desc="Send announcements and system notification alerts" 
                 onPress={() => setActiveModal('broadcast')}
-                iconBg="rgba(168, 85, 247, 0.1)"
-                color="#A855F7"
+                iconBg={colors.blueTint}
+                color={colors.primary}
               />
 
               <ActionCard 
@@ -594,8 +603,8 @@ export default function SuperAdminDashboard() {
                 title="Opportunity Desk" 
                 desc="Publish global jobs, internships and careers" 
                 onPress={() => setActiveModal('opportunity')}
-                iconBg="rgba(59, 130, 246, 0.1)"
-                color="#3B82F6"
+                iconBg={colors.blueTint}
+                color={colors.primary}
               />
 
               <ActionCard 
@@ -603,8 +612,8 @@ export default function SuperAdminDashboard() {
                 title="Academic Resources" 
                 desc="Upload study notes, syllabi and reference docs" 
                 onPress={() => setActiveModal('resource')}
-                iconBg="rgba(16, 185, 129, 0.1)"
-                color="#10B981"
+                iconBg={isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5'}
+                color={colors.secondary}
               />
 
               <ActionCard 
@@ -612,8 +621,8 @@ export default function SuperAdminDashboard() {
                 title="Institution Manager" 
                 desc="Add new colleges, campuses and configure branches" 
                 onPress={() => router.push('/super-admin/colleges')}
-                iconBg="rgba(6, 182, 212, 0.1)"
-                color="#06B6D4"
+                iconBg={colors.blueTint}
+                color={colors.primary}
               />
 
               <ActionCard 
@@ -621,8 +630,8 @@ export default function SuperAdminDashboard() {
                 title="Campus Administrators" 
                 desc="Provision and assign administrative permissions" 
                 onPress={() => router.push('/super-admin/admins')}
-                iconBg="rgba(236, 72, 153, 0.1)"
-                color="#EC4899"
+                iconBg={colors.orangeTint}
+                color={colors.orange}
               />
 
               <ActionCard 
@@ -630,8 +639,8 @@ export default function SuperAdminDashboard() {
                 title="Community Feed" 
                 desc="Create and moderate academic community posts & forums" 
                 onPress={() => router.push('/community')}
-                iconBg="rgba(100, 116, 139, 0.1)"
-                color="#64748B"
+                iconBg={colors.surface}
+                color={colors.textSecondary}
               />
             </View>
           </Animated.View>
@@ -640,115 +649,113 @@ export default function SuperAdminDashboard() {
         {currentTab === 'console' && (
           <Animated.View entering={FadeInDown.duration(400)}>
             {/* Health indicators */}
-            <Text style={styles.sectionHeader}>Operational Health</Text>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Operational Health</Text>
             <View style={styles.healthGrid}>
-              <View style={styles.healthCard}>
-                <Feather name="database" size={16} color="#10B981" />
-                <Text style={styles.healthCardTitle}>Database</Text>
-                <Text style={styles.healthCardValue}>ONLINE</Text>
+              <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                <Feather name="database" size={16} color={colors.secondary} />
+                <Text style={[styles.healthCardTitle, { color: colors.textMuted }]}>Database</Text>
+                <Text style={[styles.healthCardValue, { color: colors.textPrimary }]}>ONLINE</Text>
               </View>
-              <View style={styles.healthCard}>
-                <Feather name="zap" size={16} color="#10B981" />
-                <Text style={styles.healthCardTitle}>Realtime</Text>
-                <Text style={styles.healthCardValue}>CONNECTED</Text>
+              <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                <Feather name="zap" size={16} color={colors.secondary} />
+                <Text style={[styles.healthCardTitle, { color: colors.textMuted }]}>Realtime</Text>
+                <Text style={[styles.healthCardValue, { color: colors.textPrimary }]}>CONNECTED</Text>
               </View>
-              <View style={styles.healthCard}>
-                <Feather name="hard-drive" size={16} color="#3B82F6" />
-                <Text style={styles.healthCardTitle}>Storage</Text>
-                <Text style={styles.healthCardValue}>HEALTHY</Text>
+              <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                <Feather name="hard-drive" size={16} color={colors.primary} />
+                <Text style={[styles.healthCardTitle, { color: colors.textMuted }]}>Storage</Text>
+                <Text style={[styles.healthCardValue, { color: colors.textPrimary }]}>HEALTHY</Text>
               </View>
-              <View style={styles.healthCard}>
-                <Feather name="shield" size={16} color="#10B981" />
-                <Text style={styles.healthCardTitle}>Auth Service</Text>
-                <Text style={styles.healthCardValue}>SECURE</Text>
+              <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                <Feather name="shield" size={16} color={colors.secondary} />
+                <Text style={[styles.healthCardTitle, { color: colors.textMuted }]}>Auth Service</Text>
+                <Text style={[styles.healthCardValue, { color: colors.textPrimary }]}>SECURE</Text>
               </View>
             </View>
 
             {/* Platform Settings Controls */}
-            <Text style={styles.sectionHeader}>System Governance Controls</Text>
-            <View style={styles.controlCard}>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>System Governance Controls</Text>
+            <View style={[styles.controlCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={styles.controlRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.controlTitle}>Enable Maintenance Mode</Text>
-                  <Text style={styles.controlDesc}>Redirect all non-admin students to the maintenance block screen.</Text>
+                  <Text style={[styles.controlTitle, { color: colors.textPrimary }]}>Enable Maintenance Mode</Text>
+                  <Text style={[styles.controlDesc, { color: colors.textMuted }]}>Redirect all non-admin students to the maintenance block screen.</Text>
                 </View>
                 <Switch 
                   value={!!globalSettings.maintenance_mode} 
                   onValueChange={() => handleToggle('maintenance_mode')}
-                  trackColor={{ false: 'rgba(255,255,255,0.05)', true: '#EF4444' }}
+                  trackColor={{ false: colors.borderStrong, true: colors.danger }}
                   thumbColor="#FFF"
                 />
               </View>
 
-              <View style={[styles.controlRow, { borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.05)', paddingTop: 16, marginTop: 16 }]}>
+              <View style={[styles.controlRow, { borderTopWidth: 1, borderColor: colors.border, paddingTop: 16, marginTop: 16 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.controlTitle}>Lock Student Registration</Text>
-                  <Text style={styles.controlDesc}>Prevent students from activation or signing up.</Text>
+                  <Text style={[styles.controlTitle, { color: colors.textPrimary }]}>Lock Student Registration</Text>
+                  <Text style={[styles.controlDesc, { color: colors.textMuted }]}>Prevent students from activation or signing up.</Text>
                 </View>
                 <Switch 
                   value={!!globalSettings.registration_locked} 
                   onValueChange={() => handleToggle('registration_locked')}
-                  trackColor={{ false: 'rgba(255,255,255,0.05)', true: '#F59E0B' }}
+                  trackColor={{ false: colors.borderStrong, true: colors.orange }}
                   thumbColor="#FFF"
                 />
               </View>
 
-              <View style={[styles.controlRow, { borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.05)', paddingTop: 16, marginTop: 16 }]}>
+              <View style={[styles.controlRow, { borderTopWidth: 1, borderColor: colors.border, paddingTop: 16, marginTop: 16 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.controlTitle}>Suspend Campus Events</Text>
-                  <Text style={styles.controlDesc}>Globally freeze student registration for fests & workshops.</Text>
+                  <Text style={[styles.controlTitle, { color: colors.textPrimary }]}>Suspend Campus Events</Text>
+                  <Text style={[styles.controlDesc, { color: colors.textMuted }]}>Globally freeze student registration for fests & workshops.</Text>
                 </View>
                 <Switch 
                   value={!!globalSettings.event_module_disabled} 
                   onValueChange={() => handleToggle('event_module_disabled')}
-                  trackColor={{ false: 'rgba(255,255,255,0.05)', true: '#EF4444' }}
+                  trackColor={{ false: colors.borderStrong, true: colors.danger }}
                   thumbColor="#FFF"
                 />
               </View>
 
-              <View style={[styles.controlRow, { borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.05)', paddingTop: 16, marginTop: 16 }]}>
+              <View style={[styles.controlRow, { borderTopWidth: 1, borderColor: colors.border, paddingTop: 16, marginTop: 16 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.controlTitle}>Disable Student Forums</Text>
-                  <Text style={styles.controlDesc}>Lock posting and comments in academic communities.</Text>
+                  <Text style={[styles.controlTitle, { color: colors.textPrimary }]}>Disable Student Forums</Text>
+                  <Text style={[styles.controlDesc, { color: colors.textMuted }]}>Lock posting and comments in academic communities.</Text>
                 </View>
                 <Switch 
                   value={!globalSettings.community_enabled} 
                   onValueChange={() => handleToggle('community_enabled')}
-                  trackColor={{ false: 'rgba(255,255,255,0.05)', true: '#F59E0B' }}
+                  trackColor={{ false: colors.borderStrong, true: colors.orange }}
                   thumbColor="#FFF"
                 />
               </View>
             </View>
 
             {/* Danger Zone: Student Lifecycle Governance */}
-            <Text style={[styles.sectionHeader, { color: '#EF4444' }]}>Danger Zone: Student Lifecycle</Text>
-            <View style={[styles.controlCard, { borderColor: 'rgba(239, 68, 68, 0.25)', backgroundColor: 'rgba(239, 68, 68, 0.03)' }]}>
+            <Text style={[styles.sectionHeader, { color: colors.danger }]}>Danger Zone: Student Lifecycle</Text>
+            <View style={[styles.controlCard, { borderColor: colors.danger + '40', backgroundColor: colors.dangerTint }]}>
               <View style={styles.controlRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.controlTitle, { color: '#F87171' }]}>Truncate All College Students</Text>
-                  <Text style={styles.controlDesc}>
+                  <Text style={[styles.controlTitle, { color: colors.danger }]}>Truncate All College Students</Text>
+                  <Text style={[styles.controlDesc, { color: colors.textSecondary }]}>
                     Permanently wipe all student rosters, streaks, wallets, and accounts across all colleges. Admins & Super Admins are strictly preserved.
                   </Text>
                 </View>
                 <TouchableOpacity
                   style={{
-                    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                    paddingHorizontal: 12,
-                    paddingVertical: 8,
-                    borderRadius: 10,
-                    borderWidth: 1,
-                    borderColor: 'rgba(239, 68, 68, 0.3)',
+                    backgroundColor: colors.danger,
+                    paddingHorizontal: 14,
+                    paddingVertical: 9,
+                    borderRadius: 25,
                   }}
                   onPress={handleTruncateAllStudents}
                   activeOpacity={0.7}
                 >
-                  <Text style={{ color: '#EF4444', fontSize: 11, fontWeight: '800' }}>Truncate Data</Text>
+                  <Text style={{ color: '#FFF', fontSize: 11, fontFamily: FONT_FAMILY.bodyBold }}>Truncate Data</Text>
                 </TouchableOpacity>
               </View>
             </View>
 
             {/* Pending queue overview */}
-            <Text style={styles.sectionHeader}>Pending Operations Queue</Text>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Pending Operations Queue</Text>
             <View style={styles.actionGrid}>
               <ActionCard 
                 icon="inbox" 
@@ -756,34 +763,34 @@ export default function SuperAdminDashboard() {
                 desc="Audit, merge and resolve student issues" 
                 tag={metrics.pendingIssuesCount > 0 ? `${metrics.pendingIssuesCount} active` : 'Clean'}
                 onPress={() => router.push('/super-admin/support')}
-                iconBg="rgba(239, 68, 68, 0.1)"
-                color="#EF4444"
+                iconBg={colors.dangerTint}
+                color={colors.danger}
               />
             </View>
 
             {/* System activity log */}
-            <Text style={styles.sectionHeader}>Audit Logging Feed</Text>
-            <View style={styles.metricsCard}>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Audit Logging Feed</Text>
+            <View style={[styles.metricsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={styles.activityList}>
                 <View style={styles.activityItem}>
-                  <View style={styles.activityDot} />
+                  <View style={[styles.activityDot, { backgroundColor: colors.secondary }]} />
                   <View style={styles.activityContent}>
-                    <Text style={styles.activityText}>New college <Text style={{ color: '#FFF' }}>GPREC</Text> registered</Text>
-                    <Text style={styles.activityTime}>Just Now</Text>
+                    <Text style={[styles.activityText, { color: colors.textSecondary }]}>New college <Text style={{ color: colors.textPrimary, fontFamily: FONT_FAMILY.bodyBold }}>GPREC</Text> registered</Text>
+                    <Text style={[styles.activityTime, { color: colors.textMuted }]}>Just Now</Text>
                   </View>
                 </View>
                 <View style={styles.activityItem}>
-                  <View style={[styles.activityDot, { backgroundColor: '#F59E0B' }]} />
+                  <View style={[styles.activityDot, { backgroundColor: colors.orange }]} />
                   <View style={styles.activityContent}>
-                    <Text style={styles.activityText}>Global Broadcast notification dispatched</Text>
-                    <Text style={styles.activityTime}>5 minutes ago</Text>
+                    <Text style={[styles.activityText, { color: colors.textSecondary }]}>Global Broadcast notification dispatched</Text>
+                    <Text style={[styles.activityTime, { color: colors.textMuted }]}>5 minutes ago</Text>
                   </View>
                 </View>
                 <View style={styles.activityItem}>
-                  <View style={[styles.activityDot, { backgroundColor: '#3B82F6' }]} />
+                  <View style={[styles.activityDot, { backgroundColor: colors.primary }]} />
                   <View style={styles.activityContent}>
-                    <Text style={styles.activityText}>Admin verified student QR check-in</Text>
-                    <Text style={styles.activityTime}>1 hour ago</Text>
+                    <Text style={[styles.activityText, { color: colors.textSecondary }]}>Admin verified student QR check-in</Text>
+                    <Text style={[styles.activityTime, { color: colors.textMuted }]}>1 hour ago</Text>
                   </View>
                 </View>
               </View>
@@ -794,33 +801,33 @@ export default function SuperAdminDashboard() {
         {currentTab === 'analytics' && (
           <Animated.View entering={FadeInDown.duration(400)}>
             {/* Academic Content & Subjects Telemetry */}
-            <Text style={styles.sectionHeader}>Academic & Subjects Analytics</Text>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Academic & Subjects Analytics</Text>
             <View style={styles.statsGrid}>
-              <StatCard icon="book-open" label="Total Subjects" value={metrics.subjectsCount} color="#3B82F6" delay={50} />
-              <StatCard icon="file-text" label="Study Notes" value={metrics.notesCount} color="#10B981" delay={100} />
-              <StatCard icon="file" label="Past Papers" value={metrics.previousPapersCount} color="#6366F1" delay={150} />
-              <StatCard icon="source-branch" label="Departments" value={metrics.departmentsCount} color="#F59E0B" delay={200} family="MaterialCommunityIcons" />
+              <StatCard icon="book-open" label="Total Subjects" value={metrics.subjectsCount} color={colors.primary} delay={50} />
+              <StatCard icon="file-text" label="Study Notes" value={metrics.notesCount} color={colors.secondary} delay={100} />
+              <StatCard icon="file" label="Past Papers" value={metrics.previousPapersCount} color={colors.primary} delay={150} />
+              <StatCard icon="source-branch" label="Departments" value={metrics.departmentsCount} color={colors.orange} delay={200} family="MaterialCommunityIcons" />
             </View>
 
             {/* Gamification & Daily Engagement KPIs */}
-            <Text style={styles.sectionHeader}>Student Engagement & Telemetry</Text>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Student Engagement & Telemetry</Text>
             <View style={styles.statsGrid}>
-              <StatCard icon="help-circle" label="Quizzes Taken" value={analyticsData.quizzesCompleted} color="#F59E0B" delay={250} />
-              <StatCard icon="fire" label="Active Streaks" value={analyticsData.activeStreaks} color="#EF4444" delay={300} family="MaterialCommunityIcons" />
-              <StatCard icon="users" label="Active Students" value={metrics.studentsCount} color="#3B82F6" delay={350} />
-              <StatCard icon="cloud-download-outline" label="Total Downloads" value={metrics.downloadsCount} color="#10B981" delay={400} family="MaterialCommunityIcons" />
+              <StatCard icon="help-circle" label="Quizzes Taken" value={analyticsData.quizzesCompleted} color={colors.orange} delay={250} />
+              <StatCard icon="fire" label="Active Streaks" value={analyticsData.activeStreaks} color={colors.danger} delay={300} family="MaterialCommunityIcons" />
+              <StatCard icon="users" label="Active Students" value={metrics.studentsCount} color={colors.primary} delay={350} />
+              <StatCard icon="cloud-download-outline" label="Total Downloads" value={metrics.downloadsCount} color={colors.secondary} delay={400} family="MaterialCommunityIcons" />
             </View>
 
             {/* Branch Enrollment Distribution */}
-            <Text style={styles.sectionHeader}>Branch-wise Student Enrollment</Text>
-            <View style={styles.metricsCard}>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Branch-wise Student Enrollment</Text>
+            <View style={[styles.metricsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               {(analyticsData.branchBreakdown || []).map((b: any, index: number) => (
                 <View key={b.name} style={{ marginBottom: index === analyticsData.branchBreakdown.length - 1 ? 0 : 12 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <Text style={{ color: '#FFF', fontSize: 13, fontWeight: '700' }}>{b.name}</Text>
-                    <Text style={{ color: '#94A3B8', fontSize: 12, fontWeight: '600' }}>{b.count} Students ({b.pct}%)</Text>
+                    <Text style={{ color: colors.textPrimary, fontSize: 13, fontFamily: FONT_FAMILY.subheading }}>{b.name}</Text>
+                    <Text style={{ color: colors.textSecondary, fontSize: 12, fontFamily: FONT_FAMILY.bodyMedium }}>{b.count} Students ({b.pct}%)</Text>
                   </View>
-                  <View style={{ width: '100%', height: 6, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' }}>
+                  <View style={{ width: '100%', height: 6, backgroundColor: colors.inputBg, borderRadius: 3, overflow: 'hidden' }}>
                     <View style={{ width: `${b.pct}%`, height: '100%', backgroundColor: b.color, borderRadius: 3 }} />
                   </View>
                 </View>
@@ -828,42 +835,42 @@ export default function SuperAdminDashboard() {
             </View>
 
             {/* Platform Infrastructure Health */}
-            <Text style={styles.sectionHeader}>Platform Performance Snapshot</Text>
-            <View style={styles.metricsCard}>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Platform Performance Snapshot</Text>
+            <View style={[styles.metricsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 }}>
                 <View>
-                  <Text style={styles.analyticsProgressLabel}>System Health</Text>
-                  <Text style={[styles.statValue, { color: '#10B981', marginTop: 4 }]}>100% Operational</Text>
+                  <Text style={[styles.analyticsProgressLabel, { color: colors.textMuted }]}>System Health</Text>
+                  <Text style={[styles.statValue, { color: colors.secondary, marginTop: 4 }]}>100% Operational</Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={styles.analyticsProgressLabel}>Support Resolution</Text>
-                  <Text style={[styles.statValue, { color: '#3B82F6', marginTop: 4 }]}>85% Resolved</Text>
+                  <Text style={[styles.analyticsProgressLabel, { color: colors.textMuted }]}>Support Resolution</Text>
+                  <Text style={[styles.statValue, { color: colors.primary, marginTop: 4 }]}>85% Resolved</Text>
                 </View>
               </View>
 
-              <View style={styles.storageBarContainer}>
-                <View style={[styles.storageBar, { width: '65%', backgroundColor: '#3B82F6' }]} />
-                <View style={[styles.storageBar, { width: '20%', backgroundColor: '#10B981' }]} />
-                <View style={[styles.storageBar, { width: '15%', backgroundColor: '#F59E0B' }]} />
+              <View style={[styles.storageBarContainer, { backgroundColor: colors.inputBg }]}>
+                <View style={[styles.storageBar, { width: '65%', backgroundColor: colors.primary }]} />
+                <View style={[styles.storageBar, { width: '20%', backgroundColor: colors.secondary }]} />
+                <View style={[styles.storageBar, { width: '15%', backgroundColor: colors.orange }]} />
               </View>
 
               <View style={[styles.storageLegend, { marginTop: 12 }]}>
-                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#3B82F6' }]} /><Text style={styles.legendText}>Academic Resources (65%)</Text></View>
-                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#10B981' }]} /><Text style={styles.legendText}>Media Assets (20%)</Text></View>
-                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#F59E0B' }]} /><Text style={styles.legendText}>Overhead (15%)</Text></View>
+                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.primary }]} /><Text style={[styles.legendText, { color: colors.textSecondary }]}>Academic Resources (65%)</Text></View>
+                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.secondary }]} /><Text style={[styles.legendText, { color: colors.textSecondary }]}>Media Assets (20%)</Text></View>
+                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.orange }]} /><Text style={[styles.legendText, { color: colors.textSecondary }]}>Overhead (15%)</Text></View>
               </View>
             </View>
 
             {/* Reports Export triggers */}
-            <Text style={styles.sectionHeader}>Download Reports</Text>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Download Reports</Text>
             <View style={styles.exportRow}>
-              <TouchableOpacity style={styles.exportBtn} onPress={handleExportPlatformExcelReport}>
-                <Feather name="file-text" size={16} color="#10B981" />
-                <Text style={styles.exportText}>Excel Audit Report</Text>
+              <TouchableOpacity style={[styles.exportBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} onPress={handleExportPlatformExcelReport}>
+                <Feather name="file-text" size={16} color={colors.secondary} />
+                <Text style={[styles.exportText, { color: colors.textPrimary }]}>Excel Audit Report</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.exportBtn} onPress={handleExportPlatformSummaryPdf}>
-                <Feather name="download-cloud" size={16} color="#EF4444" />
-                <Text style={styles.exportText}>Summary Report</Text>
+              <TouchableOpacity style={[styles.exportBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} onPress={handleExportPlatformSummaryPdf}>
+                <Feather name="download-cloud" size={16} color={colors.primary} />
+                <Text style={[styles.exportText, { color: colors.textPrimary }]}>Summary Report</Text>
               </TouchableOpacity>
             </View>
           </Animated.View>
@@ -874,65 +881,70 @@ export default function SuperAdminDashboard() {
       {/* MODALS */}
       {/* 1. Broadcast Modal */}
       <Modal visible={activeModal === 'broadcast'} animationType="slide" transparent>
-        <BlurView intensity={40} tint="dark" style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Broadcast Alert</Text>
-              <TouchableOpacity onPress={() => setActiveModal(null)}><Feather name="x" size={24} color="#FFF" /></TouchableOpacity>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Broadcast Alert</Text>
+              <TouchableOpacity onPress={() => setActiveModal(null)}><Feather name="x" size={24} color={colors.textPrimary} /></TouchableOpacity>
             </View>
             <View style={styles.form}>
-              <Text style={styles.label}>Notification Title</Text>
-              <TextInput style={styles.input} placeholderTextColor="rgba(255,255,255,0.3)" placeholder="Urgent System Update" value={notifTitle} onChangeText={setNotifTitle} />
+              <Text style={[styles.label, { color: colors.textMuted }]}>Notification Title</Text>
+              <TextInput style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholderTextColor={colors.inputPlaceholder} placeholder="Urgent System Update" value={notifTitle} onChangeText={setNotifTitle} />
               
-              <Text style={styles.label}>Message Details</Text>
-              <TextInput style={[styles.input, { height: 100, paddingTop: 12 }]} multiline placeholderTextColor="rgba(255,255,255,0.3)" placeholder="Write details here..." value={notifMsg} onChangeText={setNotifMsg} />
+              <Text style={[styles.label, { color: colors.textMuted }]}>Message Details</Text>
+              <TextInput style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary, height: 100, paddingTop: 12, borderRadius: 20 }]} multiline placeholderTextColor={colors.inputPlaceholder} placeholder="Write details here..." value={notifMsg} onChangeText={setNotifMsg} />
               
-              <Text style={styles.label}>Notification Type</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>Notification Type</Text>
               <View style={styles.selectorRow}>
                 {['System', 'Event', 'Exam'].map(type => (
-                  <TouchableOpacity key={type} style={[styles.selectorBtn, notifType === type && styles.selectorBtnActive]} onPress={() => setNotifType(type)}>
-                    <Text style={styles.selectorText}>{type}</Text>
+                  <TouchableOpacity
+                    key={type}
+                    style={[
+                      styles.selectorBtn,
+                      { backgroundColor: colors.surface, borderColor: colors.border },
+                      notifType === type && { backgroundColor: colors.primary, borderColor: colors.primary },
+                    ]}
+                    onPress={() => setNotifType(type)}
+                  >
+                    <Text style={[styles.selectorText, { color: colors.textSecondary }, notifType === type && { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold }]}>{type}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
-              <TouchableOpacity style={styles.submitBtn} onPress={handleSendBroadcast} disabled={formLoading}>
-                {formLoading ? <ActivityIndicator color="#000" /> : <Text style={styles.submitText}>Dispatch Broadcast</Text>}
+              <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary }]} onPress={handleSendBroadcast} disabled={formLoading}>
+                {formLoading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Dispatch Broadcast</Text>}
               </TouchableOpacity>
             </View>
           </View>
-        </BlurView>
+        </View>
       </Modal>
 
       {/* 2. Redesigned Opportunity Modal */}
       <Modal visible={activeModal === 'opportunity'} animationType="slide" transparent>
-        <BlurView intensity={50} tint="dark" style={styles.modalOverlay}>
-          <View style={styles.oppModalContent}>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.oppModalContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             {/* Sheet Handle */}
             <View style={styles.sheetHandleWrap}>
-              <View style={styles.sheetHandle} />
+              <View style={[styles.sheetHandle, { backgroundColor: colors.borderStrong }]} />
             </View>
 
             {/* Modal Header */}
-            <View style={styles.oppModalHeader}>
+            <View style={[styles.oppModalHeader, { borderBottomColor: colors.border }]}>
               <View style={styles.oppHeaderLeft}>
-                <LinearGradient
-                  colors={['#2563EB', '#38BDF8']}
-                  style={styles.oppHeaderIconWrap}
-                >
+                <View style={[styles.oppHeaderIconWrap, { backgroundColor: colors.primary }]}>
                   <Feather name="briefcase" size={20} color="#FFF" />
-                </LinearGradient>
+                </View>
                 <View>
-                  <Text style={styles.oppModalTitle}>Publish Opportunity</Text>
-                  <Text style={styles.oppModalSub}>Live broadcast to student career feed</Text>
+                  <Text style={[styles.oppModalTitle, { color: colors.textPrimary }]}>Publish Opportunity</Text>
+                  <Text style={[styles.oppModalSub, { color: colors.textMuted }]}>Live broadcast to student career feed</Text>
                 </View>
               </View>
               <TouchableOpacity
-                style={styles.modalCloseBtn}
+                style={[styles.modalCloseBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
                 onPress={() => setActiveModal(null)}
                 activeOpacity={0.7}
               >
-                <Feather name="x" size={18} color="#94A3B8" />
+                <Feather name="x" size={18} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -944,15 +956,15 @@ export default function SuperAdminDashboard() {
             >
               {/* SECTION 1: Company & Role */}
               <View style={styles.formSection}>
-                <Text style={styles.sectionHeading}>Company & Role Details</Text>
+                <Text style={[styles.sectionHeading, { color: colors.primary }]}>Company & Role Details</Text>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Job Title / Role *</Text>
-                  <View style={styles.iconInputWrap}>
-                    <Feather name="briefcase" size={16} color="rgba(255,255,255,0.4)" style={styles.inputIcon} />
+                  <Text style={[styles.label, { color: colors.textMuted }]}>Job Title / Role *</Text>
+                  <View style={[styles.iconInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                    <Feather name="briefcase" size={16} color={colors.textMuted} style={styles.inputIcon} />
                     <TextInput
-                      style={styles.iconInput}
-                      placeholderTextColor="rgba(255,255,255,0.3)"
+                      style={[styles.iconInput, { color: colors.textPrimary }]}
+                      placeholderTextColor={colors.inputPlaceholder}
                       placeholder="e.g. Junior Cloud Engineer, Graduate Trainee"
                       value={oppTitle}
                       onChangeText={setOppTitle}
@@ -961,12 +973,12 @@ export default function SuperAdminDashboard() {
                 </View>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Company / Organization *</Text>
-                  <View style={styles.iconInputWrap}>
-                    <MaterialCommunityIcons name="domain" size={17} color="rgba(255,255,255,0.4)" style={styles.inputIcon} />
+                  <Text style={[styles.label, { color: colors.textMuted }]}>Company / Organization *</Text>
+                  <View style={[styles.iconInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                    <MaterialCommunityIcons name="domain" size={17} color={colors.textMuted} style={styles.inputIcon} />
                     <TextInput
-                      style={styles.iconInput}
-                      placeholderTextColor="rgba(255,255,255,0.3)"
+                      style={[styles.iconInput, { color: colors.textPrimary }]}
+                      placeholderTextColor={colors.inputPlaceholder}
                       placeholder="e.g. Google India, TCS, Infosys, Tech Mahindra"
                       value={oppCompany}
                       onChangeText={setOppCompany}
@@ -976,9 +988,9 @@ export default function SuperAdminDashboard() {
 
                 {/* Company Logo with Live Preview */}
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Company Logo URL (Optional)</Text>
+                  <Text style={[styles.label, { color: colors.textMuted }]}>Company Logo URL (Optional)</Text>
                   <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-                    <View style={styles.companyLogoPreview}>
+                    <View style={[styles.companyLogoPreview, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                       {oppCompanyLogo.trim() ? (
                         <Image
                           source={{ uri: oppCompanyLogo.trim() }}
@@ -986,16 +998,16 @@ export default function SuperAdminDashboard() {
                           resizeMode="contain"
                         />
                       ) : (
-                        <Text style={styles.companyLogoInitials}>
+                        <Text style={[styles.companyLogoInitials, { color: colors.primary }]}>
                           {oppCompany.trim() ? oppCompany.trim().charAt(0).toUpperCase() : 'CO'}
                         </Text>
                       )}
                     </View>
-                    <View style={[styles.iconInputWrap, { flex: 1 }]}>
-                      <Feather name="image" size={16} color="rgba(255,255,255,0.4)" style={styles.inputIcon} />
+                    <View style={[styles.iconInputWrap, { flex: 1, backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                      <Feather name="image" size={16} color={colors.textMuted} style={styles.inputIcon} />
                       <TextInput
-                        style={styles.iconInput}
-                        placeholderTextColor="rgba(255,255,255,0.3)"
+                        style={[styles.iconInput, { color: colors.textPrimary }]}
+                        placeholderTextColor={colors.inputPlaceholder}
                         placeholder="https://example.com/logo.png"
                         value={oppCompanyLogo}
                         onChangeText={setOppCompanyLogo}
@@ -1007,7 +1019,7 @@ export default function SuperAdminDashboard() {
 
               {/* SECTION 2: Workplace Mode & Location */}
               <View style={styles.formSection}>
-                <Text style={styles.sectionHeading}>Workplace & Mode</Text>
+                <Text style={[styles.sectionHeading, { color: colors.primary }]}>Workplace & Mode</Text>
                 
                 <View style={styles.workplaceRow}>
                   {[
@@ -1019,16 +1031,20 @@ export default function SuperAdminDashboard() {
                     return (
                       <TouchableOpacity
                         key={m.id}
-                        style={[styles.workplaceChip, isActive && styles.workplaceChipActive]}
+                        style={[
+                          styles.workplaceChip,
+                          { backgroundColor: colors.surface, borderColor: colors.border },
+                          isActive && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary },
+                        ]}
                         onPress={() => setOppWorkplace(m.id as any)}
                         activeOpacity={0.8}
                       >
                         <Feather
                           name={m.icon as any}
                           size={14}
-                          color={isActive ? '#38BDF8' : 'rgba(255,255,255,0.5)'}
+                          color={isActive ? colors.primary : colors.textSecondary}
                         />
-                        <Text style={[styles.workplaceText, isActive && styles.workplaceTextActive]}>
+                        <Text style={[styles.workplaceText, { color: colors.textSecondary }, isActive && { color: colors.primary }]}>
                           {m.label}
                         </Text>
                       </TouchableOpacity>
@@ -1038,12 +1054,12 @@ export default function SuperAdminDashboard() {
 
                 {oppWorkplace !== 'Remote' && (
                   <View style={[styles.inputGroup, { marginTop: 10 }]}>
-                    <Text style={styles.label}>Office City / Location</Text>
-                    <View style={styles.iconInputWrap}>
-                      <Feather name="map-pin" size={16} color="rgba(255,255,255,0.4)" style={styles.inputIcon} />
+                    <Text style={[styles.label, { color: colors.textMuted }]}>Office City / Location</Text>
+                    <View style={[styles.iconInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                      <Feather name="map-pin" size={16} color={colors.textMuted} style={styles.inputIcon} />
                       <TextInput
-                        style={styles.iconInput}
-                        placeholderTextColor="rgba(255,255,255,0.3)"
+                        style={[styles.iconInput, { color: colors.textPrimary }]}
+                        placeholderTextColor={colors.inputPlaceholder}
                         placeholder="e.g. Hyderabad, Bengaluru, Visakhapatnam"
                         value={oppLocation}
                         onChangeText={setOppLocation}
@@ -1055,7 +1071,7 @@ export default function SuperAdminDashboard() {
 
               {/* SECTION 3: Opportunity Classification */}
               <View style={styles.formSection}>
-                <Text style={styles.sectionHeading}>Opportunity Type</Text>
+                <Text style={[styles.sectionHeading, { color: colors.primary }]}>Opportunity Type</Text>
                 <View style={styles.typeChipsRow}>
                   {[
                     'Full-time',
@@ -1070,11 +1086,15 @@ export default function SuperAdminDashboard() {
                     return (
                       <TouchableOpacity
                         key={type}
-                        style={[styles.typeChip, isActive && styles.typeChipActive]}
+                        style={[
+                          styles.typeChip,
+                          { backgroundColor: colors.surface, borderColor: colors.border },
+                          isActive && { backgroundColor: colors.primary, borderColor: colors.primary },
+                        ]}
                         onPress={() => setOppType(type)}
                         activeOpacity={0.8}
                       >
-                        <Text style={[styles.typeChipText, isActive && styles.typeChipTextActive]}>
+                        <Text style={[styles.typeChipText, { color: colors.textSecondary }, isActive && styles.typeChipTextActive]}>
                           {type}
                         </Text>
                       </TouchableOpacity>
@@ -1084,10 +1104,10 @@ export default function SuperAdminDashboard() {
 
                 {oppType === 'Other' && (
                   <View style={[styles.inputGroup, { marginTop: 10 }]}>
-                    <Text style={styles.label}>Custom Opportunity Category *</Text>
+                    <Text style={[styles.label, { color: colors.textMuted }]}>Custom Opportunity Category *</Text>
                     <TextInput
-                      style={styles.input}
-                      placeholderTextColor="rgba(255,255,255,0.3)"
+                      style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
+                      placeholderTextColor={colors.inputPlaceholder}
                       placeholder="e.g. Govt Apprenticeship, Research Scholar"
                       value={oppCustomType}
                       onChangeText={setOppCustomType}
@@ -1098,16 +1118,16 @@ export default function SuperAdminDashboard() {
 
               {/* SECTION 4: Compensation & Deadline */}
               <View style={styles.formSection}>
-                <Text style={styles.sectionHeading}>Compensation & Timeline</Text>
+                <Text style={[styles.sectionHeading, { color: colors.primary }]}>Compensation & Timeline</Text>
 
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Stipend / Salary</Text>
-                    <View style={styles.iconInputWrap}>
-                      <Feather name="dollar-sign" size={16} color="rgba(255,255,255,0.4)" style={styles.inputIcon} />
+                    <Text style={[styles.label, { color: colors.textMuted }]}>Stipend / Salary</Text>
+                    <View style={[styles.iconInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                      <Feather name="dollar-sign" size={16} color={colors.textMuted} style={styles.inputIcon} />
                       <TextInput
-                        style={styles.iconInput}
-                        placeholderTextColor="rgba(255,255,255,0.3)"
+                        style={[styles.iconInput, { color: colors.textPrimary }]}
+                        placeholderTextColor={colors.inputPlaceholder}
                         placeholder="₹25,000/mo or 4 LPA"
                         value={oppStipend}
                         onChangeText={setOppStipend}
@@ -1116,12 +1136,12 @@ export default function SuperAdminDashboard() {
                   </View>
 
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Deadline (YYYY-MM-DD)</Text>
-                    <View style={styles.iconInputWrap}>
-                      <Feather name="calendar" size={16} color="rgba(255,255,255,0.4)" style={styles.inputIcon} />
+                    <Text style={[styles.label, { color: colors.textMuted }]}>Deadline (YYYY-MM-DD)</Text>
+                    <View style={[styles.iconInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                      <Feather name="calendar" size={16} color={colors.textMuted} style={styles.inputIcon} />
                       <TextInput
-                        style={styles.iconInput}
-                        placeholderTextColor="rgba(255,255,255,0.3)"
+                        style={[styles.iconInput, { color: colors.textPrimary }]}
+                        placeholderTextColor={colors.inputPlaceholder}
                         placeholder="2026-11-30"
                         value={oppDeadline}
                         onChangeText={setOppDeadline}
@@ -1132,7 +1152,7 @@ export default function SuperAdminDashboard() {
 
                 {/* Quick Deadline Selector Buttons */}
                 <View style={styles.quickDeadlineRow}>
-                  <Text style={styles.quickDeadlineLabel}>Quick Presets:</Text>
+                  <Text style={[styles.quickDeadlineLabel, { color: colors.textMuted }]}>Quick Presets:</Text>
                   {[
                     { label: '+7 Days', days: 7 },
                     { label: '+15 Days', days: 15 },
@@ -1140,11 +1160,11 @@ export default function SuperAdminDashboard() {
                   ].map((p) => (
                     <TouchableOpacity
                       key={p.label}
-                      style={styles.quickDeadlineBtn}
+                      style={[styles.quickDeadlineBtn, { backgroundColor: colors.blueTint, borderColor: colors.primary + '30' }]}
                       onPress={() => setQuickDeadline(p.days)}
                       activeOpacity={0.7}
                     >
-                      <Text style={styles.quickDeadlineText}>{p.label}</Text>
+                      <Text style={[styles.quickDeadlineText, { color: colors.primary }]}>{p.label}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -1152,12 +1172,12 @@ export default function SuperAdminDashboard() {
 
               {/* SECTION 5: Application Destination */}
               <View style={styles.formSection}>
-                <Text style={styles.sectionHeading}>Application Link</Text>
-                <View style={styles.iconInputWrap}>
-                  <Feather name="link" size={16} color="rgba(255,255,255,0.4)" style={styles.inputIcon} />
+                <Text style={[styles.sectionHeading, { color: colors.primary }]}>Application Link</Text>
+                <View style={[styles.iconInputWrap, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+                  <Feather name="link" size={16} color={colors.textMuted} style={styles.inputIcon} />
                   <TextInput
-                    style={styles.iconInput}
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    style={[styles.iconInput, { color: colors.textPrimary }]}
+                    placeholderTextColor={colors.inputPlaceholder}
                     placeholder="https://careers.company.com/apply"
                     value={oppApplyLink}
                     onChangeText={setOppApplyLink}
@@ -1170,8 +1190,8 @@ export default function SuperAdminDashboard() {
               {/* SECTION 6: Target Eligible Branches */}
               <View style={styles.formSection}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={styles.sectionHeading}>Eligible Engineering Branches</Text>
-                  <Text style={styles.branchSubNote}>
+                  <Text style={[styles.sectionHeading, { color: colors.primary }]}>Eligible Engineering Branches</Text>
+                  <Text style={[styles.branchSubNote, { color: colors.textMuted }]}>
                     {oppBranches.includes('All') ? 'Open to All Branches' : `${oppBranches.length} selected`}
                   </Text>
                 </View>
@@ -1182,11 +1202,15 @@ export default function SuperAdminDashboard() {
                     return (
                       <TouchableOpacity
                         key={branch}
-                        style={[styles.branchChip, isSelected && styles.branchChipActive]}
+                        style={[
+                          styles.branchChip,
+                          { backgroundColor: colors.surface, borderColor: colors.border },
+                          isSelected && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary },
+                        ]}
                         onPress={() => toggleBranch(branch)}
                         activeOpacity={0.8}
                       >
-                        <Text style={[styles.branchChipText, isSelected && styles.branchChipTextActive]}>
+                        <Text style={[styles.branchChipText, { color: colors.textSecondary }, isSelected && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                           {branch === 'All' ? '⚡ All Branches' : branch}
                         </Text>
                       </TouchableOpacity>
@@ -1197,12 +1221,12 @@ export default function SuperAdminDashboard() {
 
               {/* SECTION 7: Description & Duties */}
               <View style={styles.formSection}>
-                <Text style={styles.sectionHeading}>Job Description & Key Duties</Text>
+                <Text style={[styles.sectionHeading, { color: colors.primary }]}>Job Description & Key Duties</Text>
                 <TextInput
-                  style={styles.textArea}
+                  style={[styles.textArea, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   multiline
                   numberOfLines={4}
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   placeholder="Outline responsibilities, required skills (e.g. Python, React, AutoCAD), eligibility criteria..."
                   value={oppDesc}
                   onChangeText={setOppDesc}
@@ -1211,17 +1235,11 @@ export default function SuperAdminDashboard() {
 
               {/* Submit Button */}
               <TouchableOpacity
-                style={styles.oppSubmitBtn}
+                style={[styles.oppSubmitBtn, { backgroundColor: colors.primary }]}
                 onPress={handlePublishOpportunity}
                 disabled={formLoading}
                 activeOpacity={0.85}
               >
-                <LinearGradient
-                  colors={['#2563EB', '#38BDF8']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={StyleSheet.absoluteFill}
-                />
                 {formLoading ? (
                   <ActivityIndicator color="#FFF" />
                 ) : (
@@ -1233,38 +1251,46 @@ export default function SuperAdminDashboard() {
               </TouchableOpacity>
             </ScrollView>
           </View>
-        </BlurView>
+        </View>
       </Modal>
 
       {/* 3. Resource Modal */}
       <Modal visible={activeModal === 'resource'} animationType="slide" transparent>
-        <BlurView intensity={40} tint="dark" style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Upload Resource</Text>
-              <TouchableOpacity onPress={() => setActiveModal(null)}><Feather name="x" size={24} color="#FFF" /></TouchableOpacity>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Upload Resource</Text>
+              <TouchableOpacity onPress={() => setActiveModal(null)}><Feather name="x" size={24} color={colors.textPrimary} /></TouchableOpacity>
             </View>
             <View style={styles.form}>
-              <Text style={styles.label}>Resource Title</Text>
-              <TextInput style={styles.input} placeholderTextColor="rgba(255,255,255,0.3)" placeholder="DSP Unit 3 Reference Notes" value={resTitle} onChangeText={setResTitle} />
+              <Text style={[styles.label, { color: colors.textMuted }]}>Resource Title</Text>
+              <TextInput style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholderTextColor={colors.inputPlaceholder} placeholder="DSP Unit 3 Reference Notes" value={resTitle} onChangeText={setResTitle} />
               
-              <Text style={styles.label}>File Link (Drive / S3)</Text>
-              <TextInput style={styles.input} placeholderTextColor="rgba(255,255,255,0.3)" placeholder="https://drive.google.com/..." value={resUrl} onChangeText={setResUrl} />
+              <Text style={[styles.label, { color: colors.textMuted }]}>File Link (Drive / S3)</Text>
+              <TextInput style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholderTextColor={colors.inputPlaceholder} placeholder="https://drive.google.com/..." value={resUrl} onChangeText={setResUrl} />
 
-              <Text style={styles.label}>Resource Type</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>Resource Type</Text>
               <View style={[styles.selectorRow, { flexWrap: 'wrap', gap: 8 }]}>
                 {['Notes', 'Syllabus', 'Papers', 'Previous Paper', 'Other'].map(type => (
-                  <TouchableOpacity key={type} style={[styles.selectorBtn, resType === type && styles.selectorBtnActive, { minWidth: 80, paddingHorizontal: 10 }]} onPress={() => setResType(type)}>
-                    <Text style={[styles.selectorText, resType === type && { color: '#000' }]}>{type}</Text>
+                  <TouchableOpacity
+                    key={type}
+                    style={[
+                      styles.selectorBtn,
+                      { backgroundColor: colors.surface, borderColor: colors.border, minWidth: 80, paddingHorizontal: 12 },
+                      resType === type && { backgroundColor: colors.primary, borderColor: colors.primary },
+                    ]}
+                    onPress={() => setResType(type)}
+                  >
+                    <Text style={[styles.selectorText, { color: colors.textSecondary }, resType === type && { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold }]}>{type}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
               {resType === 'Other' && (
                 <View style={{ marginBottom: 12 }}>
-                  <Text style={styles.label}>Specify Resource Type *</Text>
+                  <Text style={[styles.label, { color: colors.textMuted }]}>Specify Resource Type *</Text>
                   <TextInput
-                    style={styles.input}
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
+                    placeholderTextColor={colors.inputPlaceholder}
                     placeholder="e.g. Lab Manual, Blueprint, Formula Sheet"
                     value={resCustomType}
                     onChangeText={setResCustomType}
@@ -1272,35 +1298,34 @@ export default function SuperAdminDashboard() {
                 </View>
               )}
 
-              <TouchableOpacity style={styles.submitBtn} onPress={handleUploadResource} disabled={formLoading}>
-                {formLoading ? <ActivityIndicator color="#000" /> : <Text style={styles.submitText}>Publish Document</Text>}
+              <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary }]} onPress={handleUploadResource} disabled={formLoading}>
+                {formLoading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Publish Document</Text>}
               </TouchableOpacity>
             </View>
           </View>
-        </BlurView>
+        </View>
       </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   scrollContent: { padding: 20, paddingBottom: 130 },
-  tabBarSegment: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 14, padding: 4, marginBottom: 25, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  tabSegmentBtn: { flex: 1, flexDirection: 'row', height: 38, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 10 },
-  tabSegmentBtnActive: { backgroundColor: '#FFF' },
-  tabSegmentText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '700' },
-  tabSegmentTextActive: { color: '#000', fontWeight: '800' },
+  tabBarSegment: { flexDirection: 'row', borderRadius: 16, padding: 4, marginBottom: 25, borderWidth: 1 },
+  tabSegmentBtn: { flex: 1, flexDirection: 'row', height: 38, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12 },
+  tabSegmentText: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold },
+  tabSegmentTextActive: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold },
   
   healthGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 25 },
-  healthCard: { width: '47%', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', gap: 8 },
-  healthCardTitle: { color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
-  healthCardValue: { color: '#FFF', fontSize: 14, fontWeight: '800' },
+  healthCard: { width: '47%', borderRadius: 18, padding: 14, borderWidth: 1, gap: 8 },
+  healthCardTitle: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase' },
+  healthCardValue: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
 
-  controlCard: { backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 20, padding: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', marginBottom: 25 },
+  controlCard: { borderRadius: 20, padding: 20, borderWidth: 1, marginBottom: 25 },
   controlRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  controlTitle: { color: '#FFF', fontSize: 14, fontWeight: '700' },
-  controlDesc: { color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: '500', marginTop: 4, lineHeight: 15 },
+  controlTitle: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
+  controlDesc: { fontSize: 11, fontFamily: FONT_FAMILY.body, marginTop: 4, lineHeight: 15 },
   
   analyticsBannerBtn: {
     borderRadius: 18,
@@ -1316,12 +1341,13 @@ const styles = StyleSheet.create({
   analyticsBannerTitle: {
     color: '#FFF',
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
     marginBottom: 4,
   },
   analyticsBannerSub: {
     color: 'rgba(255,255,255,0.8)',
     fontSize: 12,
+    fontFamily: FONT_FAMILY.body,
     lineHeight: 16,
   },
   analyticsBannerIconWrap: {
@@ -1333,86 +1359,85 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 12,
   },
-  analyticsProgressLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '600', marginBottom: 8 },
+  analyticsProgressLabel: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, marginBottom: 8 },
   exportRow: { flexDirection: 'row', gap: 12, marginTop: 15, marginBottom: 25 },
-  exportBtn: { flex: 1, flexDirection: 'row', height: 48, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  exportText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
+  exportBtn: { flex: 1, flexDirection: 'row', height: 48, borderRadius: 25, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  exportText: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold },
   header: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', alignItems: 'center', marginBottom: 25 },
-  headerTitle: { fontSize: 24, fontWeight: '900', color: '#FFF', letterSpacing: -0.5 },
-  headerSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.5)', fontWeight: '600', marginTop: 4, textTransform: 'uppercase', letterSpacing: 1 },
-  logoutBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(239, 68, 68, 0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.15)' },
-  healthBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  headerTitle: { fontSize: 24, fontFamily: FONT_FAMILY.heading, letterSpacing: -0.5 },
+  headerSubtitle: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 4, textTransform: 'uppercase', letterSpacing: 1 },
+  logoutBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  healthBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
   statusDot: { width: 8, height: 8, borderRadius: 4, marginRight: 6 },
-  healthText: { color: '#FFF', fontSize: 11, fontWeight: '700' },
+  healthText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
   
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginBottom: 25 },
-  statCard: { width: '47%', backgroundColor: 'rgba(255,255,255,0.01)', padding: 16, borderRadius: 20, borderWidth: 1 },
-  iconBox: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  statValue: { fontSize: 24, fontWeight: '900', color: '#FFF', marginBottom: 4 },
-  statLabel: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: '700' },
+  statCard: { width: '47%', padding: 16, borderRadius: 20, borderWidth: 1 },
+  iconBox: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  statValue: { fontSize: 24, fontFamily: FONT_FAMILY.heading, marginBottom: 4 },
+  statLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
 
-  sectionHeader: { fontSize: 18, fontWeight: '800', color: '#FFF', marginBottom: 16, marginTop: 10, letterSpacing: -0.2 },
+  sectionHeader: { fontSize: 18, fontFamily: FONT_FAMILY.heading, marginBottom: 16, marginTop: 10, letterSpacing: -0.2 },
   
   actionGrid: { gap: 12 },
-  actionCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  actionCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1 },
   actionBlur: { padding: 16, flexDirection: 'row', alignItems: 'center' },
-  actionIconBox: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
+  actionIconBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
   actionContent: { flex: 1 },
   actionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
-  actionTitle: { fontSize: 15, fontWeight: '800', color: '#FFF' },
-  tagBadge: { backgroundColor: '#F59E0B20', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
-  tagText: { color: '#F59E0B', fontSize: 9, fontWeight: '800', textTransform: 'uppercase' },
-  actionDesc: { fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 16, fontWeight: '500' },
+  actionTitle: { fontSize: 15, fontFamily: FONT_FAMILY.subheading },
+  tagBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  tagText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase' },
+  actionDesc: { fontSize: 12, lineHeight: 16, fontFamily: FONT_FAMILY.body },
 
   // Modals Styling
-  modalOverlay: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.5)' },
-  modalContent: { width: '100%', maxWidth: 640, maxHeight: '90%', backgroundColor: '#0F131E', borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 24, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  modalOverlay: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.65)' },
+  modalContent: { width: '100%', maxWidth: 640, maxHeight: '90%', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderTopWidth: 1 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalTitle: { fontSize: 20, fontWeight: '900', color: '#FFF', letterSpacing: -0.2 },
+  modalTitle: { fontSize: 20, fontFamily: FONT_FAMILY.heading, letterSpacing: -0.2 },
   form: { gap: 12 },
-  label: { fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
-  input: { height: 50, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingHorizontal: 16, fontSize: 14, color: '#FFF', fontWeight: '500' },
+  label: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
+  input: { height: 50, borderWidth: 1, borderRadius: 24, paddingHorizontal: 16, fontSize: 14, fontFamily: FONT_FAMILY.body },
   selectorRow: { flexDirection: 'row', gap: 10, marginBottom: 10 },
-  selectorBtn: { flex: 1, height: 42, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  selectorBtnActive: { backgroundColor: '#F59E0B', borderColor: '#F59E0B' },
-  selectorText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
-  submitBtn: { height: 50, backgroundColor: '#FFF', borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 15 },
-  submitText: { color: '#000', fontSize: 15, fontWeight: '800' },
+  selectorBtn: { flex: 1, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1 },
+  selectorText: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold },
+  submitBtn: { height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: 15 },
+  submitText: { color: '#FFF', fontSize: 15, fontFamily: FONT_FAMILY.bodyBold },
 
   // Metrics Cards
-  metricsCard: { backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 20, padding: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginTop: 12 },
+  metricsCard: { borderRadius: 20, padding: 20, borderWidth: 1, marginTop: 12 },
   metricsHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
-  metricsIconBox: { width: 40, height: 40, borderRadius: 10, backgroundColor: 'rgba(59, 130, 246, 0.1)', alignItems: 'center', justifyContent: 'center' },
-  metricsTitle: { fontSize: 16, fontWeight: '800', color: '#FFF' },
-  metricsSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
-  metricsBadge: { marginLeft: 'auto', backgroundColor: 'rgba(16, 185, 129, 0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  metricsBadgeText: { color: '#10B981', fontSize: 10, fontWeight: '800' },
+  metricsIconBox: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  metricsTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading },
+  metricsSubtitle: { fontSize: 12, fontFamily: FONT_FAMILY.bodyMedium },
+  metricsBadge: { marginLeft: 'auto', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  metricsBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
   
-  storageBarContainer: { height: 8, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 4, flexDirection: 'row', overflow: 'hidden', marginBottom: 16 },
+  storageBarContainer: { height: 8, borderRadius: 4, flexDirection: 'row', overflow: 'hidden', marginBottom: 16 },
   storageBar: { height: '100%' },
   storageLegend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: '600' },
+  legendText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyMedium },
 
   activityList: { gap: 16 },
   activityItem: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  activityDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#10B981', marginTop: 6 },
+  activityDot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
   activityContent: { flex: 1 },
-  activityText: { color: 'rgba(255,255,255,0.7)', fontSize: 13, fontWeight: '500', lineHeight: 18 },
-  activityTime: { color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 4 },
+  activityText: { fontSize: 13, fontFamily: FONT_FAMILY.body, lineHeight: 18 },
+  activityTime: { fontSize: 11, fontFamily: FONT_FAMILY.body, marginTop: 4 },
 
   // Redesigned Opportunity Modal Styles
   oppModalContent: {
-    backgroundColor: '#0B1120',
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
+    width: '100%',
+    maxWidth: 640,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     maxHeight: '92%',
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: Platform.OS === 'ios' ? 40 : 24,
     borderTopWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.25)',
   },
   sheetHandleWrap: {
     alignItems: 'center',
@@ -1422,7 +1447,6 @@ const styles = StyleSheet.create({
     width: 38,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.2)',
   },
   oppModalHeader: {
     flexDirection: 'row',
@@ -1430,7 +1454,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
     marginBottom: 8,
   },
   oppHeaderLeft: {
@@ -1447,25 +1470,21 @@ const styles = StyleSheet.create({
   },
   oppModalTitle: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.heading,
     letterSpacing: -0.3,
   },
   oppModalSub: {
     fontSize: 11,
-    color: 'rgba(255,255,255,0.45)',
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.body,
     marginTop: 2,
   },
   modalCloseBtn: {
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   oppFormScroll: {
     marginTop: 6,
@@ -1475,8 +1494,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#38BDF8',
+    fontFamily: FONT_FAMILY.bodyBold,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginBottom: 8,
@@ -1487,29 +1505,24 @@ const styles = StyleSheet.create({
   iconInputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
+    borderRadius: 24,
     height: 48,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
   },
   inputIcon: {
     marginRight: 10,
   },
   iconInput: {
     flex: 1,
-    color: '#FFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   companyLogoPreview: {
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.05)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -1520,8 +1533,7 @@ const styles = StyleSheet.create({
   },
   companyLogoInitials: {
     fontSize: 14,
-    fontWeight: '900',
-    color: '#38BDF8',
+    fontFamily: FONT_FAMILY.heading,
   },
   workplaceRow: {
     flexDirection: 'row',
@@ -1534,22 +1546,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  workplaceChipActive: {
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
-    borderColor: '#38BDF8',
   },
   workplaceText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.5)',
-  },
-  workplaceTextActive: {
-    color: '#38BDF8',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   typeChipsRow: {
     flexDirection: 'row',
@@ -1557,25 +1559,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   typeChip: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  typeChipActive: {
-    backgroundColor: '#38BDF8',
-    borderColor: '#38BDF8',
   },
   typeChipText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.6)',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   typeChipTextActive: {
-    color: '#000',
-    fontWeight: '800',
+    color: '#FFF',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   quickDeadlineRow: {
     flexDirection: 'row',
@@ -1585,63 +1580,44 @@ const styles = StyleSheet.create({
   },
   quickDeadlineLabel: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.4)',
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   quickDeadlineBtn: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   quickDeadlineText: {
     fontSize: 10,
-    color: '#38BDF8',
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   branchSubNote: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.4)',
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   branchChip: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  branchChipActive: {
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
-    borderColor: '#38BDF8',
   },
   branchChipText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.6)',
-  },
-  branchChipTextActive: {
-    color: '#38BDF8',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   textArea: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    padding: 12,
-    color: '#FFF',
+    borderRadius: 20,
+    padding: 14,
     fontSize: 13,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.body,
     minHeight: 80,
     textAlignVertical: 'top',
   },
   oppSubmitBtn: {
     height: 52,
-    borderRadius: 14,
+    borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,
@@ -1652,7 +1628,7 @@ const styles = StyleSheet.create({
   oppSubmitText: {
     color: '#FFF',
     fontSize: 14,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.3,
   },
 });

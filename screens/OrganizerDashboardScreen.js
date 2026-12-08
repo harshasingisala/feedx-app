@@ -11,12 +11,12 @@ import {
   Share,
   Modal,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY } from '@/constants/theme';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
 import GlassCard from '@/components/ui/GlassCard';
 import { getEventById, getEventRegistrations, checkInStudent, closeEventRegistration, verifyEventRegistrationQR } from '@/services/supabaseService';
@@ -27,6 +27,7 @@ export default function OrganizerDashboardScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const { user } = useUser();
+  const { colors } = useTheme();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [event, setEvent] = useState(null);
   const [registrations, setRegistrations] = useState([]);
@@ -197,19 +198,17 @@ export default function OrganizerDashboardScreen() {
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-        <Text style={styles.loadingText}>Loading event details...</Text>
+      <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
+        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading event details...</Text>
       </View>
     );
   }
 
   if (!event) {
     return (
-      <View style={[styles.centerContainer, { padding: 24 }]}>
-        <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-        <Text style={[styles.loadingText, { marginBottom: 16 }]}>Event details not found.</Text>
-        <TouchableOpacity style={styles.confirmModalBtn} onPress={() => safeBack('/(tabs)')}>
+      <View style={[styles.centerContainer, { padding: 24, backgroundColor: colors.background }]}>
+        <Text style={[styles.loadingText, { marginBottom: 16, color: colors.textSecondary }]}>Event details not found.</Text>
+        <TouchableOpacity style={[styles.confirmModalBtn, { backgroundColor: colors.primary }]} onPress={() => safeBack('/(tabs)')}>
           <Text style={styles.confirmModalText}>Go Back</Text>
         </TouchableOpacity>
       </View>
@@ -217,23 +216,21 @@ export default function OrganizerDashboardScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View
         style={[
           styles.topNav,
-          { paddingTop: safeTop, paddingHorizontal: horizontalPadding },
+          { paddingTop: safeTop, paddingHorizontal: horizontalPadding, borderBottomColor: colors.border },
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/(tabs)')}>
-          <Feather name="chevron-left" size={24} color="#FFF" />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]} onPress={() => safeBack('/(tabs)')}>
+          <Feather name="chevron-left" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>Organizer Deck</Text>
-        <TouchableOpacity style={styles.refreshBtn} onPress={loadData}>
-          <Feather name="refresh-cw" size={18} color="#FFF" />
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]} numberOfLines={1}>Organizer Deck</Text>
+        <TouchableOpacity style={[styles.refreshBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]} onPress={loadData}>
+          <Feather name="refresh-cw" size={18} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -247,82 +244,78 @@ export default function OrganizerDashboardScreen() {
       >
         {/* Title */}
         <Animated.View entering={FadeInDown.duration(400).springify()} style={styles.heroSection}>
-          <Text style={styles.eventTitle}>{event.title}</Text>
+          <Text style={[styles.eventTitle, { color: colors.textPrimary }]}>{event.title}</Text>
           <View style={styles.statusRow}>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{event.type || 'WORKSHOP'}</Text>
+            <View style={[styles.badge, { backgroundColor: colors.blueTint }]}>
+              <Text style={[styles.badgeText, { color: colors.primary }]}>{event.type || 'WORKSHOP'}</Text>
             </View>
-            <Text style={styles.eventDate}>{event.date}</Text>
+            <Text style={[styles.eventDate, { color: colors.textSecondary }]}>{event.date}</Text>
           </View>
         </Animated.View>
 
         {/* Analytics Section */}
         <Animated.View entering={FadeInUp.delay(100).duration(450)} style={styles.analyticsSection}>
-          <Text style={styles.sectionHeading}>Real-Time Analytics</Text>
+          <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Real-Time Analytics</Text>
           <View style={styles.statsGrid}>
-            <GlassCard style={[styles.statBox, { backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)' }]}>
-              <Feather name="users" size={20} color="#3B82F6" />
-              <Text style={styles.statVal}>{registrations.length}</Text>
-              <Text style={styles.statLbl}>Registered</Text>
+            <GlassCard style={[styles.statBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Feather name="users" size={20} color={colors.primary} />
+              <Text style={[styles.statVal, { color: colors.textPrimary }]}>{registrations.length}</Text>
+              <Text style={[styles.statLbl, { color: colors.textMuted }]}>Registered</Text>
             </GlassCard>
-            <GlassCard style={[styles.statBox, { backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)' }]}>
+            <GlassCard style={[styles.statBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Feather name="check-circle" size={20} color="#10B981" />
-              <Text style={styles.statVal}>{checkedInCount}</Text>
-              <Text style={styles.statLbl}>Checked-in</Text>
+              <Text style={[styles.statVal, { color: colors.textPrimary }]}>{checkedInCount}</Text>
+              <Text style={[styles.statLbl, { color: colors.textMuted }]}>Checked-in</Text>
             </GlassCard>
-            <GlassCard style={[styles.statBox, { backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)' }]}>
-              <Feather name="award" size={20} color="#8B5CF6" />
-              <Text style={styles.statVal}>{checkedInCount}</Text>
-              <Text style={styles.statLbl}>Certs Issued</Text>
+            <GlassCard style={[styles.statBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Feather name="award" size={20} color={colors.primary} />
+              <Text style={[styles.statVal, { color: colors.textPrimary }]}>{checkedInCount}</Text>
+              <Text style={[styles.statLbl, { color: colors.textMuted }]}>Certs Issued</Text>
             </GlassCard>
-            <GlassCard style={[styles.statBox, { backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)' }]}>
-              <Feather name="pie-chart" size={20} color="#F59E0B" />
-              <Text style={styles.statVal}>{remainingSeats}</Text>
-              <Text style={styles.statLbl}>Seats Left</Text>
+            <GlassCard style={[styles.statBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Feather name="pie-chart" size={20} color={colors.orangeDark} />
+              <Text style={[styles.statVal, { color: colors.textPrimary }]}>{remainingSeats}</Text>
+              <Text style={[styles.statLbl, { color: colors.textMuted }]}>Seats Left</Text>
             </GlassCard>
           </View>
         </Animated.View>
 
         {/* Admin Quick Actions */}
         <Animated.View entering={FadeInUp.delay(160).duration(450)} style={styles.actionSection}>
-          <Text style={styles.sectionHeading}>Management Controls</Text>
+          <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Management Controls</Text>
           <View style={styles.actionGrid}>
-            <TouchableOpacity style={styles.actionButton} onPress={() => setScannerVisible(true)}>
-              <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.actionGradient}>
-                <MaterialCommunityIcons name="qrcode" size={18} color="#FFF" />
-                <Text style={styles.actionBtnText}>QR Check-in</Text>
-              </LinearGradient>
+            <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} onPress={() => setScannerVisible(true)}>
+              <MaterialCommunityIcons name="qrcode" size={18} color="#FFF" />
+              <Text style={styles.actionBtnText}>QR Check-in</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionButton} onPress={handleExportCSV}>
-              <LinearGradient colors={['#10B981', '#059669']} style={styles.actionGradient}>
-                <Feather name="file-text" size={18} color="#FFF" />
-                <Text style={styles.actionBtnText}>Export Excel</Text>
-              </LinearGradient>
+            <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#10B981' }]} onPress={handleExportCSV}>
+              <Feather name="file-text" size={18} color="#FFF" />
+              <Text style={styles.actionBtnText}>Export Excel</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionButton} onPress={handleGenerateCertificates}>
-              <LinearGradient colors={['#8B5CF6', '#7C3AED']} style={styles.actionGradient}>
-                <Feather name="award" size={18} color="#FFF" />
-                <Text style={styles.actionBtnText}>Issue Certs</Text>
-              </LinearGradient>
+            <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} onPress={handleGenerateCertificates}>
+              <Feather name="award" size={18} color="#FFF" />
+              <Text style={styles.actionBtnText}>Issue Certs</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionButton} onPress={handleUploadPhotos}>
-              <LinearGradient colors={['#EC4899', '#DB2777']} style={styles.actionGradient}>
-                <Feather name="image" size={18} color="#FFF" />
-                <Text style={styles.actionBtnText}>Upload Photos</Text>
-              </LinearGradient>
+            <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.orange }]} onPress={handleUploadPhotos}>
+              <Feather name="image" size={18} color="#FFF" />
+              <Text style={styles.actionBtnText}>Upload Photos</Text>
             </TouchableOpacity>
           </View>
 
           <TouchableOpacity
-            style={[styles.closeRegBtn, event.registration_closed && styles.closeRegBtnDisabled]}
+            style={[
+              styles.closeRegBtn,
+              { backgroundColor: colors.dangerTint, borderColor: colors.danger },
+              event.registration_closed && { borderColor: colors.border, backgroundColor: 'transparent' },
+            ]}
             disabled={event.registration_closed}
             onPress={handleCloseRegistration}
           >
-            <Feather name="x-circle" size={16} color={event.registration_closed ? '#64748B' : '#EF4444'} />
-            <Text style={[styles.closeRegText, event.registration_closed && styles.closeRegTextDisabled]}>
+            <Feather name="x-circle" size={16} color={event.registration_closed ? colors.textMuted : colors.danger} />
+            <Text style={[styles.closeRegText, { color: colors.danger }, event.registration_closed && { color: colors.textMuted }]}>
               {event.registration_closed ? 'Registration Closed' : 'Close Registrations'}
             </Text>
           </TouchableOpacity>
@@ -330,13 +323,13 @@ export default function OrganizerDashboardScreen() {
 
         {/* Registrations List */}
         <Animated.View entering={FadeInUp.delay(220).duration(450)} style={styles.listSection}>
-          <Text style={styles.sectionHeading}>Search & Registrations</Text>
-          <View style={styles.searchBar}>
-            <Feather name="search" size={18} color="rgba(255,255,255,0.4)" />
+          <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Search & Registrations</Text>
+          <View style={[styles.searchBar, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+            <Feather name="search" size={18} color={colors.textMuted} />
             <TextInput
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: colors.textPrimary }]}
               placeholder="Search student, roll number, or branch..."
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={colors.inputPlaceholder}
               value={search}
               onChangeText={setSearch}
             />
@@ -347,10 +340,10 @@ export default function OrganizerDashboardScreen() {
             keyExtractor={(item) => item.id}
             scrollEnabled={false}
             renderItem={({ item }) => (
-              <GlassCard style={styles.studentCard}>
+              <GlassCard style={[styles.studentCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
                 <View style={styles.studentInfo}>
-                  <Text style={styles.studentName}>{item.users?.full_name || 'N/A'}</Text>
-                  <Text style={styles.studentMeta}>
+                  <Text style={[styles.studentName, { color: colors.textPrimary }]}>{item.users?.full_name || 'N/A'}</Text>
+                  <Text style={[styles.studentMeta, { color: colors.textSecondary }]}>
                     {item.students?.roll_number || 'N/A'} • {item.students?.branch || 'N/A'}
                   </Text>
                 </View>
@@ -360,14 +353,14 @@ export default function OrganizerDashboardScreen() {
                     <Text style={styles.checkedInText}>Here</Text>
                   </View>
                 ) : (
-                  <TouchableOpacity style={styles.checkInBtn} onPress={() => handleCheckIn(item.id)}>
-                    <Text style={styles.checkInBtnText}>Check In</Text>
+                  <TouchableOpacity style={[styles.checkInBtn, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]} onPress={() => handleCheckIn(item.id)}>
+                    <Text style={[styles.checkInBtnText, { color: colors.primary }]}>Check In</Text>
                   </TouchableOpacity>
                 )}
               </GlassCard>
             )}
             ListEmptyComponent={
-              <Text style={styles.emptyText}>No matching registrations found.</Text>
+              <Text style={[styles.emptyText, { color: colors.textMuted }]}>No matching registrations found.</Text>
             }
           />
         </Animated.View>
@@ -376,21 +369,21 @@ export default function OrganizerDashboardScreen() {
       {/* QR Ticket Scan Simulator Modal */}
       <Modal visible={scannerVisible} transparent={true} animationType="slide">
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Scan Ticket QR Code</Text>
-            <Text style={styles.modalDesc}>Scan student QR Ticket or enter their code manually for verification:</Text>
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Scan Ticket QR Code</Text>
+            <Text style={[styles.modalDesc, { color: colors.textSecondary }]}>Scan student QR Ticket or enter their code manually for verification:</Text>
             <TextInput
-              style={styles.modalInput}
+              style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
               placeholder="Enter QR Token..."
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={colors.inputPlaceholder}
               value={scanCode}
               onChangeText={setScanCode}
             />
             <View style={styles.modalActions}>
               <TouchableOpacity style={styles.cancelModalBtn} onPress={() => setScannerVisible(false)}>
-                <Text style={styles.cancelModalText}>Cancel</Text>
+                <Text style={[styles.cancelModalText, { color: colors.textSecondary }]}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.confirmModalBtn} onPress={handleScanSimulate}>
+              <TouchableOpacity style={[styles.confirmModalBtn, { backgroundColor: colors.primary }]} onPress={handleScanSimulate}>
                 <Text style={styles.confirmModalText}>Check-in</Text>
               </TouchableOpacity>
             </View>
@@ -402,9 +395,9 @@ export default function OrganizerDashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
+  container: { flex: 1 },
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { color: '#FFF', fontSize: 16 },
+  loadingText: { fontSize: 16, fontFamily: FONT_FAMILY.bodyMedium },
   topNav: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -412,53 +405,49 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
   },
-  backBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#FFF', flex: 1, textAlign: 'center' },
-  refreshBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 17, fontFamily: FONT_FAMILY.heading, flex: 1, textAlign: 'center' },
+  refreshBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 60 },
   heroSection: { marginTop: 24, marginBottom: 24, gap: 8 },
-  eventTitle: { fontSize: 22, fontWeight: '900', color: '#FFF', lineHeight: 28 },
+  eventTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading, lineHeight: 28 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  badge: { backgroundColor: 'rgba(59, 130, 246, 0.15)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
-  badgeText: { fontSize: 10, fontWeight: '900', color: '#3B82F6' },
-  eventDate: { fontSize: 13, color: 'rgba(255,255,255,0.5)', fontWeight: '600' },
-  sectionHeading: { fontSize: 15, fontWeight: '800', color: '#FFF', marginBottom: 12, letterSpacing: 0.5 },
+  badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  badgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
+  eventDate: { fontSize: 13, fontFamily: FONT_FAMILY.bodyMedium },
+  sectionHeading: { fontSize: 15, fontFamily: FONT_FAMILY.subheading, marginBottom: 12, letterSpacing: 0.3 },
   analyticsSection: { marginBottom: 24 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  statBox: { flex: 1, minWidth: '45%', padding: 14, alignItems: 'center', gap: 4 },
-  statVal: { fontSize: 20, fontWeight: '900', color: '#FFF' },
-  statLbl: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '700' },
+  statBox: { flex: 1, minWidth: '45%', padding: 14, alignItems: 'center', gap: 4, borderRadius: 20 },
+  statVal: { fontSize: 20, fontFamily: FONT_FAMILY.heading },
+  statLbl: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
   actionSection: { marginBottom: 24 },
   actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  actionButton: { flex: 1, minWidth: '45%', height: 46, borderRadius: 12, overflow: 'hidden' },
-  actionGradient: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  actionBtnText: { fontSize: 13, fontWeight: '800', color: '#FFF' },
-  closeRegBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.25)', height: 42, borderRadius: 12, backgroundColor: 'rgba(239, 68, 68, 0.05)' },
-  closeRegBtnDisabled: { borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'transparent' },
-  closeRegText: { fontSize: 13, fontWeight: '700', color: '#EF4444' },
-  closeRegTextDisabled: { color: '#64748B' },
+  actionButton: { flex: 1, minWidth: '45%', height: 46, borderRadius: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  actionBtnText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
+  closeRegBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, borderWidth: 1, height: 44, borderRadius: 25 },
+  closeRegText: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold },
   listSection: { gap: 10 },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 12, paddingHorizontal: 12, height: 44, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', gap: 8, marginBottom: 8 },
-  searchInput: { flex: 1, color: '#FFF', fontSize: 13, fontWeight: '600' },
-  studentCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, marginBottom: 10 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, paddingHorizontal: 14, height: 46, borderWidth: 1, gap: 8, marginBottom: 8 },
+  searchInput: { flex: 1, fontSize: 13, fontFamily: FONT_FAMILY.body },
+  studentCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, marginBottom: 10, borderRadius: 18 },
   studentInfo: { gap: 4, flex: 1 },
-  studentName: { fontSize: 14, fontWeight: '800', color: '#FFF' },
-  studentMeta: { fontSize: 11, color: 'rgba(255,255,255,0.45)', fontWeight: '600' },
-  checkedInBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16, 185, 129, 0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  checkedInText: { fontSize: 11, fontWeight: '800', color: '#10B981' },
-  checkInBtn: { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.3)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
-  checkInBtnText: { fontSize: 11, fontWeight: '800', color: '#3B82F6' },
-  emptyText: { color: 'rgba(255,255,255,0.3)', fontSize: 13, textAlign: 'center', marginTop: 10 },
-  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.6)' },
-  modalContent: { width: '85%', backgroundColor: '#1E293B', borderRadius: 20, padding: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: '#FFF', marginBottom: 8 },
-  modalDesc: { fontSize: 13, color: 'rgba(255,255,255,0.5)', lineHeight: 18, marginBottom: 14 },
-  modalInput: { height: 44, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 10, paddingHorizontal: 12, color: '#FFF', fontSize: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 16 },
+  studentName: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
+  studentMeta: { fontSize: 11, fontFamily: FONT_FAMILY.body },
+  checkedInBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16, 185, 129, 0.1)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  checkedInText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#10B981' },
+  checkInBtn: { borderWidth: 1, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 },
+  checkInBtnText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold },
+  emptyText: { fontSize: 13, fontFamily: FONT_FAMILY.body, textAlign: 'center', marginTop: 10 },
+  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.55)' },
+  modalContent: { width: '85%', borderRadius: 22, padding: 20, borderWidth: 1 },
+  modalTitle: { fontSize: 18, fontFamily: FONT_FAMILY.heading, marginBottom: 8 },
+  modalDesc: { fontSize: 13, fontFamily: FONT_FAMILY.body, lineHeight: 18, marginBottom: 14 },
+  modalInput: { height: 46, borderRadius: 24, paddingHorizontal: 16, fontSize: 14, fontFamily: FONT_FAMILY.body, borderWidth: 1, marginBottom: 16 },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
   cancelModalBtn: { paddingVertical: 10, paddingHorizontal: 16 },
-  cancelModalText: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.6)' },
-  confirmModalBtn: { backgroundColor: '#3B82F6', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16 },
-  confirmModalText: { fontSize: 14, fontWeight: '800', color: '#FFF' },
+  cancelModalText: { fontSize: 14, fontFamily: FONT_FAMILY.bodySemiBold },
+  confirmModalBtn: { borderRadius: 25, paddingVertical: 10, paddingHorizontal: 18 },
+  confirmModalText: { fontSize: 14, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 });

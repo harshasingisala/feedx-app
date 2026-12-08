@@ -21,7 +21,7 @@ import {
   Check,
   ArrowLeft,
 } from 'lucide-react-native';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
+import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { useUser } from '@/context/UserContext';
 import { markNotificationRead, markAllNotificationsRead, getNotifications } from '@/services/supabaseService';
 import { BlurView } from 'expo-blur';
@@ -41,11 +41,11 @@ const sanitizeUrl = (url) => {
 
 const getGradient = (type) => {
   const t = String(type || '').toLowerCase();
-  if (t.includes('exam')) return ['#F43F5E', '#E11D48'];
-  if (t.includes('event')) return ['#8B5CF6', '#D946EF'];
-  if (t.includes('job') || t.includes('opportunity') || t.includes('placement')) return ['#10B981', '#059669'];
-  if (t.includes('admin') || t.includes('announcement')) return ['#F59E0B', '#D97706'];
-  return ['#3B82F6', '#06B6D4'];
+  if (t.includes('exam')) return ['#DC2626', '#B91C1C'];
+  if (t.includes('event')) return ['#0B63F6', '#064CC4'];
+  if (t.includes('job') || t.includes('opportunity') || t.includes('placement')) return ['#0B63F6', '#064CC4'];
+  if (t.includes('admin') || t.includes('announcement')) return ['#FF963D', '#FFB36B'];
+  return ['#0B63F6', '#064CC4'];
 };
 
 const getIcon = (type) => {
@@ -713,19 +713,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 38,
     paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: RADIUS.full,
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     gap: 8,
   },
   filterChipActive: {
-    backgroundColor: '#3B82F6',
-    borderColor: '#3B82F6',
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
   filterText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: 'rgba(255, 255, 255, 0.6)',
   },
   filterTextActive: {
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
   countPill: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: RADIUS.full,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   countPillActive: {
@@ -742,7 +742,7 @@ const styles = StyleSheet.create({
   },
   countText: {
     fontSize: 10,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: 'rgba(255, 255, 255, 0.6)',
   },
   countTextActive: {
@@ -753,22 +753,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 38,
     paddingHorizontal: 14,
-    borderRadius: 14,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderRadius: RADIUS.full,
+    backgroundColor: '#F0F5FF',
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
+    borderColor: '#DCE9FF',
     gap: 6,
   },
   markAllText: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#3B82F6',
+    fontFamily: FONT_FAMILY.bodyBold,
+    color: COLORS.primary,
   },
   listContent: { paddingHorizontal: 20, paddingBottom: 100 },
   card: {
     flexDirection: 'row',
     backgroundColor: COLORS.card,
-    borderRadius: RADIUS.xl,
+    borderRadius: RADIUS.card,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
@@ -776,57 +776,57 @@ const styles = StyleSheet.create({
     ...SHADOWS.small,
   },
   cardUnread: {
-    backgroundColor: 'rgba(30, 41, 59, 0.95)',
-    borderColor: 'rgba(59, 130, 246, 0.4)',
+    backgroundColor: 'rgba(11, 99, 246, 0.08)',
+    borderColor: 'rgba(11, 99, 246, 0.35)',
   },
   iconBox: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
     flexShrink: 0,
   },
   content: { flex: 1 },
-  notifTitle: { fontSize: 14, fontWeight: '800', color: COLORS.textPrimary, marginBottom: 4 },
-  notifMessage: { fontSize: 12, color: COLORS.textSecondary, lineHeight: 18 },
+  notifTitle: { fontSize: 14, fontFamily: FONT_FAMILY.heading, color: COLORS.textPrimary, marginBottom: 4 },
+  notifMessage: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: COLORS.textSecondary, lineHeight: 18 },
   cardFooterRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
-  notifTime: { fontSize: 10, color: COLORS.textMuted, fontWeight: '600' },
-  viewBadgeBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(59, 130, 246, 0.12)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.25)' },
-  viewBadgeText: { fontSize: 11, fontWeight: '800', color: '#3B82F6' },
-  campusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6 },
-  campusBadgeText: { fontSize: 10, fontWeight: '700' },
-  stateBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6 },
-  stateBadgeText: { fontSize: 10, fontWeight: '700' },
-  newPillBadge: { borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6 },
-  newPillBadgeText: { fontSize: 10, fontWeight: '700' },
-  readPillBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6 },
-  readPillBadgeText: { fontSize: 10, fontWeight: '600' },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#3B82F6', marginLeft: 8, marginTop: 4 },
+  notifTime: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONT_FAMILY.bodySemiBold },
+  viewBadgeBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF' },
+  viewBadgeText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary },
+  campusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: RADIUS.full },
+  campusBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
+  stateBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: RADIUS.full },
+  stateBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
+  newPillBadge: { borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: RADIUS.full },
+  newPillBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
+  readPillBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: RADIUS.full },
+  readPillBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodySemiBold },
+  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.primary, marginLeft: 8, marginTop: 4 },
 
   emptyBox: { alignItems: 'center', paddingTop: 60, gap: 12 },
   emptyIconBox: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', ...SHADOWS.medium },
-  emptyTitle: { fontSize: 16, fontWeight: '800', color: COLORS.textSecondary },
-  emptyHint: { fontSize: 12, color: COLORS.textMuted },
-  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.65)', paddingHorizontal: 16 },
-  modalContent: { width: '100%', maxHeight: '82%', borderRadius: 24, padding: 20, borderWidth: 1.5, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.3, shadowRadius: 20, elevation: 10 },
+  emptyTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading, color: COLORS.textSecondary },
+  emptyHint: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: COLORS.textMuted },
+  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(16,22,38,0.65)', paddingHorizontal: 16 },
+  modalContent: { width: '100%', maxHeight: '82%', borderRadius: RADIUS.hero, padding: 20, borderWidth: 1.5, shadowColor: '#101626', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.25, shadowRadius: 20, elevation: 10 },
   modalHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  modalBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1 },
-  modalBadgeText: { fontSize: 10, fontWeight: '900', color: '#3B82F6', letterSpacing: 0.5 },
+  modalBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1 },
+  modalBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.5 },
   modalCloseBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   modalBodyScroll: { maxHeight: 340 },
-  modalTitle: { fontSize: 18, fontWeight: '900', lineHeight: 24, marginTop: 4 },
+  modalTitle: { fontSize: 18, fontFamily: FONT_FAMILY.display, lineHeight: 24, marginTop: 4 },
   modalMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
-  modalTime: { fontSize: 11.5, fontWeight: '600' },
+  modalTime: { fontSize: 11.5, fontFamily: FONT_FAMILY.bodySemiBold },
   modalDivider: { height: 1, marginVertical: 14 },
-  modalMessage: { fontSize: 14, lineHeight: 22, fontWeight: '500' },
+  modalMessage: { fontSize: 14, lineHeight: 22, fontFamily: FONT_FAMILY.bodyMedium },
   modalFooter: { marginTop: 16, gap: 8 },
-  modalAction: { borderRadius: 14, overflow: 'hidden' },
-  modalActionGradient: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
-  modalActionText: { color: '#FFF', fontWeight: '800', fontSize: 13.5 },
-  modalDismissBtn: { height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  modalDismissText: { fontSize: 13, fontWeight: '700' },
+  modalAction: { borderRadius: RADIUS.button, overflow: 'hidden' },
+  modalActionGradient: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
+  modalActionText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13.5 },
+  modalDismissBtn: { height: 44, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center' },
+  modalDismissText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
   skeletonContainer: { paddingHorizontal: 20, marginTop: 8 },
   skeletonCard: { flexDirection: 'row', backgroundColor: COLORS.card, borderRadius: RADIUS.xl, padding: 16, marginBottom: 10, borderWidth: 1, borderColor: COLORS.border, gap: 14 },
   skeletonIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.06)' },

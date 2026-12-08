@@ -13,6 +13,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import { useUser } from '@/context/UserContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 import { isAdminRole, isSuperAdminRole } from '@/utils/roles';
 import { safeBack } from '@/utils/navigation';
@@ -166,11 +167,11 @@ export default function AdminQuizManagerScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#0F172A' : '#F8FAFC', paddingTop: safeTop }]}>
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: safeTop }]}>
       <View
         style={[
           styles.header,
-          { borderBottomColor: isDark ? '#334155' : '#E2E8F0' },
+          { borderBottomColor: colors.border },
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
@@ -178,7 +179,7 @@ export default function AdminQuizManagerScreen() {
           <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]} numberOfLines={1}>Super Admin Quiz Manager</Text>
-        <TouchableOpacity style={styles.publishBtnHeader} disabled={saving} onPress={handleSaveAndPublish}>
+        <TouchableOpacity style={[styles.publishBtnHeader, { backgroundColor: colors.primary }]} disabled={saving} onPress={handleSaveAndPublish}>
           {saving ? (
             <ActivityIndicator size="small" color="#FFFFFF" />
           ) : (
@@ -192,20 +193,20 @@ export default function AdminQuizManagerScreen() {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#F59E0B" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Manage Questions ({quizDate})</Text>
 
           {questions.map((q, idx) => (
-            <View key={q.question_number} style={[styles.qFormCard, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF', borderColor: isDark ? '#334155' : '#E2E8F0' }]}>
-              <Text style={styles.qFormNumber}>Question #{q.question_number}</Text>
+            <View key={q.question_number} style={[styles.qFormCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.qFormNumber, { color: colors.orangeDark }]}>Question #{q.question_number}</Text>
 
               <TextInput
-                style={[styles.input, { color: colors.textPrimary, borderColor: isDark ? '#334155' : '#CBD5E1' }]}
+                style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]}
                 placeholder="Enter Question Text..."
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.inputPlaceholder}
                 value={q.question_text}
                 onChangeText={(val) => handleUpdateQuestion(idx, 'question_text', val)}
               />
@@ -213,11 +214,11 @@ export default function AdminQuizManagerScreen() {
               <View style={styles.optGrid}>
                 {(['a', 'b', 'c', 'd'] as const).map((optKey) => (
                   <View key={optKey} style={styles.optInputRow}>
-                    <Text style={styles.optLabel}>{optKey.toUpperCase()}:</Text>
+                    <Text style={[styles.optLabel, { color: colors.orangeDark }]}>{optKey.toUpperCase()}:</Text>
                     <TextInput
-                      style={[styles.input, { flex: 1, color: colors.textPrimary, borderColor: isDark ? '#334155' : '#CBD5E1' }]}
+                      style={[styles.input, { flex: 1, backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]}
                       placeholder={`Option ${optKey.toUpperCase()}`}
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor={colors.inputPlaceholder}
                       value={q[`option_${optKey}`]}
                       onChangeText={(val) => handleUpdateQuestion(idx, `option_${optKey}`, val)}
                     />
@@ -232,7 +233,7 @@ export default function AdminQuizManagerScreen() {
                     key={opt}
                     style={[
                       styles.optChoice,
-                      { backgroundColor: q.correct_option === opt ? '#10B981' : isDark ? '#334155' : '#E2E8F0' },
+                      { backgroundColor: q.correct_option === opt ? colors.primary : colors.surface, borderWidth: 1, borderColor: q.correct_option === opt ? colors.primary : colors.border },
                     ]}
                     onPress={() => handleUpdateQuestion(idx, 'correct_option', opt)}
                   >
@@ -242,9 +243,9 @@ export default function AdminQuizManagerScreen() {
               </View>
 
               <TextInput
-                style={[styles.input, { color: colors.textPrimary, borderColor: isDark ? '#334155' : '#CBD5E1', marginTop: 8 }]}
+                style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder, marginTop: 8 }]}
                 placeholder="Explanation (Optional)..."
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.inputPlaceholder}
                 value={q.explanation}
                 onChangeText={(val) => handleUpdateQuestion(idx, 'explanation', val)}
               />
@@ -267,18 +268,18 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderBottomWidth: 1,
   },
-  headerTitle: { flex: 1, marginHorizontal: 10, fontSize: 16, fontWeight: '800' },
-  publishBtnHeader: { backgroundColor: '#10B981', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 12 },
-  publishBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 12 },
-  qFormCard: { padding: 16, borderRadius: 18, borderWidth: 1, marginBottom: 14 },
-  qFormNumber: { fontSize: 14, fontWeight: '900', color: '#F59E0B', marginBottom: 8 },
-  input: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, fontSize: 13, marginBottom: 8 },
+  headerTitle: { flex: 1, marginHorizontal: 10, fontSize: 16, fontFamily: FONT_FAMILY.heading },
+  publishBtnHeader: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 25 },
+  publishBtnText: { color: '#FFFFFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 12 },
+  sectionTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading, marginBottom: 12 },
+  qFormCard: { padding: 16, borderRadius: 20, borderWidth: 1, marginBottom: 14 },
+  qFormNumber: { fontSize: 14, fontFamily: FONT_FAMILY.subheading, marginBottom: 8 },
+  input: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24, borderWidth: 1, fontSize: 13, fontFamily: FONT_FAMILY.body, marginBottom: 8 },
   optGrid: { gap: 4 },
   optInputRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  optLabel: { width: 24, fontSize: 13, fontWeight: '800', color: '#F59E0B' },
+  optLabel: { width: 24, fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
   correctSelectRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  correctLabel: { fontSize: 12, fontWeight: '800' },
+  correctLabel: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold },
   optChoice: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  optChoiceText: { fontSize: 13, fontWeight: '800' },
+  optChoiceText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
 });

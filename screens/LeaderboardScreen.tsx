@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { fetchLeaderboard, LeaderboardUser } from '@/services/gamificationService';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
@@ -40,12 +41,12 @@ export default function LeaderboardScreen() {
   const remaining = users.slice(3);
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#0F172A' : '#F8FAFC', paddingTop: safeTop }]}>
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: safeTop }]}>
       {/* Header */}
       <View
         style={[
           styles.header,
-          { borderBottomColor: isDark ? '#334155' : '#E2E8F0' },
+          { borderBottomColor: colors.border },
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
@@ -65,8 +66,10 @@ export default function LeaderboardScreen() {
               styles.filterTab,
               {
                 backgroundColor: filter === tab
-                  ? '#F59E0B'
-                  : isDark ? '#1E293B' : '#E2E8F0',
+                  ? colors.primary
+                  : colors.surface,
+                borderWidth: 1,
+                borderColor: filter === tab ? colors.primary : colors.border,
               },
             ]}
             onPress={() => setFilter(tab)}
@@ -85,7 +88,7 @@ export default function LeaderboardScreen() {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#F59E0B" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : users.length === 0 ? (
         <View style={[styles.center, { padding: 32 }]}>
@@ -184,7 +187,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', marginHorizontal: 8, fontSize: 16, fontWeight: '800' },
+  headerTitle: { flex: 1, textAlign: 'center', marginHorizontal: 8, fontFamily: FONT_FAMILY.heading, fontSize: 16 },
   filterRow: {
     flexDirection: 'row',
     paddingHorizontal: 16,
@@ -193,11 +196,11 @@ const styles = StyleSheet.create({
   },
   filterTab: {
     flex: 1,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingVertical: 7,
+    borderRadius: 999,
     alignItems: 'center',
   },
-  filterText: { fontSize: 12, fontWeight: '800' },
+  filterText: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 12 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   podiumContainer: {
     flexDirection: 'row',
@@ -211,43 +214,43 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     padding: 12,
-    borderRadius: 20,
+    borderRadius: RADIUS.card,
     elevation: 3,
   },
-  podium1st: { height: 160, borderWidth: 2, borderColor: '#F59E0B' },
-  podium2nd: { height: 140, borderWidth: 1, borderColor: '#94A3B8' },
-  podium3rd: { height: 130, borderWidth: 1, borderColor: '#D97706' },
+  podium1st: { height: 160, borderWidth: 2, borderColor: '#0B63F6' },
+  podium2nd: { height: 140, borderWidth: 1, borderColor: '#CBD5E1' },
+  podium3rd: { height: 130, borderWidth: 1, borderColor: '#FF963D' },
   podiumRankEmoji: { fontSize: 24, marginBottom: 4 },
-  podiumName: { fontSize: 12, fontWeight: '800', textAlign: 'center' },
-  podiumBranch: { fontSize: 10, color: '#64748B', marginBottom: 8 },
+  podiumName: { fontFamily: FONT_FAMILY.subheading, fontSize: 12, textAlign: 'center' },
+  podiumBranch: { fontFamily: FONT_FAMILY.body, fontSize: 10, color: '#6B7280', marginBottom: 8 },
   coinPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF1E5',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: 999,
   },
-  coinPillText: { fontSize: 11, fontWeight: '800', color: '#B45309' },
+  coinPillText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 11, color: '#A94300' },
   rankRow: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 16,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
     marginBottom: 8,
   },
-  rankNum: { fontSize: 14, fontWeight: '800', color: '#94A3B8', width: 30 },
+  rankNum: { fontFamily: FONT_FAMILY.heading, fontSize: 14, color: '#6B7280', width: 30 },
   rankAvatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0B63F6',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
   },
-  avatarLetter: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
+  avatarLetter: { fontFamily: FONT_FAMILY.bodyBold, color: '#FFFFFF', fontSize: 14 },
   rankName: { fontSize: 13, fontWeight: '700' },
   rankBranch: { fontSize: 11, color: '#64748B' },
   rankCoins: { flexDirection: 'row', alignItems: 'center' },

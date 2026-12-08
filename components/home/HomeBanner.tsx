@@ -17,7 +17,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useTheme } from '@/context/ThemeContext';
-import { SPACING, RADIUS, SHADOWS } from '@/constants/theme';
+import { SPACING, RADIUS, SHADOWS, FONT_FAMILY } from '@/constants/theme';
 
 export interface HomeBannerItem {
   id: string;
@@ -48,7 +48,7 @@ const CURATED_CAMPUS_BANNERS: HomeBannerItem[] = [
     badge: 'DAILY CHALLENGE',
     title: 'Daily Technical Quiz & Streak',
     subtitle: 'Solve today’s challenge questions, keep your streak alive & earn Gold Coins.',
-    gradient: ['#7C3AED', '#4F46E5'],
+    gradient: ['#0B63F6', '#064CC4'],
     route: '/daily-challenges',
     iconName: 'fire',
     actionText: 'Start Quiz',

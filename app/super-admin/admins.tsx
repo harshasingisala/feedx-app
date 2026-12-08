@@ -14,15 +14,15 @@ import {
   ScrollView
 } from 'react-native';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import { saListAdmins, saCreateAdminUser, saListColleges } from '@/services/supabaseService';
 import { validateEmail, validatePhone, validateText, validatePassword } from '@/utils/validation';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
 
@@ -48,6 +48,7 @@ interface AdminRecord {
 export default function AdminsManager() {
   const router = useRouter();
   const { user: currentUser } = useUser();
+  const { colors } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
   const [colleges, setColleges] = useState<any[]>([]);
@@ -369,27 +370,27 @@ export default function AdminsManager() {
 
     return (
       <Animated.View entering={FadeInDown.delay(index * 50).duration(400)}>
-        <BlurView intensity={20} tint="dark" style={[styles.card, isSuspended && styles.cardSuspended]}>
+        <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }, isSuspended && { borderColor: colors.danger, opacity: 0.75 }]}>
           <TouchableOpacity activeOpacity={0.8} onPress={() => handleOpenDetails(item)}>
             <View style={styles.cardHeader}>
               <View style={styles.avatarContainer}>
                 {item.avatar_url ? (
                   <OptimizedImage source={item.avatar_url} style={styles.avatarImg} />
                 ) : (
-                  <View style={styles.iconBox}>
+                  <View style={[styles.iconBox, { backgroundColor: item.role === 'super_admin' ? colors.orangeTint : colors.blueTint, borderColor: item.role === 'super_admin' ? colors.orange : colors.activeBlueLens }]}>
                     <MaterialCommunityIcons 
                       name={item.role === 'super_admin' ? 'shield-crown' : 'shield-account'} 
                       size={24} 
-                      color={item.role === 'super_admin' ? '#F59E0B' : '#10B981'} 
+                      color={item.role === 'super_admin' ? colors.orangeDark : colors.primary} 
                     />
                   </View>
                 )}
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.adminName}>{item.full_name || 'No Name'}</Text>
-                <Text style={styles.adminEmail}>{item.email}</Text>
+                <Text style={[styles.adminName, { color: colors.textPrimary }]}>{item.full_name || 'No Name'}</Text>
+                <Text style={[styles.adminEmail, { color: colors.textSecondary }]}>{item.email}</Text>
                 {collegeInfo && (
-                  <Text style={styles.adminCollegeText}>
+                  <Text style={[styles.adminCollegeText, { color: colors.primary }]}>
                     🏢 {collegeInfo.college_name} ({collegeInfo.college_code})
                   </Text>
                 )}
@@ -397,15 +398,15 @@ export default function AdminsManager() {
             </View>
           </TouchableOpacity>
 
-          <View style={styles.cardFooter}>
+          <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
             <View style={styles.badgeRow}>
-              <View style={[styles.badge, { borderColor: item.role === 'super_admin' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.2)' }]}>
-                <Text style={[styles.badgeText, { color: item.role === 'super_admin' ? '#F59E0B' : '#10B981' }]}>
+              <View style={[styles.badge, { backgroundColor: item.role === 'super_admin' ? colors.orangeTint : colors.blueTint, borderColor: item.role === 'super_admin' ? colors.orange : colors.activeBlueLens }]}>
+                <Text style={[styles.badgeText, { color: item.role === 'super_admin' ? colors.orangeDark : colors.primary }]}>
                   {item.role === 'inst_admin' ? 'COLLEGE ADMIN' : item.role.toUpperCase()}
                 </Text>
               </View>
-              <View style={[styles.badge, { borderColor: isSuspended ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)' }]}>
-                <Text style={[styles.badgeText, { color: isSuspended ? '#EF4444' : '#10B981' }]}>
+              <View style={[styles.badge, { backgroundColor: isSuspended ? colors.dangerTint : 'rgba(16, 185, 129, 0.12)', borderColor: isSuspended ? colors.danger : 'rgba(16, 185, 129, 0.3)' }]}>
+                <Text style={[styles.badgeText, { color: isSuspended ? colors.danger : '#10B981' }]}>
                   {isSuspended ? 'SUSPENDED' : 'ACTIVE'}
                 </Text>
               </View>
@@ -413,36 +414,34 @@ export default function AdminsManager() {
 
             <View style={styles.actionRow}>
               <TouchableOpacity 
-                style={[styles.actionBtn, { backgroundColor: 'rgba(59, 130, 246, 0.05)' }]} 
+                style={[styles.actionBtn, { backgroundColor: colors.blueTint }]} 
                 onPress={() => handleOpenEdit(item)}
               >
-                <Feather name="edit-2" size={15} color="#3B82F6" />
+                <Feather name="edit-2" size={15} color={colors.primary} />
               </TouchableOpacity>
 
               <TouchableOpacity 
-                style={[styles.actionBtn, { backgroundColor: isSuspended ? 'rgba(16, 185, 129, 0.05)' : 'rgba(239, 68, 68, 0.05)' }]} 
+                style={[styles.actionBtn, { backgroundColor: isSuspended ? 'rgba(16, 185, 129, 0.1)' : colors.dangerTint }]} 
                 onPress={() => handleToggleSuspend(item)}
               >
-                <Feather name={isSuspended ? 'unlock' : 'lock'} size={15} color={isSuspended ? '#10B981' : '#EF4444'} />
+                <Feather name={isSuspended ? 'unlock' : 'lock'} size={15} color={isSuspended ? '#10B981' : colors.danger} />
               </TouchableOpacity>
 
               <TouchableOpacity 
-                style={[styles.actionBtn, { backgroundColor: 'rgba(239, 68, 68, 0.05)' }]} 
+                style={[styles.actionBtn, { backgroundColor: colors.dangerTint }]} 
                 onPress={() => handleDeleteAdmin(item.id, item.full_name || 'Admin')}
               >
-                <Feather name="trash-2" size={15} color="#EF4444" />
+                <Feather name="trash-2" size={15} color={colors.danger} />
               </TouchableOpacity>
             </View>
           </View>
-        </BlurView>
+        </View>
       </Animated.View>
     );
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0B0F19', '#020408']} style={StyleSheet.absoluteFill} />
-      
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.header,
@@ -450,14 +449,14 @@ export default function AdminsManager() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/super-admin')}>
-          <Feather name="arrow-left" size={24} color="#FFF" />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => safeBack('/super-admin')}>
+          <Feather name="arrow-left" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 15 }}>
-          <Text style={styles.headerTitle}>Admins Registry</Text>
-          <Text style={styles.headerSubtitle}>System Administrators & Staff</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Admins Registry</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>System Administrators & Staff</Text>
         </View>
-        <TouchableOpacity style={styles.addBtn} onPress={handleOpenAdd}>
+        <TouchableOpacity style={[styles.addBtn, { backgroundColor: colors.primary }]} onPress={handleOpenAdd}>
           <Feather name="user-plus" size={18} color="#FFF" />
         </TouchableOpacity>
       </View>
@@ -467,20 +466,20 @@ export default function AdminsManager() {
         keyExtractor={item => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFF" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         ListEmptyComponent={() => (
-          !loading ? <Text style={styles.emptyText}>No admins found.</Text> : null
+          !loading ? <Text style={[styles.emptyText, { color: colors.textMuted }]}>No admins found.</Text> : null
         )}
       />
 
       {/* View Details Modal */}
       <Modal visible={detailsModalVisible} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={50} tint="dark" style={styles.detailsContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Admin Dossier</Text>
+          <View style={[styles.detailsContent, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.modalHeader, { paddingHorizontal: 24, paddingTop: 20 }]}>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Admin Dossier</Text>
               <TouchableOpacity onPress={() => setDetailsModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
@@ -489,48 +488,48 @@ export default function AdminsManager() {
                 {activeDetailsAdmin?.avatar_url ? (
                   <OptimizedImage source={activeDetailsAdmin.avatar_url} style={styles.detailAvatar} />
                 ) : (
-                  <View style={[styles.detailAvatar, styles.detailAvatarPlaceholder]}>
-                    <Feather name="user" size={40} color="rgba(255,255,255,0.4)" />
+                  <View style={[styles.detailAvatar, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }]}>
+                    <Feather name="user" size={40} color={colors.textMuted} />
                   </View>
                 )}
-                <Text style={styles.detailNameText}>{activeDetailsAdmin?.full_name}</Text>
-                <Text style={styles.detailRoleText}>{String(activeDetailsAdmin?.role).toUpperCase()}</Text>
+                <Text style={[styles.detailNameText, { color: colors.textPrimary }]}>{activeDetailsAdmin?.full_name}</Text>
+                <Text style={[styles.detailRoleText, { color: colors.primary }]}>{String(activeDetailsAdmin?.role).toUpperCase()}</Text>
               </View>
 
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Email address</Text>
-                <Text style={styles.detailValue}>{activeDetailsAdmin?.email}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Email address</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{activeDetailsAdmin?.email}</Text>
               </View>
 
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Phone Contact</Text>
-                <Text style={styles.detailValue}>{activeDetailsAdmin?.phone || 'Not provided'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Phone Contact</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{activeDetailsAdmin?.phone || 'Not provided'}</Text>
               </View>
 
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Assigned Campus</Text>
-                <Text style={styles.detailValue}>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Assigned Campus</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>
                   {activeDetailsAdmin?.admins?.[0]?.colleges?.college_name || 'Global Access'}
                 </Text>
               </View>
 
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Campus Code</Text>
-                <Text style={styles.detailValue}>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Campus Code</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>
                   {activeDetailsAdmin?.admins?.[0]?.colleges?.college_code || 'ALL'}
                 </Text>
               </View>
 
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Member Since</Text>
-                <Text style={styles.detailValue}>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Member Since</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>
                   {activeDetailsAdmin?.created_at ? new Date(activeDetailsAdmin.created_at).toLocaleDateString() : 'N/A'}
                 </Text>
               </View>
 
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Last Session Login</Text>
-                <Text style={styles.detailValue}>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Last Session Login</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>
                   {(() => {
                     const rawLast = activeDetailsAdmin?.last_login || (activeDetailsAdmin as any)?.last_sign_in_at;
                     if (rawLast) return new Date(rawLast).toLocaleString();
@@ -547,43 +546,43 @@ export default function AdminsManager() {
                 </Text>
               </View>
 
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Registry Status</Text>
-                <Text style={[styles.detailValue, { color: activeDetailsAdmin?.is_active === false ? '#EF4444' : '#10B981' }]}>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Registry Status</Text>
+                <Text style={[styles.detailValue, { color: activeDetailsAdmin?.is_active === false ? colors.danger : '#10B981' }]}>
                   {activeDetailsAdmin?.is_active === false ? 'SUSPENDED' : 'ACTIVE'}
                 </Text>
               </View>
             </ScrollView>
-          </BlurView>
+          </View>
         </View>
       </Modal>
 
       {/* Add / Edit Admin Modal */}
       <Modal visible={modalVisible} animationType="slide" transparent>
-        <BlurView intensity={45} tint="dark" style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{isEditing ? 'Modify Admin' : 'Register Admin'}</Text>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.modalHeader, { paddingHorizontal: 20 }]}>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>{isEditing ? 'Modify Admin' : 'Register Admin'}</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
             
             <ScrollView style={{ paddingHorizontal: 20, paddingTop: 10 }}>
-              <Text style={styles.fieldLabel}>Full Name</Text>
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Full Name</Text>
               <TextInput 
-                style={styles.modalInput}
+                style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                 placeholder="e.g. Dr. Ramesh Kumar"
-                placeholderTextColor="rgba(255,255,255,0.3)"
+                placeholderTextColor={colors.inputPlaceholder}
                 value={fullName}
                 onChangeText={setFullName}
               />
 
-              <Text style={styles.fieldLabel}>Email Address</Text>
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Email Address</Text>
               <TextInput 
-                style={styles.modalInput}
+                style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                 placeholder="e.g. principal@college.edu"
-                placeholderTextColor="rgba(255,255,255,0.3)"
+                placeholderTextColor={colors.inputPlaceholder}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -591,11 +590,11 @@ export default function AdminsManager() {
                 editable={!isEditing} // Email edits are restricted for auth safety
               />
 
-              <Text style={styles.fieldLabel}>Phone number</Text>
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Phone number</Text>
               <TextInput 
-                style={styles.modalInput}
+                style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                 placeholder="e.g. +91 9876543210"
-                placeholderTextColor="rgba(255,255,255,0.3)"
+                placeholderTextColor={colors.inputPlaceholder}
                 value={phone}
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
@@ -603,11 +602,11 @@ export default function AdminsManager() {
 
               {!isEditing && (
                 <>
-                  <Text style={styles.fieldLabel}>Password</Text>
+                  <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Password</Text>
                   <TextInput 
-                    style={styles.modalInput}
+                    style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="Temporary login password"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
@@ -615,15 +614,15 @@ export default function AdminsManager() {
                 </>
               )}
 
-              <Text style={styles.fieldLabel}>System Role</Text>
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>System Role</Text>
               <View style={styles.roleGroup}>
                 {(['inst_admin', 'admin', 'super_admin'] as const).map(r => (
                   <TouchableOpacity 
                     key={r}
-                    style={[styles.roleSelectBtn, role === r && styles.roleSelectBtnActive]}
+                    style={[styles.roleSelectBtn, { backgroundColor: colors.surface, borderColor: colors.border }, role === r && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                     onPress={() => setRole(r)}
                   >
-                    <Text style={[styles.roleSelectText, role === r && styles.roleSelectTextActive]}>
+                    <Text style={[styles.roleSelectText, { color: colors.textSecondary }, role === r && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                       {r === 'inst_admin' ? 'CAMPUS ADMIN' : r.toUpperCase()}
                     </Text>
                   </TouchableOpacity>
@@ -632,40 +631,40 @@ export default function AdminsManager() {
 
               {(role === 'inst_admin' || role === 'admin') && (
                 <View style={{ marginBottom: 20 }}>
-                  <Text style={styles.fieldLabel}>Assign College *</Text>
+                  <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Assign College *</Text>
                   
                   {/* Selected College Card */}
                   {selectedCollege ? (
                     <View style={styles.selectedCollegeCard}>
                       <Feather name="check-circle" size={18} color="#10B981" />
                       <View style={{ flex: 1, marginLeft: 10 }}>
-                        <Text style={styles.selectedCollegeName}>{selectedCollege.college_name}</Text>
+                        <Text style={[styles.selectedCollegeName, { color: colors.textPrimary }]}>{selectedCollege.college_name}</Text>
                         <Text style={styles.selectedCollegeCode}>CODE: {selectedCollege.college_code}</Text>
                       </View>
                       <TouchableOpacity onPress={() => setSelectedCollege(null)}>
-                        <Feather name="x" size={18} color="#EF4444" />
+                        <Feather name="x" size={18} color={colors.danger} />
                       </TouchableOpacity>
                     </View>
                   ) : (
                     <View style={styles.searchContainer}>
-                      <BlurView intensity={30} tint="dark" style={{ borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden', padding: 8 }}>
+                      <View style={{ borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, overflow: 'hidden', padding: 8 }}>
                         <ScrollView style={{ maxHeight: 180 }} nestedScrollEnabled>
                           {colleges.map((item) => (
                             <TouchableOpacity 
                               key={item.id} 
-                              style={styles.dropdownRow} 
+                              style={[styles.dropdownRow, { borderBottomColor: colors.border }]} 
                               onPress={() => handleSelectCollege(item)}
                             >
-                              <Text style={styles.dropdownRowText}>
+                              <Text style={[styles.dropdownRowText, { color: colors.textPrimary }]}>
                                 {item.college_name} ({item.college_code})
                               </Text>
-                              <Text style={styles.dropdownSubtext}>
+                              <Text style={[styles.dropdownSubtext, { color: colors.textSecondary }]}>
                                 Ranking: #{item.ranking || 'Unranked'} • {item.location || 'No Location'}
                               </Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
-                      </BlurView>
+                      </View>
                     </View>
                   )}
                 </View>
@@ -673,97 +672,89 @@ export default function AdminsManager() {
 
               <View style={styles.modalActions}>
                 <TouchableOpacity 
-                  style={[styles.modalBtn, styles.cancelBtn]}
+                  style={[styles.modalBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}
                   onPress={() => setModalVisible(false)}
                 >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
+                  <Text style={[styles.cancelBtnText, { color: colors.textPrimary }]}>Cancel</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity 
-                  style={[styles.modalBtn, styles.confirmBtn]}
+                  style={[styles.modalBtn, { backgroundColor: colors.primary }]}
                   onPress={handleSaveAdmin}
                   disabled={actionLoading}
                 >
-                  {actionLoading ? <ActivityIndicator size="small" color="#000" /> : <Text style={styles.confirmBtnText}>{isEditing ? 'Save' : 'Register'}</Text>}
+                  {actionLoading ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.confirmBtnText}>{isEditing ? 'Save' : 'Register'}</Text>}
                 </TouchableOpacity>
               </View>
             </ScrollView>
           </View>
-        </BlurView>
+        </View>
       </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 15 },
-  backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  headerTitle: { fontSize: 24, fontWeight: '900', color: '#FFF', letterSpacing: -0.5 },
-  headerSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.5)', fontWeight: '600', marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.5 },
-  addBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#10B981', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading, letterSpacing: -0.3 },
+  headerSubtitle: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.5 },
+  addBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   listContent: { padding: 20, paddingBottom: 120, gap: 16 },
   
-  card: { padding: 18, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' },
-  cardSuspended: { borderColor: 'rgba(239, 68, 68, 0.2)', opacity: 0.7 },
+  card: { padding: 18, borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   avatarContainer: { width: 48, height: 48, borderRadius: 14, overflow: 'hidden' },
   avatarImg: { width: '100%', height: '100%', resizeMode: 'cover' },
-  iconBox: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  adminName: { fontSize: 16, fontWeight: '800', color: '#FFF' },
-  adminEmail: { fontSize: 12, color: 'rgba(255,255,255,0.5)', fontWeight: '600', marginTop: 2 },
-  adminCollegeText: { fontSize: 11, color: '#3B82F6', fontWeight: '700', marginTop: 4 },
+  iconBox: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  adminName: { fontSize: 16, fontFamily: FONT_FAMILY.subheading },
+  adminEmail: { fontSize: 12, fontFamily: FONT_FAMILY.body, marginTop: 2 },
+  adminCollegeText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 4 },
   
-  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)', paddingTop: 12 },
+  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, paddingTop: 12 },
   badgeRow: { flexDirection: 'row', gap: 6 },
-  badge: { backgroundColor: 'rgba(255,255,255,0.03)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1 },
-  badgeText: { fontSize: 10, fontWeight: '700' },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1 },
+  badgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
   
   actionRow: { flexDirection: 'row', gap: 6 },
-  actionBtn: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { color: 'rgba(255,255,255,0.5)', textAlign: 'center', marginTop: 40, fontSize: 14 },
+  actionBtn: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  emptyText: { textAlign: 'center', marginTop: 40, fontSize: 14, fontFamily: FONT_FAMILY.body },
 
   // Details Modal
-  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.8)' },
+  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.55)' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  detailsContent: { width: '88%', maxHeight: '80%', backgroundColor: '#0F131E', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  detailsContent: { width: '88%', maxHeight: '80%', borderRadius: 22, borderWidth: 1, overflow: 'hidden' },
   detailsScroll: { padding: 24 },
   detailAvatar: { width: 80, height: 80, borderRadius: 40, marginBottom: 12, resizeMode: 'cover' },
-  detailAvatarPlaceholder: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  detailNameText: { fontSize: 20, fontWeight: '900', color: '#FFF' },
-  detailRoleText: { fontSize: 11, color: '#10B981', fontWeight: '800', marginTop: 4, letterSpacing: 0.5 },
-  detailRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
-  detailLabel: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: 0.5 },
-  detailValue: { fontSize: 13, fontWeight: '700', color: '#FFF', marginTop: 4 },
+  detailNameText: { fontSize: 20, fontFamily: FONT_FAMILY.heading },
+  detailRoleText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginTop: 4, letterSpacing: 0.5 },
+  detailRow: { paddingVertical: 10, borderBottomWidth: 1 },
+  detailLabel: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', letterSpacing: 0.5 },
+  detailValue: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 4 },
 
   // Modal Input styles
-  modalContent: { width: '90%', maxHeight: '85%', backgroundColor: '#0F131E', paddingVertical: 20, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  modalTitle: { fontSize: 19, fontWeight: '900', color: '#FFF' },
-  fieldLabel: { fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', marginBottom: 6, letterSpacing: 0.5 },
-  modalInput: { height: 46, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingHorizontal: 14, color: '#FFF', fontSize: 14, marginBottom: 16 },
+  modalContent: { width: '90%', maxHeight: '85%', paddingVertical: 20, borderRadius: 22, borderWidth: 1 },
+  modalTitle: { fontSize: 19, fontFamily: FONT_FAMILY.heading },
+  fieldLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', marginBottom: 6, letterSpacing: 0.5 },
+  modalInput: { height: 46, borderWidth: 1, borderRadius: 24, paddingHorizontal: 16, fontSize: 14, fontFamily: FONT_FAMILY.body, marginBottom: 16 },
   
   roleGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  roleSelectBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  roleSelectBtnActive: { backgroundColor: '#FFF', borderColor: '#FFF' },
-  roleSelectText: { color: 'rgba(255,255,255,0.6)', fontSize: 11, fontWeight: '700' },
-  roleSelectTextActive: { color: '#000' },
+  roleSelectBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1 },
+  roleSelectText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
   
   // Autocomplete College Styles
   searchContainer: { position: 'relative', zIndex: 10 },
-  searchInput: { height: 46, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingHorizontal: 14, color: '#FFF', fontSize: 13 },
-  autocompleteDropdown: { position: 'absolute', top: 50, left: 0, right: 0, backgroundColor: '#0B0F19', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 12, zIndex: 999, overflow: 'hidden', padding: 4 },
-  dropdownRow: { padding: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
-  dropdownRowText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
-  dropdownSubtext: { color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 },
+  dropdownRow: { padding: 12, borderBottomWidth: 1 },
+  dropdownRowText: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold },
+  dropdownSubtext: { fontSize: 11, fontFamily: FONT_FAMILY.body, marginTop: 2 },
   
-  selectedCollegeCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16, 185, 129, 0.05)', borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.2)', padding: 12, borderRadius: 12 },
-  selectedCollegeName: { color: '#FFF', fontSize: 13, fontWeight: '800' },
-  selectedCollegeCode: { color: '#10B981', fontSize: 11, fontWeight: '700', marginTop: 2 },
+  selectedCollegeCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16, 185, 129, 0.08)', borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.25)', padding: 12, borderRadius: 14 },
+  selectedCollegeName: { fontSize: 13, fontFamily: FONT_FAMILY.subheading },
+  selectedCollegeCode: { color: '#10B981', fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginTop: 2 },
 
   modalActions: { flexDirection: 'row', gap: 12, marginVertical: 20 },
-  modalBtn: { flex: 1, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  cancelBtn: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  cancelBtnText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
-  confirmBtn: { backgroundColor: '#10B981' },
-  confirmBtnText: { color: '#FFF', fontSize: 14, fontWeight: '700' }
+  modalBtn: { flex: 1, height: 48, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
+  cancelBtnText: { fontSize: 14, fontFamily: FONT_FAMILY.bodySemiBold },
+  confirmBtnText: { color: '#FFF', fontSize: 14, fontFamily: FONT_FAMILY.bodyBold }
 });

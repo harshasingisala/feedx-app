@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
+import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
 import { uploadSupportAttachment, getIssueTimeline, addIssueTimelineEntry, submitSupportSuggestion, submitSupportFeedback, getUserSupportSubmissions, ensurePublicProfile, withTimeout } from '@/services/supabaseService';
@@ -541,14 +541,14 @@ export default function SupportScreen() {
   const getStatusConfig = (status, triage) => {
     const key = triage === 'pending_review' || triage === 'rejected' || triage === 'merged' ? triage : status;
     const config = {
-      'pending_review': { color: '#F59E0B', label: 'Under Review', bgColor: 'rgba(245, 158, 11, 0.1)' },
-      'approved': { color: '#3B82F6', label: 'Approved', bgColor: 'rgba(59, 130, 246, 0.1)' },
-      'in_progress': { color: '#6366F1', label: 'In Progress', bgColor: 'rgba(99, 102, 241, 0.1)' },
-      'resolved': { color: '#10B981', label: 'Resolved', bgColor: 'rgba(16, 185, 129, 0.1)' },
-      'rejected': { color: '#EF4444', label: 'Closed', bgColor: 'rgba(239, 68, 68, 0.1)' },
-      'merged': { color: '#8B5CF6', label: 'Merged', bgColor: 'rgba(139, 92, 246, 0.1)' },
+      'pending_review': { color: colors.orange, label: 'Under Review', bgColor: colors.orangeTint },
+      'approved': { color: colors.primary, label: 'Approved', bgColor: colors.blueTint },
+      'in_progress': { color: colors.primary, label: 'In Progress', bgColor: colors.blueTint },
+      'resolved': { color: colors.primary, label: 'Resolved', bgColor: colors.blueTint },
+      'rejected': { color: colors.danger, label: 'Closed', bgColor: colors.dangerTint },
+      'merged': { color: colors.orange, label: 'Merged', bgColor: colors.orangeTint },
     };
-    return config[key] || { color: '#64748B', label: 'Submitted', bgColor: 'rgba(100, 116, 139, 0.1)' };
+    return config[key] || { color: colors.textMuted, label: 'Submitted', bgColor: colors.surface };
   };
 
   const getStageStates = (status, triage) => {
@@ -721,7 +721,7 @@ export default function SupportScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0B0F19', '#0F172A', '#131C31']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
 
       {/* Header bar */}
       <View
@@ -791,8 +791,8 @@ export default function SupportScreen() {
                 onPress={() => setViewMode('feedback')}
                 activeOpacity={0.85}
               >
-                <View style={[styles.iconWrap, { backgroundColor: 'rgba(59, 130, 246, 0.12)', borderColor: 'rgba(59, 130, 246, 0.3)' }]}>
-                  <Feather name="message-square" size={24} color="#3B82F6" />
+                <View style={[styles.iconWrap, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                  <Feather name="message-square" size={24} color={colors.primary} />
                 </View>
                 <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Submit Feedback</Text>
                 <Text style={[styles.cardDesc, { color: colors.textSecondary }]}>
@@ -805,8 +805,8 @@ export default function SupportScreen() {
                 onPress={() => setViewMode('suggestion')}
                 activeOpacity={0.85}
               >
-                <View style={[styles.iconWrap, { backgroundColor: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.3)' }]}>
-                  <MaterialCommunityIcons name="lightbulb-on-outline" size={24} color="#F59E0B" />
+                <View style={[styles.iconWrap, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary }]}>
+                  <MaterialCommunityIcons name="lightbulb-on-outline" size={24} color={colors.orange} />
                 </View>
                 <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Submit a Suggestion</Text>
                 <Text style={[styles.cardDesc, { color: colors.textSecondary }]}>
@@ -819,8 +819,8 @@ export default function SupportScreen() {
                 onPress={() => setViewMode('my_reports')}
                 activeOpacity={0.85}
               >
-                <View style={[styles.iconWrap, { backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.3)' }]}>
-                  <Feather name="list" size={24} color="#10B981" />
+                <View style={[styles.iconWrap, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                  <Feather name="list" size={24} color={colors.primary} />
                 </View>
                 <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>My Reports & Tickets</Text>
                 <Text style={[styles.cardDesc, { color: colors.textSecondary }]}>
@@ -830,12 +830,12 @@ export default function SupportScreen() {
             </View>
 
             {/* Warning Card */}
-            <View style={[styles.warningCard, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.08)' : '#FFFBEB', borderColor: isDark ? 'rgba(245, 158, 11, 0.25)' : '#FDE68A' }]}>
+            <View style={[styles.warningCard, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary }]}>
               <View style={styles.warningHeader}>
-                <Feather name="alert-circle" size={20} color="#F59E0B" />
-                <Text style={styles.warningTitle}>Submission Guidelines & Confidentiality</Text>
+                <Feather name="alert-circle" size={20} color={colors.orange} />
+                <Text style={[styles.warningTitle, { color: colors.orangeDark }]}>Submission Guidelines & Confidentiality</Text>
               </View>
-              <Text style={[styles.warningText, { color: isDark ? 'rgba(255,255,255,0.7)' : '#92400E' }]}>
+              <Text style={[styles.warningText, { color: colors.textSecondary }]}>
                 All submissions are encrypted and handled with strict confidentiality. For serious issues, your anonymity is protected if selected.
               </Text>
             </View>
@@ -1088,13 +1088,13 @@ export default function SupportScreen() {
                   : '🔓 Public Mode Active: Your verified student profile (Name, Department, Academic Year, and Contact Details) will be visible to institutional coordinators to enable direct communication and swift on-campus resolution.'}
               </Text>
 
-              <Text style={[styles.reviewVal, { color: issueAnonymous ? '#EC4899' : '#10B981', fontWeight: '800', marginTop: 8 }]}>
+              <Text style={[styles.reviewVal, { color: issueAnonymous ? colors.orange : colors.primary, fontFamily: FONT_FAMILY.bodyBold, marginTop: 8 }]}>
                 {issueAnonymous ? '🛡️ Anonymous (Identity Hidden)' : '🔓 Public (Show Student Profile)'}
               </Text>
             </GlassCard>
 
             <TouchableOpacity style={styles.submitBtn} onPress={handleIssueSubmit} disabled={loading}>
-              <LinearGradient colors={['#EF4444', '#DC2626']} style={styles.submitGradient}>
+              <LinearGradient colors={[colors.danger, '#B91C1C']} style={styles.submitGradient}>
                 {loading ? <ButtonLoading color="#FFF" /> : <Text style={styles.submitBtnText}>Submit Grievance Report</Text>}
               </LinearGradient>
             </TouchableOpacity>
@@ -1105,7 +1105,7 @@ export default function SupportScreen() {
         {viewMode === 'success' && (
           <View style={styles.successContainer}>
             <View style={styles.successIconCircle}>
-              <Feather name="check-circle" size={54} color="#10B981" />
+              <Feather name="check-circle" size={54} color={colors.primary} />
             </View>
             <Text style={[styles.successTitle, { color: colors.textPrimary }]}>✅ Grievance Submitted Successfully</Text>
             <Text style={[styles.successSub, { color: colors.textSecondary }]}>Your report has been securely submitted.</Text>
@@ -1117,7 +1117,7 @@ export default function SupportScreen() {
             </View>
 
             <TouchableOpacity style={styles.successDoneBtn} onPress={() => setViewMode('my_reports')}>
-              <LinearGradient colors={['#3B82F6', '#2563EB']} style={styles.submitGradient}>
+              <LinearGradient colors={COLORS.gradientPrimary} style={styles.submitGradient}>
                 <Text style={styles.submitBtnText}>View My Reports</Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -1192,13 +1192,13 @@ export default function SupportScreen() {
             </View>
 
             <TouchableOpacity style={styles.submitBtn} onPress={handleSuggestionSubmit} disabled={loading}>
-              <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.submitGradient}>
+              <LinearGradient colors={COLORS.gradientSecondary} style={styles.submitGradient}>
                 {loading ? <ButtonLoading color="#FFF" /> : <Text style={styles.submitBtnText}>Submit Suggestion</Text>}
               </LinearGradient>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.cancelBtn, { borderColor: isDark ? colors.cardBorder : '#E2E8F0', marginTop: 10 }]}
+              style={[styles.cancelBtn, { borderColor: colors.border, marginTop: 10 }]}
               onPress={handleBackNavigation}
               activeOpacity={0.7}
             >
@@ -1215,8 +1215,8 @@ export default function SupportScreen() {
         {/* VIEW: SUCCESS SCREEN - SUGGESTION */}
         {viewMode === 'suggestion_success' && (
           <View style={styles.successContainer}>
-            <View style={styles.successIconCircle}>
-              <Feather name="check-circle" size={54} color="#F59E0B" />
+            <View style={[styles.successIconCircle, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary }]}>
+              <Feather name="check-circle" size={54} color={colors.orange} />
             </View>
             <Text style={[styles.successTitle, { color: colors.textPrimary }]}>✅ Suggestion Submitted Successfully</Text>
             <Text style={[styles.successSub, { color: colors.textSecondary }]}>
@@ -1224,7 +1224,7 @@ export default function SupportScreen() {
             </Text>
 
             <TouchableOpacity style={styles.successDoneBtn} onPress={() => setViewMode('home')}>
-              <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.submitGradient}>
+              <LinearGradient colors={COLORS.gradientSecondary} style={styles.submitGradient}>
                 <Text style={styles.submitBtnText}>Done</Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -1600,17 +1600,17 @@ export default function SupportScreen() {
                     let iconColor = 'rgba(255,255,255,0.3)';
 
                     if (isCompleted) {
-                      dotBg = 'rgba(16, 185, 129, 0.15)';
-                      dotBorder = '#10B981';
-                      iconColor = '#10B981';
+                      dotBg = colors.blueTint;
+                      dotBorder = colors.primary;
+                      iconColor = colors.primary;
                     } else if (isActive) {
-                      dotBg = 'rgba(59, 130, 246, 0.2)';
-                      dotBorder = '#3B82F6';
-                      iconColor = '#3B82F6';
+                      dotBg = colors.orangeTint;
+                      dotBorder = colors.orange;
+                      iconColor = colors.orange;
                     } else if (isTerminal) {
-                      dotBg = stage.key === 'rejected' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(139, 92, 246, 0.15)';
-                      dotBorder = stage.key === 'rejected' ? '#EF4444' : '#8B5CF6';
-                      iconColor = stage.key === 'rejected' ? '#EF4444' : '#8B5CF6';
+                      dotBg = stage.key === 'rejected' ? colors.dangerTint : colors.blueTint;
+                      dotBorder = stage.key === 'rejected' ? colors.danger : colors.primary;
+                      iconColor = stage.key === 'rejected' ? colors.danger : colors.primary;
                     }
 
                     const stageLogs = officialLogs.filter(log => getStageForLog(log) === stage.key);
@@ -1625,7 +1625,7 @@ export default function SupportScreen() {
                               {
                                 top: 0,
                                 height: '50%',
-                                backgroundColor: isCompleted || isActive || isTerminal ? '#10B981' : 'rgba(255,255,255,0.1)',
+                                backgroundColor: isCompleted || isActive || isTerminal ? colors.primary : 'rgba(255,255,255,0.1)',
                               }
                             ]} />
                           )}
@@ -1635,7 +1635,7 @@ export default function SupportScreen() {
                               {
                                 top: '50%',
                                 bottom: 0,
-                                backgroundColor: isCompleted ? '#10B981' : 'rgba(255,255,255,0.1)',
+                                backgroundColor: isCompleted ? colors.primary : 'rgba(255,255,255,0.1)',
                               }
                             ]} />
                           )}
@@ -1687,14 +1687,14 @@ export default function SupportScreen() {
                     <MaterialCommunityIcons
                       name={selectedItem.status === 'resolved' ? 'lock-outline' : 'chat-processing-outline'}
                       size={18}
-                      color={selectedItem.status === 'resolved' ? '#10B981' : '#60A5FA'}
+                      color={selectedItem.status === 'resolved' ? colors.primary : colors.orange}
                     />
                     <Text style={[styles.sectionHeading, { color: colors.textPrimary, marginBottom: 0 }]}>
                       {selectedItem.status === 'resolved' ? 'Resolved Chat History' : 'Live Chat with College Admin'}
                     </Text>
                   </View>
-                  <View style={[styles.statusTag, { backgroundColor: selectedItem.status === 'resolved' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(59, 130, 246, 0.15)' }]}>
-                    <Text style={[styles.statusTagText, { color: selectedItem.status === 'resolved' ? '#10B981' : '#60A5FA' }]}>
+                  <View style={[styles.statusTag, { backgroundColor: selectedItem.status === 'resolved' ? colors.blueTint : colors.orangeTint }]}>
+                    <Text style={[styles.statusTagText, { color: selectedItem.status === 'resolved' ? colors.primary : colors.orangeDark }]}>
                       {selectedItem.status === 'resolved' ? '🔒 Resolved' : '🟢 Active Session'}
                     </Text>
                   </View>
@@ -1745,9 +1745,9 @@ export default function SupportScreen() {
                     </TouchableOpacity>
                   </>
                 ) : (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(16, 185, 129, 0.1)', padding: 10, borderRadius: 10, marginTop: 10 }}>
-                    <Feather name="check-circle" size={14} color="#10B981" />
-                    <Text style={{ fontSize: 11, color: '#10B981', fontWeight: '700', flex: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.blueTint, padding: 10, borderRadius: RADIUS.tile, marginTop: 10 }}>
+                    <Feather name="check-circle" size={14} color={colors.primary} />
+                    <Text style={{ fontSize: 11, color: colors.primary, fontFamily: FONT_FAMILY.bodyBold, flex: 1 }}>
                       This grievance has been resolved and closed by your College Admin. Chat session is archived.
                     </Text>
                   </View>
@@ -1920,88 +1920,88 @@ const styles = StyleSheet.create({
   formHeroTitle: { fontSize: 18, fontWeight: '900', color: '#FFF' },
   formHeroSub: { fontSize: 12, color: 'rgba(255,255,255,0.45)' },
   categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  catSelectBtn: { width: '47%', height: 48, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
-  catSelectBtnActive: { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: 'rgba(59, 130, 246, 0.4)' },
-  catSelectText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '700' },
-  catSelectTextActive: { color: '#3B82F6', fontWeight: '800' },
-  inputCard: { backgroundColor: 'rgba(255,255,255,0.02)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', borderRadius: 14, padding: 12, marginBottom: 12 },
-  inputLabel: { fontSize: 10, fontWeight: '800', color: '#3B82F6', letterSpacing: 0.8, marginBottom: 6 },
-  textInput: { height: 40, color: '#FFF', fontSize: 13, fontWeight: '600' },
+  catSelectBtn: { width: '47%', height: 48, borderRadius: RADIUS.tile, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  catSelectBtnActive: { backgroundColor: '#F0F5FF', borderColor: COLORS.primary },
+  catSelectText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontFamily: FONT_FAMILY.bodyBold },
+  catSelectTextActive: { color: COLORS.primary, fontFamily: FONT_FAMILY.bodyBold },
+  inputCard: { backgroundColor: 'rgba(255,255,255,0.02)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', borderRadius: RADIUS.input, padding: 12, marginBottom: 12 },
+  inputLabel: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.8, marginBottom: 6 },
+  textInput: { height: 40, color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold },
   rowInputs: { flexDirection: 'row', gap: 10 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', padding: 14, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 16 },
-  toggleTitle: { fontSize: 13, fontWeight: '850', color: '#FFF' },
-  toggleSub: { fontSize: 10, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', padding: 14, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 16 },
+  toggleTitle: { fontSize: 13, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  toggleSub: { fontSize: 10, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
   toggleBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  toggleBtnOn: { backgroundColor: '#EF4444' },
+  toggleBtnOn: { backgroundColor: COLORS.danger },
   toggleBtnOff: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   formAttachmentSection: { gap: 10, marginBottom: 20 },
-  attachBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 40, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  attachBtnText: { fontSize: 12, fontWeight: '800', color: '#FFF' },
+  attachBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, borderRadius: RADIUS.button, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  attachBtnText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
   attachmentPreviewRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  attachmentBubble: { backgroundColor: 'rgba(59,130,246,0.1)', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(59,130,246,0.2)' },
-  attachmentBubbleText: { fontSize: 10, color: '#3B82F6', maxWidth: 120 },
-  submitBtn: { borderRadius: 14, overflow: 'hidden', marginTop: 10 },
+  attachmentBubble: { backgroundColor: '#F0F5FF', paddingVertical: 6, paddingHorizontal: 12, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF' },
+  attachmentBubbleText: { fontSize: 10, fontFamily: FONT_FAMILY.bodySemiBold, color: COLORS.primary, maxWidth: 120 },
+  submitBtn: { borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 10 },
   submitGradient: { height: 50, alignItems: 'center', justifyContent: 'center' },
-  submitBtnText: { fontSize: 15, fontWeight: '850', color: '#FFF' },
+  submitBtnText: { fontSize: 15, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
   reviewCard: { padding: 18, gap: 8, marginBottom: 16 },
-  reviewHeading: { fontSize: 9, fontWeight: '900', color: '#3B82F6', letterSpacing: 0.5 },
-  reviewVal: { fontSize: 13, color: '#FFF', marginBottom: 10, lineHeight: 18 },
-  reviewConfidentialityText: { fontSize: 11, color: 'rgba(255,255,255,0.6)', lineHeight: 16, fontStyle: 'italic', marginBottom: 10 },
+  reviewHeading: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.5 },
+  reviewVal: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: '#FFF', marginBottom: 10, lineHeight: 18 },
+  reviewConfidentialityText: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.6)', lineHeight: 16, fontStyle: 'italic', marginBottom: 10 },
   successContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, marginTop: 40 },
-  successIconCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(16, 185, 129, 0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(16, 185, 129, 0.3)', marginBottom: 20 },
-  successTitle: { fontSize: 20, fontWeight: '900', color: '#FFF', textAlign: 'center', marginBottom: 8 },
-  successSub: { fontSize: 13, color: 'rgba(255,255,255,0.6)', textAlign: 'center', lineHeight: 18, marginBottom: 20 },
-  ticketCard: { width: '100%', backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 16, padding: 16, alignItems: 'center', marginBottom: 24 },
-  ticketCardLabel: { fontSize: 10, fontWeight: '900', color: '#3B82F6', letterSpacing: 1, marginBottom: 4 },
-  issueIdText: { fontSize: 22, fontWeight: '950', color: '#10B981', letterSpacing: 1, marginVertical: 6 },
-  ticketCardSub: { fontSize: 11, color: 'rgba(255,255,255,0.5)', marginTop: 4 },
-  successDoneBtn: { width: '100%', borderRadius: 14, overflow: 'hidden', marginBottom: 20 },
-  bottomNoteText: { fontSize: 11, color: 'rgba(255,255,255,0.45)', textAlign: 'center', lineHeight: 17, paddingHorizontal: 16, marginTop: 12 },
+  successIconCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#DCE9FF', marginBottom: 20 },
+  successTitle: { fontSize: 20, fontFamily: FONT_FAMILY.display, color: '#FFF', textAlign: 'center', marginBottom: 8 },
+  successSub: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.6)', textAlign: 'center', lineHeight: 18, marginBottom: 20 },
+  ticketCard: { width: '100%', backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: RADIUS.card, padding: 16, alignItems: 'center', marginBottom: 24 },
+  ticketCardLabel: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 1, marginBottom: 4 },
+  issueIdText: { fontSize: 22, fontFamily: FONT_FAMILY.display, color: COLORS.primary, letterSpacing: 1, marginVertical: 6 },
+  ticketCardSub: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.5)', marginTop: 4 },
+  successDoneBtn: { width: '100%', borderRadius: RADIUS.button, overflow: 'hidden', marginBottom: 20 },
+  bottomNoteText: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.45)', textAlign: 'center', lineHeight: 17, paddingHorizontal: 16, marginTop: 12 },
   successActions: { flexDirection: 'row', gap: 14 },
-  successHomeBtn: { flex: 1, height: 48, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
-  successHomeText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
-  successTrackBtn: { flex: 1, height: 48, borderRadius: 12, backgroundColor: '#3B82F6', alignItems: 'center', justifyContent: 'center' },
-  successTrackText: { color: '#FFF', fontWeight: '850', fontSize: 14 },
+  successHomeBtn: { flex: 1, height: 48, borderRadius: RADIUS.button, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  successHomeText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14 },
+  successTrackBtn: { flex: 1, height: 48, borderRadius: RADIUS.button, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center' },
+  successTrackText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14 },
   rowChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  suggChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  suggChipActive: { backgroundColor: 'rgba(245, 158, 11, 0.15)', borderColor: 'rgba(245, 158, 11, 0.4)' },
-  suggChipText: { fontSize: 11, color: 'rgba(255,255,255,0.6)', fontWeight: '750' },
-  suggChipTextActive: { color: '#F59E0B', fontWeight: '850' },
+  suggChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  suggChipActive: { backgroundColor: '#FFF1E5', borderColor: COLORS.orange },
+  suggChipText: { fontSize: 11, color: 'rgba(255,255,255,0.6)', fontFamily: FONT_FAMILY.bodySemiBold },
+  suggChipTextActive: { color: COLORS.orangeDark, fontFamily: FONT_FAMILY.bodyBold },
   feedbackRatingCard: { padding: 18, alignItems: 'center', marginBottom: 12 },
   starsRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   filterSection: { paddingHorizontal: 20, marginTop: 10, gap: 10 },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, paddingHorizontal: 12, height: 44, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', gap: 8 },
-  searchInput: { flex: 1, color: '#FFF', fontSize: 13, fontWeight: '600' },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.input, paddingHorizontal: 12, height: 48, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', gap: 8 },
+  searchInput: { flex: 1, color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.bodyMedium },
   filterTabsRow: { gap: 8 },
-  filterChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  filterChipActive: { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: 'rgba(59, 130, 246, 0.4)' },
-  filterChipText: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: '700' },
-  filterChipTextActive: { color: '#3B82F6', fontWeight: '850' },
+  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  filterChipActive: { backgroundColor: '#F0F5FF', borderColor: COLORS.primary },
+  filterChipText: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontFamily: FONT_FAMILY.bodyBold },
+  filterChipTextActive: { color: COLORS.primary, fontFamily: FONT_FAMILY.bodyBold },
   tabRow: { flexDirection: 'row', paddingHorizontal: 20, marginTop: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
   tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center' },
-  tabBtnActive: { borderBottomWidth: 2, borderBottomColor: '#3B82F6' },
-  tabText: { color: 'rgba(255,255,255,0.45)', fontSize: 12, fontWeight: '700' },
-  tabTextActive: { color: '#3B82F6', fontWeight: '900' },
+  tabBtnActive: { borderBottomWidth: 2, borderBottomColor: COLORS.primary },
+  tabText: { color: 'rgba(255,255,255,0.45)', fontSize: 12, fontFamily: FONT_FAMILY.bodyBold },
+  tabTextActive: { color: COLORS.primary, fontFamily: FONT_FAMILY.heading },
   reportCard: { padding: 14, gap: 8, marginTop: 12 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  reportCategory: { fontSize: 9, fontWeight: '900', color: '#3B82F6', letterSpacing: 0.5 },
-  statusTag: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
-  statusTagText: { fontSize: 9, fontWeight: '800' },
-  reportTitle: { fontSize: 14, fontWeight: '800', color: '#FFF' },
+  reportCategory: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.5 },
+  statusTag: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: RADIUS.full },
+  statusTagText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold },
+  reportTitle: { fontSize: 14, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
   cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  reportId: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
-  reportDate: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
-  emptyText: { color: 'rgba(255,255,255,0.3)', fontSize: 13, textAlign: 'center', marginTop: 40 },
+  reportId: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontFamily: FONT_FAMILY.bodySemiBold },
+  reportDate: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontFamily: FONT_FAMILY.bodySemiBold },
+  emptyText: { color: 'rgba(255,255,255,0.3)', fontSize: 13, fontFamily: FONT_FAMILY.body, textAlign: 'center', marginTop: 40 },
   detailCard: { padding: 18, gap: 10, marginTop: 20 },
   detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  detailCategory: { fontSize: 10, fontWeight: '900', color: '#3B82F6', letterSpacing: 0.5 },
-  detailId: { fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.4)' },
-  detailTitle: { fontSize: 16, fontWeight: '950', color: '#FFF' },
-  detailDesc: { fontSize: 13, color: 'rgba(255,255,255,0.7)', lineHeight: 20 },
-  detailLoc: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: '700' },
+  detailCategory: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.5 },
+  detailId: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: 'rgba(255,255,255,0.4)' },
+  detailTitle: { fontSize: 16, fontFamily: FONT_FAMILY.display, color: '#FFF' },
+  detailDesc: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.7)', lineHeight: 20 },
+  detailLoc: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontFamily: FONT_FAMILY.bodyBold },
   timelineSection: { marginTop: 24, paddingHorizontal: 4 },
   timelineItem: { flexDirection: 'row', gap: 14, marginBottom: 20 },
-  timelinePoint: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#3B82F6', marginTop: 4 },
+  timelinePoint: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.primary, marginTop: 4 },
   timelineInfo: { gap: 2, flex: 1 },
   timelineNote: { fontSize: 12, fontWeight: '850', color: '#FFF' },
   timelineTime: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
@@ -2060,8 +2060,8 @@ const styles = StyleSheet.create({
     color: '#FFF',
   },
   stageTitleActive: {
-    color: '#3B82F6',
-    fontWeight: '900',
+    color: COLORS.primary,
+    fontFamily: FONT_FAMILY.heading,
   },
   stageTitleUpcoming: {
     color: 'rgba(255,255,255,0.35)',
@@ -2087,7 +2087,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#3B82F6',
+    backgroundColor: COLORS.primary,
     marginTop: 5,
   },
   nestedLogNote: {
@@ -2132,7 +2132,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   commentUserBubble: {
-    backgroundColor: '#2563EB',
+    backgroundColor: COLORS.primary,
     borderTopRightRadius: 2,
   },
   commentAdminBubble: {
@@ -2198,19 +2198,19 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.8)',
     maxWidth: 140,
   },
-  commentInput: { height: 44, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 10, paddingHorizontal: 12, color: '#FFF', fontSize: 13, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  sendCommentBtn: { backgroundColor: '#3B82F6', height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  sendCommentBtnText: { color: '#FFF', fontWeight: '850', fontSize: 13 },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  detailModalCard: { width: '100%', padding: 20, gap: 10, borderRadius: 20, backgroundColor: '#0F172A', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  commentInput: { height: 44, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.input, paddingHorizontal: 12, color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.body, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  sendCommentBtn: { backgroundColor: COLORS.primary, height: 44, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center' },
+  sendCommentBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(16,22,38,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  detailModalCard: { width: '100%', padding: 20, gap: 10, borderRadius: RADIUS.hero, backgroundColor: '#162033', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   detailModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  detailDescLabel: { fontSize: 11, fontWeight: '800', color: '#3B82F6', marginTop: 10, letterSpacing: 0.5 },
+  detailDescLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, marginTop: 10, letterSpacing: 0.5 },
   heroBadgeRow: { marginBottom: 8 },
-  categoryHeaderBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(59, 130, 246, 0.12)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.25)', alignSelf: 'flex-start' },
-  categoryHeaderBadgeText: { fontSize: 9.5, fontWeight: '900', color: '#60A5FA', letterSpacing: 0.8, marginLeft: 5 },
+  categoryHeaderBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF', alignSelf: 'flex-start' },
+  categoryHeaderBadgeText: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.8, marginLeft: 5 },
   starTouchArea: { padding: 4 },
-  sentimentBadge: { marginTop: 12, backgroundColor: 'rgba(245, 158, 11, 0.1)', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.25)' },
-  sentimentText: { fontSize: 12, fontWeight: '800', color: '#F59E0B' },
+  sentimentBadge: { marginTop: 12, backgroundColor: '#FFF1E5', paddingHorizontal: 14, paddingVertical: 6, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#FFB36B' },
+  sentimentText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: '#A94300' },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   charCounter: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '700' },
   toggleIconWrap: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },

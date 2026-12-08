@@ -138,11 +138,11 @@ export default function HomeScreen() {
     if (activeUpdates.length === 0) return undefined;
 
     const gradients = [
-      ['#3D83F6', '#2563EB'],
-      ['#FA7416', '#FABD22'],
-      ['#3D83F6', '#1D4ED8'],
-      ['#FA7416', '#EA580C'],
-      ['#3D83F6', '#2563EB'],
+      [colors.primary, colors.pressedBlue],
+      [colors.orange, colors.orangeDark],
+      [colors.primary, colors.pressedBlue],
+      [colors.orange, colors.orangeDark],
+      [colors.primary, colors.pressedBlue],
     ];
     const icons = ['bullhorn-outline', 'newspaper-variant-outline', 'shield-alert-outline', 'briefcase-outline', 'calendar-star'];
 

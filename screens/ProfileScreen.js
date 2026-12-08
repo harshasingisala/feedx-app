@@ -47,7 +47,7 @@ import {
   Compass,
   Building2,
 } from 'lucide-react-native';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, SHADOWS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { UserAvatar, getGenderAvatarUri } from '@/components/ui/UserAvatar';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import QRCode from 'react-native-qrcode-svg';
@@ -82,7 +82,7 @@ const AVATAR_PRESETS = [
   { id: '11', name: 'Engineering Hero', url: 'https://api.dicebear.com/7.x/adventurer/png?seed=EngineeringHero&backgroundColor=14b8a6' },
 ];
 
-function PulsingFlame({ size = 16, color = '#F59E0B' }) {
+function PulsingFlame({ size = 16, color = '#FF963D' }) {
   const scale = useSharedValue(1);
 
   useEffect(() => {
@@ -229,8 +229,8 @@ function LeetCodeStreakCard({ user }) {
           </Text>
           <Text style={[styles.metricLbl, { color: colors.textSecondary }]}>Best streak</Text>
         </View>
-        <View style={[styles.metricBox, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5' }]}>
-          <Text style={[styles.metricVal, { color: '#10B981' }]}>
+        <View style={[styles.metricBox, { backgroundColor: colors.blueTint }]}>
+          <Text style={[styles.metricVal, { color: colors.primary }]}>
             <AnimatedNumber value={totalActiveDays} />
           </Text>
           <Text style={[styles.metricLbl, { color: colors.textSecondary }]}>Active days</Text>
@@ -597,7 +597,7 @@ export default function ProfileScreen() {
         {/* 1. Royal-Blue Student Identity Card (v2.5 Lock) */}
         <Animated.View entering={FadeInUp.duration(360)}>
           <LinearGradient
-            colors={['#3D83F6', '#2563EB']}
+            colors={[colors.primary, colors.pressedBlue]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.horizontalProfileCard}
@@ -803,7 +803,7 @@ export default function ProfileScreen() {
                   <AnimatedNumber value={Math.max(1, Math.floor(((realGamificationStreak?.xp_points ?? gamificationWallet?.tokens ?? user?.xp_points ?? 0) / 500)) + 1)} />
                 </Text>
                 <View style={styles.refStatLblRow}>
-                  <Shield size={10} color="#10B981" strokeWidth={2.2} />
+                  <Shield size={10} color={colors.primary} strokeWidth={2.2} />
                   <Text style={[styles.refStatLbl, { color: colors.textMuted }]}>Level</Text>
                 </View>
               </View>
@@ -882,7 +882,7 @@ export default function ProfileScreen() {
                   <AnimatedNumber value={weeklyPct} suffix="%" />
                 </Text>
               </View>
-              <AnimatedProgressBar percentage={weeklyPct} color="#10B981" height={7} />
+              <AnimatedProgressBar percentage={weeklyPct} color={colors.primary} height={7} />
               <Text style={[styles.refProgressSub, { color: colors.textMuted }]}>{activeWeeklyDays} / 7 days active this week (+{weeklyBonus} bonus)</Text>
             </View>
           </Animated.View>
@@ -959,7 +959,7 @@ export default function ProfileScreen() {
                 setAvatarPickerVisible(true);
               }}
             >
-              <LinearGradient colors={['#3D83F6', '#2563EB']} style={styles.uploadCustomGradient}>
+              <LinearGradient colors={[colors.primary, colors.pressedBlue]} style={styles.uploadCustomGradient}>
                 <Camera size={18} color="#FFF" style={{ marginRight: 8 }} strokeWidth={2} />
                 <Text style={styles.uploadCustomText}>Change Avatar</Text>
               </LinearGradient>
@@ -1018,7 +1018,7 @@ export default function ProfileScreen() {
                 disabled={updatingAvatar}
                 activeOpacity={0.8}
               >
-                <LinearGradient colors={['#3D83F6', '#2563EB']} style={styles.uploadCustomGradient}>
+                <LinearGradient colors={[colors.primary, colors.pressedBlue]} style={styles.uploadCustomGradient}>
                   <ImageIcon size={18} color="#FFF" style={{ marginRight: 8 }} strokeWidth={2} />
                   <Text style={styles.uploadCustomText}>Upload photo from gallery</Text>
                 </LinearGradient>
@@ -1288,8 +1288,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  completionTitle: { fontSize: 13, fontWeight: '800' },
-  completionPercentage: { fontSize: 13, fontWeight: '900', color: '#10B981' },
+  completionTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 13 },
+  completionPercentage: { fontFamily: FONT_FAMILY.heading, fontSize: 13, color: '#0B63F6' },
   progressTrack: {
     height: 6,
     borderRadius: 3,
@@ -1299,7 +1299,7 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: '100%',
-    backgroundColor: '#10B981',
+    backgroundColor: '#0B63F6',
     borderRadius: 3,
   },
   completionSub: { fontSize: 11, fontWeight: '600' },
@@ -1335,15 +1335,15 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 10,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.4)',
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+    borderColor: '#FF963D',
+    backgroundColor: '#FFF1E5',
   },
   refWalletText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 12,
-    fontWeight: '800',
-    color: '#F59E0B',
+    color: '#A94300',
   },
   ref4StatRow: {
     flexDirection: 'row',
@@ -1367,9 +1367,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   refCoinsVal: {
+    fontFamily: FONT_FAMILY.display,
     fontSize: 19,
-    fontWeight: '900',
-    color: '#F59E0B',
+    color: '#FF963D',
     marginBottom: 4,
   },
   refStreakVal: {
@@ -1530,17 +1530,17 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   currentStreakBadge: {
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: '#FFF1E5',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.3)',
+    borderColor: '#FF963D',
   },
   currentStreakBadgeText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '900',
-    color: '#F59E0B',
+    color: '#A94300',
   },
   streakMetricsGrid: {
     flexDirection: 'row',

@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/context/ThemeContext';
 import { UserAvatar } from '@/components/ui/UserAvatar';
-import { SPACING, FONT, RADIUS, SHADOWS } from '@/constants/theme';
+import { SPACING, FONT, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 
 import { resolveStandardFeedXId } from '@/services/idService';
 
@@ -38,7 +38,7 @@ export function CollegeDigitalID({ user, profile }: CollegeDigitalIDProps) {
         activeOpacity={0.88}
       >
         <LinearGradient
-          colors={['#3D83F6', '#2563EB', '#1D4ED8']}
+          colors={[colors.primary, colors.pressedBlue]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.cardInner, { borderColor: 'rgba(255, 255, 255, 0.25)', borderWidth: 1 }]}
@@ -105,13 +105,13 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   touchWrap: {
-    borderRadius: RADIUS.xl,
+    borderRadius: RADIUS.hero,
     overflow: 'hidden',
     ...SHADOWS.medium,
   },
   cardInner: {
     padding: 16,
-    borderRadius: RADIUS.xl,
+    borderRadius: RADIUS.hero,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.15)',
   },
@@ -129,14 +129,14 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   cardBrandTitle: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 10,
-    fontWeight: '900',
     color: '#FFF',
     letterSpacing: 1.5,
   },
   cardBrandSub: {
+    fontFamily: FONT_FAMILY.bodyMedium,
     fontSize: 8,
-    fontWeight: '800',
     color: '#E0F2FE',
     letterSpacing: 0.8,
   },
@@ -164,14 +164,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   studentName: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 16,
-    fontWeight: '900',
     color: '#FFFFFF',
     marginBottom: 2,
   },
   rollNumberText: {
+    fontFamily: FONT_FAMILY.bodyMedium,
     fontSize: 11,
-    fontWeight: '700',
     color: '#F0F9FF',
   },
   rollVal: {

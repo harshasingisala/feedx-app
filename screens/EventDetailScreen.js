@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInUp } from 'react-native-reanimated';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { getEventById, getUserEventRegistration, registerForEvent, cancelEventRegistration, toggleBookmark, isBookmarked } from '@/services/supabaseService';
 import { supabase } from '@/lib/supabase';
 import { useUser } from '@/context/UserContext';
@@ -241,8 +241,8 @@ export default function EventDetailScreen() {
                 <Text style={styles.categoryText}>{event.category || 'Workshop'}</Text>
               </View>
               {isExternalEvent && (
-                <View style={[styles.categoryBadge, { backgroundColor: 'rgba(245, 158, 11, 0.2)', borderColor: 'rgba(245, 158, 11, 0.4)', borderWidth: 1 }]}>
-                  <Text style={[styles.categoryText, { color: '#F59E0B' }]}>EXTERNAL OPPORTUNITY</Text>
+                <View style={[styles.categoryBadge, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary, borderWidth: 1 }]}>
+                  <Text style={[styles.categoryText, { color: colors.orangeDark }]}>EXTERNAL OPPORTUNITY</Text>
                 </View>
               )}
             </View>
@@ -278,10 +278,10 @@ export default function EventDetailScreen() {
 
           {event.registration_deadline ? (
             <View style={[styles.row, { marginTop: 14 }]}>
-              <AlertCircle size={18} color="#F59E0B" />
+              <AlertCircle size={18} color={colors.orange} />
               <View style={styles.metaTextContainer}>
-                <Text style={[styles.metaLabel, { color: '#F59E0B' }]}>REGISTRATION DEADLINE</Text>
-                <Text style={[styles.meta, { color: '#F59E0B', fontWeight: '700' }]}>{event.registration_deadline}</Text>
+                <Text style={[styles.metaLabel, { color: colors.orangeDark }]}>REGISTRATION DEADLINE</Text>
+                <Text style={[styles.meta, { color: colors.orange, fontFamily: FONT_FAMILY.bodyBold }]}>{event.registration_deadline}</Text>
               </View>
             </View>
           ) : null}
@@ -301,7 +301,7 @@ export default function EventDetailScreen() {
         {event.eligibility ? (
           <GlassCard style={styles.card}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <Award size={18} color="#10B981" />
+              <Award size={18} color={colors.primary} />
               <Text style={[styles.heading, { color: colors.textPrimary }]}>Eligibility Criteria</Text>
             </View>
             <Text style={[styles.copy, { color: colors.textSecondary }]}>{event.eligibility}</Text>
@@ -320,8 +320,8 @@ export default function EventDetailScreen() {
             {(registration?.checked_in || registration?.attendance_status === 'present' || registration?.attendance === 'Present') ? (
               <View style={{ gap: 10 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Feather name="check-circle" size={16} color="#10B981" />
-                  <Text style={[styles.heading, { color: '#10B981' }]}>Attended</Text>
+                  <Feather name="check-circle" size={16} color={colors.primary} />
+                  <Text style={[styles.heading, { color: colors.primary }]}>Attended</Text>
                 </View>
                 <Text style={[styles.copy, { color: colors.textSecondary }]}>You checked in successfully. Please share your feedback to unlock your certificate.</Text>
 
@@ -329,7 +329,7 @@ export default function EventDetailScreen() {
                   style={styles.feedbackBtn}
                   onPress={() => router.push(`/event-feedback?eventId=${event.id}&eventTitle=${encodeURIComponent(event.title)}`)}
                 >
-                  <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.feedbackGradient}>
+                  <LinearGradient colors={COLORS.gradientPrimary} style={styles.feedbackGradient}>
                     <Text style={styles.feedbackBtnText}>Give Feedback</Text>
                   </LinearGradient>
                 </TouchableOpacity>
@@ -342,7 +342,7 @@ export default function EventDetailScreen() {
                   style={[styles.feedbackBtn, { marginTop: 16 }]}
                   onPress={() => router.push(`/student/ticket?eventId=${event.id}`)}
                 >
-                  <LinearGradient colors={['#8B5CF6', '#6D28D9']} style={styles.feedbackGradient}>
+                  <LinearGradient colors={COLORS.gradientSecondary} style={styles.feedbackGradient}>
                     <Text style={styles.feedbackBtnText}>View QR Ticket</Text>
                   </LinearGradient>
                 </TouchableOpacity>
@@ -357,7 +357,7 @@ export default function EventDetailScreen() {
             style={styles.adminDeckBtn}
             onPress={() => router.push(`/admin/organizer-dashboard?id=${event.id}`)}
           >
-            <LinearGradient colors={['#8B5CF6', '#7C3AED']} style={styles.adminDeckGradient}>
+            <LinearGradient colors={COLORS.gradientPrimary} style={styles.adminDeckGradient}>
               <Feather name="shield" size={16} color="#FFF" style={{ marginRight: 6 }} />
               <Text style={styles.adminDeckText}>Open Organizer Deck</Text>
             </LinearGradient>
@@ -400,7 +400,7 @@ export default function EventDetailScreen() {
                 activeOpacity={0.8}
               >
                 <LinearGradient
-                  colors={['#3B82F6', '#1D4ED8']}
+                  colors={COLORS.gradientPrimary}
                   style={styles.registerGradient}
                 >
                   <Feather name="external-link" size={18} color="#FFF" style={{ marginRight: 6 }} />
@@ -444,17 +444,17 @@ const styles = StyleSheet.create({
   bannerImage: { width: '100%', height: '100%' },
   bannerOverlay: { ...StyleSheet.absoluteFill },
   titleContainer: { position: 'absolute', bottom: 16, left: 16, right: 16 },
-  categoryBadge: { alignSelf: 'flex-start', backgroundColor: COLORS.primary + '25', borderWidth: 1, borderColor: COLORS.primary + '50', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, marginBottom: 8 },
-  categoryText: { color: COLORS.primary, fontSize: 10, fontWeight: '950', textTransform: 'uppercase', letterSpacing: 0.5 },
-  heroTitle: { color: '#FFF', fontSize: 24, fontWeight: '900', lineHeight: 30 },
+  categoryBadge: { alignSelf: 'flex-start', backgroundColor: COLORS.primary + '25', borderWidth: 1, borderColor: COLORS.primary + '50', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, marginBottom: 8 },
+  categoryText: { color: COLORS.primary, fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', letterSpacing: 0.5 },
+  heroTitle: { color: '#FFF', fontSize: 24, fontFamily: FONT_FAMILY.display, lineHeight: 30 },
 
   card: { marginHorizontal: 16, marginBottom: 16, padding: 18 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   metaTextContainer: { flex: 1 },
-  metaLabel: { fontSize: 9, color: COLORS.textMuted, fontWeight: '800', letterSpacing: 0.8, marginBottom: 2 },
-  meta: { color: '#FFF', fontSize: 14, fontWeight: '700' },
-  heading: { color: '#FFF', fontWeight: '800', fontSize: 16, marginBottom: 8 },
-  copy: { color: COLORS.textSecondary, fontSize: 13, lineHeight: 20 },
+  metaLabel: { fontSize: 9, color: COLORS.textMuted, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.8, marginBottom: 2 },
+  meta: { color: '#FFF', fontSize: 14, fontFamily: FONT_FAMILY.bodyBold },
+  heading: { color: '#FFF', fontFamily: FONT_FAMILY.heading, fontSize: 16, marginBottom: 8 },
+  copy: { color: COLORS.textSecondary, fontFamily: FONT_FAMILY.body, fontSize: 13, lineHeight: 20 },
 
   stickyBottomBar: {
     position: 'absolute',
@@ -507,18 +507,18 @@ const styles = StyleSheet.create({
   },
   registerBtn: {
     flex: 1,
-    borderRadius: 23,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
   },
   registerBtnDone: { opacity: 0.9 },
-  registerGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46 },
-  registerText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
+  registerGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48 },
+  registerText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 15 },
   cancelLink: { marginTop: 12, alignItems: 'center' },
-  cancelText: { color: COLORS.danger, fontWeight: '700', fontSize: 13 },
-  feedbackBtn: { borderRadius: 12, overflow: 'hidden', marginTop: 10 },
-  feedbackGradient: { height: 44, alignItems: 'center', justifyContent: 'center' },
-  feedbackBtnText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
-  adminDeckBtn: { marginHorizontal: 16, borderRadius: 14, overflow: 'hidden', marginTop: 4, marginBottom: 12 },
-  adminDeckGradient: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  adminDeckText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
+  cancelText: { color: COLORS.danger, fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 },
+  feedbackBtn: { borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 10 },
+  feedbackGradient: { height: 48, alignItems: 'center', justifyContent: 'center' },
+  feedbackBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14 },
+  adminDeckBtn: { marginHorizontal: 16, borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 4, marginBottom: 12 },
+  adminDeckGradient: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  adminDeckText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14 },
 });

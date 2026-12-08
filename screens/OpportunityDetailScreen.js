@@ -8,7 +8,7 @@ import { shareOpportunity } from '@/utils/opportunityShare';
 import { supabase } from '@/lib/supabase';
 import { useUser } from '@/context/UserContext';
 import { toggleBookmark, isBookmarked, trackOpportunityApply, getUserAppliedOpportunityIds } from '@/services/supabaseService';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import FeedbackModal from '@/components/ui/FeedbackModal';
 import { useTheme } from '@/context/ThemeContext';
@@ -312,12 +312,12 @@ export default function OpportunityDetailScreen() {
         <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10 }, isCompactPhone && { justifyContent: 'space-between' }]}>
           {!hasApplied && (
             <TouchableOpacity
-              style={styles.markAppliedBtn}
+              style={[styles.markAppliedBtn, { borderColor: colors.primary, backgroundColor: colors.blueTint }]}
               activeOpacity={0.8}
               onPress={() => setShowPostApplyModal(true)}
             >
-              <Feather name="check-circle" size={15} color="#10B981" />
-              <Text style={styles.markAppliedBtnText}>Mark Applied</Text>
+              <Feather name="check-circle" size={15} color={colors.primary} />
+              <Text style={[styles.markAppliedBtnText, { color: colors.primary }]}>Mark Applied</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -335,19 +335,19 @@ export default function OpportunityDetailScreen() {
       <Modal visible={showPostApplyModal} transparent animationType="fade">
 
         <View style={modalStyles.overlay}>
-          <View style={modalStyles.card}>
-            <View style={modalStyles.iconCircle}>
-              <Feather name="help-circle" size={44} color="#3B82F6" />
+          <View style={[modalStyles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[modalStyles.iconCircle, { backgroundColor: colors.blueTint }]}>
+              <Feather name="help-circle" size={44} color={colors.primary} />
             </View>
-            <Text style={modalStyles.title}>Did you complete your application?</Text>
-            <Text style={modalStyles.message}>We hope your application process went smoothly.</Text>
+            <Text style={[modalStyles.title, { color: colors.textPrimary }]}>Did you complete your application?</Text>
+            <Text style={[modalStyles.message, { color: colors.textSecondary }]}>We hope your application process went smoothly.</Text>
 
             <View style={modalStyles.btnRow}>
-              <TouchableOpacity style={[modalStyles.btn, modalStyles.yesBtn]} onPress={handleConfirmApplied}>
+              <TouchableOpacity style={[modalStyles.btn, { backgroundColor: colors.primary }]} onPress={handleConfirmApplied}>
                 <Text style={modalStyles.yesBtnText}>✅ Yes, I Applied</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[modalStyles.btn, modalStyles.noBtn]} onPress={handleNotYetApplied}>
-                <Text style={modalStyles.noBtnText}>⏳ Not Yet</Text>
+              <TouchableOpacity style={[modalStyles.btn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]} onPress={handleNotYetApplied}>
+                <Text style={[modalStyles.noBtnText, { color: colors.textSecondary }]}>⏳ Not Yet</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -368,17 +368,17 @@ export default function OpportunityDetailScreen() {
 }
 
 const modalStyles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  card: { width: '100%', maxWidth: 400, maxHeight: '88%', backgroundColor: '#0F172A', borderRadius: 24, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  iconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(59,130,246,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  title: { fontSize: 18, fontWeight: '900', color: '#FFF', textAlign: 'center', marginBottom: 8 },
-  message: { fontSize: 13, color: 'rgba(255,255,255,0.7)', textAlign: 'center', lineHeight: 18, marginBottom: 20 },
+  overlay: { flex: 1, backgroundColor: 'rgba(16,22,38,0.8)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  card: { width: '100%', maxWidth: 400, maxHeight: '88%', backgroundColor: '#FFFFFF', borderRadius: RADIUS.hero, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' },
+  iconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  title: { fontSize: 18, fontFamily: FONT_FAMILY.display, color: '#101626', textAlign: 'center', marginBottom: 8 },
+  message: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: '#525866', textAlign: 'center', lineHeight: 18, marginBottom: 20 },
   btnRow: { gap: 10, width: '100%' },
-  btn: { height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  yesBtn: { backgroundColor: '#10B981' },
-  yesBtnText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
+  btn: { minHeight: 48, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center' },
+  yesBtn: { backgroundColor: '#0B63F6' },
+  yesBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14 },
   noBtn: { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  noBtnText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 14 },
+  noBtnText: { color: '#525866', fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 14 },
 });
 
 const styles = StyleSheet.create({
@@ -443,20 +443,21 @@ const styles = StyleSheet.create({
   salaryContainer: { flex: 1 },
   salaryAmount: { fontSize: 18, fontWeight: '800', color: '#FFF' },
   salarySub: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
-  applyBtn: { backgroundColor: COLORS.primary, paddingHorizontal: 24, paddingVertical: 14, borderRadius: 12 },
-  applyBtnDisabled: { backgroundColor: '#4B5563' },
-  applyBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  applyBtn: { backgroundColor: COLORS.primary, minHeight: 48, paddingHorizontal: 24, paddingVertical: 12, borderRadius: RADIUS.button, justifyContent: 'center', alignItems: 'center' },
+  applyBtnDisabled: { backgroundColor: '#6B7280' },
+  applyBtnText: { color: '#FFF', fontSize: 15, fontFamily: FONT_FAMILY.bodyBold },
   markAppliedBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    minHeight: 48,
     paddingHorizontal: 14,
-    paddingVertical: 13,
-    borderRadius: 12,
+    paddingVertical: 12,
+    borderRadius: RADIUS.button,
     borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.45)',
-    backgroundColor: 'rgba(16,185,129,0.12)',
+    borderColor: '#0B63F6',
+    backgroundColor: '#F0F5FF',
   },
-  markAppliedBtnText: { color: '#10B981', fontSize: 13, fontWeight: '700' },
+  markAppliedBtnText: { color: '#0B63F6', fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
 });
 

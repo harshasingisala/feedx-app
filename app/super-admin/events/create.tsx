@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Switch, Alert, ActivityIndicator, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { adminCreateEvent } from '@/services/supabaseService';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 import * as ImagePicker from 'expo-image-picker';
 import { uploadImageToSupabaseStorage } from '@/services/uploadService';
@@ -17,6 +18,7 @@ export default function CreateEventScreen() {
   const { id } = useLocalSearchParams();
   const isEdit = !!id;
   const { user } = useUser();
+  const { colors } = useTheme();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger } = useResponsive();
   const [loading, setLoading] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -216,9 +218,7 @@ export default function CreateEventScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0B0F19', '#020408']} style={StyleSheet.absoluteFill} />
-      
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.header,
@@ -226,10 +226,10 @@ export default function CreateEventScreen() {
           isTabletOrLarger && { maxWidth: 820, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity onPress={() => safeBack('/super-admin/events')} style={styles.backBtn}>
-          <Feather name="arrow-left" size={24} color="#FFF" />
+        <TouchableOpacity onPress={() => safeBack('/super-admin/events')} style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}>
+          <Feather name="arrow-left" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{isEdit ? 'Edit Event' : 'Create Event'}</Text>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{isEdit ? 'Edit Event' : 'Create Event'}</Text>
         <View style={{ width: 44 }} />
       </View>
 
@@ -241,18 +241,18 @@ export default function CreateEventScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <InputRow label="Event Title *" value={form.title} onChangeText={(t: string) => setForm({...form, title: t})} placeholder="Tech Symposium 2026" />
-        <InputRow label="Description" value={form.description} onChangeText={(t: string) => setForm({...form, description: t})} placeholder="About the event..." multiline />
+        <InputRow label="Event Title *" value={form.title} onChangeText={(t: string) => setForm({...form, title: t})} placeholder="Tech Symposium 2026" colors={colors} />
+        <InputRow label="Description" value={form.description} onChangeText={(t: string) => setForm({...form, description: t})} placeholder="About the event..." multiline colors={colors} />
         
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
             {Platform.OS === 'web' ? (
-              <InputRow label="Date (YYYY-MM-DD) *" value={form.date} onChangeText={(t: string) => setForm({...form, date: t})} placeholder="2026-10-15" />
+              <InputRow label="Date (YYYY-MM-DD) *" value={form.date} onChangeText={(t: string) => setForm({...form, date: t})} placeholder="2026-10-15" colors={colors} />
             ) : (
               <>
                 <TouchableOpacity onPress={() => setShowDatePicker(true)} activeOpacity={0.8}>
                   <View pointerEvents="none">
-                    <InputRow label="Date *" value={form.date} placeholder="YYYY-MM-DD" />
+                    <InputRow label="Date *" value={form.date} placeholder="YYYY-MM-DD" colors={colors} />
                   </View>
                 </TouchableOpacity>
                 {showDatePicker && (
@@ -268,12 +268,12 @@ export default function CreateEventScreen() {
           </View>
           <View style={{ flex: 1 }}>
             {Platform.OS === 'web' ? (
-              <InputRow label="Time" value={form.time} onChangeText={(t: string) => setForm({...form, time: t})} placeholder="10:00 AM" />
+              <InputRow label="Time" value={form.time} onChangeText={(t: string) => setForm({...form, time: t})} placeholder="10:00 AM" colors={colors} />
             ) : (
               <>
                 <TouchableOpacity onPress={() => setShowTimePicker(true)} activeOpacity={0.8}>
                   <View pointerEvents="none">
-                    <InputRow label="Time" value={form.time} placeholder="10:00 AM" />
+                    <InputRow label="Time" value={form.time} placeholder="10:00 AM" colors={colors} />
                   </View>
                 </TouchableOpacity>
                 {showTimePicker && (
@@ -291,7 +291,7 @@ export default function CreateEventScreen() {
 
         {/* Event Category / Source Toggle */}
         <View style={{ marginBottom: 20 }}>
-          <Text style={styles.label}>Event Category & Source</Text>
+          <Text style={[styles.label, { color: colors.textMuted }]}>Event Category & Source</Text>
           <View style={styles.toggleGroup}>
             {[
               { id: 'feedx', label: 'FEEDX Organised' },
@@ -299,10 +299,10 @@ export default function CreateEventScreen() {
             ].map(source => (
               <TouchableOpacity 
                 key={source.id} 
-                style={[styles.toggleBtn, form.event_source === source.id && styles.toggleBtnActive]}
+                style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.event_source === source.id && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                 onPress={() => setForm({...form, event_source: source.id})}
               >
-                <Text style={styles.toggleText}>{source.label}</Text>
+                <Text style={[styles.toggleText, { color: colors.textSecondary }, form.event_source === source.id && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>{source.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -312,23 +312,24 @@ export default function CreateEventScreen() {
           label="Organizer Name" 
           value={form.organizer_name} 
           onChangeText={(t: string) => setForm({...form, organizer_name: t})} 
-          placeholder="FEEDX / Google Developer Groups / State Technical Board" 
+          placeholder="FEEDX / Google Developer Groups / State Technical Board"
+          colors={colors}
         />
 
         <View style={{ marginBottom: 16 }}>
-          <Text style={styles.label}>Event Poster Image</Text>
+          <Text style={[styles.label, { color: colors.textMuted }]}>Event Poster Image</Text>
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginBottom: 8 }}>
             <TouchableOpacity 
-              style={[styles.toggleBtn, { flex: 1, backgroundColor: 'rgba(59, 130, 246, 0.12)', borderColor: '#3B82F6', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, paddingVertical: 12 }]}
+              style={[styles.toggleBtn, { flex: 1, backgroundColor: colors.blueTint, borderColor: colors.primary, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, paddingVertical: 12 }]}
               onPress={handlePickImage}
               disabled={uploadingImage}
             >
               {uploadingImage ? (
-                <ActivityIndicator size="small" color="#3B82F6" />
+                <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <Feather name="image" size={16} color="#3B82F6" />
+                <Feather name="image" size={16} color={colors.primary} />
               )}
-              <Text style={[styles.toggleText, { color: '#3B82F6', fontWeight: '800' }]}>
+              <Text style={[styles.toggleText, { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                 {uploadingImage ? 'Uploading Image...' : form.banner_url ? 'Change Image from Device' : 'Upload Poster from Device'}
               </Text>
             </TouchableOpacity>
@@ -338,10 +339,11 @@ export default function CreateEventScreen() {
             label="Or Enter Image / Poster URL" 
             value={form.banner_url} 
             onChangeText={(t: string) => setForm({...form, banner_url: t})} 
-            placeholder="https://... or leave empty for default FEEDX logo" 
+            placeholder="https://... or leave empty for default FEEDX logo"
+            colors={colors}
           />
 
-          <Text style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 }}>
+          <Text style={{ color: colors.textMuted, fontSize: 11, fontFamily: FONT_FAMILY.body, marginTop: 2 }}>
             💡 If no image is uploaded, the official FEEDX event brand image will be automatically used.
           </Text>
         </View>
@@ -350,14 +352,16 @@ export default function CreateEventScreen() {
           label="Event Registration URL (External Portal)" 
           value={form.registration_url} 
           onChangeText={(t: string) => setForm({...form, registration_url: t})} 
-          placeholder="https://forms.gle/... or https://unstop.com/..." 
+          placeholder="https://forms.gle/... or https://unstop.com/..."
+          colors={colors}
         />
 
         <InputRow 
           label="Registration Deadline" 
           value={form.registration_deadline} 
           onChangeText={(t: string) => setForm({...form, registration_deadline: t})} 
-          placeholder="e.g. 2026-10-31 11:59 PM" 
+          placeholder="e.g. 2026-10-31 11:59 PM"
+          colors={colors}
         />
 
         <InputRow 
@@ -365,108 +369,112 @@ export default function CreateEventScreen() {
           value={form.eligibility} 
           onChangeText={(t: string) => setForm({...form, eligibility: t})} 
           placeholder="Open to 2nd & 3rd year diploma students, all engineering branches" 
-          multiline 
+          multiline
+          colors={colors}
         />
 
-        <InputRow label="Venue / Location *" value={form.venue} onChangeText={(t: string) => setForm({...form, venue: t})} placeholder="Main Auditorium or Google Meet" />
+        <InputRow label="Venue / Location *" value={form.venue} onChangeText={(t: string) => setForm({...form, venue: t})} placeholder="Main Auditorium or Google Meet" colors={colors} />
         
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <InputRow label="Max Participants" value={form.max_participants} onChangeText={(t: string) => setForm({...form, max_participants: t})} placeholder="Leave blank for ∞" keyboardType="numeric" />
+            <InputRow label="Max Participants" value={form.max_participants} onChangeText={(t: string) => setForm({...form, max_participants: t})} placeholder="Leave blank for ∞" keyboardType="numeric" colors={colors} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>Event Type</Text>
+            <Text style={[styles.label, { color: colors.textMuted }]}>Event Type</Text>
             <View style={styles.toggleGroup}>
               {['Offline', 'Online'].map(type => (
                 <TouchableOpacity 
                   key={type} 
-                  style={[styles.toggleBtn, form.event_type === type && styles.toggleBtnActive]}
+                  style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.event_type === type && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                   onPress={() => setForm({...form, event_type: type})}
                 >
-                  <Text style={styles.toggleText}>{type}</Text>
+                  <Text style={[styles.toggleText, { color: colors.textSecondary }, form.event_type === type && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>{type}</Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
         </View>
 
-        <View style={styles.sectionDivider} />
-        <Text style={styles.sectionTitle}>Registration & Policies</Text>
+        <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Registration & Policies</Text>
 
-        <SwitchRow label="Registration Required" value={form.registration_required} onValueChange={(v: boolean) => setForm({...form, registration_required: v})} />
-        <SwitchRow label="Attendance Marking Required" value={form.attendance_required} onValueChange={(v: boolean) => setForm({...form, attendance_required: v})} />
-        <SwitchRow label="Issue E-Certificates" value={form.certificate_available} onValueChange={(v: boolean) => setForm({...form, certificate_available: v})} />
+        <SwitchRow label="Registration Required" value={form.registration_required} onValueChange={(v: boolean) => setForm({...form, registration_required: v})} colors={colors} />
+        <SwitchRow label="Attendance Marking Required" value={form.attendance_required} onValueChange={(v: boolean) => setForm({...form, attendance_required: v})} colors={colors} />
+        <SwitchRow label="Issue E-Certificates" value={form.certificate_available} onValueChange={(v: boolean) => setForm({...form, certificate_available: v})} colors={colors} />
         
-        <Text style={styles.label}>Publish Status</Text>
+        <Text style={[styles.label, { color: colors.textMuted }]}>Publish Status</Text>
         <View style={styles.toggleGroup}>
           {['Draft', 'Published'].map(st => (
             <TouchableOpacity 
               key={st} 
-              style={[styles.toggleBtn, form.status === st && { backgroundColor: st === 'Published' ? '#10B981' : '#F59E0B', borderColor: 'transparent' }]}
+              style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.status === st && { backgroundColor: st === 'Published' ? '#10B981' : colors.orange, borderColor: 'transparent' }]}
               onPress={() => setForm({...form, status: st})}
             >
-              <Text style={styles.toggleText}>{st}</Text>
+              <Text style={[styles.toggleText, { color: colors.textSecondary }, form.status === st && { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold }]}>{st}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
-        <TouchableOpacity style={styles.submitBtn} onPress={handleCreate} disabled={loading}>
-          {loading ? <ActivityIndicator color="#000" /> : <Text style={styles.submitText}>{isEdit ? 'Save Changes' : 'Create Event'}</Text>}
+        <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary }]} onPress={handleCreate} disabled={loading}>
+          {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>{isEdit ? 'Save Changes' : 'Create Event'}</Text>}
         </TouchableOpacity>
       </ScrollView>
     </View>
   );
 }
 
-const InputRow = ({ label, value, onChangeText, placeholder, keyboardType = 'default', multiline = false }: any) => (
+const InputRow = ({ label, value, onChangeText, placeholder, keyboardType = 'default', multiline = false, colors }: any) => (
   <View style={styles.inputGroup}>
-    <Text style={styles.label}>{label}</Text>
+    <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text>
     <TextInput
-      style={[styles.input, multiline && { height: 100, paddingTop: 16 }]}
+      style={[
+        styles.input,
+        { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary },
+        multiline && { height: 100, paddingTop: 14, borderRadius: 18 },
+      ]}
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
-      placeholderTextColor="rgba(255,255,255,0.3)"
+      placeholderTextColor={colors.inputPlaceholder}
       keyboardType={keyboardType}
       multiline={multiline}
     />
   </View>
 );
 
-const SwitchRow = ({ label, value, onValueChange }: any) => (
-  <View style={styles.switchRow}>
-    <Text style={styles.switchLabel}>{label}</Text>
+const SwitchRow = ({ label, value, onValueChange, colors }: any) => (
+  <View style={[styles.switchRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+    <Text style={[styles.switchLabel, { color: colors.textPrimary }]}>{label}</Text>
     <Switch
       value={value}
       onValueChange={onValueChange}
-      trackColor={{ false: 'rgba(255,255,255,0.1)', true: '#10B981' }}
+      trackColor={{ false: colors.borderStrong, true: '#10B981' }}
       thumbColor="#FFF"
     />
   </View>
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020408' },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 20 },
-  backBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 22, fontWeight: '900', color: '#FFF' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
   
   scrollContent: { padding: 20, paddingBottom: 100 },
-  inputGroup: { marginBottom: 20 },
-  label: { fontSize: 12, fontWeight: '800', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', marginBottom: 8, letterSpacing: 0.5 },
-  input: { height: 52, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingHorizontal: 16, color: '#FFF', fontSize: 15, fontWeight: '500' },
+  inputGroup: { marginBottom: 18 },
+  label: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', marginBottom: 8, letterSpacing: 0.5 },
+  input: { height: 50, borderWidth: 1, borderRadius: 24, paddingHorizontal: 16, fontSize: 14, fontFamily: FONT_FAMILY.body },
   
   toggleGroup: { flexDirection: 'row', gap: 8, marginBottom: 20 },
-  toggleBtn: { flex: 1, height: 48, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  toggleBtnActive: { backgroundColor: '#3B82F6', borderColor: '#3B82F6' },
-  toggleText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
+  toggleBtn: { flex: 1, height: 46, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  toggleText: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold },
   
-  sectionDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 10 },
-  sectionTitle: { fontSize: 16, fontWeight: '800', color: '#FFF', marginBottom: 20 },
+  sectionDivider: { height: 1, marginVertical: 10 },
+  sectionTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading, marginBottom: 18 },
   
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, backgroundColor: 'rgba(255,255,255,0.02)', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  switchLabel: { fontSize: 14, fontWeight: '600', color: '#FFF' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, padding: 16, borderRadius: 18, borderWidth: 1 },
+  switchLabel: { fontSize: 14, fontFamily: FONT_FAMILY.bodySemiBold },
   
-  submitBtn: { height: 56, backgroundColor: '#FFF', borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginTop: 20 },
-  submitText: { color: '#000', fontSize: 16, fontWeight: '800' }
+  submitBtn: { height: 52, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: 20 },
+  submitText: { color: '#FFF', fontSize: 15, fontFamily: FONT_FAMILY.bodyBold }
 });

@@ -13,7 +13,7 @@ import {
 import Animated, { FadeInUp, useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
-import { SPACING, FONT } from '@/constants/theme';
+import { SPACING, FONT, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { MOTION_DURATIONS, MOTION_EASINGS, MOTION_SCALE } from '@/constants/motion';
 import { useResponsive } from '@/constants/responsive';
 
@@ -175,7 +175,7 @@ export function QuickActionsGrid({ isAdmin = false, onCustomAction }: { isAdmin?
     { id: 'registry', label: 'Registry', iconName: 'account-group-outline', iconColor: '#A855F7', route: '/(tabs)/admin/students' },
     { id: 'control', label: 'Control', iconName: 'cog-outline', iconColor: '#06B6D4', route: '/(tabs)/admin/' },
     { id: 'broadcast', label: 'Broadcast', iconName: 'send-outline', iconColor: '#EC4899', route: '/(tabs)/admin/notifications' },
-    { id: 'support', label: 'Support Desk', iconName: 'forum-outline', iconColor: '#F59E0B', route: '/(tabs)/admin/issues' },
+    { id: 'support', label: 'Support Desk', iconName: 'forum-outline', iconColor: '#FF963D', route: '/(tabs)/admin/issues' },
   ];
 
   const actions = isAdmin ? adminActions : studentActions;
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 10,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     shadowColor: '#101626',
     shadowOffset: { width: 0, height: 2 },
@@ -240,13 +240,13 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   sectionTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: FONT.size.md,
-    fontWeight: '700',
   },
   badgePill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: 999,
   },
   badgeText: {
     fontSize: 10,

@@ -13,7 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useUser } from '@/context/UserContext';
 import GlassCard from '@/components/ui/GlassCard';
 import { submitEventFeedback } from '@/services/supabaseService';
@@ -55,7 +55,7 @@ export default function EventFeedbackScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
 
       {/* Header */}
       <View
@@ -104,14 +104,14 @@ export default function EventFeedbackScreen() {
                   <MaterialCommunityIcons
                     name={star <= rating ? 'star' : 'star-outline'}
                     size={40}
-                    color={star <= rating ? '#F59E0B' : colors.textMuted}
+                    color={star <= rating ? colors.orange : colors.textMuted}
                     style={styles.starIcon}
                   />
                 </TouchableOpacity>
               ))}
             </View>
             {rating > 0 && (
-              <Text style={styles.ratingText}>
+              <Text style={[styles.ratingText, { color: colors.orange }]}>
                 {rating === 1 ? 'Poor' : rating === 2 ? 'Fair' : rating === 3 ? 'Good' : rating === 4 ? 'Very Good' : 'Excellent!'}
               </Text>
             )}
@@ -159,7 +159,7 @@ export default function EventFeedbackScreen() {
 
           {/* Submit button */}
           <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={submitting}>
-            <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.submitGradient}>
+            <LinearGradient colors={COLORS.gradientPrimary} style={styles.submitGradient}>
               <Text style={styles.submitBtnText}>{submitting ? 'Submitting...' : 'Submit Feedback'}</Text>
             </LinearGradient>
           </TouchableOpacity>
@@ -180,21 +180,21 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   backBtn: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-  headerTitle: { fontSize: 16, fontWeight: '800', flex: 1, textAlign: 'center' },
+  headerTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading, flex: 1, textAlign: 'center' },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 60 },
   heroSection: { alignItems: 'center', marginTop: 24, marginBottom: 24, gap: 10 },
-  iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(59, 130, 246, 0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.2)' },
-  heroTitle: { fontSize: 20, fontWeight: '900' },
-  heroSub: { fontSize: 12, textAlign: 'center', lineHeight: 18 },
+  iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#DCE9FF' },
+  heroTitle: { fontSize: 20, fontFamily: FONT_FAMILY.display },
+  heroSub: { fontSize: 12, fontFamily: FONT_FAMILY.body, textAlign: 'center', lineHeight: 18 },
   formSection: { gap: 14 },
   questionCard: { padding: 18, gap: 12 },
-  questionTitle: { fontSize: 13, fontWeight: '800' },
+  questionTitle: { fontSize: 13, fontFamily: FONT_FAMILY.heading },
   starsRow: { flexDirection: 'row', justifyContent: 'center', gap: 14, paddingVertical: 10 },
   starIcon: { marginHorizontal: 2 },
-  ratingText: { fontSize: 13, fontWeight: '800', color: '#F59E0B', textAlign: 'center' },
-  textInput: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, height: 46, fontSize: 13, fontWeight: '600' },
+  ratingText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, color: '#FF963D', textAlign: 'center' },
+  textInput: { borderWidth: 1, borderRadius: RADIUS.input, paddingHorizontal: 14, height: 48, fontSize: 13, fontFamily: FONT_FAMILY.bodyMedium },
   textArea: { height: 100, textAlignVertical: 'top', paddingVertical: 12 },
-  submitBtn: { borderRadius: 14, overflow: 'hidden', marginTop: 10 },
+  submitBtn: { borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 10 },
   submitGradient: { height: 50, alignItems: 'center', justifyContent: 'center' },
-  submitBtnText: { fontSize: 15, fontWeight: '800', color: '#FFF' },
+  submitBtnText: { fontSize: 15, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 });

@@ -12,7 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import AuthShell from '@/components/auth/AuthShell';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { completeAccountActivation } from '@/services/supabaseService';
 import { passwordsMatch, validatePassword } from '@/utils/passwordValidation';
@@ -111,7 +111,7 @@ export default function CreatePasswordScreen() {
             <Feather
               name="lock"
               size={18}
-              color={focusedField === 'password' ? '#3B82F6' : colors.textMuted}
+              color={focusedField === 'password' ? colors.primary : colors.textMuted}
               style={styles.inputIcon}
             />
             <TextInput
@@ -128,7 +128,7 @@ export default function CreatePasswordScreen() {
               onBlur={() => setFocusedField(null)}
               autoCapitalize="none"
               autoCorrect={false}
-              selectionColor="#3B82F6"
+              selectionColor={colors.primary}
             />
             <TouchableOpacity
               onPress={() => setShowPassword((p) => !p)}
@@ -138,7 +138,7 @@ export default function CreatePasswordScreen() {
               <Feather
                 name={showPassword ? 'eye' : 'eye-off'}
                 size={18}
-                color={showPassword ? '#3B82F6' : colors.textMuted}
+                color={showPassword ? colors.primary : colors.textMuted}
               />
             </TouchableOpacity>
           </View>
@@ -182,7 +182,7 @@ export default function CreatePasswordScreen() {
             <Feather
               name="check-circle"
               size={18}
-              color={focusedField === 'confirm' ? '#3B82F6' : colors.textMuted}
+              color={focusedField === 'confirm' ? colors.primary : colors.textMuted}
               style={styles.inputIcon}
             />
             <TextInput
@@ -199,7 +199,7 @@ export default function CreatePasswordScreen() {
               onBlur={() => setFocusedField(null)}
               autoCapitalize="none"
               autoCorrect={false}
-              selectionColor="#3B82F6"
+              selectionColor={colors.primary}
             />
             <TouchableOpacity
               onPress={() => setShowConfirm((p) => !p)}
@@ -209,7 +209,7 @@ export default function CreatePasswordScreen() {
               <Feather
                 name={showConfirm ? 'eye' : 'eye-off'}
                 size={18}
-                color={showConfirm ? '#3B82F6' : colors.textMuted}
+                color={showConfirm ? colors.primary : colors.textMuted}
               />
             </TouchableOpacity>
           </View>
@@ -225,13 +225,13 @@ export default function CreatePasswordScreen() {
                   style={[
                     styles.ruleCircle,
                     isMet
-                      ? styles.ruleCircleMet
+                      ? [styles.ruleCircleMet, { backgroundColor: colors.blueTint }]
                       : {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0',
+                          backgroundColor: colors.border,
                         },
                   ]}
                 >
-                  {isMet ? <Feather name="check" size={12} color="#10B981" /> : null}
+                  {isMet ? <Feather name="check" size={12} color={colors.primary} /> : null}
                 </View>
                 <Text
                   style={[
@@ -300,8 +300,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   inputWrapFocused: {
-    borderColor: '#3B82F6',
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderColor: '#0B63F6',
+    backgroundColor: 'rgba(11, 99, 246, 0.08)',
   },
   inputIcon: {
     marginRight: 10,
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     fontSize: 15.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   eyeBtn: {
     padding: 4,
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   },
   strengthLabel: {
     fontSize: 12.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   rules: {
     gap: 10,
@@ -350,33 +350,33 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ruleCircleMet: {
-    backgroundColor: 'rgba(16, 185, 129, 0.16)',
+    backgroundColor: '#F0F5FF',
   },
   ruleText: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    borderRadius: 14,
+    backgroundColor: 'rgba(220, 38, 38, 0.10)',
+    borderRadius: RADIUS.tile,
     padding: 13,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
+    borderColor: 'rgba(220, 38, 38, 0.25)',
     marginBottom: 14,
   },
   errorText: {
     color: COLORS.danger,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     flex: 1,
     fontSize: 13,
     lineHeight: 18,
   },
   cta: {
     height: 54,
-    borderRadius: 15,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
     ...SHADOWS.glow(COLORS.primary),
   },
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     color: '#FFFFFF',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 16,
     letterSpacing: 0.2,
   },

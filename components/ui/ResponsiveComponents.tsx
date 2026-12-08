@@ -16,7 +16,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useResponsive, MIN_TOUCH_SIZE } from '@/constants/responsive';
-import { COLORS } from '@/constants/theme';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 
 export interface ResponsiveTextProps extends TextProps {
   size?: number;
@@ -29,7 +30,7 @@ export interface ResponsiveTextProps extends TextProps {
 export function ResponsiveText({
   size = 14,
   weight = '400',
-  color = '#FFF',
+  color,
   align = 'left',
   style,
   children,
@@ -39,6 +40,17 @@ export function ResponsiveText({
   ...rest
 }: ResponsiveTextProps) {
   const { rf } = useResponsive();
+  const { colors } = useTheme();
+  const fontFamily =
+    weight === '900' || weight === '800'
+      ? FONT_FAMILY.display
+      : weight === '700'
+      ? FONT_FAMILY.heading
+      : weight === '600'
+      ? FONT_FAMILY.bodySemiBold
+      : weight === '500'
+      ? FONT_FAMILY.bodyMedium
+      : FONT_FAMILY.body;
   return (
     <Text
       numberOfLines={numberOfLines}
@@ -47,8 +59,8 @@ export function ResponsiveText({
       style={[
         {
           fontSize: rf(size),
-          fontWeight: weight,
-          color,
+          fontFamily,
+          color: color ?? colors.textPrimary,
           textAlign: align,
         },
         style,
@@ -78,18 +90,25 @@ export function ResponsiveButton({
   ...rest
 }: ResponsiveButtonProps) {
   const { rs } = useResponsive();
+  const { colors } = useTheme();
   const getBackgroundColor = () => {
-    if (disabled) return 'rgba(255,255,255,0.1)';
-    if (variant === 'secondary') return COLORS.secondary || '#3B82F6';
-    if (variant === 'danger') return COLORS.danger || '#EF4444';
+    if (disabled) return colors.border;
+    if (variant === 'secondary') return colors.orange;
+    if (variant === 'danger') return colors.danger;
     if (variant === 'outline') return 'transparent';
-    return COLORS.primary || '#4F46E5';
+    return colors.primary;
   };
 
   const getBorderColor = () => {
-    if (variant === 'outline') return COLORS.primary || '#4F46E5';
+    if (variant === 'outline') return colors.primary;
     return 'transparent';
   };
+
+  const textColor = disabled
+    ? colors.textMuted
+    : variant === 'outline'
+    ? colors.primary
+    : '#FFFFFF';
 
   return (
     <TouchableOpacity
@@ -102,24 +121,24 @@ export function ResponsiveButton({
           backgroundColor: getBackgroundColor(),
           borderColor: getBorderColor(),
           borderWidth: variant === 'outline' ? 1.5 : 0,
-          minHeight: MIN_TOUCH_SIZE,
-          paddingHorizontal: rs(16),
-          paddingVertical: rs(10),
-          borderRadius: rs(14),
+          minHeight: Math.max(48, MIN_TOUCH_SIZE),
+          paddingHorizontal: rs(20),
+          paddingVertical: rs(12),
+          borderRadius: RADIUS.button,
         },
         style,
       ]}
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator color="#FFF" size="small" />
+        <ActivityIndicator color={textColor} size="small" />
       ) : (
         <View style={styles.buttonContent}>
           {icon ? <View style={{ marginRight: rs(8) }}>{icon}</View> : null}
           <ResponsiveText
-            size={14}
-            weight="800"
-            color={disabled ? 'rgba(255,255,255,0.4)' : '#FFF'}
+            size={15}
+            weight="700"
+            color={textColor}
             align="center"
           >
             {title}
@@ -136,13 +155,16 @@ export interface ResponsiveCardProps extends ViewProps {
 
 export function ResponsiveCard({ children, style, ...rest }: ResponsiveCardProps) {
   const { rs } = useResponsive();
+  const { colors } = useTheme();
   return (
     <View
       style={[
         styles.card,
         {
+          backgroundColor: colors.card,
+          borderColor: colors.cardBorder,
           padding: rs(16),
-          borderRadius: rs(20),
+          borderRadius: RADIUS.card,
         },
         style,
       ]}
@@ -169,31 +191,44 @@ export function ResponsiveInput({
   ...rest
 }: ResponsiveInputProps) {
   const { rf, rs } = useResponsive();
+  const { colors } = useTheme();
   return (
     <View style={styles.inputContainer}>
       {label ? (
-        <ResponsiveText size={11} weight="800" color="rgba(255,255,255,0.6)" style={{ marginBottom: rs(6) }}>
+        <ResponsiveText size={12} weight="600" color={colors.textSecondary} style={{ marginBottom: rs(6) }}>
           {label}
         </ResponsiveText>
       ) : null}
-      <View style={[styles.inputWrapper, { height: Math.max(MIN_TOUCH_SIZE, rs(46)), borderRadius: rs(14) }]}>
-        {leftIcon ? <View style={{ marginLeft: rs(12) }}>{leftIcon}</View> : null}
+      <View
+        style={[
+          styles.inputWrapper,
+          {
+            height: Math.max(48, MIN_TOUCH_SIZE, rs(48)),
+            borderRadius: RADIUS.input,
+            backgroundColor: colors.inputBg,
+            borderColor: error ? colors.danger : colors.inputBorder,
+          },
+        ]}
+      >
+        {leftIcon ? <View style={{ marginLeft: rs(14) }}>{leftIcon}</View> : null}
         <TextInput
-          placeholderTextColor="rgba(255,255,255,0.3)"
+          placeholderTextColor={colors.inputPlaceholder}
           style={[
             styles.input,
             {
+              color: colors.textPrimary,
+              fontFamily: FONT_FAMILY.body,
               fontSize: rf(14),
-              paddingHorizontal: rs(12),
+              paddingHorizontal: rs(14),
             },
             style,
           ]}
           {...rest}
         />
-        {rightIcon ? <View style={{ marginRight: rs(12) }}>{rightIcon}</View> : null}
+        {rightIcon ? <View style={{ marginRight: rs(14) }}>{rightIcon}</View> : null}
       </View>
       {error ? (
-        <ResponsiveText size={10} weight="700" color="#EF4444" style={{ marginTop: rs(4) }}>
+        <ResponsiveText size={11} weight="600" color={colors.danger} style={{ marginTop: rs(4) }}>
           {error}
         </ResponsiveText>
       ) : null}
@@ -209,8 +244,9 @@ export interface ResponsiveScreenProps {
 
 export function ResponsiveScreen({ children, scrollable = true, style }: ResponsiveScreenProps) {
   const { rs, contentMaxWidth, isTabletOrLarger } = useResponsive();
+  const { colors } = useTheme();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#0F172A' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}

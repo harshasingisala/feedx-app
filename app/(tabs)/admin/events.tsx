@@ -16,11 +16,11 @@ import {
 } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
-import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
 import { Image as ExpoImage } from 'expo-image';
@@ -80,6 +80,7 @@ const INITIAL_FORM = {
 export default function AdminEventsScreen() {
   const router = useRouter();
   const { user } = useUser();
+  const { colors } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [activeTab, setActiveTab] = useState<'create' | 'list'>('create');
   const [items, setItems] = useState<EventItem[]>([]);
@@ -313,9 +314,7 @@ export default function AdminEventsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-      
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View
         style={[
@@ -324,53 +323,53 @@ export default function AdminEventsScreen() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/(tabs)/admin')}>
-          <Feather name="arrow-left" size={20} color="#FFF" />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => safeBack('/(tabs)/admin')}>
+          <Feather name="arrow-left" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerText}>
-          <Text style={styles.headerTitle}>Campus Events Hub</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Campus Events Hub</Text>
           <View style={styles.headerSubtitleRow}>
-            <View style={styles.statusDot} />
-            <Text style={styles.headerSubtitle} numberOfLines={1}>
+            <View style={[styles.statusDot, { backgroundColor: colors.primary }]} />
+            <Text style={[styles.headerSubtitle, { color: colors.textMuted }]} numberOfLines={1}>
               {user?.college_name ? `${user.college_name.toUpperCase()} • SCOPED` : 'CAMPUS WORKSHOPS & FESTS'}
             </Text>
           </View>
         </View>
-        <View style={styles.hubIconBox}>
-          <MaterialCommunityIcons name="calendar-star" size={22} color="#06B6D4" />
+        <View style={[styles.hubIconBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+          <MaterialCommunityIcons name="calendar-star" size={22} color={colors.primary} />
         </View>
       </View>
 
       {/* Segmented Controller: Create vs Published */}
-      <View style={styles.segmentContainer}>
+      <View style={[styles.segmentContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <TouchableOpacity
-          style={[styles.segmentBtn, activeTab === 'create' && styles.segmentBtnActive]}
+          style={[styles.segmentBtn, activeTab === 'create' && { backgroundColor: colors.primary }]}
           onPress={() => setActiveTab('create')}
           activeOpacity={0.8}
         >
           <Feather
             name={form.id ? "edit-3" : "plus-circle"}
             size={14}
-            color={activeTab === 'create' ? '#06B6D4' : '#94A3B8'}
+            color={activeTab === 'create' ? '#FFF' : colors.textSecondary}
             style={{ marginRight: 6 }}
           />
-          <Text style={[styles.segmentBtnText, activeTab === 'create' && styles.segmentBtnTextActive]}>
+          <Text style={[styles.segmentBtnText, { color: colors.textSecondary }, activeTab === 'create' && styles.segmentBtnTextActive]}>
             {form.id ? 'Edit Event' : 'Create Event'}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.segmentBtn, activeTab === 'list' && styles.segmentBtnActive]}
+          style={[styles.segmentBtn, activeTab === 'list' && { backgroundColor: colors.primary }]}
           onPress={() => setActiveTab('list')}
           activeOpacity={0.8}
         >
           <Feather
             name="calendar"
             size={14}
-            color={activeTab === 'list' ? '#06B6D4' : '#94A3B8'}
+            color={activeTab === 'list' ? '#FFF' : colors.textSecondary}
             style={{ marginRight: 6 }}
           />
-          <Text style={[styles.segmentBtnText, activeTab === 'list' && styles.segmentBtnTextActive]}>
+          <Text style={[styles.segmentBtnText, { color: colors.textSecondary }, activeTab === 'list' && styles.segmentBtnTextActive]}>
             Published ({items.length})
           </Text>
         </TouchableOpacity>
@@ -387,56 +386,60 @@ export default function AdminEventsScreen() {
           <Animated.View entering={FadeInDown.duration(200)}>
             {/* Edit Mode Notice Banner */}
             {form.id ? (
-              <View style={styles.editNoticeBanner}>
+              <View style={[styles.editNoticeBanner, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
-                  <Feather name="info" size={16} color="#F59E0B" />
-                  <Text style={styles.editNoticeText} numberOfLines={1}>
+                  <Feather name="info" size={16} color={colors.orangeDark} />
+                  <Text style={[styles.editNoticeText, { color: colors.orangeDark }]} numberOfLines={1}>
                     Editing Event ID: {form.id.slice(0, 8)}...
                   </Text>
                 </View>
-                <TouchableOpacity onPress={handleCancelEdit} style={styles.cancelEditBtn}>
-                  <Text style={styles.cancelEditBtnText}>Cancel Edit</Text>
+                <TouchableOpacity onPress={handleCancelEdit} style={[styles.cancelEditBtn, { backgroundColor: colors.card }]}>
+                  <Text style={[styles.cancelEditBtnText, { color: colors.orangeDark }]}>Cancel Edit</Text>
                 </TouchableOpacity>
               </View>
             ) : null}
 
             {/* SECTION 1: EVENT IDENTITY */}
-            <View style={styles.sectionCard}>
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={styles.sectionHeader}>
-                <View style={[styles.sectionStepBadge, { backgroundColor: 'rgba(6, 182, 212, 0.15)' }]}>
-                  <Text style={[styles.sectionStepText, { color: '#06B6D4' }]}>1</Text>
+                <View style={[styles.sectionStepBadge, { backgroundColor: colors.blueTint }]}>
+                  <Text style={[styles.sectionStepText, { color: colors.primary }]}>1</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>EVENT IDENTITY & DETAILS</Text>
-                  <Text style={styles.sectionSubtitle}>Title, category, objectives and poster image</Text>
+                  <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>EVENT IDENTITY & DETAILS</Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>Title, category, objectives and poster image</Text>
                 </View>
               </View>
 
               {/* Event Title */}
               <View style={styles.formGroup}>
-                <Text style={styles.fieldLabel}>EVENT TITLE *</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>EVENT TITLE *</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   value={form.title}
                   onChangeText={(t) => setForm((f) => ({ ...f, title: t }))}
                   placeholder="e.g. Annual State Polytechnic Tech Fest 2026"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
 
               {/* Category Chips */}
               <View style={styles.formGroup}>
-                <Text style={styles.fieldLabel}>CATEGORY CLASSIFICATION</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>CATEGORY CLASSIFICATION</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipScroll}>
                   {CATEGORIES.map((cat) => {
                     const isCatActive = form.category === cat;
                     return (
                       <TouchableOpacity
                         key={cat}
-                        style={[styles.categoryChip, isCatActive && styles.categoryChipActive]}
+                        style={[
+                          styles.categoryChip,
+                          { backgroundColor: colors.surface, borderColor: colors.border },
+                          isCatActive && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary },
+                        ]}
                         onPress={() => setForm((f) => ({ ...f, category: cat }))}
                       >
-                        <Text style={[styles.categoryChipText, isCatActive && styles.categoryChipTextActive]}>
+                        <Text style={[styles.categoryChipText, { color: colors.textSecondary }, isCatActive && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                           {cat}
                         </Text>
                       </TouchableOpacity>
@@ -447,30 +450,30 @@ export default function AdminEventsScreen() {
 
               {/* Description & Rules */}
               <View style={styles.formGroup}>
-                <Text style={styles.fieldLabel}>DESCRIPTION & HIGHLIGHTS</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>DESCRIPTION & HIGHLIGHTS</Text>
                 <TextInput
-                  style={[styles.input, styles.multilineInput]}
+                  style={[styles.input, styles.multilineInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   value={form.description}
                   onChangeText={(t) => setForm((f) => ({ ...f, description: t }))}
                   placeholder="Overview of the event, eligibility, key speaker details, and guidelines..."
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   multiline
                 />
               </View>
 
               {/* Poster Image URL */}
               <View style={styles.formGroup}>
-                <Text style={styles.fieldLabel}>POSTER / BANNER (IMAGE URL)</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>POSTER / BANNER (IMAGE URL)</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   value={form.image_url}
                   onChangeText={(t) => setForm((f) => ({ ...f, image_url: t }))}
                   placeholder="https://images.unsplash.com/... or event banner link"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   autoCapitalize="none"
                 />
                 {form.image_url ? (
-                  <View style={styles.imagePreviewRow}>
+                  <View style={[styles.imagePreviewRow, { backgroundColor: colors.surface }]}>
                     <ExpoImage source={{ uri: form.image_url }} style={styles.imagePreviewThumb} />
                     <Text style={styles.imagePreviewText} numberOfLines={1}>
                       Banner preview connected
@@ -481,104 +484,104 @@ export default function AdminEventsScreen() {
             </View>
 
             {/* SECTION 2: SCHEDULE & VENUE */}
-            <View style={styles.sectionCard}>
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={styles.sectionHeader}>
-                <View style={[styles.sectionStepBadge, { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
-                  <Text style={[styles.sectionStepText, { color: '#3B82F6' }]}>2</Text>
+                <View style={[styles.sectionStepBadge, { backgroundColor: colors.blueTint }]}>
+                  <Text style={[styles.sectionStepText, { color: colors.primary }]}>2</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>DATE, TIME & VENUE</Text>
-                  <Text style={styles.sectionSubtitle}>When and where this session will take place</Text>
+                  <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>DATE, TIME & VENUE</Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>When and where this session will take place</Text>
                 </View>
               </View>
 
               {/* 2-Column Grid: Event Date + Event Time */}
               <View style={styles.twoColumnGrid}>
                 <View style={styles.columnItem}>
-                  <Text style={styles.fieldLabel}>EVENT DATE *</Text>
+                  <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>EVENT DATE *</Text>
                   <TouchableOpacity
                     activeOpacity={0.8}
                     onPress={() => setShowCalendar(true)}
-                    style={styles.dateSelectorInput}
+                    style={[styles.dateSelectorInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}
                   >
-                    <Text style={[styles.dateSelectorText, !form.date && styles.datePlaceholderText]}>
+                    <Text style={[styles.dateSelectorText, { color: colors.textPrimary }, !form.date && { color: colors.inputPlaceholder }]}>
                       {form.date || 'YYYY-MM-DD'}
                     </Text>
-                    <Feather name="calendar" size={16} color="#06B6D4" />
+                    <Feather name="calendar" size={16} color={colors.primary} />
                   </TouchableOpacity>
                 </View>
 
                 <View style={styles.columnItem}>
-                  <Text style={styles.fieldLabel}>EVENT TIME</Text>
+                  <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>EVENT TIME</Text>
                   <TextInput
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     value={form.time}
                     onChangeText={(t) => setForm((f) => ({ ...f, time: t }))}
                     placeholder="10:00 AM"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                   />
                 </View>
               </View>
 
               {/* Location / Venue */}
               <View style={styles.formGroup}>
-                <Text style={styles.fieldLabel}>LOCATION & AUDITORIUM VENUE</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>LOCATION & AUDITORIUM VENUE</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   value={form.location}
                   onChangeText={(t) => setForm((f) => ({ ...f, location: t }))}
                   placeholder="Main Campus Auditorium, CSE Seminar Block 2"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
             </View>
 
             {/* SECTION 3: CAPACITY & PRICING */}
-            <View style={styles.sectionCard}>
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={styles.sectionHeader}>
-                <View style={[styles.sectionStepBadge, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
-                  <Text style={[styles.sectionStepText, { color: '#F59E0B' }]}>3</Text>
+                <View style={[styles.sectionStepBadge, { backgroundColor: colors.orangeTint }]}>
+                  <Text style={[styles.sectionStepText, { color: colors.orangeDark }]}>3</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>CAPACITY & REGISTRATION FEE</Text>
-                  <Text style={styles.sectionSubtitle}>Set attendee limits and ticket pricing</Text>
+                  <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>CAPACITY & REGISTRATION FEE</Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>Set attendee limits and ticket pricing</Text>
                 </View>
               </View>
 
               {/* 2-Column Grid: Capacity + Fee */}
               <View style={styles.twoColumnGrid}>
                 <View style={styles.columnItem}>
-                  <Text style={styles.fieldLabel}>MAX CAPACITY</Text>
+                  <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>MAX CAPACITY</Text>
                   <TextInput
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     value={form.capacity}
                     onChangeText={(t) => setForm((f) => ({ ...f, capacity: t }))}
                     placeholder="100"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     keyboardType="numeric"
                   />
                 </View>
 
                 <View style={styles.columnItem}>
-                  <Text style={styles.fieldLabel}>ENTRY FEE (₹)</Text>
+                  <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>ENTRY FEE (₹)</Text>
                   <TextInput
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     value={form.price}
                     onChangeText={(t) => setForm((f) => ({ ...f, price: t }))}
                     placeholder="0"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     keyboardType="numeric"
                   />
                 </View>
               </View>
 
-              <View style={styles.pricingHintBanner}>
+              <View style={[styles.pricingHintBanner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <MaterialCommunityIcons
                   name={Number(form.price) > 0 ? "cash" : "tag-outline"}
                   size={16}
-                  color={Number(form.price) > 0 ? "#F59E0B" : "#10B981"}
+                  color={Number(form.price) > 0 ? colors.orangeDark : "#10B981"}
                 />
-                <Text style={styles.pricingHintText}>
+                <Text style={[styles.pricingHintText, { color: colors.textSecondary }]}>
                   {Number(form.price) > 0
                     ? `Paid Event: ₹${form.price} entry fee per student`
                     : 'Free Campus Event: 100% Free Entry for all enrolled students'}
@@ -587,34 +590,34 @@ export default function AdminEventsScreen() {
             </View>
 
             {/* SECTION 4: REGISTRATION & CERTIFICATION */}
-            <View style={styles.sectionCard}>
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={styles.sectionHeader}>
                 <View style={[styles.sectionStepBadge, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
                   <Text style={[styles.sectionStepText, { color: '#10B981' }]}>4</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>REGISTRATION & CERTIFICATION RULES</Text>
-                  <Text style={styles.sectionSubtitle}>Verification format, eligibility and certificates</Text>
+                  <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>REGISTRATION & CERTIFICATION RULES</Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>Verification format, eligibility and certificates</Text>
                 </View>
               </View>
 
               {/* Registration Required Toggle */}
               <View style={styles.formGroup}>
-                <Text style={styles.fieldLabel}>ENTRY TYPE</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>ENTRY TYPE</Text>
                 <View style={styles.toggleRow}>
                   <TouchableOpacity
-                    style={[styles.toggleBtn, form.registration_required && styles.toggleBtnActive]}
+                    style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.registration_required && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                     onPress={() => setForm((f) => ({ ...f, registration_required: true }))}
                   >
-                    <Text style={[styles.toggleBtnText, form.registration_required && styles.toggleBtnTextActive]}>
+                    <Text style={[styles.toggleBtnText, { color: colors.textSecondary }, form.registration_required && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                       ✓ Pre-registration Required
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.toggleBtn, !form.registration_required && styles.toggleBtnActive]}
+                    style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, !form.registration_required && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                     onPress={() => setForm((f) => ({ ...f, registration_required: false }))}
                   >
-                    <Text style={[styles.toggleBtnText, !form.registration_required && styles.toggleBtnTextActive]}>
+                    <Text style={[styles.toggleBtnText, { color: colors.textSecondary }, !form.registration_required && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                       ✕ Open Walk-in Entry
                     </Text>
                   </TouchableOpacity>
@@ -625,21 +628,21 @@ export default function AdminEventsScreen() {
               {form.registration_required && (
                 <>
                   <View style={styles.formGroup}>
-                    <Text style={styles.fieldLabel}>REGISTRATION CHANNEL</Text>
+                    <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>REGISTRATION CHANNEL</Text>
                     <View style={styles.toggleRow}>
                       <TouchableOpacity
-                        style={[styles.toggleBtn, form.registration_method === 'in_app' && styles.toggleBtnActive]}
+                        style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.registration_method === 'in_app' && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                         onPress={() => setForm((f) => ({ ...f, registration_method: 'in_app' }))}
                       >
-                        <Text style={[styles.toggleBtnText, form.registration_method === 'in_app' && styles.toggleBtnTextActive]}>
+                        <Text style={[styles.toggleBtnText, { color: colors.textSecondary }, form.registration_method === 'in_app' && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                           ⚡ In-App (FEEDX Pass)
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        style={[styles.toggleBtn, form.registration_method === 'external' && styles.toggleBtnActive]}
+                        style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.registration_method === 'external' && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                         onPress={() => setForm((f) => ({ ...f, registration_method: 'external' }))}
                       >
-                        <Text style={[styles.toggleBtnText, form.registration_method === 'external' && styles.toggleBtnTextActive]}>
+                        <Text style={[styles.toggleBtnText, { color: colors.textSecondary }, form.registration_method === 'external' && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                           🔗 External Link / Form
                         </Text>
                       </TouchableOpacity>
@@ -648,26 +651,26 @@ export default function AdminEventsScreen() {
 
                   {form.registration_method === 'external' && (
                     <View style={styles.formGroup}>
-                      <Text style={styles.fieldLabel}>EXTERNAL REGISTRATION URL</Text>
+                      <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>EXTERNAL REGISTRATION URL</Text>
                       <TextInput
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                         value={form.registration_url}
                         onChangeText={(t) => setForm((f) => ({ ...f, registration_url: t }))}
                         placeholder="https://forms.google.com/... or event signup link"
-                        placeholderTextColor="rgba(255,255,255,0.3)"
+                        placeholderTextColor={colors.inputPlaceholder}
                         autoCapitalize="none"
                       />
                     </View>
                   )}
 
                   <View style={styles.formGroup}>
-                    <Text style={styles.fieldLabel}>REGISTRATION DEADLINE</Text>
+                    <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>REGISTRATION DEADLINE</Text>
                     <TextInput
-                      style={styles.input}
+                      style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                       value={form.registration_deadline}
                       onChangeText={(t) => setForm((f) => ({ ...f, registration_deadline: t }))}
                       placeholder="e.g. 2026-10-25 11:59 PM"
-                      placeholderTextColor="rgba(255,255,255,0.3)"
+                      placeholderTextColor={colors.inputPlaceholder}
                     />
                   </View>
                 </>
@@ -675,21 +678,21 @@ export default function AdminEventsScreen() {
 
               {/* Certificate Available Toggle */}
               <View style={styles.formGroup}>
-                <Text style={styles.fieldLabel}>PARTICIPATION CERTIFICATE</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>PARTICIPATION CERTIFICATE</Text>
                 <View style={styles.toggleRow}>
                   <TouchableOpacity
-                    style={[styles.toggleBtn, form.certificate_available && styles.toggleBtnActiveCert]}
+                    style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.certificate_available && styles.toggleBtnActiveCert]}
                     onPress={() => setForm((f) => ({ ...f, certificate_available: true }))}
                   >
-                    <Text style={[styles.toggleBtnText, form.certificate_available && { color: '#10B981', fontWeight: '800' }]}>
+                    <Text style={[styles.toggleBtnText, { color: colors.textSecondary }, form.certificate_available && { color: '#10B981', fontFamily: FONT_FAMILY.bodyBold }]}>
                       📜 Official Certificate Provided
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.toggleBtn, !form.certificate_available && styles.toggleBtnActive]}
+                    style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, !form.certificate_available && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                     onPress={() => setForm((f) => ({ ...f, certificate_available: false }))}
                   >
-                    <Text style={[styles.toggleBtnText, !form.certificate_available && styles.toggleBtnTextActive]}>
+                    <Text style={[styles.toggleBtnText, { color: colors.textSecondary }, !form.certificate_available && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                       No Certificate
                     </Text>
                   </TouchableOpacity>
@@ -698,13 +701,13 @@ export default function AdminEventsScreen() {
 
               {/* Eligibility */}
               <View style={styles.formGroup}>
-                <Text style={styles.fieldLabel}>ELIGIBILITY CRITERIA</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>ELIGIBILITY CRITERIA</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   value={form.eligibility}
                   onChangeText={(t) => setForm((f) => ({ ...f, eligibility: t }))}
                   placeholder="e.g. All Branches / Diploma 2nd & 3rd Year"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
             </View>
@@ -713,32 +716,30 @@ export default function AdminEventsScreen() {
             <View style={styles.actionRow}>
               {form.id ? (
                 <TouchableOpacity
-                  style={styles.secondaryBtn}
+                  style={[styles.secondaryBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
                   onPress={handleCancelEdit}
                   disabled={syncing}
                 >
-                  <Text style={styles.secondaryBtnText}>Cancel</Text>
+                  <Text style={[styles.secondaryBtnText, { color: colors.textSecondary }]}>Cancel</Text>
                 </TouchableOpacity>
               ) : null}
 
               <TouchableOpacity
-                style={[styles.primaryButton, form.id ? { flex: 2 } : { flex: 1 }]}
+                style={[styles.primaryButton, { backgroundColor: colors.primary }, form.id ? { flex: 2 } : { flex: 1 }]}
                 onPress={handleSave}
                 disabled={syncing}
                 activeOpacity={0.85}
               >
-                <LinearGradient colors={['#06B6D4', '#2563EB']} style={styles.buttonGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                  {syncing ? (
-                    <ActivityIndicator color="#FFF" size="small" />
-                  ) : (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <Text style={styles.primaryButtonText}>
-                        {form.id ? 'Save & Update Event' : 'Publish Campus Event'}
-                      </Text>
-                      <Feather name={form.id ? 'check-circle' : 'arrow-right'} size={18} color="#FFF" />
-                    </View>
-                  )}
-                </LinearGradient>
+                {syncing ? (
+                  <ActivityIndicator color="#FFF" size="small" />
+                ) : (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Text style={styles.primaryButtonText}>
+                      {form.id ? 'Save & Update Event' : 'Publish Campus Event'}
+                    </Text>
+                    <Feather name={form.id ? 'check-circle' : 'arrow-right'} size={18} color="#FFF" />
+                  </View>
+                )}
               </TouchableOpacity>
             </View>
           </Animated.View>
@@ -756,19 +757,19 @@ export default function AdminEventsScreen() {
           contentContainerStyle={styles.listContent}
           ListHeaderComponent={
             <View style={styles.listHeaderRow}>
-              <Text style={styles.listSectionTitle}>Active Events on Campus Feed</Text>
-              <Text style={styles.listCountBadge}>{items.length} Events</Text>
+              <Text style={[styles.listSectionTitle, { color: colors.textPrimary }]}>Active Events on Campus Feed</Text>
+              <Text style={[styles.listCountBadge, { color: colors.primary, backgroundColor: colors.blueTint }]}>{items.length} Events</Text>
             </View>
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <MaterialCommunityIcons name="calendar-blank-outline" size={56} color="rgba(255,255,255,0.2)" />
-              <Text style={styles.emptyTitle}>No Published Events Yet</Text>
-              <Text style={styles.emptySubtitle}>
+              <MaterialCommunityIcons name="calendar-blank-outline" size={56} color={colors.textMuted} />
+              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Published Events Yet</Text>
+              <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
                 Create workshops, technical fests, and cultural events to engage your campus students.
               </Text>
               <TouchableOpacity
-                style={styles.emptyActionBtn}
+                style={[styles.emptyActionBtn, { backgroundColor: colors.primary }]}
                 onPress={() => setActiveTab('create')}
               >
                 <Text style={styles.emptyActionBtnText}>Create First Event</Text>
@@ -776,41 +777,41 @@ export default function AdminEventsScreen() {
             </View>
           }
           renderItem={({ item, index }) => (
-            <Animated.View entering={FadeInRight.delay(Math.min(index, 8) * 40)} style={styles.itemCardContainer}>
-              <BlurView intensity={12} tint="dark" style={styles.itemCard}>
+            <Animated.View entering={FadeInRight.delay(Math.min(index, 8) * 40)} style={[styles.itemCardContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.itemCard}>
                 <View style={styles.itemMain}>
                   {/* Category & Price Badge Row */}
                   <View style={styles.itemBadgeRow}>
-                    <View style={styles.categoryBadge}>
-                      <Text style={styles.categoryBadgeText}>{item.category || 'Workshop'}</Text>
+                    <View style={[styles.categoryBadge, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                      <Text style={[styles.categoryBadgeText, { color: colors.primary }]}>{item.category || 'Workshop'}</Text>
                     </View>
-                    <View style={[styles.priceBadge, Number(item.price) > 0 ? styles.priceBadgePaid : styles.priceBadgeFree]}>
-                      <Text style={[styles.priceBadgeText, Number(item.price) > 0 ? { color: '#F59E0B' } : { color: '#10B981' }]}>
+                    <View style={[styles.priceBadge, Number(item.price) > 0 ? { backgroundColor: colors.orangeTint } : styles.priceBadgeFree]}>
+                      <Text style={[styles.priceBadgeText, Number(item.price) > 0 ? { color: colors.orangeDark } : { color: '#10B981' }]}>
                         {item.price && Number(item.price) > 0 ? `₹${item.price}` : 'FREE ENTRY'}
                       </Text>
                     </View>
                   </View>
 
                   {/* Title & Description */}
-                  <Text style={styles.itemTitle}>{item.title}</Text>
+                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>{item.title}</Text>
                   {item.description ? (
-                    <Text style={styles.itemDesc} numberOfLines={2}>
+                    <Text style={[styles.itemDesc, { color: colors.textSecondary }]} numberOfLines={2}>
                       {item.description}
                     </Text>
                   ) : null}
 
                   {/* Date, Time & Venue Row */}
                   <View style={styles.metaRow}>
-                    <Feather name="calendar" size={13} color="#06B6D4" />
-                    <Text style={styles.metaText}>
+                    <Feather name="calendar" size={13} color={colors.primary} />
+                    <Text style={[styles.metaText, { color: colors.textSecondary }]}>
                       {item.event_date || item.date}
                       {(item.event_time || item.time) ? ` • ${item.event_time || item.time}` : ''}
                     </Text>
                   </View>
 
                   <View style={styles.metaRow}>
-                    <Feather name="map-pin" size={13} color="#94A3B8" />
-                    <Text style={styles.metaText} numberOfLines={1}>
+                    <Feather name="map-pin" size={13} color={colors.textMuted} />
+                    <Text style={[styles.metaText, { color: colors.textSecondary }]} numberOfLines={1}>
                       {item.venue || item.location || 'Campus Auditorium'}
                     </Text>
                   </View>
@@ -823,19 +824,19 @@ export default function AdminEventsScreen() {
                       </View>
                     )}
                     {item.registration_required ? (
-                      <View style={styles.regPill}>
-                        <Text style={styles.regPillText}>
+                      <View style={[styles.regPill, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                        <Text style={[styles.regPillText, { color: colors.primary }]}>
                           {item.registration_method === 'external' || item.registration_url ? '🔗 EXT REGISTRATION' : '⚡ IN-APP REGISTER'}
                         </Text>
                       </View>
                     ) : (
-                      <View style={[styles.regPill, { backgroundColor: 'rgba(255, 255, 255, 0.05)', borderColor: 'rgba(255, 255, 255, 0.1)' }]}>
-                        <Text style={[styles.regPillText, { color: 'rgba(255, 255, 255, 0.5)' }]}>WALK-IN ENTRY</Text>
+                      <View style={[styles.regPill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                        <Text style={[styles.regPillText, { color: colors.textMuted }]}>WALK-IN ENTRY</Text>
                       </View>
                     )}
                     {item.capacity ? (
-                      <View style={styles.eligPill}>
-                        <Text style={styles.eligPillText}>Max {item.capacity} Seats</Text>
+                      <View style={[styles.eligPill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                        <Text style={[styles.eligPillText, { color: colors.textSecondary }]}>Max {item.capacity} Seats</Text>
                       </View>
                     ) : null}
                   </View>
@@ -844,34 +845,34 @@ export default function AdminEventsScreen() {
                 {/* Action Buttons Column */}
                 <View style={styles.itemActions}>
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: 'rgba(6, 182, 212, 0.15)', borderColor: 'rgba(6, 182, 212, 0.3)' }]}
+                    style={[styles.actionBtn, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}
                     onPress={() => router.push(`/admin/scanner?eventId=${item.id}` as any)}
                   >
-                    <MaterialCommunityIcons name="qrcode-scan" size={18} color="#06B6D4" />
+                    <MaterialCommunityIcons name="qrcode-scan" size={18} color={colors.primary} />
                   </TouchableOpacity>
 
                   {(isSuperAdmin || !item.college_id || item.college_id === effectiveCollegeId) ? (
                     <>
                       <TouchableOpacity
-                        style={[styles.actionBtn, { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: 'rgba(59, 130, 246, 0.3)' }]}
+                        style={[styles.actionBtn, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}
                         onPress={() => setFromRow(item)}
                       >
-                        <Feather name="edit-3" size={16} color="#60A5FA" />
+                        <Feather name="edit-3" size={16} color={colors.primary} />
                       </TouchableOpacity>
                       <TouchableOpacity
-                        style={[styles.actionBtn, { backgroundColor: 'rgba(239, 68, 68, 0.15)', borderColor: 'rgba(239, 68, 68, 0.3)' }]}
+                        style={[styles.actionBtn, { backgroundColor: colors.dangerTint, borderColor: colors.border }]}
                         onPress={() => handleDelete(item)}
                       >
-                        <Feather name="trash-2" size={16} color="#EF4444" />
+                        <Feather name="trash-2" size={16} color={colors.danger} />
                       </TouchableOpacity>
                     </>
                   ) : (
-                    <View style={[styles.actionBtn, { backgroundColor: 'rgba(255, 255, 255, 0.05)', borderColor: 'rgba(255, 255, 255, 0.1)' }]}>
-                      <Feather name="lock" size={14} color="rgba(255,255,255,0.4)" />
+                    <View style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                      <Feather name="lock" size={14} color={colors.textMuted} />
                     </View>
                   )}
                 </View>
-              </BlurView>
+              </View>
             </Animated.View>
           )}
         />
@@ -879,52 +880,50 @@ export default function AdminEventsScreen() {
 
       {/* Calendar Picker Modal */}
       <Modal visible={showCalendar} transparent animationType="fade" onRequestClose={() => setShowCalendar(false)}>
-        <BlurView intensity={35} style={StyleSheet.absoluteFill} tint="dark">
-          <Pressable style={styles.modalOverlay} onPress={() => setShowCalendar(false)}>
-            <Animated.View entering={FadeInDown.springify()} style={styles.calendarModal}>
-              <View style={styles.calendarHeader}>
-                <TouchableOpacity onPress={handlePrevMonth} style={styles.calNavBtn}>
-                  <Feather name="chevron-left" size={18} color="#FFF" />
-                </TouchableOpacity>
-                <Text style={styles.calendarMonthTitle}>
-                  {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
-                </Text>
-                <TouchableOpacity onPress={handleNextMonth} style={styles.calNavBtn}>
-                  <Feather name="chevron-right" size={18} color="#FFF" />
-                </TouchableOpacity>
-              </View>
+        <Pressable style={styles.modalOverlay} onPress={() => setShowCalendar(false)}>
+          <Animated.View entering={FadeInDown.springify()} style={[styles.calendarModal, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={styles.calendarHeader}>
+              <TouchableOpacity onPress={handlePrevMonth} style={[styles.calNavBtn, { backgroundColor: colors.surface }]}>
+                <Feather name="chevron-left" size={18} color={colors.textPrimary} />
+              </TouchableOpacity>
+              <Text style={[styles.calendarMonthTitle, { color: colors.textPrimary }]}>
+                {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
+              </Text>
+              <TouchableOpacity onPress={handleNextMonth} style={[styles.calNavBtn, { backgroundColor: colors.surface }]}>
+                <Feather name="chevron-right" size={18} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
 
-              <View style={styles.weekdaysRow}>
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day, idx) => (
-                  <Text key={idx} style={styles.weekdayLabel}>{day}</Text>
-                ))}
-              </View>
+            <View style={styles.weekdaysRow}>
+              {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day, idx) => (
+                <Text key={idx} style={[styles.weekdayLabel, { color: colors.textMuted }]}>{day}</Text>
+              ))}
+            </View>
 
-              <View style={styles.daysGrid}>
-                {getDaysInMonth(calendarMonth).map((day, idx) => {
-                  if (day === null) {
-                    return <View key={`empty-${idx}`} style={styles.emptyDayCell} />;
-                  }
-                  
-                  const isSelected = form.date === formatSelectedDate(day);
-                  
-                  return (
-                    <TouchableOpacity
-                      key={`day-${day}`}
-                      style={[styles.dayCell, isSelected && styles.selectedDayCell]}
-                      onPress={() => {
-                        setForm((f) => ({ ...f, date: formatSelectedDate(day) }));
-                        setShowCalendar(false);
-                      }}
-                    >
-                      <Text style={[styles.dayText, isSelected && styles.selectedDayText]}>{day}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </Animated.View>
-          </Pressable>
-        </BlurView>
+            <View style={styles.daysGrid}>
+              {getDaysInMonth(calendarMonth).map((day, idx) => {
+                if (day === null) {
+                  return <View key={`empty-${idx}`} style={styles.emptyDayCell} />;
+                }
+                
+                const isSelected = form.date === formatSelectedDate(day);
+                
+                return (
+                  <TouchableOpacity
+                    key={`day-${day}`}
+                    style={[styles.dayCell, { backgroundColor: colors.surface }, isSelected && { backgroundColor: colors.primary }]}
+                    onPress={() => {
+                      setForm((f) => ({ ...f, date: formatSelectedDate(day) }));
+                      setShowCalendar(false);
+                    }}
+                  >
+                    <Text style={[styles.dayText, { color: colors.textPrimary }, isSelected && styles.selectedDayText]}>{day}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </Animated.View>
+        </Pressable>
       </Modal>
     </View>
   );
@@ -933,7 +932,6 @@ export default function AdminEventsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#020617',
   },
   header: {
     paddingHorizontal: 20,
@@ -945,21 +943,18 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 44,
     height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   headerText: {
     flex: 1,
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: '900',
-    color: '#FFF',
-    letterSpacing: 0.3,
+    fontFamily: FONT_FAMILY.heading,
+    letterSpacing: 0.2,
   },
   headerSubtitleRow: {
     flexDirection: 'row',
@@ -971,33 +966,27 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#06B6D4',
   },
   headerSubtitle: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.45)',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.8,
   },
   hubIconBox: {
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(6, 182, 212, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.25)',
   },
   segmentContainer: {
     flexDirection: 'row',
     marginHorizontal: 20,
     marginBottom: 12,
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 14,
+    borderRadius: 999,
     padding: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
   },
   segmentBtn: {
     flex: 1,
@@ -1005,19 +994,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
-  },
-  segmentBtnActive: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 999,
   },
   segmentBtnText: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#94A3B8',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   segmentBtnTextActive: {
     color: '#FFF',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   scrollArea: {
     flex: 1,
@@ -1030,35 +1015,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
   },
   editNoticeText: {
-    color: '#F59E0B',
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   cancelEditBtn: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
-    backgroundColor: 'rgba(245, 158, 11, 0.2)',
+    borderRadius: 999,
   },
   cancelEditBtnText: {
-    color: '#F59E0B',
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   sectionCard: {
-    backgroundColor: 'rgba(255,255,255,0.025)',
     borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
     marginBottom: 16,
   },
   sectionHeader: {
@@ -1076,17 +1054,16 @@ const styles = StyleSheet.create({
   },
   sectionStepText: {
     fontSize: 12.5,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.heading,
   },
   sectionTitle: {
-    fontSize: 11.5,
-    fontWeight: '900',
-    color: '#FFF',
-    letterSpacing: 0.8,
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.subheading,
+    letterSpacing: 0.6,
   },
   sectionSubtitle: {
     fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
+    fontFamily: FONT_FAMILY.body,
     marginTop: 2,
   },
   formGroup: {
@@ -1094,26 +1071,24 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: 10,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.4)',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.8,
     marginBottom: 6,
     textAlign: 'left',
   },
   input: {
     height: 48,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    color: '#FFF',
+    borderRadius: 24,
+    paddingHorizontal: 16,
     fontSize: 13.5,
+    fontFamily: FONT_FAMILY.body,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   multilineInput: {
     height: 85,
     textAlignVertical: 'top',
     paddingTop: 12,
+    borderRadius: 18,
   },
   twoColumnGrid: {
     flexDirection: 'row',
@@ -1130,43 +1105,25 @@ const styles = StyleSheet.create({
   categoryChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  categoryChipActive: {
-    backgroundColor: '#06B6D4',
-    borderColor: '#22D3EE',
   },
   categoryChipText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.6)',
-  },
-  categoryChipTextActive: {
-    color: '#042F2E',
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   dateSelectorInput: {
     height: 48,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    borderRadius: 24,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   dateSelectorText: {
-    color: '#FFF',
     fontSize: 13.5,
-    fontWeight: '700',
-  },
-  datePlaceholderText: {
-    color: 'rgba(255,255,255,0.3)',
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   imagePreviewRow: {
     flexDirection: 'row',
@@ -1174,8 +1131,7 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 8,
     padding: 8,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 12,
   },
   imagePreviewThumb: {
     width: 38,
@@ -1185,22 +1141,19 @@ const styles = StyleSheet.create({
   imagePreviewText: {
     color: '#10B981',
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   pricingHintBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.02)',
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
   },
   pricingHintText: {
     fontSize: 11,
-    color: 'rgba(255,255,255,0.6)',
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   toggleRow: {
     flexDirection: 'row',
@@ -1210,16 +1163,10 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  toggleBtnActive: {
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
-    borderColor: '#06B6D4',
   },
   toggleBtnActiveCert: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
@@ -1227,12 +1174,7 @@ const styles = StyleSheet.create({
   },
   toggleBtnText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.5)',
-  },
-  toggleBtnTextActive: {
-    color: '#22D3EE',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   actionRow: {
     flexDirection: 'row',
@@ -1242,32 +1184,25 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     flex: 1,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    height: 50,
+    borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
   },
   secondaryBtnText: {
-    color: '#94A3B8',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 13,
   },
   primaryButton: {
-    height: 52,
-    borderRadius: 14,
-    overflow: 'hidden',
-  },
-  buttonGradient: {
-    flex: 1,
+    height: 50,
+    borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryButtonText: {
     color: '#FFF',
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 14,
     letterSpacing: 0.5,
   },
@@ -1283,19 +1218,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   listSectionTitle: {
-    color: '#FFF',
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontSize: 14,
+    fontFamily: FONT_FAMILY.subheading,
+    letterSpacing: 0.3,
   },
   listCountBadge: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#06B6D4',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+    fontFamily: FONT_FAMILY.bodyBold,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -1305,27 +1237,25 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.subheading,
     marginTop: 14,
   },
   emptySubtitle: {
     fontSize: 12.5,
-    color: 'rgba(255,255,255,0.45)',
+    fontFamily: FONT_FAMILY.body,
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 18,
   },
   emptyActionBtn: {
     marginTop: 18,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: '#06B6D4',
+    paddingHorizontal: 20,
+    paddingVertical: 11,
+    borderRadius: 25,
   },
   emptyActionBtnText: {
-    color: '#042F2E',
-    fontWeight: '900',
+    color: '#FFF',
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 12.5,
   },
   itemCardContainer: {
@@ -1333,7 +1263,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
   },
   itemCard: {
     flexDirection: 'row',
@@ -1353,41 +1282,34 @@ const styles = StyleSheet.create({
   categoryBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
   },
   categoryBadgeText: {
     fontSize: 9.5,
-    fontWeight: '900',
-    color: '#22D3EE',
+    fontFamily: FONT_FAMILY.bodyBold,
     textTransform: 'uppercase',
   },
   priceBadge: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 999,
   },
   priceBadgeFree: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
   },
-  priceBadgePaid: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-  },
   priceBadgeText: {
     fontSize: 9.5,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   itemTitle: {
-    color: '#FFF',
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.subheading,
     textAlign: 'left',
   },
   itemDesc: {
-    color: 'rgba(255,255,255,0.45)',
     fontSize: 12,
+    fontFamily: FONT_FAMILY.body,
     lineHeight: 16,
     marginTop: 3,
     marginBottom: 6,
@@ -1399,9 +1321,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   metaText: {
-    color: 'rgba(255,255,255,0.6)',
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   tagsRow: {
     flexDirection: 'row',
@@ -1412,43 +1333,37 @@ const styles = StyleSheet.create({
   certPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 999,
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   certPillText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: '#10B981',
     letterSpacing: 0.5,
   },
   regPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: 'rgba(6, 182, 212, 0.12)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
   },
   regPillText: {
     fontSize: 9,
-    fontWeight: '900',
-    color: '#22D3EE',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.5,
   },
   eligPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   eligPillText: {
     fontSize: 9,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.5)',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   itemActions: {
     flexDirection: 'column',
@@ -1467,19 +1382,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    backgroundColor: 'rgba(0,0,0,0.65)',
+    backgroundColor: 'rgba(0,0,0,0.55)',
   },
   calendarModal: {
     width: '100%',
     maxWidth: 340,
-    backgroundColor: '#1E293B',
-    borderRadius: 24,
+    borderRadius: 22,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.25,
     shadowRadius: 10,
     elevation: 10,
   },
@@ -1493,14 +1406,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.05)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   calendarMonthTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.subheading,
   },
   weekdaysRow: {
     flexDirection: 'row',
@@ -1511,8 +1422,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.3)',
+    fontFamily: FONT_FAMILY.bodyBold,
     textTransform: 'uppercase',
   },
   daysGrid: {
@@ -1532,18 +1442,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.02)',
-  },
-  selectedDayCell: {
-    backgroundColor: '#06B6D4',
   },
   dayText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.8)',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   selectedDayText: {
-    color: '#042F2E',
-    fontWeight: '900',
+    color: '#FFF',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

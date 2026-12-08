@@ -19,6 +19,7 @@ import { storage } from '@/store/storage';
 import { safeBack } from '@/utils/navigation';
 import { isAdminRole, isSuperAdminRole } from '@/utils/roles';
 import { useResponsive } from '@/constants/responsive';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 
 export default function TermsConditionsScreen() {
   const router = useRouter();
@@ -60,11 +61,11 @@ export default function TermsConditionsScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#020617' : '#F8FAFC' }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       {isDark && (
         <LinearGradient
-          colors={['#090D16', '#0F172A', '#020617']}
+          colors={[colors.background, colors.surface, colors.background]}
           style={StyleSheet.absoluteFill}
         />
       )}
@@ -76,18 +77,18 @@ export default function TermsConditionsScreen() {
           {
             paddingTop: safeTop,
             paddingHorizontal: horizontalPadding,
-            borderBottomColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E8F0',
+            borderBottomColor: colors.border,
           },
         ]}
       >
         <TouchableOpacity 
-          style={[styles.backBtn, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#FFFFFF', borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0' }]} 
+          style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]} 
           onPress={() => safeBack(user?.id ? '/(tabs)' : '/welcome')}
           activeOpacity={0.7}
         >
           <Feather name="arrow-left" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={[styles.topNavTitle, { color: colors.textPrimary }]} numberOfLines={1}>Terms & Conditions</Text>
+        <Text style={[styles.topNavTitle, { color: colors.textPrimary, fontFamily: FONT_FAMILY.heading }]} numberOfLines={1}>Terms & Conditions</Text>
         <View style={{ width: 44 }} />
       </View>
 
@@ -105,24 +106,24 @@ export default function TermsConditionsScreen() {
         {/* Header Badge & Title */}
         <Animated.View entering={FadeInDown.delay(50).duration(400)} style={styles.header}>
           <View style={styles.badgeRow}>
-            <View style={[styles.badge, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF', borderColor: isDark ? 'rgba(37, 99, 235, 0.3)' : 'rgba(37, 99, 235, 0.2)' }]}>
-              <MaterialCommunityIcons name="shield-check" size={14} color="#2563EB" />
-              <Text style={styles.badgeText}>OFFICIAL INSTITUTIONAL PORTAL</Text>
+            <View style={[styles.badge, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+              <MaterialCommunityIcons name="shield-check" size={14} color={colors.primary} />
+              <Text style={[styles.badgeText, { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>OFFICIAL INSTITUTIONAL PORTAL</Text>
             </View>
           </View>
           <Text style={[styles.title, { color: colors.textPrimary }]}>Terms & Conditions</Text>
-          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+          <Text style={[styles.subtitle, { color: colors.textMuted, fontFamily: FONT_FAMILY.body }]}>
             Official academic usage terms, data privacy guidelines, and conduct policies for the FEEDX Student Platform.
           </Text>
         </Animated.View>
 
         {/* Document Sections Card */}
         <Animated.View entering={FadeInDown.delay(100).duration(450)}>
-          <View style={[styles.docCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}>
+          <View style={[styles.docCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {/* Section 1 */}
             <View style={styles.sectionHeader}>
-              <View style={[styles.iconBox, { backgroundColor: 'rgba(37, 99, 235, 0.12)' }]}>
-                <Feather name="shield" size={16} color="#2563EB" />
+              <View style={[styles.iconBox, { backgroundColor: colors.blueTint }]}>
+                <Feather name="shield" size={16} color={colors.primary} />
               </View>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>1. Authorized Access & Identity</Text>
             </View>
@@ -130,12 +131,12 @@ export default function TermsConditionsScreen() {
               FEEDX is an official polytechnic student identity and career readiness platform. Access is granted to verified diploma students, faculty members, and institutional administrators with valid credentials. Unauthorized access or student identity impersonation is strictly prohibited.
             </Text>
 
-            <View style={[styles.divider, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' }]} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
             {/* Section 2 */}
             <View style={styles.sectionHeader}>
-              <View style={[styles.iconBox, { backgroundColor: 'rgba(139, 92, 246, 0.12)' }]}>
-                <Feather name="lock" size={16} color="#8B5CF6" />
+              <View style={[styles.iconBox, { backgroundColor: colors.orangeTint }]}>
+                <Feather name="lock" size={16} color={colors.orange} />
               </View>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>2. Data Privacy & Encrypted Records</Text>
             </View>
@@ -143,12 +144,12 @@ export default function TermsConditionsScreen() {
               Your academic profile, career roadmap progress, digital ID credentials, and support logs are securely encrypted. Student data is utilized strictly for academic tracking, skill development, and career opportunities.
             </Text>
 
-            <View style={[styles.divider, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' }]} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
             {/* Section 3 */}
             <View style={styles.sectionHeader}>
-              <View style={[styles.iconBox, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
-                <Feather name="award" size={16} color="#10B981" />
+              <View style={[styles.iconBox, { backgroundColor: colors.blueTint }]}>
+                <Feather name="award" size={16} color={colors.primary} />
               </View>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>3. Academic Integrity & Conduct</Text>
             </View>
@@ -156,12 +157,12 @@ export default function TermsConditionsScreen() {
               Students must maintain academic honesty across daily quizzes, technical challenges, and community discussions. Misrepresentation or submitting unauthorized content may result in loss of reward certificates and account review.
             </Text>
 
-            <View style={[styles.divider, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9' }]} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
             {/* Section 4 */}
             <View style={styles.sectionHeader}>
-              <View style={[styles.iconBox, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
-                <Feather name="bell" size={16} color="#F59E0B" />
+              <View style={[styles.iconBox, { backgroundColor: colors.orangeTint }]}>
+                <Feather name="bell" size={16} color={colors.orange} />
               </View>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>4. System Alerts & Notifications</Text>
             </View>
@@ -174,8 +175,8 @@ export default function TermsConditionsScreen() {
         {/* Informational Footer when viewing from login / settings */}
         {isViewOnly ? (
           <Animated.View entering={FadeInDown.delay(150).duration(450)}>
-            <View style={styles.footerInfoBox}>
-              <Feather name="info" size={16} color="#2563EB" style={{ marginRight: 8 }} />
+            <View style={[styles.footerInfoBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+              <Feather name="info" size={16} color={colors.primary} style={{ marginRight: 8 }} />
               <Text style={[styles.footerInfoText, { color: colors.textMuted }]}>
                 These terms apply automatically to all authenticated FEEDX users. If you have questions, please reach out to your campus coordinator.
               </Text>
@@ -189,18 +190,18 @@ export default function TermsConditionsScreen() {
                 style={[
                   styles.checkboxContainer, 
                   { 
-                    backgroundColor: isDark ? 'rgba(30, 41, 59, 0.6)' : '#FFFFFF', 
-                    borderColor: accepted ? '#2563EB' : isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0' 
+                    backgroundColor: colors.card, 
+                    borderColor: accepted ? colors.primary : colors.border 
                   }
                 ]}
                 onPress={handleToggle}
                 activeOpacity={0.8}
               >
-                <View style={[styles.customCheckbox, accepted && styles.customCheckboxChecked]}>
+                <View style={[styles.customCheckbox, { borderColor: colors.primary }, accepted && { backgroundColor: colors.primary }]}>
                   {accepted && <Feather name="check" size={16} color="#FFFFFF" />}
                 </View>
                 <Text style={[styles.checkboxLabel, { color: colors.textPrimary }]}>
-                  I have read, understood, and agree to the <Text style={{ color: '#2563EB', fontWeight: '800' }}>Terms & Conditions</Text> and <Text style={{ color: '#2563EB', fontWeight: '800' }}>Privacy Policy</Text>.
+                  I have read, understood, and agree to the <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }}>Terms & Conditions</Text> and <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }}>Privacy Policy</Text>.
                 </Text>
               </TouchableOpacity>
             </Animated.View>
@@ -288,19 +289,20 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     marginBottom: 6,
   },
   subtitle: {
     fontSize: 13,
+    fontFamily: FONT_FAMILY.body,
     lineHeight: 19,
   },
   docCard: {
     padding: 18,
-    borderRadius: 20,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: '#101626',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
@@ -315,20 +317,20 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: RADIUS.tile,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sectionTitle: {
     fontSize: 14.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
     flex: 1,
   },
   paragraph: {
     fontSize: 12.5,
     lineHeight: 19,
     paddingLeft: 42,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   divider: {
     height: 1,
@@ -337,23 +339,23 @@ const styles = StyleSheet.create({
   footerInfoBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: 'rgba(37, 99, 235, 0.06)',
+    backgroundColor: '#F0F5FF',
     padding: 14,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
-    borderColor: 'rgba(37, 99, 235, 0.12)',
+    borderColor: '#DCE9FF',
     marginBottom: 16,
   },
   footerInfoText: {
     flex: 1,
     fontSize: 11.5,
     lineHeight: 17,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   footerNote: {
     textAlign: 'center',
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.5,
     marginTop: 8,
   },
@@ -361,7 +363,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    borderRadius: 16,
+    borderRadius: RADIUS.tile,
     borderWidth: 1.5,
     marginBottom: 16,
     gap: 12,
@@ -369,28 +371,28 @@ const styles = StyleSheet.create({
   customCheckbox: {
     width: 24,
     height: 24,
-    borderRadius: 6,
+    borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#2563EB',
+    borderColor: '#0B63F6',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
   },
   customCheckboxChecked: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0B63F6',
   },
   checkboxLabel: {
     flex: 1,
     fontSize: 13,
     lineHeight: 18,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   acceptBtn: {
     height: 52,
-    borderRadius: 16,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
     marginBottom: 16,
-    shadowColor: '#2563EB',
+    shadowColor: '#0B63F6',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -411,7 +413,7 @@ const styles = StyleSheet.create({
   acceptBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.3,
   },
 });

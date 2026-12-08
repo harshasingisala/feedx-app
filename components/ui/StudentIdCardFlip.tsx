@@ -25,6 +25,8 @@ import { Image } from 'expo-image';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { MOTION_DURATIONS, MOTION_EASINGS } from '@/constants/motion';
 import { rf, rs } from '@/constants/responsive';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 import { useRouter } from 'expo-router';
 import { resolveStandardFeedXId, resolveQuizueId, getQrVerificationPayload } from '@/services/idService';
 
@@ -62,6 +64,7 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
   const qrPayload = getQrVerificationPayload(feedxId, quizueId);
 
   const router = useRouter();
+  const { colors } = useTheme();
   const toggleFlip = useCallback(() => {
     const nextFlipped = !isFlipped;
     setIsFlipped(nextFlipped);
@@ -103,7 +106,7 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
         {/* FRONT SIDE */}
         <Animated.View style={[styles.cardSide, frontAnimatedStyle]}>
           <LinearGradient
-            colors={['#0284C7', '#0369A1', '#0F4C81']}
+            colors={[colors.primary, colors.pressedBlue, '#053A99']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.cardInner}
@@ -120,9 +123,9 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
                 </View>
               </View>
 
-              <View style={[styles.verifiedBadge, { backgroundColor: isVerified ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)' }]}>
-                <Feather name={isVerified ? 'check-circle' : 'clock'} size={11} color={isVerified ? '#10B981' : '#F59E0B'} />
-                <Text style={[styles.verifiedBadgeText, { color: isVerified ? '#10B981' : '#F59E0B' }]}>
+              <View style={[styles.verifiedBadge, { backgroundColor: isVerified ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 150, 61, 0.24)' }]}>
+                <Feather name={isVerified ? 'check-circle' : 'clock'} size={11} color={isVerified ? '#FFFFFF' : colors.orangeSecondary} />
+                <Text style={[styles.verifiedBadgeText, { color: isVerified ? '#FFFFFF' : colors.orangeSecondary }]}>
                   {isVerified ? 'VERIFIED' : 'PENDING'}
                 </Text>
               </View>
@@ -175,23 +178,23 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
         {/* BACK SIDE (QR & VERIFICATION SIDE) */}
         <Animated.View style={[styles.cardSide, styles.cardSideBack, backAnimatedStyle]}>
           <LinearGradient
-            colors={['#0F172A', '#1E293B', '#0F4C81']}
+            colors={['#101626', '#162033', colors.pressedBlue]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={[styles.cardInner, { borderColor: 'rgba(96, 165, 250, 0.4)' }]}
+            style={[styles.cardInner, { borderColor: 'rgba(220, 233, 255, 0.32)' }]}
           >
             {/* Header */}
             <View style={styles.cardHeader}>
               <View style={[styles.logoRow, { flex: 1, marginRight: 8 }]}>
-                <MaterialCommunityIcons name="qrcode-scan" size={20} color="#60A5FA" />
+                <MaterialCommunityIcons name="qrcode-scan" size={20} color="#DCE9FF" />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.instName} numberOfLines={1}>FEEDX VERIFICATION DESK</Text>
                   <Text style={styles.cardType} numberOfLines={1}>INSTITUTIONAL QR TOKEN</Text>
                 </View>
               </View>
-              <View style={[styles.verifiedBadge, { backgroundColor: 'rgba(16, 185, 129, 0.2)', flexShrink: 0 }]}>
-                <Feather name="check" size={11} color="#10B981" />
-                <Text style={[styles.verifiedBadgeText, { color: '#10B981' }]}>ACTIVE ID</Text>
+              <View style={[styles.verifiedBadge, { backgroundColor: 'rgba(11, 99, 246, 0.28)', flexShrink: 0 }]}>
+                <Feather name="check" size={11} color="#FFFFFF" />
+                <Text style={[styles.verifiedBadgeText, { color: '#FFFFFF' }]}>ACTIVE ID</Text>
               </View>
             </View>
 
@@ -212,17 +215,17 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
 
               <View style={styles.backInfoCol}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Text style={[styles.backIdText, { color: '#38BDF8' }]}>{feedxId}</Text>
+                  <Text style={[styles.backIdText, { color: '#DCE9FF' }]}>{feedxId}</Text>
                 </View>
                 <Text style={styles.backStudentText} numberOfLines={1}>{studentName}</Text>
-                <Text style={styles.backInstText} numberOfLines={2}>STATUS: <Text style={{ color: '#10B981', fontWeight: '800' }}>VERIFIED STUDENT</Text></Text>
+                <Text style={styles.backInstText} numberOfLines={2}>STATUS: <Text style={{ color: colors.orangeSecondary, fontFamily: FONT_FAMILY.bodyBold }}>VERIFIED STUDENT</Text></Text>
 
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => setQrModalVisible(true)}
                   style={styles.securityRow}
                 >
-                  <Feather name="maximize-2" size={10} color="#10B981" />
+                  <Feather name="maximize-2" size={10} color="#DCE9FF" />
                   <Text style={styles.securityText}>Tap QR to Enlarge</Text>
                 </TouchableOpacity>
               </View>
@@ -248,16 +251,16 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
 
       {/* Enlarged QR Code Modal */}
       <Modal visible={qrModalVisible} animationType="fade" transparent={true} onRequestClose={() => setQrModalVisible(false)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
-          <View style={{ width: '100%', maxWidth: 340, backgroundColor: '#0F172A', borderRadius: 24, borderWidth: 1.5, borderColor: '#38BDF8', padding: 24, alignItems: 'center' }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(16, 22, 38, 0.82)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+          <View style={{ width: '100%', maxWidth: 340, backgroundColor: colors.card, borderRadius: RADIUS.hero, borderWidth: 1, borderColor: colors.border, padding: 24, alignItems: 'center' }}>
             <View style={{ flexDirection: 'row', width: '100%', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <Text style={{ fontSize: 16, fontWeight: '900', color: '#FFF' }}>FEEDX Digital QR Code</Text>
+              <Text style={{ fontSize: 16, fontFamily: FONT_FAMILY.heading, color: colors.textPrimary }}>FEEDX Digital QR Code</Text>
               <TouchableOpacity onPress={() => setQrModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
-            <View style={{ backgroundColor: '#FFF', padding: 18, borderRadius: 20, marginBottom: 16 }}>
+            <View style={{ backgroundColor: '#FFFFFF', padding: 18, borderRadius: RADIUS.card, borderWidth: 1, borderColor: colors.border, marginBottom: 16 }}>
               <QRCode
                 value={qrPayload}
                 size={210}
@@ -266,21 +269,21 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
               />
             </View>
 
-            <Text style={{ fontSize: 15, fontWeight: '900', color: '#38BDF8', letterSpacing: 0.5, marginBottom: 4 }}>
+            <Text style={{ fontSize: 15, fontFamily: FONT_FAMILY.heading, color: colors.primary, letterSpacing: 0.5, marginBottom: 4 }}>
               {feedxId}
             </Text>
-            <Text style={{ fontSize: 13, color: '#E2E8F0', fontWeight: '700', textAlign: 'center', marginBottom: 16 }}>
+            <Text style={{ fontSize: 13, color: colors.textSecondary, fontFamily: FONT_FAMILY.bodySemiBold, textAlign: 'center', marginBottom: 16 }}>
               {studentName}
             </Text>
 
             <TouchableOpacity
-              style={{ backgroundColor: '#0284C7', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 12, width: '100%', alignItems: 'center' }}
+              style={{ backgroundColor: colors.primary, minHeight: 48, paddingVertical: 12, paddingHorizontal: 24, borderRadius: RADIUS.button, width: '100%', alignItems: 'center', justifyContent: 'center' }}
               onPress={() => {
                 setQrModalVisible(false);
                 router.push('/tools/id-generator');
               }}
             >
-              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 14 }}>Open FEEDX ID Page →</Text>
+              <Text style={{ color: '#FFFFFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14 }}>Open FEEDX ID Page →</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -485,9 +488,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   securityText: {
-    color: '#10B981',
+    color: '#DCE9FF',
     fontSize: rf(9),
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   hintContainer: {
     flexDirection: 'row',

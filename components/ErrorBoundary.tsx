@@ -1,7 +1,8 @@
 import React, { Component, ErrorInfo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { SHADOWS } from '@/constants/theme';
+import { FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
+import { DARK_THEME_COLORS } from '@/context/ThemeContext';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 
@@ -56,10 +57,10 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <View style={styles.container}>
-          <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={[DARK_THEME_COLORS.surface, DARK_THEME_COLORS.background]} style={StyleSheet.absoluteFill} />
           <View style={styles.content}>
             <View style={styles.iconContainer}>
-              <Feather name="shield-off" size={48} color="#F43F5E" />
+              <Feather name="shield-off" size={48} color={DARK_THEME_COLORS.danger} />
             </View>
             <Text style={styles.title}>System Recovered</Text>
             <Text style={styles.subtitle}>
@@ -102,7 +103,7 @@ export class ErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#020617',
+    backgroundColor: DARK_THEME_COLORS.background,
   },
   content: {
     flex: 1,
@@ -114,42 +115,43 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: 'rgba(244, 63, 94, 0.08)',
+    backgroundColor: DARK_THEME_COLORS.dangerTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: 'rgba(244, 63, 94, 0.2)',
+    borderColor: 'rgba(248, 113, 113, 0.25)',
   },
   title: {
     fontSize: 24,
-    fontWeight: '900',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.display,
+    color: DARK_THEME_COLORS.textPrimary,
     marginBottom: 12,
     textAlign: 'center',
     letterSpacing: 0.5,
   },
   subtitle: {
     fontSize: 14,
-    color: 'rgba(255,255,255,0.6)',
+    fontFamily: FONT_FAMILY.body,
+    color: DARK_THEME_COLORS.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 40,
     paddingHorizontal: 12,
   },
   devErrorBox: {
-    backgroundColor: 'rgba(255,255,255,0.02)',
+    backgroundColor: DARK_THEME_COLORS.card,
     padding: 16,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     marginBottom: 32,
     width: '100%',
     borderWidth: 1,
-    borderColor: 'rgba(244, 63, 94, 0.15)',
+    borderColor: 'rgba(248, 113, 113, 0.22)',
   },
   devErrorText: {
-    color: '#F43F5E',
+    color: DARK_THEME_COLORS.danger,
     fontSize: 11,
-    fontFamily: 'System',
+    fontFamily: FONT_FAMILY.body,
     textAlign: 'center',
   },
   actionGrid: {
@@ -160,9 +162,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#6366F1',
-    paddingVertical: 16,
-    borderRadius: 16,
+    backgroundColor: DARK_THEME_COLORS.primary,
+    minHeight: 50,
+    paddingVertical: 14,
+    borderRadius: RADIUS.button,
     gap: 10,
     ...SHADOWS.medium,
   },
@@ -170,12 +173,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    paddingVertical: 16,
-    borderRadius: 16,
+    backgroundColor: DARK_THEME_COLORS.card,
+    minHeight: 50,
+    paddingVertical: 14,
+    borderRadius: RADIUS.button,
     gap: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: DARK_THEME_COLORS.border,
   },
   reportButton: {
     flexDirection: 'row',
@@ -186,8 +190,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonText: {
-    color: '#FFF',
+    color: DARK_THEME_COLORS.textPrimary,
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import AuthShell from '@/components/auth/AuthShell';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
@@ -14,12 +14,12 @@ export default function FirstTimeLoginScreen() {
   const router = useRouter();
   const { sendOtp, verifyOtp } = useUser();
   const { colors, isDark } = useTheme();
-  const labelColor = isDark ? 'rgba(255,255,255,0.65)' : colors.textSecondary;
-  const inputBg = isDark ? 'rgba(255,255,255,0.05)' : '#F8FAFC';
-  const inputBorder = isDark ? 'rgba(255,255,255,0.14)' : '#CBD5E1';
-  const inputIconColor = isDark ? 'rgba(255,255,255,0.45)' : '#64748B';
-  const inputPlaceholder = isDark ? 'rgba(255,255,255,0.3)' : '#94A3B8';
-  const linkColor = isDark ? '#60A5FA' : colors.primary;
+  const labelColor = colors.textSecondary;
+  const inputBg = colors.inputBg;
+  const inputBorder = colors.inputBorder;
+  const inputIconColor = colors.textMuted;
+  const inputPlaceholder = colors.inputPlaceholder;
+  const linkColor = colors.primary;
 
   const [step, setStep] = useState(1); // 1: Email Lookup & Send OTP, 2: OTP Verification
   const [student, setStudent] = useState(null);
@@ -344,35 +344,35 @@ export default function FirstTimeLoginScreen() {
 
 const styles = StyleSheet.create({
   inputGroup: { gap: 6, marginBottom: 16 },
-  label: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 0.8, marginLeft: 2 },
+  label: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.8, marginLeft: 2 },
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 56,
-    borderRadius: 16,
+    height: 54,
+    borderRadius: RADIUS.input,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderColor: '#E2E8F0',
+    backgroundColor: '#FFFFFF',
   },
-  input: { flex: 1, marginLeft: 12, color: '#FFF', fontSize: 15, fontWeight: '500' },
+  input: { flex: 1, marginLeft: 12, color: '#101626', fontSize: 15, fontFamily: FONT_FAMILY.bodyMedium },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(239,68,68,0.1)',
-    borderRadius: 14,
+    backgroundColor: 'rgba(220, 38, 38, 0.1)',
+    borderRadius: RADIUS.tile,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.2)',
+    borderColor: 'rgba(220, 38, 38, 0.25)',
     marginBottom: 12,
   },
-  errorText: { color: COLORS.danger, fontWeight: '600', flex: 1, fontSize: 13 },
-  cta: { height: 54, borderRadius: 14, overflow: 'hidden', marginTop: 8, ...SHADOWS.glow(COLORS.primary) },
+  errorText: { color: COLORS.danger, fontFamily: FONT_FAMILY.bodySemiBold, flex: 1, fontSize: 13 },
+  cta: { height: 54, borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 8, ...SHADOWS.glow(COLORS.primary) },
   ctaGradient: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  ctaText: { color: '#FFF', fontWeight: '800', fontSize: 16, letterSpacing: 0.5 },
-  welcomeText: { color: '#FFF', fontSize: 18, fontWeight: '900', marginBottom: 4, textAlign: 'center' },
-  maskedEmailText: { color: '#60A5FA', fontSize: 13.5, fontWeight: '600', marginBottom: 20, textAlign: 'center' },
+  ctaText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 16, letterSpacing: 0.5 },
+  welcomeText: { color: '#FFF', fontSize: 18, fontFamily: FONT_FAMILY.heading, marginBottom: 4, textAlign: 'center' },
+  maskedEmailText: { color: '#0B63F6', fontSize: 13.5, fontFamily: FONT_FAMILY.bodySemiBold, marginBottom: 20, textAlign: 'center' },
   otpActionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
-  resendText: { color: '#60A5FA', fontWeight: '800', fontSize: 13.5 },
+  resendText: { color: '#0B63F6', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13.5 },
   resendDisabled: { opacity: 0.5 },
   changeEmailBtn: {
     flexDirection: 'row',
@@ -396,8 +396,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   changeEmailText: {
-    color: 'rgba(255, 255, 255, 0.65)',
-    fontWeight: '600',
+    color: '#525866',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 13.5,
   },
   activatedHelperWrap: {
@@ -412,15 +412,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    height: 46,
-    borderRadius: 14,
+    height: 48,
+    borderRadius: RADIUS.button,
     borderWidth: 1.5,
-    borderColor: 'rgba(96, 165, 250, 0.4)',
-    backgroundColor: 'rgba(96, 165, 250, 0.08)',
+    borderColor: '#DCE9FF',
+    backgroundColor: '#F0F5FF',
   },
   actionBtnOutlineText: {
-    color: '#60A5FA',
+    color: '#0B63F6',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

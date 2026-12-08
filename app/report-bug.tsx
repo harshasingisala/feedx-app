@@ -13,7 +13,8 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
 import * as ImagePicker from 'expo-image-picker';
@@ -25,6 +26,7 @@ import { useResponsive } from '@/constants/responsive';
 export default function ReportBugScreen() {
   const router = useRouter();
   const { user } = useUser();
+  const { colors, isDark } = useTheme();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger } = useResponsive();
 
   const [title, setTitle] = useState('');
@@ -173,23 +175,23 @@ export default function ReportBugScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
 
       {/* Header */}
       <View
         style={[
           styles.header,
-          { paddingTop: safeTop, paddingHorizontal: horizontalPadding },
+          { paddingTop: safeTop, paddingHorizontal: horizontalPadding, borderBottomColor: colors.border },
           isTabletOrLarger && { maxWidth: 760, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/(tabs)')}>
-          <Feather name="arrow-left" size={22} color="#FFF" />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.inputBg, borderWidth: 1, borderColor: colors.border }]} onPress={() => safeBack('/(tabs)')}>
+          <Feather name="arrow-left" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle} numberOfLines={1}>Report a Bug</Text>
-          <Text style={styles.headerSub} numberOfLines={1}>Help us improve FEEDX experience</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]} numberOfLines={1}>Report a Bug</Text>
+          <Text style={[styles.headerSub, { color: colors.textMuted }]} numberOfLines={1}>Help us improve FEEDX experience</Text>
         </View>
       </View>
 
@@ -202,50 +204,50 @@ export default function ReportBugScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.noticeBanner}>
-          <View style={styles.bannerIconWrap}>
-            <Feather name="info" size={20} color="#F59E0B" />
+        <View style={[styles.noticeBanner, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary }]}>
+          <View style={[styles.bannerIconWrap, { backgroundColor: colors.card }]}>
+            <Feather name="info" size={20} color={colors.orange} />
           </View>
           <View style={styles.bannerTextWrap}>
-            <Text style={styles.bannerTitle}>Automatic Diagnostic Collection</Text>
-            <Text style={styles.bannerDesc}>
+            <Text style={[styles.bannerTitle, { color: colors.orangeDark }]}>Automatic Diagnostic Collection</Text>
+            <Text style={[styles.bannerDesc, { color: colors.textSecondary }]}>
               FEEDX automatically logs your Device Model, OS Version, and user credentials ({user?.email}) to help engineers trace the issue.
             </Text>
           </View>
         </View>
 
-        <View style={styles.cardSection}>
+        <View style={[styles.cardSection, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>BUG TITLE / FEATURE AREA</Text>
-            <View style={styles.inputBox}>
-              <Feather name="alert-circle" size={16} color="rgba(255,255,255,0.4)" style={styles.fieldIcon} />
+            <Text style={[styles.label, { color: colors.textMuted }]}>BUG TITLE / FEATURE AREA</Text>
+            <View style={[styles.inputBox, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+              <Feather name="alert-circle" size={16} color={colors.textMuted} style={styles.fieldIcon} />
               <TextInput
-                style={styles.input}
+                style={[styles.input, { color: colors.textPrimary }]}
                 value={title}
                 onChangeText={setTitle}
                 placeholder="e.g. App crashes when loading CGPA"
-                placeholderTextColor="rgba(255,255,255,0.35)"
+                placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>DETAILED DESCRIPTION (WHAT HAPPENED?)</Text>
-            <View style={[styles.inputBox, { height: 120, alignItems: 'flex-start', paddingTop: 14 }]}>
-              <Feather name="file-text" size={16} color="rgba(255,255,255,0.4)" style={[styles.fieldIcon, { marginTop: 2 }]} />
+            <Text style={[styles.label, { color: colors.textMuted }]}>DETAILED DESCRIPTION (WHAT HAPPENED?)</Text>
+            <View style={[styles.inputBox, { height: 120, alignItems: 'flex-start', paddingTop: 14, backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+              <Feather name="file-text" size={16} color={colors.textMuted} style={[styles.fieldIcon, { marginTop: 2 }]} />
               <TextInput
-                style={[styles.input, { height: 96, textAlignVertical: 'top' }]}
+                style={[styles.input, { height: 96, textAlignVertical: 'top', color: colors.textPrimary }]}
                 value={description}
                 onChangeText={setDescription}
                 placeholder="Provide steps to reproduce the bug..."
-                placeholderTextColor="rgba(255,255,255,0.35)"
+                placeholderTextColor={colors.inputPlaceholder}
                 multiline
               />
             </View>
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>ATTACH SCREENSHOT (OPTIONAL)</Text>
+            <Text style={[styles.label, { color: colors.textMuted }]}>ATTACH SCREENSHOT (OPTIONAL)</Text>
             {screenshot ? (
               <View style={styles.screenshotPreview}>
                 <Image source={{ uri: screenshot }} style={styles.screenshotImg} contentFit="contain" />
@@ -254,16 +256,16 @@ export default function ReportBugScreen() {
                 </TouchableOpacity>
               </View>
             ) : (
-              <TouchableOpacity style={styles.attachBtn} onPress={handlePickScreenshot}>
-                <Feather name="camera" size={20} color="#F59E0B" />
-                <Text style={styles.attachBtnText}>Attach Screenshot/Photo</Text>
+              <TouchableOpacity style={[styles.attachBtn, { borderColor: colors.orange, backgroundColor: colors.orangeTint }]} onPress={handlePickScreenshot}>
+                <Feather name="camera" size={20} color={colors.orange} />
+                <Text style={[styles.attachBtnText, { color: colors.orangeDark }]}>Attach Screenshot/Photo</Text>
               </TouchableOpacity>
             )}
           </View>
         </View>
 
         <TouchableOpacity onPress={handleSubmitBug} disabled={submitting} style={styles.submitBtn}>
-          <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.submitGradient}>
+          <LinearGradient colors={COLORS.gradientSecondary} style={styles.submitGradient}>
             {submitting ? (
               <ActivityIndicator size="small" color="#FFF" />
             ) : (
@@ -298,15 +300,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerTitleWrap: { flex: 1, marginLeft: 12 },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: '#FFF' },
-  headerSub: { fontSize: 11, color: 'rgba(255,255,255,0.6)', marginTop: 2, fontWeight: '600' },
+  headerTitle: { fontSize: 18, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  headerSub: { fontSize: 11, color: 'rgba(255,255,255,0.6)', marginTop: 2, fontFamily: FONT_FAMILY.bodySemiBold },
   scroll: { padding: 20, paddingBottom: 60 },
   noticeBanner: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(245, 158, 11, 0.08)',
+    backgroundColor: '#FFF1E5',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.25)',
-    borderRadius: 18,
+    borderColor: '#FFB36B',
+    borderRadius: RADIUS.card,
     padding: 16,
     marginBottom: 20,
     alignItems: 'center',
@@ -315,55 +317,55 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
   },
-  bannerTitle: { fontSize: 14, fontWeight: '800', color: '#F59E0B', marginBottom: 2 },
+  bannerTitle: { fontSize: 14, fontFamily: FONT_FAMILY.heading, color: '#A94300', marginBottom: 2 },
   bannerTextWrap: { flex: 1 },
-  bannerDesc: { fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 17 },
+  bannerDesc: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: '#525866', lineHeight: 17 },
   cardSection: {
-    backgroundColor: 'rgba(255,255,255,0.025)',
-    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    borderRadius: RADIUS.card,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: '#E2E8F0',
     marginBottom: 20,
   },
   fieldGroup: { width: '100%', marginBottom: 16 },
-  label: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.5)', letterSpacing: 0.8, marginBottom: 8 },
+  label: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: '#6B7280', letterSpacing: 0.8, marginBottom: 8 },
   fieldIcon: { marginRight: 10 },
   inputBox: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    borderRadius: RADIUS.input,
     paddingHorizontal: 16,
     height: 52,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderColor: '#E2E8F0',
   },
-  input: { flex: 1, color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  input: { flex: 1, color: '#101626', fontSize: 14, fontFamily: FONT_FAMILY.bodyMedium },
   attachBtn: {
     width: '100%',
     height: 52,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderColor: '#FF963D',
     borderStyle: 'dashed',
-    borderRadius: 14,
+    borderRadius: RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: 'rgba(245, 158, 11, 0.02)',
+    backgroundColor: '#FFF1E5',
   },
-  attachBtnText: { color: '#F59E0B', fontWeight: '700', fontSize: 13 },
+  attachBtnText: { color: '#A94300', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 },
   screenshotPreview: {
     width: '100%',
     height: 180,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     overflow: 'hidden',
     position: 'relative',
     backgroundColor: 'rgba(0,0,0,0.4)',
@@ -375,14 +377,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     right: 10,
-    backgroundColor: 'rgba(239, 68, 68, 0.8)',
+    backgroundColor: COLORS.danger,
     width: 36,
     height: 36,
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  submitBtn: { borderRadius: 18, overflow: 'hidden' },
-  submitGradient: { height: 54, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
-  submitText: { color: '#FFF', fontWeight: '900', fontSize: 13, letterSpacing: 0.5 },
+  submitBtn: { borderRadius: RADIUS.button, overflow: 'hidden' },
+  submitGradient: { height: 52, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
+  submitText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13, letterSpacing: 0.5 },
 });

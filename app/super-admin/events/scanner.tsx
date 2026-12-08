@@ -16,6 +16,8 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { verifyEventRegistrationQR, verifyQrAttendance } from '@/services/supabaseService';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { safeBack } from '@/utils/navigation';
 import { isSuperAdminRole } from '@/utils/roles';
 import { useResponsive } from '@/constants/responsive';
@@ -47,6 +49,7 @@ export default function QRScannerScreen() {
   const router = useRouter();
   const { eventId } = useLocalSearchParams();
   const { user } = useUser();
+  const { colors } = useTheme();
   const { safeTop, horizontalPadding, width: windowWidth } = useResponsive();
   const scannerBoxSize = Math.min(Math.round(windowWidth * 0.68), 320);
   const [permission, requestPermission] = useCameraPermissions();
@@ -114,17 +117,17 @@ export default function QRScannerScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
       style={styles.manualContainer}
     >
-      <View style={styles.manualCard}>
-        <View style={styles.iconCircle}>
-          <Feather name="shield" size={40} color="#3B82F6" />
+      <View style={[styles.manualCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={[styles.iconCircle, { backgroundColor: colors.blueTint }]}>
+          <Feather name="shield" size={38} color={colors.primary} />
         </View>
-        <Text style={styles.manualTitle}>Manual Ticket Check-in</Text>
-        <Text style={styles.manualDesc}>Enter the student&apos;s QR Token, FEEDX ID, or Registration Number manually below:</Text>
+        <Text style={[styles.manualTitle, { color: colors.textPrimary }]}>Manual Ticket Check-in</Text>
+        <Text style={[styles.manualDesc, { color: colors.textSecondary }]}>Enter the student&apos;s QR Token, FEEDX ID, or Registration Number manually below:</Text>
         
         <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
           placeholder="e.g. REG-10293 or QR Token..."
-          placeholderTextColor="rgba(255,255,255,0.4)"
+          placeholderTextColor={colors.inputPlaceholder}
           value={manualCode}
           onChangeText={setManualCode}
           autoCapitalize="none"
@@ -132,7 +135,7 @@ export default function QRScannerScreen() {
         />
 
         <TouchableOpacity 
-          style={[styles.actionBtn, { opacity: loading || !manualCode.trim() ? 0.6 : 1 }]} 
+          style={[styles.actionBtn, { backgroundColor: colors.primary, opacity: loading || !manualCode.trim() ? 0.6 : 1 }]} 
           onPress={handleManualSubmit}
           disabled={loading || !manualCode.trim()}
         >
@@ -147,21 +150,21 @@ export default function QRScannerScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Top Header Navigation */}
-      <View style={[styles.header, { paddingTop: safeTop, paddingHorizontal: horizontalPadding }]}>
+      <View style={[styles.header, { paddingTop: safeTop, paddingHorizontal: horizontalPadding, backgroundColor: colors.glassBg }]}>
         <TouchableOpacity
           onPress={() => safeBack(isSuperAdminRole(user) ? '/super-admin/events' : '/(tabs)/admin/events')}
-          style={styles.backBtn}
+          style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}
         >
-          <Feather name="x" size={24} color="#FFF" />
+          <Feather name="x" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Scan Ticket QR</Text>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Scan Ticket QR</Text>
         <TouchableOpacity 
           onPress={() => setMode(mode === 'camera' ? 'manual' : 'camera')} 
-          style={styles.modeToggleBtn}
+          style={[styles.modeToggleBtn, { backgroundColor: colors.blueTint, borderColor: colors.primary }]}
         >
-          <Feather name={mode === 'camera' ? 'edit-3' : 'camera'} size={18} color="#FFF" />
+          <Feather name={mode === 'camera' ? 'edit-3' : 'camera'} size={18} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
@@ -172,16 +175,16 @@ export default function QRScannerScreen() {
         <CameraErrorBoundary fallback={renderManualView()}>
           {!permission?.granted ? (
             <View style={styles.permissionContainer}>
-              <Feather name="camera-off" size={48} color="#94A3B8" style={{ marginBottom: 16 }} />
-              <Text style={styles.text}>Camera access is required to scan tickets.</Text>
-              <TouchableOpacity style={styles.btn} onPress={requestPermission}>
+              <Feather name="camera-off" size={48} color={colors.textMuted} style={{ marginBottom: 16 }} />
+              <Text style={[styles.text, { color: colors.textSecondary }]}>Camera access is required to scan tickets.</Text>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={requestPermission}>
                 <Text style={styles.btnText}>Grant Camera Permission</Text>
               </TouchableOpacity>
               <TouchableOpacity 
-                style={[styles.btn, { backgroundColor: 'rgba(255,255,255,0.1)', marginTop: 12 }]} 
+                style={[styles.btn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, marginTop: 12 }]} 
                 onPress={() => setMode('manual')}
               >
-                <Text style={styles.btnText}>Use Manual Code Input</Text>
+                <Text style={[styles.btnText, { color: colors.textPrimary }]}>Use Manual Code Input</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -252,10 +255,10 @@ export default function QRScannerScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0B0F19' },
-  text: { color: '#94A3B8', textAlign: 'center', marginBottom: 20, fontSize: 15, paddingHorizontal: 20 },
-  btn: { backgroundColor: '#3B82F6', paddingHorizontal: 24, paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
-  btnText: { color: '#FFF', textAlign: 'center', fontWeight: '700', fontSize: 15 },
+  container: { flex: 1 },
+  text: { textAlign: 'center', marginBottom: 20, fontSize: 15, fontFamily: FONT_FAMILY.body, paddingHorizontal: 20 },
+  btn: { paddingHorizontal: 24, paddingVertical: 14, borderRadius: 25, alignItems: 'center' },
+  btnText: { color: '#FFF', textAlign: 'center', fontFamily: FONT_FAMILY.bodyBold, fontSize: 15 },
   
   header: { 
     flexDirection: 'row', 
@@ -264,22 +267,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20, 
     paddingBottom: 16,
     zIndex: 30,
-    backgroundColor: 'rgba(11, 15, 25, 0.8)'
   },
-  backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 16, fontWeight: '800', color: '#FFF' },
-  modeToggleBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(59, 130, 246, 0.2)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#3B82F6' },
+  backBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 17, fontFamily: FONT_FAMILY.heading },
+  modeToggleBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   
   permissionContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
 
   manualContainer: { flex: 1, justifyContent: 'center', padding: 20 },
-  manualCard: { backgroundColor: '#1E293B', borderRadius: 24, padding: 28, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  iconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(59, 130, 246, 0.1)', justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
-  manualTitle: { fontSize: 20, fontWeight: '800', color: '#FFF', marginBottom: 8 },
-  manualDesc: { fontSize: 14, color: '#94A3B8', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
-  input: { width: '100%', backgroundColor: '#0B0F19', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: 16, color: '#FFF', fontSize: 15, marginBottom: 20 },
-  actionBtn: { width: '100%', backgroundColor: '#3B82F6', paddingVertical: 16, borderRadius: 14, alignItems: 'center' },
-  actionBtnText: { color: '#FFF', fontWeight: '800', fontSize: 16 },
+  manualCard: { borderRadius: 22, padding: 26, alignItems: 'center', borderWidth: 1 },
+  iconCircle: { width: 70, height: 70, borderRadius: 35, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
+  manualTitle: { fontSize: 20, fontFamily: FONT_FAMILY.heading, marginBottom: 8 },
+  manualDesc: { fontSize: 14, fontFamily: FONT_FAMILY.body, textAlign: 'center', marginBottom: 24, lineHeight: 20 },
+  input: { width: '100%', borderWidth: 1, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 14, fontSize: 15, fontFamily: FONT_FAMILY.body, marginBottom: 20 },
+  actionBtn: { width: '100%', paddingVertical: 15, borderRadius: 25, alignItems: 'center' },
+  actionBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 16 },
 
   scannerBody: { flex: 1, justifyContent: 'center', alignItems: 'center', zIndex: 5 },
   scannerFrame: { width: 260, height: 260, position: 'relative' },
@@ -290,11 +292,11 @@ const styles = StyleSheet.create({
   scannerLine: { width: '90%', height: 2, backgroundColor: '#10B981', position: 'absolute', top: '50%', alignSelf: 'center' },
 
   resultContainer: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center', padding: 20, zIndex: 50 },
-  resultBox: { width: '100%', backgroundColor: 'rgba(15, 23, 42, 0.96)', padding: 28, borderRadius: 28, alignItems: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)' },
-  resultTitle: { fontSize: 22, fontWeight: '900', color: '#FFF', marginBottom: 8 },
-  resultMessage: { fontSize: 14, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginBottom: 24, lineHeight: 22 },
-  resultText: { color: '#FFF', marginTop: 16, fontSize: 16, fontWeight: '600' },
+  resultBox: { width: '100%', backgroundColor: 'rgba(15, 23, 42, 0.96)', padding: 28, borderRadius: 24, alignItems: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)' },
+  resultTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading, color: '#FFF', marginBottom: 8 },
+  resultMessage: { fontSize: 14, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginBottom: 24, lineHeight: 22 },
+  resultText: { color: '#FFF', marginTop: 16, fontSize: 16, fontFamily: FONT_FAMILY.bodySemiBold },
   
-  nextBtn: { width: '100%', padding: 16, borderRadius: 14, alignItems: 'center' },
-  nextBtnText: { color: '#FFF', fontSize: 15, fontWeight: '800' }
+  nextBtn: { width: '100%', padding: 16, borderRadius: 25, alignItems: 'center' },
+  nextBtnText: { color: '#FFF', fontSize: 15, fontFamily: FONT_FAMILY.bodyBold }
 });

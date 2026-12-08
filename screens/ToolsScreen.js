@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import AnimatedBackground from '@/components/ui/AnimatedBackground';
 import { useUser } from '@/context/UserContext';
 import { joinFeatureWaitlist } from '@/services/supabaseService';
@@ -79,11 +79,11 @@ function ComingSoonCard({ title, description, featureKey, index, userId }) {
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 80).springify()} style={[styles.comingCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }]}>
-      <View style={styles.comingBadge}><Text style={styles.comingBadgeText}>COMING SOON</Text></View>
+      <View style={[styles.comingBadge, { backgroundColor: colors.orangeTint }]}><Text style={[styles.comingBadgeText, { color: colors.orangeDark }]}>COMING SOON</Text></View>
       <Text style={[styles.comingTitle, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.comingDesc, { color: colors.textSecondary }]}>{description}</Text>
-      <TouchableOpacity style={[styles.notifyBtn, notified && { backgroundColor: 'rgba(16, 185, 129, 0.2)' }]} onPress={handleNotify}>
-        <Text style={[styles.notifyBtnText, notified && { color: '#10B981' }]}>{notified ? '✓ Waitlist Joined' : 'Notify Me'}</Text>
+      <TouchableOpacity style={[styles.notifyBtn, { backgroundColor: notified ? colors.orangeTint : colors.blueTint }]} onPress={handleNotify}>
+        <Text style={[styles.notifyBtnText, { color: notified ? colors.orangeDark : colors.primary }]}>{notified ? '✓ Waitlist Joined' : 'Notify Me'}</Text>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -97,23 +97,23 @@ export default function ToolsScreen() {
   const isSuperAdmin = isSuperAdminRole(user);
 
   const studentUtilities = [
-    { title: 'Career Roadmaps', description: 'What after Polytechnic? • 10 career directions by diploma branch', icon: 'map-marker-path', color: '#3B82F6', route: '/roadmap' },
-    { title: 'FEEDX ID', description: 'Your Verified Digital Student Identity', icon: 'card-account-details-outline', color: '#EC4899', route: '/tools/id-generator' },
-    { title: 'Percentage Calculator', description: 'CGPA to Percentage (Percentage = CGPA × 9.5)', icon: 'percent-outline', color: '#8B5CF6', route: '/tools/percentage' },
-    { title: 'College Directory', description: 'Explore college directories, branches and campuses', icon: 'school-outline', color: '#14B8A6', route: '/colleges' },
-    { title: 'Event Calendar', description: 'Institutional events & holidays list', icon: 'calendar-star', color: '#06B6D4', route: '/(tabs)/events' },
-    { title: 'Resume Builder', description: 'Create professional ATS-ready resumes', icon: 'file-account-outline', color: '#6366F1', route: 'https://www.overleaf.com/', isExternal: true },
+    { title: 'Career Roadmaps', description: 'What after Polytechnic? • 10 career directions by diploma branch', icon: 'map-marker-path', color: colors.primary, route: '/roadmap' },
+    { title: 'FEEDX ID', description: 'Your Verified Digital Student Identity', icon: 'card-account-details-outline', color: colors.orange, route: '/tools/id-generator' },
+    { title: 'Percentage Calculator', description: 'CGPA to Percentage (Percentage = CGPA × 9.5)', icon: 'percent-outline', color: colors.primary, route: '/tools/percentage' },
+    { title: 'College Directory', description: 'Explore college directories, branches and campuses', icon: 'school-outline', color: colors.orange, route: '/colleges' },
+    { title: 'Event Calendar', description: 'Institutional events & holidays list', icon: 'calendar-star', color: colors.primary, route: '/(tabs)/events' },
+    { title: 'Resume Builder', description: 'Create professional ATS-ready resumes', icon: 'file-account-outline', color: colors.orange, route: 'https://www.overleaf.com/', isExternal: true },
   ];
 
   const adminTools = [
-    { title: 'Daily Quiz Manager', description: 'Create, edit 10 MCQs, set coin rewards & publish Daily Quiz for students', icon: 'help-circle-outline', color: '#F59E0B', route: '/admin/quiz-manager' },
-    { title: 'Command Deck', description: 'Real-time system monitoring', icon: 'monitor-dashboard', color: '#3B82F6', route: '/(tabs)/admin' },
-    { title: 'Identity Console', description: 'User & enrollment management', icon: 'account-cog-outline', color: '#10B981', route: '/(tabs)/admin/students' },
-    { title: 'Broadcast Hub', description: 'Mass communication engine', icon: 'broadcast', color: '#F59E0B', route: '/(tabs)/admin/notifications' },
-    { title: 'Placement Cell', description: 'Career & corporate relations', icon: 'briefcase-check-outline', color: '#EC4899', route: '/(tabs)/admin/opportunities' },
-    { title: 'Asset Registry', description: 'Digital material management', icon: 'layers-triple-outline', color: '#8B5CF6', route: '/(tabs)/admin/resources' },
-    ...(isSuperAdmin ? [{ title: 'Security Matrix', description: 'Audit logs & access control', icon: 'shield-lock-outline', color: '#6366F1', route: '/(tabs)/admin/security' }] : []),
-    { title: 'Career Roadmaps', description: 'What after Polytechnic? • Telangana student edition', icon: 'compass-outline', color: '#06B6D4', route: '/roadmap' },
+    { title: 'Daily Quiz Manager', description: 'Create, edit 10 MCQs, set coin rewards & publish Daily Quiz for students', icon: 'help-circle-outline', color: colors.orange, route: '/admin/quiz-manager' },
+    { title: 'Command Deck', description: 'Real-time system monitoring', icon: 'monitor-dashboard', color: colors.primary, route: '/(tabs)/admin' },
+    { title: 'Identity Console', description: 'User & enrollment management', icon: 'account-cog-outline', color: colors.primary, route: '/(tabs)/admin/students' },
+    { title: 'Broadcast Hub', description: 'Mass communication engine', icon: 'broadcast', color: colors.orange, route: '/(tabs)/admin/notifications' },
+    { title: 'Placement Cell', description: 'Career & corporate relations', icon: 'briefcase-check-outline', color: colors.primary, route: '/(tabs)/admin/opportunities' },
+    { title: 'Asset Registry', description: 'Digital material management', icon: 'layers-triple-outline', color: colors.orange, route: '/(tabs)/admin/resources' },
+    ...(isSuperAdmin ? [{ title: 'Security Matrix', description: 'Audit logs & access control', icon: 'shield-lock-outline', color: colors.primary, route: '/(tabs)/admin/security' }] : []),
+    { title: 'Career Roadmaps', description: 'What after Polytechnic? • Telangana student edition', icon: 'compass-outline', color: colors.orange, route: '/roadmap' },
   ];
 
   const tools = isAdmin ? adminTools : studentUtilities;
@@ -178,27 +178,27 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: 120 },
   header: { paddingHorizontal: 24, marginBottom: 32 },
   headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  brandTitle: { fontSize: 28, fontWeight: '900', color: '#FFF', letterSpacing: -1 },
-  brandPro: { color: '#3B82F6', fontWeight: '400' },
-  headerSubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.4)', marginTop: 4, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 },
-  headerIconBox: { width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  brandTitle: { fontSize: 28, fontFamily: FONT_FAMILY.display, color: '#FFF', letterSpacing: -1 },
+  brandPro: { color: COLORS.primary, fontFamily: FONT_FAMILY.body },
+  headerSubtitle: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold, color: 'rgba(255,255,255,0.4)', marginTop: 4, textTransform: 'uppercase', letterSpacing: 1 },
+  headerIconBox: { width: 52, height: 52, borderRadius: RADIUS.md, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
   grid: { paddingHorizontal: 20 },
   toolCardWrapper: { marginBottom: 16 },
-  toolCard: { height: 90, borderRadius: 24, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.02)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 16 },
-  iconCircle: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  toolCard: { height: 90, borderRadius: RADIUS.card, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.02)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 16 },
+  iconCircle: { width: 52, height: 52, borderRadius: RADIUS.tile, alignItems: 'center', justifyContent: 'center' },
   toolInfo: { flex: 1 },
-  toolTitle: { fontSize: 17, fontWeight: '800', color: '#FFF' },
-  toolDesc: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 4, fontWeight: '500' },
+  toolTitle: { fontSize: 17, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  toolDesc: { fontSize: 12, fontFamily: FONT_FAMILY.bodyMedium, color: 'rgba(255,255,255,0.4)', marginTop: 4 },
   cardIndicator: { paddingLeft: 8 },
   comingSection: { paddingHorizontal: 20, marginTop: 24 },
-  comingSectionTitle: { fontSize: 12, fontWeight: '800', color: 'rgba(255,255,255,0.35)', letterSpacing: 1, marginBottom: 12, textTransform: 'uppercase' },
-  comingCard: { borderRadius: 20, padding: 16, marginBottom: 12, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  comingBadge: { alignSelf: 'flex-start', backgroundColor: 'rgba(245,158,11,0.15)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, marginBottom: 8 },
-  comingBadgeText: { color: '#F59E0B', fontSize: 10, fontWeight: '800' },
-  comingTitle: { color: '#FFF', fontSize: 16, fontWeight: '800' },
-  comingDesc: { color: 'rgba(255,255,255,0.45)', fontSize: 13, marginTop: 4, lineHeight: 18 },
-  notifyBtn: { marginTop: 12, alignSelf: 'flex-start', backgroundColor: 'rgba(79,70,229,0.2)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
-  notifyBtnText: { color: COLORS.primary, fontWeight: '700', fontSize: 13 },
+  comingSectionTitle: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: 'rgba(255,255,255,0.35)', letterSpacing: 1, marginBottom: 12, textTransform: 'uppercase' },
+  comingCard: { borderRadius: RADIUS.card, padding: 16, marginBottom: 12, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  comingBadge: { alignSelf: 'flex-start', backgroundColor: '#FFF1E5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: RADIUS.full, marginBottom: 8 },
+  comingBadgeText: { color: '#A94300', fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
+  comingTitle: { color: '#FFF', fontSize: 16, fontFamily: FONT_FAMILY.heading },
+  comingDesc: { color: 'rgba(255,255,255,0.45)', fontSize: 13, fontFamily: FONT_FAMILY.body, marginTop: 4, lineHeight: 18 },
+  notifyBtn: { marginTop: 12, alignSelf: 'flex-start', backgroundColor: '#F0F5FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button },
+  notifyBtnText: { color: COLORS.primary, fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 },
   footer: { marginTop: 40, alignItems: 'center' },
-  footerText: { fontSize: 9, color: 'rgba(255,255,255,0.2)', fontWeight: '800', letterSpacing: 2 }
+  footerText: { fontSize: 9, color: 'rgba(255,255,255,0.2)', fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 2 }
 });

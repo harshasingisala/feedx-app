@@ -14,11 +14,11 @@ import {
   Platform,
 } from 'react-native';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { supabase } from '@/lib/supabase';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { Image as ExpoImage } from 'expo-image';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
@@ -67,6 +67,7 @@ const YEARS = [
 export default function StudentRegistry() {
   const router = useRouter();
   const { user } = useUser();
+  const { colors } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [students, setStudents] = useState<StudentProfile[]>([]);
   const [branchesList, setBranchesList] = useState<string[]>(DEFAULT_BRANCHES);
@@ -384,9 +385,7 @@ export default function StudentRegistry() {
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View
         style={[
@@ -395,55 +394,55 @@ export default function StudentRegistry() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/(tabs)/admin')}>
-          <Feather name="arrow-left" size={22} color="#FFF" />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => safeBack('/(tabs)/admin')}>
+          <Feather name="arrow-left" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerText}>
-          <Text style={styles.headerTitle}>Manage Students</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Manage Students</Text>
           <View style={styles.statusRow}>
             <View style={styles.statusDot} />
-            <Text style={styles.statusText}>{user?.college_name || 'CAMPUS SCOPED'} • REAL-TIME DATA</Text>
+            <Text style={[styles.statusText, { color: colors.textMuted }]}>{user?.college_name || 'CAMPUS SCOPED'} • REAL-TIME DATA</Text>
           </View>
         </View>
-        <TouchableOpacity style={styles.refreshBtn} onPress={loadData}>
-          <Feather name="refresh-cw" size={18} color="#3B82F6" />
+        <TouchableOpacity style={[styles.refreshBtn, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]} onPress={loadData}>
+          <Feather name="refresh-cw" size={18} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
       {/* KPI Summary Banner */}
-      <View style={styles.kpiContainer}>
+      <View style={[styles.kpiContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <View style={styles.kpiBox}>
-          <Text style={styles.kpiNum}>{students.length}</Text>
-          <Text style={styles.kpiLabel}>TOTAL STUDENTS</Text>
+          <Text style={[styles.kpiNum, { color: colors.textPrimary }]}>{students.length}</Text>
+          <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>TOTAL STUDENTS</Text>
         </View>
-        <View style={styles.kpiDivider} />
+        <View style={[styles.kpiDivider, { backgroundColor: colors.border }]} />
         <View style={styles.kpiBox}>
-          <Text style={[styles.kpiNum, { color: '#3B82F6' }]}>{filteredStudents.length}</Text>
-          <Text style={styles.kpiLabel}>MATCHING FILTER</Text>
+          <Text style={[styles.kpiNum, { color: colors.primary }]}>{filteredStudents.length}</Text>
+          <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>MATCHING FILTER</Text>
         </View>
-        <View style={styles.kpiDivider} />
+        <View style={[styles.kpiDivider, { backgroundColor: colors.border }]} />
         <View style={styles.kpiBox}>
           <Text style={[styles.kpiNum, { color: '#10B981' }]}>
             {branchCount}
           </Text>
-          <Text style={styles.kpiLabel}>BRANCHES</Text>
+          <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>BRANCHES</Text>
         </View>
       </View>
 
       {/* Search Input */}
       <View style={styles.searchSection}>
-        <View style={styles.searchBox}>
-          <Feather name="search" size={18} color="rgba(255,255,255,0.4)" />
+        <View style={[styles.searchBox, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+          <Feather name="search" size={18} color={colors.textMuted} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: colors.textPrimary }]}
             placeholder="Search by Name, Roll No, PIN, or Email..."
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={colors.inputPlaceholder}
             value={search}
             onChangeText={setSearch}
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={18} color="rgba(255,255,255,0.4)" />
+              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -451,7 +450,7 @@ export default function StudentRegistry() {
 
       {/* Branch Filter Chips */}
       <View style={{ marginBottom: 8 }}>
-        <Text style={styles.filterSectionTitle}>FILTER BY BRANCH</Text>
+        <Text style={[styles.filterSectionTitle, { color: colors.textMuted }]}>FILTER BY BRANCH</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -460,10 +459,14 @@ export default function StudentRegistry() {
           {branchesList.map((br) => (
             <TouchableOpacity
               key={br}
-              style={[styles.chipBtn, selectedBranch === br && styles.chipBtnActive]}
+              style={[
+                styles.chipBtn,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+                selectedBranch === br && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary },
+              ]}
               onPress={() => setSelectedBranch(br)}
             >
-              <Text style={[styles.chipText, selectedBranch === br && styles.chipTextActive]}>
+              <Text style={[styles.chipText, { color: colors.textSecondary }, selectedBranch === br && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                 {br}
               </Text>
             </TouchableOpacity>
@@ -473,7 +476,7 @@ export default function StudentRegistry() {
 
       {/* Year Filter Chips */}
       <View style={{ marginBottom: 12 }}>
-        <Text style={styles.filterSectionTitle}>FILTER BY ACADEMIC YEAR</Text>
+        <Text style={[styles.filterSectionTitle, { color: colors.textMuted }]}>FILTER BY ACADEMIC YEAR</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -482,10 +485,14 @@ export default function StudentRegistry() {
           {YEARS.map((yr) => (
             <TouchableOpacity
               key={yr}
-              style={[styles.chipBtn, selectedYear === yr && styles.chipBtnActiveYear]}
+              style={[
+                styles.chipBtn,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+                selectedYear === yr && { backgroundColor: colors.orangeTint, borderColor: colors.orange },
+              ]}
               onPress={() => setSelectedYear(yr)}
             >
-              <Text style={[styles.chipText, selectedYear === yr && { color: '#F59E0B', fontWeight: '800' }]}>
+              <Text style={[styles.chipText, { color: colors.textSecondary }, selectedYear === yr && { color: colors.orangeDark, fontFamily: FONT_FAMILY.bodyBold }]}>
                 {yr}
               </Text>
             </TouchableOpacity>
@@ -495,7 +502,7 @@ export default function StudentRegistry() {
 
       {/* Students List */}
       {loading ? (
-        <ActivityIndicator size="large" color="#3B82F6" style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />
       ) : (
         <FlatList
           data={filteredStudents}
@@ -509,19 +516,19 @@ export default function StudentRegistry() {
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
             <View style={styles.emptyBox}>
-              <MaterialCommunityIcons name="account-search-outline" size={56} color="rgba(255,255,255,0.2)" />
-              <Text style={styles.emptyTitle}>No Students Found</Text>
-              <Text style={styles.emptyDesc}>
+              <MaterialCommunityIcons name="account-search-outline" size={56} color={colors.textMuted} />
+              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Students Found</Text>
+              <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
                 {selectedBranch !== 'All' || selectedYear !== 'All' || search
                   ? 'No student records match the active search or branch/year filters.'
                   : `No student records currently registered under ${user?.college_name || 'this institution'}. Students registered with other colleges will appear in their respective portals.`}
               </Text>
               {(selectedBranch !== 'All' || selectedYear !== 'All' || search) && (
                 <TouchableOpacity
-                  style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: 'rgba(59,130,246,0.15)', borderRadius: 10, borderWidth: 1, borderColor: '#3B82F6' }}
+                  style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.blueTint, borderRadius: 999, borderWidth: 1, borderColor: colors.primary }}
                   onPress={() => { setSelectedBranch('All'); setSelectedYear('All'); setSearch(''); }}
                 >
-                  <Text style={{ color: '#60A5FA', fontWeight: '700', fontSize: 12 }}>Reset All Filters</Text>
+                  <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold, fontSize: 12 }}>Reset All Filters</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -534,15 +541,15 @@ export default function StudentRegistry() {
             return (
               <Animated.View entering={FadeInRight.delay(Math.min(index * 18, 120)).duration(220)} style={styles.studentCardContainer}>
                 <TouchableOpacity
-                  style={styles.studentCard}
+                  style={[styles.studentCard, { backgroundColor: colors.card, borderColor: colors.border }]}
                   activeOpacity={0.8}
                   onPress={() => setSelectedStudent(item)}
                 >
                   {item.avatar_url ? (
                     <ExpoImage source={{ uri: item.avatar_url }} style={styles.avatarImage} />
                   ) : (
-                    <View style={styles.avatarCircle}>
-                      <Text style={styles.avatarText}>
+                    <View style={[styles.avatarCircle, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                      <Text style={[styles.avatarText, { color: colors.primary }]}>
                         {(item.full_name || 'S')[0]?.toUpperCase()}
                       </Text>
                     </View>
@@ -550,22 +557,22 @@ export default function StudentRegistry() {
 
                   <View style={styles.studentInfo}>
                     <View style={styles.cardHeader}>
-                      <Text style={styles.studentName} numberOfLines={1}>
+                      <Text style={[styles.studentName, { color: colors.textPrimary }]} numberOfLines={1}>
                         {item.full_name || 'Student'}
                       </Text>
                       {studentPin ? (
-                        <View style={styles.pinPill}>
-                          <Text style={styles.pinPillText}>PIN: {studentPin}</Text>
+                        <View style={[styles.pinPill, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                          <Text style={[styles.pinPillText, { color: colors.primary }]}>PIN: {studentPin}</Text>
                         </View>
                       ) : null}
                     </View>
 
                     <View style={styles.metaRow}>
-                      <View style={styles.branchPill}>
-                        <Text style={styles.branchPillText}>{studentBranch}</Text>
+                      <View style={[styles.branchPill, { backgroundColor: colors.surface }]}>
+                        <Text style={[styles.branchPillText, { color: colors.textPrimary }]}>{studentBranch}</Text>
                       </View>
-                      <View style={styles.yearPill}>
-                        <Text style={styles.yearPillText}>YR {studentYear}</Text>
+                      <View style={[styles.yearPill, { backgroundColor: colors.orangeTint }]}>
+                        <Text style={[styles.yearPillText, { color: colors.orangeDark }]}>YR {studentYear}</Text>
                       </View>
                       {item.section ? (
                         <View style={styles.sectionPill}>
@@ -574,17 +581,17 @@ export default function StudentRegistry() {
                       ) : null}
                     </View>
 
-                    <Text style={styles.emailText} numberOfLines={1}>
+                    <Text style={[styles.emailText, { color: colors.textSecondary }]} numberOfLines={1}>
                       {item.email || 'No email registered'}
                     </Text>
                   </View>
 
                   <View style={styles.actionColumn}>
                     <TouchableOpacity
-                      style={styles.dossierBtn}
+                      style={[styles.dossierBtn, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}
                       onPress={() => setSelectedStudent(item)}
                     >
-                      <Feather name="chevron-right" size={20} color="#3B82F6" />
+                      <Feather name="chevron-right" size={20} color={colors.primary} />
                     </TouchableOpacity>
                   </View>
                 </TouchableOpacity>
@@ -607,8 +614,8 @@ export default function StudentRegistry() {
             activeOpacity={1}
             onPress={() => setSelectedStudent(null)}
           />
-          <View style={styles.modalContent}>
-            <View style={styles.modalHandle} />
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.modalHandle, { backgroundColor: colors.borderStrong }]} />
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
               {selectedStudent && (
@@ -618,15 +625,15 @@ export default function StudentRegistry() {
                     {selectedStudent.avatar_url ? (
                       <ExpoImage source={{ uri: selectedStudent.avatar_url }} style={styles.dossierAvatar} />
                     ) : (
-                      <View style={styles.dossierAvatarCircle}>
-                        <Text style={styles.dossierAvatarText}>
+                      <View style={[styles.dossierAvatarCircle, { backgroundColor: colors.blueTint, borderColor: colors.primary }]}>
+                        <Text style={[styles.dossierAvatarText, { color: colors.primary }]}>
                           {(selectedStudent.full_name || 'S')[0]?.toUpperCase()}
                         </Text>
                       </View>
                     )}
                     <View style={{ flex: 1, marginLeft: 16 }}>
-                      <Text style={styles.dossierName}>{selectedStudent.full_name}</Text>
-                      <Text style={styles.dossierRoll}>
+                      <Text style={[styles.dossierName, { color: colors.textPrimary }]}>{selectedStudent.full_name}</Text>
+                      <Text style={[styles.dossierRoll, { color: colors.primary }]}>
                         {selectedStudent.roll_number || selectedStudent.pin_number || 'No Roll Number'}
                       </Text>
                       <View style={styles.dossierRoleBadge}>
@@ -635,65 +642,65 @@ export default function StudentRegistry() {
                       </View>
                     </View>
                     <TouchableOpacity
-                      style={styles.closeBtn}
+                      style={[styles.closeBtn, { backgroundColor: colors.surface }]}
                       onPress={() => setSelectedStudent(null)}
                     >
-                      <Ionicons name="close" size={22} color="#FFF" />
+                      <Ionicons name="close" size={22} color={colors.textPrimary} />
                     </TouchableOpacity>
                   </View>
 
                   {/* Academic Dossier Card */}
-                  <View style={styles.dossierSectionCard}>
+                  <View style={[styles.dossierSectionCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                     <View style={styles.sectionHeaderRow}>
-                      <MaterialCommunityIcons name="school-outline" size={16} color="#3B82F6" />
-                      <Text style={styles.sectionCardTitle}>ACADEMIC REGISTRY DETAILS</Text>
+                      <MaterialCommunityIcons name="school-outline" size={16} color={colors.primary} />
+                      <Text style={[styles.sectionCardTitle, { color: colors.textMuted }]}>ACADEMIC REGISTRY DETAILS</Text>
                     </View>
                     <View style={styles.dossierGrid}>
                       <View style={styles.dossierGridItem}>
-                        <Text style={styles.gridLabel}>Department / Branch</Text>
-                        <Text style={styles.gridValue}>{selectedStudent.branch || 'Not Specified'}</Text>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>Department / Branch</Text>
+                        <Text style={[styles.gridValue, { color: colors.textPrimary }]}>{selectedStudent.branch || 'Not Specified'}</Text>
                       </View>
                       <View style={styles.dossierGridItem}>
-                        <Text style={styles.gridLabel}>Academic Year</Text>
-                        <Text style={styles.gridValue}>Year {selectedStudent.year || selectedStudent.academic_year || '1'}</Text>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>Academic Year</Text>
+                        <Text style={[styles.gridValue, { color: colors.textPrimary }]}>Year {selectedStudent.year || selectedStudent.academic_year || '1'}</Text>
                       </View>
                       <View style={styles.dossierGridItem}>
-                        <Text style={styles.gridLabel}>Semester</Text>
-                        <Text style={styles.gridValue}>{selectedStudent.semester ? `Semester ${selectedStudent.semester}` : 'N/A'}</Text>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>Semester</Text>
+                        <Text style={[styles.gridValue, { color: colors.textPrimary }]}>{selectedStudent.semester ? `Semester ${selectedStudent.semester}` : 'N/A'}</Text>
                       </View>
                       <View style={styles.dossierGridItem}>
-                        <Text style={styles.gridLabel}>Section</Text>
-                        <Text style={styles.gridValue}>{selectedStudent.section || 'A'}</Text>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>Section</Text>
+                        <Text style={[styles.gridValue, { color: colors.textPrimary }]}>{selectedStudent.section || 'A'}</Text>
                       </View>
                       <View style={styles.dossierGridItem}>
-                        <Text style={styles.gridLabel}>PIN Number</Text>
-                        <Text style={styles.gridValue}>{selectedStudent.pin_number || 'N/A'}</Text>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>PIN Number</Text>
+                        <Text style={[styles.gridValue, { color: colors.textPrimary }]}>{selectedStudent.pin_number || 'N/A'}</Text>
                       </View>
                       <View style={styles.dossierGridItem}>
-                        <Text style={styles.gridLabel}>CGPA / Score</Text>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>CGPA / Score</Text>
                         <Text style={[styles.gridValue, { color: '#10B981' }]}>{selectedStudent.cgpa || '8.2'}</Text>
                       </View>
                     </View>
                   </View>
 
                   {/* Contact & Institution Card */}
-                  <View style={styles.dossierSectionCard}>
+                  <View style={[styles.dossierSectionCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                     <View style={styles.sectionHeaderRow}>
-                      <Feather name="mail" size={16} color="#F59E0B" />
-                      <Text style={styles.sectionCardTitle}>CONTACT & INSTITUTION</Text>
+                      <Feather name="mail" size={16} color={colors.orange} />
+                      <Text style={[styles.sectionCardTitle, { color: colors.textMuted }]}>CONTACT & INSTITUTION</Text>
                     </View>
                     <View style={styles.dossierGrid}>
                       <View style={[styles.dossierGridItem, { width: '100%' }]}>
-                        <Text style={styles.gridLabel}>Email Address</Text>
-                        <Text style={styles.gridValue}>{selectedStudent.email || 'N/A'}</Text>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>Email Address</Text>
+                        <Text style={[styles.gridValue, { color: colors.textPrimary }]}>{selectedStudent.email || 'N/A'}</Text>
                       </View>
                       <View style={[styles.dossierGridItem, { width: '100%' }]}>
-                        <Text style={styles.gridLabel}>Phone Number</Text>
-                        <Text style={styles.gridValue}>{selectedStudent.phone || 'Not provided'}</Text>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>Phone Number</Text>
+                        <Text style={[styles.gridValue, { color: colors.textPrimary }]}>{selectedStudent.phone || 'Not provided'}</Text>
                       </View>
                       <View style={[styles.dossierGridItem, { width: '100%' }]}>
-                        <Text style={styles.gridLabel}>College Name / Code</Text>
-                        <Text style={styles.gridValue}>
+                        <Text style={[styles.gridLabel, { color: colors.textMuted }]}>College Name / Code</Text>
+                        <Text style={[styles.gridValue, { color: colors.textPrimary }]}>
                           {selectedStudent.college_name || user?.college_id || 'Assigned College'}
                           {selectedStudent.college_code ? ` (${selectedStudent.college_code})` : ''}
                         </Text>
@@ -703,26 +710,26 @@ export default function StudentRegistry() {
 
                   {/* Student Bio */}
                   {selectedStudent.bio ? (
-                    <View style={styles.dossierSectionCard}>
+                    <View style={[styles.dossierSectionCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                       <View style={styles.sectionHeaderRow}>
-                        <Feather name="user" size={16} color="#A855F7" />
-                        <Text style={styles.sectionCardTitle}>STUDENT BIO</Text>
+                        <Feather name="user" size={16} color={colors.primary} />
+                        <Text style={[styles.sectionCardTitle, { color: colors.textMuted }]}>STUDENT BIO</Text>
                       </View>
-                      <Text style={styles.bioText}>{selectedStudent.bio}</Text>
+                      <Text style={[styles.bioText, { color: colors.textSecondary }]}>{selectedStudent.bio}</Text>
                     </View>
                   ) : null}
 
                   {/* Skills Tags */}
                   {parseTags(selectedStudent.skills).length > 0 ? (
-                    <View style={styles.dossierSectionCard}>
+                    <View style={[styles.dossierSectionCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                       <View style={styles.sectionHeaderRow}>
-                        <Feather name="code" size={16} color="#60A5FA" />
-                        <Text style={styles.sectionCardTitle}>SKILLS & COMPETENCIES</Text>
+                        <Feather name="code" size={16} color={colors.primary} />
+                        <Text style={[styles.sectionCardTitle, { color: colors.textMuted }]}>SKILLS & COMPETENCIES</Text>
                       </View>
                       <View style={styles.tagsWrap}>
                         {parseTags(selectedStudent.skills).map((skill, idx) => (
-                          <View key={idx} style={styles.skillTag}>
-                            <Text style={styles.skillTagText}>{skill}</Text>
+                          <View key={idx} style={[styles.skillTag, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                            <Text style={[styles.skillTagText, { color: colors.primary }]}>{skill}</Text>
                           </View>
                         ))}
                       </View>
@@ -732,7 +739,7 @@ export default function StudentRegistry() {
                   {/* Actions for Principal */}
                   <View style={{ marginTop: 20 }}>
                     <TouchableOpacity
-                      style={[styles.keyActionBtn, { backgroundColor: '#10B981' }]}
+                      style={[styles.keyActionBtn, { backgroundColor: colors.primary }]}
                       onPress={() => handleOpenEditStudent(selectedStudent)}
                     >
                       <Feather name="edit-3" size={16} color="#FFF" />
@@ -754,22 +761,22 @@ export default function StudentRegistry() {
         onRequestClose={() => setEditModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { maxHeight: '88%' }]}>
-            <View style={styles.modalHandle} />
-            <Text style={{ color: '#FFF', fontSize: 18, fontWeight: '900', marginBottom: 4 }}>
+          <View style={[styles.modalContent, { maxHeight: '88%', backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.modalHandle, { backgroundColor: colors.borderStrong }]} />
+            <Text style={{ color: colors.textPrimary, fontSize: 18, fontFamily: FONT_FAMILY.heading, marginBottom: 4 }}>
               Edit Student Details
             </Text>
-            <Text style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12, marginBottom: 16 }}>
+            <Text style={{ color: colors.textSecondary, fontSize: 12, fontFamily: FONT_FAMILY.body, marginBottom: 16 }}>
               Updates student records across campus systems in real time.
             </Text>
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
               <View style={styles.editFieldGroup}>
-                <Text style={styles.editFieldLabel}>FULL NAME *</Text>
+                <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>FULL NAME *</Text>
                 <TextInput
-                  style={styles.editInput}
+                  style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   placeholder="Student Full Name"
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   value={editForm.full_name}
                   onChangeText={(t) => setEditForm((f) => ({ ...f, full_name: t }))}
                 />
@@ -777,21 +784,21 @@ export default function StudentRegistry() {
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={[styles.editFieldGroup, { flex: 1 }]}>
-                  <Text style={styles.editFieldLabel}>ROLL NUMBER</Text>
+                  <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>ROLL NUMBER</Text>
                   <TextInput
-                    style={styles.editInput}
+                    style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="e.g. 210101"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={editForm.roll_number}
                     onChangeText={(t) => setEditForm((f) => ({ ...f, roll_number: t }))}
                   />
                 </View>
                 <View style={[styles.editFieldGroup, { flex: 1 }]}>
-                  <Text style={styles.editFieldLabel}>PIN NUMBER</Text>
+                  <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>PIN NUMBER</Text>
                   <TextInput
-                    style={styles.editInput}
+                    style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="e.g. 21001-CM-001"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={editForm.pin_number}
                     onChangeText={(t) => setEditForm((f) => ({ ...f, pin_number: t }))}
                   />
@@ -800,21 +807,21 @@ export default function StudentRegistry() {
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={[styles.editFieldGroup, { flex: 1 }]}>
-                  <Text style={styles.editFieldLabel}>BRANCH</Text>
+                  <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>BRANCH</Text>
                   <TextInput
-                    style={styles.editInput}
+                    style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="e.g. CSE / CME"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={editForm.branch}
                     onChangeText={(t) => setEditForm((f) => ({ ...f, branch: t }))}
                   />
                 </View>
                 <View style={[styles.editFieldGroup, { flex: 1 }]}>
-                  <Text style={styles.editFieldLabel}>ACADEMIC YEAR</Text>
+                  <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>ACADEMIC YEAR</Text>
                   <TextInput
-                    style={styles.editInput}
+                    style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="e.g. 1st Year / 2nd Year"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={editForm.academic_year}
                     onChangeText={(t) => setEditForm((f) => ({ ...f, academic_year: t }))}
                   />
@@ -823,21 +830,21 @@ export default function StudentRegistry() {
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={[styles.editFieldGroup, { flex: 1 }]}>
-                  <Text style={styles.editFieldLabel}>SEMESTER</Text>
+                  <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>SEMESTER</Text>
                   <TextInput
-                    style={styles.editInput}
+                    style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="e.g. 5"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={editForm.semester}
                     onChangeText={(t) => setEditForm((f) => ({ ...f, semester: t }))}
                   />
                 </View>
                 <View style={[styles.editFieldGroup, { flex: 1 }]}>
-                  <Text style={styles.editFieldLabel}>SECTION</Text>
+                  <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>SECTION</Text>
                   <TextInput
-                    style={styles.editInput}
+                    style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="e.g. A"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={editForm.section}
                     onChangeText={(t) => setEditForm((f) => ({ ...f, section: t }))}
                   />
@@ -846,22 +853,22 @@ export default function StudentRegistry() {
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={[styles.editFieldGroup, { flex: 1 }]}>
-                  <Text style={styles.editFieldLabel}>PHONE NUMBER</Text>
+                  <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>PHONE NUMBER</Text>
                   <TextInput
-                    style={styles.editInput}
+                    style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="+91..."
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={editForm.phone}
                     onChangeText={(t) => setEditForm((f) => ({ ...f, phone: t }))}
                     keyboardType="phone-pad"
                   />
                 </View>
                 <View style={[styles.editFieldGroup, { flex: 1 }]}>
-                  <Text style={styles.editFieldLabel}>CGPA / SCORE</Text>
+                  <Text style={[styles.editFieldLabel, { color: colors.textMuted }]}>CGPA / SCORE</Text>
                   <TextInput
-                    style={styles.editInput}
+                    style={[styles.editInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="e.g. 8.5"
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={editForm.cgpa}
                     onChangeText={(t) => setEditForm((f) => ({ ...f, cgpa: t }))}
                     keyboardType="numeric"
@@ -870,7 +877,7 @@ export default function StudentRegistry() {
               </View>
 
               <TouchableOpacity
-                style={[styles.updatePasswordBtn, { backgroundColor: '#10B981', marginTop: 10 }]}
+                style={[styles.updatePasswordBtn, { backgroundColor: colors.primary, marginTop: 10 }]}
                 onPress={handleSaveStudentDetails}
                 disabled={savingStudent}
               >
@@ -882,11 +889,11 @@ export default function StudentRegistry() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.cancelPasswordBtn}
+                style={[styles.cancelPasswordBtn, { backgroundColor: colors.surface }]}
                 onPress={() => setEditModalVisible(false)}
                 disabled={savingStudent}
               >
-                <Text style={styles.cancelPasswordBtnText}>CANCEL</Text>
+                <Text style={[styles.cancelPasswordBtnText, { color: colors.textSecondary }]}>CANCEL</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -897,7 +904,7 @@ export default function StudentRegistry() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   header: {
     paddingHorizontal: 20,
     paddingBottom: 16,
@@ -908,26 +915,22 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.05)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   headerText: { flex: 1, marginLeft: 14 },
-  headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFF', letterSpacing: -0.3 },
+  headerTitle: { fontSize: 20, fontFamily: FONT_FAMILY.heading, letterSpacing: -0.3 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
-  statusText: { fontSize: 9.5, color: 'rgba(255,255,255,0.45)', fontWeight: '800', letterSpacing: 0.8 },
+  statusText: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.8 },
   refreshBtn: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
   },
   kpiContainer: {
     flexDirection: 'row',
@@ -936,57 +939,40 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     paddingVertical: 14,
     paddingHorizontal: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   kpiBox: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 2 },
-  kpiNum: { fontSize: 18, fontWeight: '900', color: '#FFF', letterSpacing: -0.5 },
-  kpiLabel: { fontSize: 9, fontWeight: '800', color: 'rgba(255, 255, 255, 0.45)', marginTop: 3, letterSpacing: 0.8 },
-  kpiDivider: { width: 1, height: 26, backgroundColor: 'rgba(255, 255, 255, 0.08)' },
+  kpiNum: { fontSize: 18, fontFamily: FONT_FAMILY.heading, letterSpacing: -0.5 },
+  kpiLabel: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, marginTop: 3, letterSpacing: 0.8 },
+  kpiDivider: { width: 1, height: 26 },
   searchSection: { marginHorizontal: 20, marginBottom: 12 },
   searchBox: {
     height: 48,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderRadius: 14,
+    borderRadius: 24,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
-  searchInput: { flex: 1, marginLeft: 10, color: '#FFF', fontSize: 13 },
-  filterSectionTitle: { fontSize: 10, fontWeight: '800', color: 'rgba(255, 255, 255, 0.4)', marginLeft: 20, marginBottom: 8, letterSpacing: 1 },
+  searchInput: { flex: 1, marginLeft: 10, fontSize: 13, fontFamily: FONT_FAMILY.body },
+  filterSectionTitle: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, marginLeft: 20, marginBottom: 8, letterSpacing: 1 },
   filterScroll: { paddingHorizontal: 20, gap: 8 },
   chipBtn: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
-  chipBtnActive: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    borderColor: '#3B82F6',
-  },
-  chipBtnActiveYear: {
-    backgroundColor: 'rgba(245, 158, 11, 0.2)',
-    borderColor: '#F59E0B',
-  },
-  chipText: { fontSize: 11, fontWeight: '700', color: '#94A3B8' },
-  chipTextActive: { color: '#FFF', fontWeight: '800' },
+  chipText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyMedium },
   listContent: { paddingBottom: 100 },
   studentCardContainer: { marginHorizontal: 20, marginBottom: 10 },
   studentCard: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
     gap: 12,
   },
   avatarImage: { width: 44, height: 44, borderRadius: 14 },
@@ -994,79 +980,68 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
   },
-  avatarText: { fontSize: 17, fontWeight: '900', color: '#60A5FA' },
+  avatarText: { fontSize: 17, fontFamily: FONT_FAMILY.heading },
   studentInfo: { flex: 1 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  studentName: { fontSize: 15, fontWeight: '800', color: '#FFF', flex: 1, marginRight: 8 },
+  studentName: { fontSize: 15, fontFamily: FONT_FAMILY.subheading, flex: 1, marginRight: 8 },
   pinPill: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
     flexShrink: 0,
   },
-  pinPillText: { color: '#60A5FA', fontSize: 9.5, fontWeight: '900' },
+  pinPillText: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 5 },
   branchPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: 999,
   },
-  branchPillText: { color: '#FFF', fontSize: 10, fontWeight: '700' },
+  branchPillText: { fontSize: 10, fontFamily: FONT_FAMILY.bodySemiBold },
   yearPill: {
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: 999,
   },
-  yearPillText: { color: '#F59E0B', fontSize: 10, fontWeight: '800' },
+  yearPillText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
   sectionPill: {
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: 999,
   },
-  sectionPillText: { color: '#10B981', fontSize: 10, fontWeight: '800' },
-  emailText: { fontSize: 11, color: 'rgba(255, 255, 255, 0.4)', letterSpacing: 0.2 },
+  sectionPillText: { color: '#10B981', fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
+  emailText: { fontSize: 11, fontFamily: FONT_FAMILY.body, letterSpacing: 0.2 },
   actionColumn: { justifyContent: 'center' },
   dossierBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.2)',
   },
   emptyBox: { alignItems: 'center', justifyContent: 'center', padding: 40, marginTop: 40 },
-  emptyTitle: { color: '#FFF', fontSize: 16, fontWeight: '800', marginTop: 12 },
-  emptyDesc: { color: 'rgba(255, 255, 255, 0.4)', fontSize: 12, textAlign: 'center', marginTop: 4, lineHeight: 18 },
-  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.75)' },
+  emptyTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading, marginTop: 12 },
+  emptyDesc: { fontSize: 12, fontFamily: FONT_FAMILY.body, textAlign: 'center', marginTop: 4, lineHeight: 18 },
+  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0, 0, 0, 0.55)' },
   modalDismiss: { ...StyleSheet.absoluteFill },
   modalContent: {
-    backgroundColor: '#0B1120',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
     maxHeight: '90%',
   },
   modalHandle: {
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignSelf: 'center',
     marginBottom: 14,
   },
@@ -1076,15 +1051,13 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 18,
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: '#3B82F6',
   },
-  dossierAvatarText: { fontSize: 22, fontWeight: '900', color: '#60A5FA' },
-  dossierName: { fontSize: 18, fontWeight: '900', color: '#FFF' },
-  dossierRoll: { fontSize: 12, fontWeight: '800', color: '#3B82F6', marginTop: 2 },
+  dossierAvatarText: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
+  dossierName: { fontSize: 18, fontFamily: FONT_FAMILY.heading },
+  dossierRoll: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, marginTop: 2 },
   dossierRoleBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1093,88 +1066,77 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    borderRadius: 6,
+    borderRadius: 999,
     alignSelf: 'flex-start',
   },
-  dossierRoleText: { fontSize: 9, fontWeight: '900', color: '#10B981', letterSpacing: 0.5 },
+  dossierRoleText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: '#10B981', letterSpacing: 0.5 },
   closeBtn: {
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   dossierSectionCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
-  sectionCardTitle: { fontSize: 10, fontWeight: '900', color: '#94A3B8', letterSpacing: 0.8 },
+  sectionCardTitle: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.8 },
   dossierGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
   dossierGridItem: { width: '50%', paddingRight: 8 },
-  gridLabel: { fontSize: 9.5, fontWeight: '700', color: 'rgba(255, 255, 255, 0.4)', textTransform: 'uppercase', letterSpacing: 0.5 },
-  gridValue: { fontSize: 13, fontWeight: '700', color: '#FFF', marginTop: 3 },
-  bioText: { fontSize: 13, color: 'rgba(255, 255, 255, 0.8)', lineHeight: 19 },
+  gridLabel: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', letterSpacing: 0.5 },
+  gridValue: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 3 },
+  bioText: { fontSize: 13, fontFamily: FONT_FAMILY.body, lineHeight: 19 },
   tagsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   skillTag: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 4.5,
-    borderRadius: 8,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
   },
-  skillTagText: { fontSize: 11, fontWeight: '700', color: '#60A5FA' },
+  skillTagText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
   keyActionBtn: {
     height: 50,
-    borderRadius: 16,
-    backgroundColor: '#2563EB',
+    borderRadius: 25,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  keyActionBtnText: { color: '#FFF', fontWeight: '900', fontSize: 13, letterSpacing: 0.5 },
+  keyActionBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13, letterSpacing: 0.5 },
   updatePasswordBtn: {
     height: 48,
-    borderRadius: 14,
-    backgroundColor: '#3B82F6',
+    borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
   },
-  updatePasswordBtnText: { color: '#FFF', fontWeight: '900', fontSize: 13, letterSpacing: 0.5 },
+  updatePasswordBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13, letterSpacing: 0.5 },
   cancelPasswordBtn: {
     height: 44,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cancelPasswordBtnText: { color: 'rgba(255, 255, 255, 0.6)', fontWeight: '700', fontSize: 12 },
+  cancelPasswordBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 12 },
   editFieldGroup: {
     marginBottom: 12,
   },
   editFieldLabel: {
     fontSize: 10,
-    fontWeight: '800',
-    color: '#94A3B8',
+    fontFamily: FONT_FAMILY.bodyBold,
     marginBottom: 6,
     letterSpacing: 0.5,
   },
   editInput: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    borderRadius: 24,
+    paddingHorizontal: 16,
     height: 46,
-    color: '#FFF',
     fontSize: 13,
+    fontFamily: FONT_FAMILY.body,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
 });

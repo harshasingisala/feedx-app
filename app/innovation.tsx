@@ -44,6 +44,7 @@ import {
     View,
 } from 'react-native';
 import { useTheme } from '@/context/ThemeContext';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useResponsive } from '@/constants/responsive';
 import { isAdminRole, isSuperAdminRole } from '@/utils/roles';
 
@@ -526,20 +527,20 @@ export default function InnovationScreen() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Pending Review': return '#F59E0B';
-      case 'Under Review': return '#3B82F6';
-      case 'Recommended': return '#8B5CF6';
-      case 'Approved': return '#10B981';
-      case 'Rejected': return '#EF4444';
-      case 'Featured': return '#EC4899';
-      default: return '#64748B';
+      case 'Pending Review': return colors.orange;
+      case 'Under Review': return colors.primary;
+      case 'Recommended': return colors.primary;
+      case 'Approved': return colors.primary;
+      case 'Rejected': return colors.danger;
+      case 'Featured': return colors.orange;
+      default: return colors.textMuted;
     }
   };
 
   if (loading) {
     return (
-      <View style={[styles.container, { padding: 20 }]}>
-        <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
+      <View style={[styles.container, { padding: 20, backgroundColor: colors.background }]}>
+        {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
         
         {/* Header Skeleton */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20, marginTop: 40 }}>
@@ -588,7 +589,7 @@ export default function InnovationScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
       {isDark && <View style={[styles.glowBlob, { top: -100, left: -50, backgroundColor: 'rgba(59, 130, 246, 0.15)' }]} />}
       {isDark && <View style={[styles.glowBlob, { bottom: 100, right: -100, backgroundColor: 'rgba(139, 92, 246, 0.12)' }]} />}
 
@@ -663,12 +664,12 @@ export default function InnovationScreen() {
         {activeTab === 'landing' && (
           <View>
             <View style={styles.banner}>
-              <LinearGradient colors={['#3B82F6', '#8B5CF6']} style={StyleSheet.absoluteFill} start={{ x:0, y:0 }} end={{ x:1, y:1 }} />
+              <LinearGradient colors={COLORS.gradientPrimary} style={StyleSheet.absoluteFill} start={{ x:0, y:0 }} end={{ x:1, y:1 }} />
               <Text style={styles.bannerTitle}>Turn Ideas into Reality 🚀</Text>
               <Text style={styles.bannerDesc}>Submit start-up pitches, project definitions, and research proposals to institutional reviewers.</Text>
               <TouchableOpacity style={styles.bannerBtn} onPress={() => setWizardModalVisible(true)}>
                 <Text style={styles.bannerBtnText}>Submit New Idea</Text>
-                <Feather name="plus" size={16} color="#4F46E5" />
+                <Feather name="plus" size={16} color={colors.primary} />
               </TouchableOpacity>
             </View>
 
@@ -697,12 +698,12 @@ export default function InnovationScreen() {
                 </View>
                 <Text style={[styles.ideaAbstract, { color: colors.textSecondary }]} numberOfLines={3}>{item.description}</Text>
                 <View style={[styles.ideaFooter, { borderColor: colors.border }]}>
-                  <Text style={[styles.stageTag, { color: colors.textMuted }]}>Stage: <Text style={{ color:'#8B5CF6', fontWeight:'800' }}>{item.stage}</Text></Text>
+                  <Text style={[styles.stageTag, { color: colors.textMuted }]}>Stage: <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }}>{item.stage}</Text></Text>
                   <TouchableOpacity 
                     style={[
                       styles.upvoteBtn,
                       { backgroundColor: colors.inputBg },
-                      votedIdeaIds.includes(item.id) && { backgroundColor: 'rgba(236, 72, 153, 0.25)', borderColor: '#EC4899', borderWidth: 1 }
+                      votedIdeaIds.includes(item.id) && { backgroundColor: colors.orangeTint, borderColor: colors.orange, borderWidth: 1 }
                     ]} 
                     onPress={() => handleUpvote(item)}
                     activeOpacity={0.7}
@@ -710,13 +711,13 @@ export default function InnovationScreen() {
                     <Ionicons 
                       name={votedIdeaIds.includes(item.id) ? "heart" : "heart-outline"} 
                       size={14} 
-                      color={votedIdeaIds.includes(item.id) ? "#EC4899" : colors.textPrimary} 
+                      color={votedIdeaIds.includes(item.id) ? colors.orange : colors.textPrimary} 
                       style={{ marginRight: 6 }} 
                     />
                     <Text style={[
                       styles.upvoteText,
                       { color: colors.textPrimary },
-                      votedIdeaIds.includes(item.id) && { color: '#EC4899', fontWeight: 'bold' }
+                      votedIdeaIds.includes(item.id) && { color: colors.orangeDark, fontFamily: FONT_FAMILY.bodyBold }
                     ]}>{item.upvotes}</Text>
                   </TouchableOpacity>
                 </View>
@@ -864,7 +865,7 @@ export default function InnovationScreen() {
                 <Text style={styles.ideaAbstract} numberOfLines={2}>{item.description}</Text>
                 <View style={styles.cardActionsRow}>
                   <Text style={styles.dateText}>{new Date(item.created_at).toLocaleDateString()}</Text>
-                  <Text style={{ color:'#8B5CF6', fontWeight:'700', fontSize:12 }}>Evaluate Proposal →</Text>
+                  <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold, fontSize: 12 }}>Evaluate Proposal →</Text>
                 </View>
               </TouchableOpacity>
             ))}
@@ -922,7 +923,7 @@ export default function InnovationScreen() {
                 <Text style={styles.ideaAbstract} numberOfLines={2}>{item.description}</Text>
                 <View style={styles.cardActionsRow}>
                   <Text style={styles.dateText}>{item.stage.toUpperCase()}</Text>
-                  <Text style={{ color:'#8B5CF6', fontWeight:'700', fontSize:12 }}>Super Admin Audit →</Text>
+                  <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold, fontSize: 12 }}>Super Admin Audit →</Text>
                 </View>
               </TouchableOpacity>
             ))}
@@ -941,7 +942,7 @@ export default function InnovationScreen() {
                   <View key={stage} style={styles.analyticsRow}>
                     <Text style={styles.analyticsLabel}>{stage} ({count})</Text>
                     <View style={styles.barBg}>
-                      <View style={[styles.barFill, { width: `${pct}%`, backgroundColor:'#8B5CF6' }]} />
+                      <View style={[styles.barFill, { width: `${pct}%`, backgroundColor: colors.primary }]} />
                     </View>
                   </View>
                 );
@@ -954,8 +955,8 @@ export default function InnovationScreen() {
                 const count = ideas.filter(i => i.category === cat).length;
                 return (
                   <View key={cat} style={{ flexDirection:'row', justifyContent:'space-between', paddingVertical: 8, borderBottomWidth:1, borderColor:'rgba(255,255,255,0.05)' }}>
-                    <Text style={{ color:'#FFF' }}>{cat}</Text>
-                    <Text style={{ color:'#8B5CF6', fontWeight:'bold' }}>{count} Submissions</Text>
+                    <Text style={{ color: colors.textPrimary }}>{cat}</Text>
+                    <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }}>{count} Submissions</Text>
                   </View>
                 );
               })}
@@ -982,7 +983,7 @@ export default function InnovationScreen() {
       <Modal visible={ideaModalVisible} animationType="slide" transparent={true}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: colors.background, borderColor: colors.border }]}>
-            {isDark && ( <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} start={{ x:0, y:0 }} end={{ x:1, y:1 }} /> )}
+            {isDark && ( <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} start={{ x:0, y:0 }} end={{ x:1, y:1 }} /> )}
             <View style={styles.modalHeaderRow}>
               <Text style={[styles.modalHeaderTitle, { color: colors.textPrimary }]}>{editingIdeaId ? 'Edit Proposal' : 'New Innovation Proposal'}</Text>
               <TouchableOpacity onPress={() => setIdeaModalVisible(false)}>
@@ -1151,7 +1152,7 @@ export default function InnovationScreen() {
       <Modal visible={viewDetailsVisible} animationType="slide" transparent={true}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: colors.background, borderColor: colors.border }]}>
-            {isDark && ( <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} start={{ x:0, y:0 }} end={{ x:1, y:1 }} /> )}
+            {isDark && ( <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} start={{ x:0, y:0 }} end={{ x:1, y:1 }} /> )}
             {selectedIdea && (
               <>
                 <View style={styles.modalHeaderRow}>
@@ -1169,8 +1170,8 @@ export default function InnovationScreen() {
                     <View style={[styles.categoryBadge, { backgroundColor: colors.inputBg }]}>
                       <Text style={[styles.categoryText, { color: colors.textSecondary }]}>{selectedIdea.category}</Text>
                     </View>
-                    <View style={[styles.categoryBadge, { backgroundColor:'rgba(16, 185, 129, 0.15)' }]}>
-                      <Text style={[styles.categoryText, { color:'#10B981' }]}>Stage: {selectedIdea.stage}</Text>
+                    <View style={[styles.categoryBadge, { backgroundColor: colors.blueTint }]}>
+                      <Text style={[styles.categoryText, { color: colors.primary }]}>Stage: {selectedIdea.stage}</Text>
                     </View>
                   </View>
 
@@ -1212,15 +1213,15 @@ export default function InnovationScreen() {
 
                   {selectedIdea.supporting_docs && (
                     <TouchableOpacity style={styles.linkRow} onPress={() => Linking.openURL(selectedIdea.supporting_docs!)}>
-                      <Feather name="file-text" size={16} color="#3B82F6" style={{ marginRight: 6 }} />
+                      <Feather name="file-text" size={16} color={colors.primary} style={{ marginRight: 6 }} />
                       <Text style={styles.linkText}>View Supporting Documents</Text>
                     </TouchableOpacity>
                   )}
 
                   {selectedIdea.demo_link && (
                     <TouchableOpacity style={styles.linkRow} onPress={() => Linking.openURL(selectedIdea.demo_link!)}>
-                      <Feather name="external-link" size={16} color="#10B981" style={{ marginRight: 6 }} />
-                      <Text style={[styles.linkText, { color:'#10B981' }]}>Prototype Demo Link</Text>
+                      <Feather name="external-link" size={16} color={colors.orange} style={{ marginRight: 6 }} />
+                      <Text style={[styles.linkText, { color: colors.orange }]}>Prototype Demo Link</Text>
                     </TouchableOpacity>
                   )}
 
@@ -1236,13 +1237,13 @@ export default function InnovationScreen() {
                     <View style={styles.adminActionContainer}>
                       <Text style={styles.adminHeading}>Evaluate Submission (College level)</Text>
                       <View style={{ flexDirection:'row', gap:10, flexWrap:'wrap', marginVertical:10 }}>
-                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor:'#10B981' }]} onPress={() => { setFeedbackActionType('Approve'); setFeedbackModalVisible(true); }}>
+                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor: colors.primary }]} onPress={() => { setFeedbackActionType('Approve'); setFeedbackModalVisible(true); }}>
                           <Text style={styles.adminBtnText}>Approve</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor:'#8B5CF6' }]} onPress={() => { setFeedbackActionType('Recommend'); setFeedbackModalVisible(true); }}>
+                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor: colors.orange }]} onPress={() => { setFeedbackActionType('Recommend'); setFeedbackModalVisible(true); }}>
                           <Text style={styles.adminBtnText}>Recommend</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor:'#EF4444' }]} onPress={() => { setFeedbackActionType('Reject'); setFeedbackModalVisible(true); }}>
+                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor: colors.danger }]} onPress={() => { setFeedbackActionType('Reject'); setFeedbackModalVisible(true); }}>
                           <Text style={styles.adminBtnText}>Reject</Text>
                         </TouchableOpacity>
                       </View>
@@ -1253,16 +1254,16 @@ export default function InnovationScreen() {
                     <View style={styles.adminActionContainer}>
                       <Text style={styles.adminHeading}>Evaluate Submission (Super Admin level)</Text>
                       <View style={{ flexDirection:'row', gap:10, flexWrap:'wrap', marginVertical:10 }}>
-                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor:'#EC4899' }]} onPress={() => { setFeedbackActionType('Feature'); setFeedbackModalVisible(true); }}>
+                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor: colors.orange }]} onPress={() => { setFeedbackActionType('Feature'); setFeedbackModalVisible(true); }}>
                           <Text style={styles.adminBtnText}>Feature</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor:'#10B981' }]} onPress={() => { setFeedbackActionType('Approve'); setFeedbackModalVisible(true); }}>
+                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor: colors.primary }]} onPress={() => { setFeedbackActionType('Approve'); setFeedbackModalVisible(true); }}>
                           <Text style={styles.adminBtnText}>Platform Approve</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor:'#3B82F6' }]} onPress={() => { setFeedbackActionType('Review'); setFeedbackModalVisible(true); }}>
+                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor: colors.pressedBlue }]} onPress={() => { setFeedbackActionType('Review'); setFeedbackModalVisible(true); }}>
                           <Text style={styles.adminBtnText}>Under Review</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor:'#EF4444' }]} onPress={() => { setFeedbackActionType('Reject'); setFeedbackModalVisible(true); }}>
+                        <TouchableOpacity style={[styles.adminBtn, { backgroundColor: colors.danger }]} onPress={() => { setFeedbackActionType('Reject'); setFeedbackModalVisible(true); }}>
                           <Text style={styles.adminBtnText}>Reject</Text>
                         </TouchableOpacity>
                       </View>
@@ -1321,120 +1322,120 @@ const styles = StyleSheet.create({
   glowBlob: { position: 'absolute', width: 300, height: 300, borderRadius: 150, opacity: 0.15 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 16, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   backBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  headerTitle: { fontSize: 18, fontWeight: '900', color: '#FFF', letterSpacing: -0.5 },
-  headerSub: { fontSize: 11, color: 'rgba(255,255,255,0.4)', fontWeight: '600', marginTop: 1 },
+  headerTitle: { fontSize: 18, fontFamily: FONT_FAMILY.heading, color: '#FFF', letterSpacing: -0.5 },
+  headerSub: { fontSize: 11, color: 'rgba(255,255,255,0.4)', fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 1 },
   
   // Tabs
   tabContainer: { flexDirection: 'row', paddingHorizontal: 20, marginVertical: 12, gap: 8, flexWrap: 'wrap' },
-  tabBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  activeTab: { backgroundColor: '#8B5CF6', borderColor: '#8B5CF6' },
-  tabText: { fontSize: 12, color: 'rgba(255,255,255,0.5)', fontWeight: '700' },
+  tabBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  activeTab: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  tabText: { fontSize: 12, color: 'rgba(255,255,255,0.5)', fontFamily: FONT_FAMILY.bodyBold },
   activeTabText: { color: '#FFF' },
 
   scrollContent: { paddingHorizontal: 20, paddingBottom: 80 },
-  sectionHeading: { fontSize: 15, fontWeight: '800', color: '#FFF', marginVertical: 14, letterSpacing: -0.2 },
+  sectionHeading: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF', marginVertical: 14, letterSpacing: -0.2 },
   
   // Banner
-  banner: { padding: 24, borderRadius: 24, overflow: 'hidden', gap: 8, marginBottom: 20 },
-  bannerTitle: { fontSize: 18, fontWeight: '900', color: '#FFF' },
-  bannerDesc: { fontSize: 11, color: 'rgba(255,255,255,0.7)', lineHeight: 16 },
-  bannerBtn: { flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', backgroundColor: '#FFF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, gap: 6, marginTop: 8 },
-  bannerBtnText: { fontSize: 12, fontWeight: '800', color: '#4F46E5' },
+  banner: { padding: 24, borderRadius: RADIUS.hero, overflow: 'hidden', gap: 8, marginBottom: 20 },
+  bannerTitle: { fontSize: 18, fontFamily: FONT_FAMILY.display, color: '#FFF' },
+  bannerDesc: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.85)', lineHeight: 16 },
+  bannerBtn: { flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', backgroundColor: '#FFF', paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.button, gap: 6, marginTop: 8 },
+  bannerBtnText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary },
 
   // Idea Card
-  ideaCard: { padding: 20, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', marginBottom: 14 },
+  ideaCard: { padding: 20, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', marginBottom: 14 },
   ideaHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10 },
   badgeRow: { flexDirection: 'row', gap: 6, marginBottom: 6 },
-  stageBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
-  stageText: { fontSize: 8, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
-  categoryBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.06)' },
-  categoryText: { fontSize: 8, fontWeight: '900', color: 'rgba(255,255,255,0.7)' },
-  ideaTitle: { fontSize: 15, fontWeight: '800', color: '#FFF', lineHeight: 20 },
-  ideaAuthor: { fontSize: 10.5, color: 'rgba(255,255,255,0.4)', marginTop: 2, fontWeight: '600' },
-  ideaAbstract: { fontSize: 12, color: 'rgba(255,255,255,0.7)', lineHeight: 18, marginVertical: 8 },
+  stageBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full },
+  stageText: { fontSize: 8, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF', letterSpacing: 0.5 },
+  categoryBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.06)' },
+  categoryText: { fontSize: 8, fontFamily: FONT_FAMILY.bodyBold, color: 'rgba(255,255,255,0.7)' },
+  ideaTitle: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF', lineHeight: 20 },
+  ideaAuthor: { fontSize: 10.5, color: 'rgba(255,255,255,0.4)', marginTop: 2, fontFamily: FONT_FAMILY.bodySemiBold },
+  ideaAbstract: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.7)', lineHeight: 18, marginVertical: 8 },
   ideaFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.03)', paddingTop: 10, marginTop: 6 },
-  stageTag: { fontSize: 10.5, color: 'rgba(255,255,255,0.4)' },
-  upvoteBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.05)' },
-  upvoteText: { fontSize: 11, fontWeight: '800', color: '#FFF' },
+  stageTag: { fontSize: 10.5, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.4)' },
+  upvoteBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.05)' },
+  upvoteText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 
   // Glass Card Challenges
-  glassCard: { padding: 18, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginBottom: 12 },
-  cardTitle: { fontSize: 14, fontWeight: '800', color: '#FFF', marginBottom: 6 },
-  cardDetail: { fontSize: 11, color: 'rgba(255,255,255,0.5)', marginVertical: 2 },
-  applyBtnMini: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(139,92,246,0.15)', borderWidth: 1, borderColor: 'rgba(139,92,246,0.25)', marginTop: 8 },
-  applyBtnMiniText: { fontSize: 10, fontWeight: '800', color: '#A855F7' },
+  glassCard: { padding: 18, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginBottom: 12 },
+  cardTitle: { fontSize: 14, fontFamily: FONT_FAMILY.heading, color: '#FFF', marginBottom: 6 },
+  cardDetail: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.5)', marginVertical: 2 },
+  applyBtnMini: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.button, backgroundColor: '#F0F5FF', borderWidth: 1, borderColor: '#DCE9FF', marginTop: 8 },
+  applyBtnMiniText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary },
 
   // Filters
   filterBar: { marginBottom: 16 },
   pickerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 6, gap: 10 },
-  filterLabel: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.4)', width: 60 },
-  filterChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.03)', marginRight: 6 },
-  activeFilterChip: { backgroundColor: '#8B5CF6' },
-  filterChipText: { fontSize: 10.5, fontWeight: '700', color: '#FFF' },
+  filterLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: 'rgba(255,255,255,0.4)', width: 60 },
+  filterChip: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.03)', marginRight: 6 },
+  activeFilterChip: { backgroundColor: COLORS.primary },
+  filterChipText: { fontSize: 10.5, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 
-  filterBlock: { padding: 16, backgroundColor: 'rgba(255,255,255,0.01)', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginBottom: 16 },
-  searchBar: { height: 40, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, paddingHorizontal: 14, color: '#FFF', fontSize: 12 },
+  filterBlock: { padding: 16, backgroundColor: 'rgba(255,255,255,0.01)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginBottom: 16 },
+  searchBar: { height: 44, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.input, paddingHorizontal: 14, color: '#FFF', fontSize: 12, fontFamily: FONT_FAMILY.body },
 
   // Empty List
   emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60 },
-  emptyText: { fontSize: 12, color: 'rgba(255,255,255,0.3)', marginTop: 12, textAlign: 'center', paddingHorizontal: 40 },
+  emptyText: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.3)', marginTop: 12, textAlign: 'center', paddingHorizontal: 40 },
 
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 14 },
-  viewHeading: { fontSize: 16, fontWeight: '800', color: '#FFF' },
-  composerBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: '#8B5CF6' },
-  composerBtnText: { fontSize: 11, fontWeight: '800', color: '#FFF' },
-  dateText: { fontSize: 10.5, color: 'rgba(255,255,255,0.3)', fontWeight: '700' },
+  viewHeading: { fontSize: 16, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  composerBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button, backgroundColor: COLORS.primary },
+  composerBtnText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
+  dateText: { fontSize: 10.5, color: 'rgba(255,255,255,0.3)', fontFamily: FONT_FAMILY.bodyBold },
 
   // Action buttons
   cardActionsRow: { flexDirection: 'row', gap: 8, marginTop: 10, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.03)', paddingTop: 10, justifyContent: 'flex-end', alignItems:'center' },
-  actionBtnSecondary: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.04)' },
-  actionBtnPrimary: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(139,92,246,0.2)' },
-  actionBtnText: { fontSize: 11, fontWeight: '700', color: '#FFF' },
+  actionBtnSecondary: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.button, backgroundColor: 'rgba(255,255,255,0.04)' },
+  actionBtnPrimary: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.button, backgroundColor: 'rgba(11,99,246,0.16)' },
+  actionBtnText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 
   // Feedback section
-  feedbackSection: { padding: 14, backgroundColor: 'rgba(239,68,68,0.03)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(239,68,68,0.08)', marginVertical: 10 },
-  feedbackTitle: { fontSize: 11, fontWeight: '800', color: '#FBBF24', marginBottom: 4 },
-  feedbackComment: { fontSize: 11, color: 'rgba(255,255,255,0.7)', lineHeight: 16 },
+  feedbackSection: { padding: 14, backgroundColor: '#FFF1E5', borderRadius: RADIUS.tile, borderWidth: 1, borderColor: '#FFB36B', marginVertical: 10 },
+  feedbackTitle: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#A94300', marginBottom: 4 },
+  feedbackComment: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: '#525866', lineHeight: 16 },
 
   // Modals Overlay
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
-  modalContent: { height: '88%', borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(16,22,38,0.85)', justifyContent: 'flex-end' },
+  modalContent: { height: '88%', borderTopLeftRadius: RADIUS.sheet, borderTopRightRadius: RADIUS.sheet, padding: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   modalHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalHeaderTitle: { fontSize: 20, fontWeight: '900', color: '#FFF', letterSpacing: -0.5 },
+  modalHeaderTitle: { fontSize: 20, fontFamily: FONT_FAMILY.display, color: '#FFF', letterSpacing: -0.5 },
   
   // Forms helper
-  formLabel: { fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.4)', marginTop: 12, marginBottom: 6, letterSpacing: 0.5 },
-  formInput: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 14, paddingVertical: 10, color: '#FFF', fontSize: 12 },
+  formLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: 'rgba(255,255,255,0.4)', marginTop: 12, marginBottom: 6, letterSpacing: 0.5 },
+  formInput: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.input, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 14, paddingVertical: 10, color: '#FFF', fontSize: 12, fontFamily: FONT_FAMILY.body },
   pickerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 6 },
-  pickerBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth:1, borderColor:'rgba(255,255,255,0.05)' },
-  pickerBtnActive: { backgroundColor: '#8B5CF6', borderColor: '#8B5CF6' },
-  pickerBtnText: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: '700' },
+  pickerBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth:1, borderColor:'rgba(255,255,255,0.05)' },
+  pickerBtnActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  pickerBtnText: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontFamily: FONT_FAMILY.bodyBold },
   pickerBtnTextActive: { color: '#FFF' },
-  submitBtn: { backgroundColor: '#8B5CF6', height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
-  submitBtnText: { fontSize: 13, fontWeight: '800', color: '#FFF' },
+  submitBtn: { backgroundColor: COLORS.primary, height: 50, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  submitBtnText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 
   // Details modal helper
-  detailLabel: { fontSize: 10, fontWeight: '800', color: '#8B5CF6', letterSpacing: 0.5, marginTop: 16, marginBottom: 4 },
-  detailText: { fontSize: 13, color: '#FFF', lineHeight: 18 },
+  detailLabel: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.5, marginTop: 16, marginBottom: 4 },
+  detailText: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: '#FFF', lineHeight: 18 },
   linkRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 10 },
-  linkText: { fontSize: 12, fontWeight: '700', color: '#3B82F6', textDecorationLine: 'underline' },
+  linkText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, textDecorationLine: 'underline' },
 
   // Admin evaluation layout
-  adminActionContainer: { padding: 18, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginTop: 24 },
-  adminHeading: { fontSize: 13, fontWeight: '800', color: '#FFF' },
-  adminBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, alignSelf:'flex-start' },
-  adminBtnText: { fontSize: 11, fontWeight: '800', color: '#FFF' },
+  adminActionContainer: { padding: 18, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginTop: 24 },
+  adminHeading: { fontSize: 13, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  adminBtn: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: RADIUS.button, alignSelf:'flex-start' },
+  adminBtnText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 
   // Feedback action modal details
-  commentModalContent: { width: '88%', backgroundColor: '#0F172A', borderRadius: 24, padding: 24, alignSelf: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  commentModalTitle: { fontSize: 15, fontWeight: '900', color: '#FFF' },
-  commentModalDesc: { fontSize: 11, color: 'rgba(255,255,255,0.4)', marginVertical: 6 },
-  commentInput: { height: 80, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, padding: 12, color: '#FFF', fontSize: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  commentCancelBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', alignItems:'center', justifyContent:'center' },
-  commentConfirmBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: '#8B5CF6', alignItems:'center', justifyContent:'center' },
+  commentModalContent: { width: '88%', backgroundColor: '#162033', borderRadius: RADIUS.hero, padding: 24, alignSelf: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  commentModalTitle: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  commentModalDesc: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.4)', marginVertical: 6 },
+  commentInput: { height: 80, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.input, padding: 12, color: '#FFF', fontSize: 12, fontFamily: FONT_FAMILY.body, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  commentCancelBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button, backgroundColor: 'rgba(255,255,255,0.05)', alignItems:'center', justifyContent:'center' },
+  commentConfirmBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button, backgroundColor: COLORS.primary, alignItems:'center', justifyContent:'center' },
 
   // Trends Charts
-  analyticsCard: { padding: 16, backgroundColor: 'rgba(255,255,255,0.01)', borderRadius: 24, borderWidth:1, borderColor:'rgba(255,255,255,0.04)', marginBottom: 20 },
+  analyticsCard: { padding: 16, backgroundColor: 'rgba(255,255,255,0.01)', borderRadius: RADIUS.card, borderWidth:1, borderColor:'rgba(255,255,255,0.04)', marginBottom: 20 },
   analyticsRow: { marginVertical: 6 },
   analyticsLabel: { fontSize: 11, color: 'rgba(255,255,255,0.6)', marginBottom: 4 },
   barBg: { height: 8, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 4, overflow: 'hidden' },

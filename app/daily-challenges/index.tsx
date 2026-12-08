@@ -26,14 +26,15 @@ import {
 } from '@/services/dailyChallengeService';
 import GlassCard from '@/components/ui/GlassCard';
 import { useResponsive } from '@/constants/responsive';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 
 const CATEGORIES = [
-  { name: 'Programming', icon: 'code-tags', color: '#3B82F6' },
-  { name: 'Aptitude', icon: 'calculator', color: '#F59E0B' },
-  { name: 'Career', icon: 'briefcase-outline', color: '#8B5CF6' },
-  { name: 'Communication', icon: 'forum-outline', color: '#EC4899' },
-  { name: 'Gen Knowledge', icon: 'earth', color: '#06B6D4' },
-  { name: 'Academic', icon: 'school-outline', color: '#10B981' },
+  { name: 'Programming', icon: 'code-tags', color: '#0B63F6' },
+  { name: 'Aptitude', icon: 'calculator', color: '#FF963D' },
+  { name: 'Career', icon: 'briefcase-outline', color: '#0B63F6' },
+  { name: 'Communication', icon: 'forum-outline', color: '#FF963D' },
+  { name: 'Gen Knowledge', icon: 'earth', color: '#0B63F6' },
+  { name: 'Academic', icon: 'school-outline', color: '#FF963D' },
 ];
 
 export default function DailyChallengesDashboardScreen() {
@@ -102,7 +103,7 @@ export default function DailyChallengesDashboardScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
 
       {/* Header */}
       <View
@@ -134,27 +135,27 @@ export default function DailyChallengesDashboardScreen() {
       >
         {/* Compact Stat Cards (Streak, XP, Completed, Level) */}
         <Animated.View entering={FadeInDown.duration(400).springify()} style={styles.statsRow}>
-          <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.1)' : '#FEF3C7', borderColor: 'rgba(245, 158, 11, 0.3)' }]}>
-            <MaterialCommunityIcons name="fire" size={22} color="#F59E0B" />
-            <Text style={[styles.statVal, { color: '#F59E0B' }]}>{stats.currentStreak} Days</Text>
+          <View style={[styles.statBox, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary }]}>
+            <MaterialCommunityIcons name="fire" size={22} color={colors.orange} />
+            <Text style={[styles.statVal, { color: colors.orangeDark }]}>{stats.currentStreak} Days</Text>
             <Text style={[styles.statLbl, { color: colors.textMuted }]}>Streak 🔥</Text>
           </View>
 
-          <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.1)' : '#EFF6FF', borderColor: 'rgba(59, 130, 246, 0.3)' }]}>
-            <FontAwesome5 name="star" size={18} color="#3B82F6" />
-            <Text style={[styles.statVal, { color: '#3B82F6' }]}>{stats.totalXp} XP</Text>
+          <View style={[styles.statBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+            <FontAwesome5 name="star" size={18} color={colors.primary} />
+            <Text style={[styles.statVal, { color: colors.primary }]}>{stats.totalXp} XP</Text>
             <Text style={[styles.statLbl, { color: colors.textMuted }]}>Total XP ⭐</Text>
           </View>
 
-          <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.1)' : '#ECFDF5', borderColor: 'rgba(16, 185, 129, 0.3)' }]}>
-            <Ionicons name="checkmark-done-circle-outline" size={22} color="#10B981" />
-            <Text style={[styles.statVal, { color: '#10B981' }]}>{stats.completedCount}</Text>
+          <View style={[styles.statBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+            <Ionicons name="checkmark-done-circle-outline" size={22} color={colors.primary} />
+            <Text style={[styles.statVal, { color: colors.primary }]}>{stats.completedCount}</Text>
             <Text style={[styles.statLbl, { color: colors.textMuted }]}>Completed ✓</Text>
           </View>
 
-          <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(139, 92, 246, 0.1)' : '#F5F3FF', borderColor: 'rgba(139, 92, 246, 0.3)' }]}>
-            <FontAwesome5 name="trophy" size={18} color="#8B5CF6" />
-            <Text style={[styles.statVal, { color: '#8B5CF6' }]}>Lvl {stats.userLevel}</Text>
+          <View style={[styles.statBox, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary }]}>
+            <FontAwesome5 name="trophy" size={18} color={colors.orange} />
+            <Text style={[styles.statVal, { color: colors.orangeDark }]}>Lvl {stats.userLevel}</Text>
             <Text style={[styles.statLbl, { color: colors.textMuted }]}>Level</Text>
           </View>
         </Animated.View>
@@ -170,18 +171,18 @@ export default function DailyChallengesDashboardScreen() {
           </View>
 
           {loading ? (
-            <ActivityIndicator size="large" color="#3B82F6" style={{ marginVertical: 30 }} />
+            <ActivityIndicator size="large" color={colors.primary} style={{ marginVertical: 30 }} />
           ) : todayChallenge ? (
             <GlassCard style={styles.featuredCard}>
               <View style={styles.cardHeaderRow}>
-                <View style={styles.categoryBadge}>
-                  <Text style={styles.categoryBadgeText}>{todayChallenge.category}</Text>
+                <View style={[styles.categoryBadge, { backgroundColor: colors.blueTint }]}>
+                  <Text style={[styles.categoryBadgeText, { color: colors.primary }]}>{todayChallenge.category}</Text>
                 </View>
-                <View style={styles.diffBadge}>
-                  <Text style={styles.diffBadgeText}>{todayChallenge.difficulty}</Text>
+                <View style={[styles.diffBadge, { backgroundColor: colors.orangeTint }]}>
+                  <Text style={[styles.diffBadgeText, { color: colors.orangeDark }]}>{todayChallenge.difficulty}</Text>
                 </View>
-                <View style={styles.xpTag}>
-                  <Text style={styles.xpTagText}>+{todayChallenge.xp_reward} Tokens</Text>
+                <View style={[styles.xpTag, { backgroundColor: colors.blueTint }]}>
+                  <Text style={[styles.xpTagText, { color: colors.primary }]}>+{todayChallenge.xp_reward} Tokens</Text>
                 </View>
               </View>
 
@@ -204,7 +205,7 @@ export default function DailyChallengesDashboardScreen() {
               <TouchableOpacity
                 style={[
                   styles.primaryCtaBtn,
-                  todayChallenge.completed_today && { backgroundColor: '#10B981' }
+                  { backgroundColor: todayChallenge.completed_today ? colors.orange : colors.primary },
                 ]}
                 onPress={() => router.push({ pathname: `/daily-challenges/${todayChallenge.id}` as any })}
                 activeOpacity={0.85}
@@ -222,7 +223,7 @@ export default function DailyChallengesDashboardScreen() {
           <Text style={[styles.sectionHeading, { color: colors.textMuted, marginBottom: 10 }]}>BROWSE CATEGORIES</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
             <TouchableOpacity
-              style={[styles.catPill, selectedCategory === 'All' && { backgroundColor: '#3B82F6', borderColor: '#3B82F6' }]}
+              style={[styles.catPill, { borderColor: colors.border }, selectedCategory === 'All' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
               onPress={() => setSelectedCategory('All')}
             >
               <Text style={[styles.catPillText, selectedCategory === 'All' && { color: '#FFF' }]}>🌟 All Topics</Text>
@@ -230,7 +231,7 @@ export default function DailyChallengesDashboardScreen() {
             {CATEGORIES.map((cat) => (
               <TouchableOpacity
                 key={cat.name}
-                style={[styles.catPill, selectedCategory === cat.name && { backgroundColor: '#3B82F6', borderColor: '#3B82F6' }]}
+                style={[styles.catPill, { borderColor: colors.border }, selectedCategory === cat.name && { backgroundColor: colors.primary, borderColor: colors.primary }]}
                 onPress={() => setSelectedCategory(cat.name)}
               >
                 <MaterialCommunityIcons name={cat.icon as any} size={14} color={selectedCategory === cat.name ? '#FFF' : cat.color} />
@@ -268,43 +269,43 @@ export default function DailyChallengesDashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
+  container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
   backBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 16, fontWeight: '900' },
-  headerSub: { fontSize: 11, fontWeight: '600' },
+  headerTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading },
+  headerSub: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
   historyBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
   scrollContent: { padding: 16, paddingBottom: 100 },
   statsRow: { flexDirection: 'row', gap: 8 },
-  statBox: { flex: 1, padding: 10, borderRadius: 14, borderWidth: 1, alignItems: 'center' },
-  statVal: { fontSize: 13, fontWeight: '900', marginTop: 4 },
-  statLbl: { fontSize: 9, fontWeight: '700', marginTop: 1 },
+  statBox: { flex: 1, padding: 10, borderRadius: RADIUS.tile, borderWidth: 1, alignItems: 'center' },
+  statVal: { fontSize: 13, fontFamily: FONT_FAMILY.heading, marginTop: 4 },
+  statLbl: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, marginTop: 1 },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  sectionHeading: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  liveTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(239, 68, 68, 0.15)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10 },
-  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF4444' },
-  liveTagText: { fontSize: 9, fontWeight: '900', color: '#EF4444' },
+  sectionHeading: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.8 },
+  liveTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FEF2F2', paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#DC2626' },
+  liveTagText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: '#DC2626' },
   featuredCard: { padding: 18, gap: 10 },
   cardHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  categoryBadge: { backgroundColor: 'rgba(59, 130, 246, 0.15)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  categoryBadgeText: { fontSize: 10, fontWeight: '900', color: '#3B82F6' },
-  diffBadge: { backgroundColor: 'rgba(245, 158, 11, 0.15)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  diffBadgeText: { fontSize: 10, fontWeight: '800', color: '#F59E0B' },
-  xpTag: { marginLeft: 'auto', backgroundColor: 'rgba(16, 185, 129, 0.15)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  xpTagText: { fontSize: 11, fontWeight: '900', color: '#10B981' },
-  challengeTitle: { fontSize: 16, fontWeight: '900' },
-  challengeDesc: { fontSize: 12, lineHeight: 18 },
+  categoryBadge: { backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
+  categoryBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: '#0B63F6' },
+  diffBadge: { backgroundColor: '#FFF1E5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: RADIUS.full },
+  diffBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: '#A94300' },
+  xpTag: { marginLeft: 'auto', backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
+  xpTagText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#0B63F6' },
+  challengeTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading },
+  challengeDesc: { fontSize: 12, fontFamily: FONT_FAMILY.body, lineHeight: 18 },
   metaInfoRow: { flexDirection: 'row', gap: 16, marginVertical: 4 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { fontSize: 11, fontWeight: '600' },
-  primaryCtaBtn: { backgroundColor: '#3B82F6', paddingVertical: 12, borderRadius: 14, alignItems: 'center', marginTop: 6 },
-  primaryCtaText: { color: '#FFF', fontSize: 13, fontWeight: '900' },
-  catPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  catPillText: { fontSize: 11, fontWeight: '800', color: '#94A3B8' },
-  listCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 16, borderWidth: 1 },
+  metaText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
+  primaryCtaBtn: { backgroundColor: '#0B63F6', minHeight: 48, paddingVertical: 12, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  primaryCtaText: { color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
+  catPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  catPillText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#6B7280' },
+  listCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: RADIUS.card, borderWidth: 1 },
   listCardLeft: { flex: 1 },
-  listTitle: { fontSize: 13, fontWeight: '800' },
-  listSub: { fontSize: 10, fontWeight: '600', marginTop: 2 },
-  listXpTag: { backgroundColor: 'rgba(16, 185, 129, 0.15)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  listXpText: { fontSize: 11, fontWeight: '900', color: '#10B981' },
+  listTitle: { fontSize: 13, fontFamily: FONT_FAMILY.heading },
+  listSub: { fontSize: 10, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 2 },
+  listXpTag: { backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
+  listXpText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#0B63F6' },
 });

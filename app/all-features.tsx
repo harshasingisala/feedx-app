@@ -12,7 +12,7 @@ import {
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
@@ -99,7 +99,7 @@ export default function AIRoadmapComingSoonScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
 
       {/* Header */}
       <View
@@ -133,9 +133,9 @@ export default function AIRoadmapComingSoonScreen() {
 
         {/* AI Hero Illustration */}
         <Animated.View entering={FadeInUp.duration(600).springify()} style={styles.heroContainer}>
-          <LinearGradient colors={['#06B6D4', '#3B82F6', '#8B5CF6']} style={styles.heroGlow} />
-          <View style={styles.heroIconWrapper}>
-            <MaterialCommunityIcons name="compass-outline" size={72} color="#FFF" />
+          <LinearGradient colors={[colors.primary, colors.pressedBlue, colors.orange]} style={styles.heroGlow} />
+          <View style={[styles.heroIconWrapper, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+            <MaterialCommunityIcons name="compass-outline" size={72} color={colors.primary} />
           </View>
         </Animated.View>
 
@@ -147,12 +147,12 @@ export default function AIRoadmapComingSoonScreen() {
           </Text>
 
           <TouchableOpacity 
-            style={{ marginTop: 20, borderRadius: 16, overflow: 'hidden' }}
+            style={{ marginTop: 20, borderRadius: RADIUS.button, overflow: 'hidden' }}
             onPress={() => router.push('/roadmap')}
           >
-            <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={{ height: 50, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 20 }}>
+            <LinearGradient colors={COLORS.gradientPrimary} style={{ height: 50, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 22 }}>
               <MaterialCommunityIcons name="compass-outline" size={20} color="#FFF" />
-              <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 15 }}>Open Career Roadmaps</Text>
+              <Text style={{ color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 15 }}>Open Career Roadmaps</Text>
             </LinearGradient>
           </TouchableOpacity>
         </Animated.View>
@@ -194,7 +194,7 @@ export default function AIRoadmapComingSoonScreen() {
             disabled={submitting}
           >
             <LinearGradient
-              colors={notified ? ['#10B981', '#059669'] : ['#06B6D4', '#3B82F6']}
+              colors={notified ? [colors.orange, colors.orangeDark] : COLORS.gradientPrimary}
               style={styles.btnGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
@@ -224,8 +224,8 @@ function FeatureCard({ icon, title, desc }: { icon: string; title: string; desc:
   const { colors, isDark } = useTheme();
   return (
     <View style={[styles.featureCard, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : colors.card, borderColor: colors.cardBorder }]}>
-      <View style={[styles.cardIconBox, { backgroundColor: isDark ? 'rgba(6, 182, 212, 0.1)' : 'rgba(6, 182, 212, 0.15)' }]}>
-        <MaterialCommunityIcons name={icon as any} size={22} color="#06B6D4" />
+      <View style={[styles.cardIconBox, { backgroundColor: colors.blueTint }]}>
+        <MaterialCommunityIcons name={icon as any} size={22} color={colors.primary} />
       </View>
       <View style={styles.cardInfo}>
         <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{title}</Text>
@@ -294,12 +294,12 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(6, 182, 212, 0.12)',
+    backgroundColor: '#F0F5FF',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderColor: '#DCE9FF',
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.glow('#06B6D4'),
+    ...SHADOWS.glow('#0B63F6'),
   },
   textGroup: {
     alignItems: 'center',
@@ -307,13 +307,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     color: '#FFF',
     textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
+    fontFamily: FONT_FAMILY.body,
     color: COLORS.textMuted,
     textAlign: 'center',
     lineHeight: 22,
@@ -325,7 +326,7 @@ const styles = StyleSheet.create({
   },
   previewHeading: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: COLORS.textMuted,
     letterSpacing: 1.5,
     marginBottom: 16,
@@ -340,15 +341,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.03)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.06)',
-    borderRadius: 16,
+    borderRadius: RADIUS.card,
     padding: 16,
     gap: 14,
   },
   cardIconBox: {
     width: 42,
     height: 42,
-    borderRadius: 12,
-    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+    borderRadius: RADIUS.tile,
+    backgroundColor: '#F0F5FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -357,12 +358,13 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
     color: '#FFF',
     marginBottom: 4,
   },
   cardDesc: {
     fontSize: 13,
+    fontFamily: FONT_FAMILY.body,
     color: COLORS.textMuted,
     lineHeight: 18,
   },
@@ -372,7 +374,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     height: 54,
-    borderRadius: 16,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
   },
   primaryBtnActive: {},
@@ -385,12 +387,12 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: '#FFF',
   },
   secondaryBtn: {
     height: 50,
-    borderRadius: 16,
+    borderRadius: RADIUS.button,
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
@@ -401,7 +403,7 @@ const styles = StyleSheet.create({
   },
   secondaryBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: 'rgba(255, 255, 255, 0.8)',
   },
 });

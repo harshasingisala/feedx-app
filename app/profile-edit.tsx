@@ -36,7 +36,7 @@ import { safeBack } from '@/utils/navigation';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { SPACING, RADIUS, SHADOWS, FONT } from '@/constants/theme';
+import { SPACING, RADIUS, SHADOWS, FONT, FONT_FAMILY } from '@/constants/theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useUser } from '@/context/UserContext';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -738,8 +738,8 @@ export default function ProfileEditScreen() {
 
                       <View style={styles.colFlex}>
                         <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Status</Text>
-                        <View style={[styles.inputBox, { backgroundColor: isDark ? 'rgba(16,185,129,0.12)' : '#ECFDF5', borderColor: colors.cardBorder }]}>
-                          <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#10B981' }}>
+                        <View style={[styles.inputBox, { backgroundColor: colors.blueTint, borderColor: colors.cardBorder }]}>
+                          <Text style={{ fontFamily: FONT_FAMILY.bodyBold, fontSize: 12.5, color: colors.primary }}>
                             Active
                           </Text>
                         </View>
@@ -1089,30 +1089,30 @@ const styles = StyleSheet.create({
   warningBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    borderColor: '#F59E0B',
+    backgroundColor: '#FFF1E5',
+    borderColor: '#FF963D',
     borderWidth: 1,
-    borderRadius: RADIUS.lg,
+    borderRadius: RADIUS.card,
     padding: 10,
     marginBottom: 12,
     gap: 8,
   },
   warningText: {
     flex: 1,
+    fontFamily: FONT_FAMILY.bodyMedium,
     fontSize: 11.5,
-    color: '#D97706',
-    fontWeight: '600',
+    color: '#A94300',
   },
   retryBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    backgroundColor: '#F59E0B',
-    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    backgroundColor: '#0B63F6',
+    borderRadius: 999,
   },
   retryBtnText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     color: '#FFF',
     fontSize: 11,
-    fontWeight: '800',
   },
   header: {
     paddingHorizontal: 16,
@@ -1140,13 +1140,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 16,
-    fontWeight: '900',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
+    fontFamily: FONT_FAMILY.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     marginTop: 1,
   },
   headerSaveBtn: {

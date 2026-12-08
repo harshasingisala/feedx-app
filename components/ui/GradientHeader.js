@@ -1,18 +1,20 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 import { useRouter } from 'expo-router';
-import { Image } from 'expo-image';
 import { useResponsive } from '@/constants/responsive';
+import { FeedxBrandMark } from './FeedxBrandMark';
 
 const GradientHeader = ({ title, subtitle }) => {
   const router = useRouter();
+  const { colors } = useTheme();
   const { safeTop, horizontalPadding, rf } = useResponsive();
 
   return (
     <LinearGradient
-      colors={['#4F46E5', '#3B82F6']}
+      colors={[colors.primary, colors.pressedBlue]}
       style={[styles.header, { paddingTop: safeTop, paddingHorizontal: horizontalPadding }]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -21,7 +23,7 @@ const GradientHeader = ({ title, subtitle }) => {
           onPress={() => router.push('/about-feedx')}
           activeOpacity={0.8}
         >
-          <Image source={require('../../assets/images/icon.png')} style={styles.logoHeader} contentFit="contain" />
+          <FeedxBrandMark variant="fx" tone="white" size={26} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.title, { fontSize: rf(24) }]} numberOfLines={2}>{title}</Text>
@@ -44,26 +46,22 @@ const styles = StyleSheet.create({
     height: 44,
     marginRight: 12,
     borderRadius: 22,
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
     padding: 0,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  logoHeader: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 22,
-  },
   title: {
     fontSize: 28,
-    fontWeight: 'bold',
+    fontFamily: FONT_FAMILY.heading,
     color: COLORS.white,
   },
   subtitle: {
     fontSize: 16,
+    fontFamily: FONT_FAMILY.body,
     color: COLORS.white,
-    opacity: 0.8,
+    opacity: 0.86,
   },
 });
 

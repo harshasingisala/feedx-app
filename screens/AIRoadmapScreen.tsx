@@ -30,6 +30,7 @@ import { getCalendarDateString } from '@/services/gamificationService';
 import { useGamification } from '@/context/GamificationContext';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { getSafeTopPadding } from '@/constants/responsive';
 import { safeBack } from '@/utils/navigation';
 
@@ -415,7 +416,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
             style={[styles.card, { backgroundColor: surfaceBg, borderColor: surfaceBorder }]}
           >
             <View style={styles.cardTitleRow}>
-              <Feather name="book-open" size={16} color="#10B981" />
+              <Feather name="book-open" size={16} color={colors.primary} />
               <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
                 Before completing your diploma
               </Text>
@@ -451,19 +452,15 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
                     style={[
                       styles.stepRow,
                       {
-                        backgroundColor: checked
-                          ? isDark
-                            ? 'rgba(16, 185, 129, 0.14)'
-                            : '#ECFDF5'
-                          : subtleBg,
-                        borderColor: checked ? '#10B981' : surfaceBorder,
+                        backgroundColor: checked ? colors.blueTint : subtleBg,
+                        borderColor: checked ? colors.primary : surfaceBorder,
                       },
                     ]}
                   >
                     <View
                       style={[
                         styles.stepIndex,
-                        { backgroundColor: checked ? '#10B981' : `${sector.accent}22` },
+                        { backgroundColor: checked ? colors.primary : `${sector.accent}22` },
                       ]}
                     >
                       {checked ? (
@@ -817,7 +814,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
       {/* Prototype disclaimer for students */}
       <View style={[styles.card, { backgroundColor: surfaceBg, borderColor: surfaceBorder }]}>
         <View style={styles.cardTitleRow}>
-          <Feather name="info" size={16} color="#8B5CF6" />
+          <Feather name="info" size={16} color={colors.primary} />
           <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
             {CAREER_ROADMAPS_META.prototypeDisclaimerTitle}
           </Text>
@@ -830,7 +827,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
       {/* Editorial checklist before publishing */}
       <View style={[styles.card, { backgroundColor: surfaceBg, borderColor: surfaceBorder }]}>
         <View style={styles.cardTitleRow}>
-          <Feather name="check-square" size={16} color="#10B981" />
+          <Feather name="check-square" size={16} color={colors.primary} />
           <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
             {CAREER_ROADMAPS_META.editorialChecklistTitle}
           </Text>
@@ -838,7 +835,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
         <View style={{ gap: 6 }}>
           {CAREER_ROADMAPS_META.editorialChecklistItems.map((item) => (
             <View key={item} style={styles.bulletRow}>
-              <Feather name="check" size={14} color="#10B981" style={{ marginTop: 2 }} />
+              <Feather name="check" size={14} color={colors.primary} style={{ marginTop: 2 }} />
               <Text style={[styles.bulletText, { color: colors.textSecondary }]}>{item}</Text>
             </View>
           ))}
@@ -931,14 +928,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
   },
   topBarTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 18,
-    fontWeight: '900',
   },
   scrollContent: {
     padding: 16,
   },
   heroBanner: {
-    borderRadius: 22,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     padding: 18,
     gap: 10,
@@ -951,21 +948,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(11, 99, 246, 0.12)',
   },
   communityPillText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '800',
-    color: '#3B82F6',
+    color: '#0B63F6',
   },
   heroTitle: {
+    fontFamily: FONT_FAMILY.display,
     fontSize: 24,
-    fontWeight: '900',
     letterSpacing: -0.4,
   },
   heroSubtitle: {
+    fontFamily: FONT_FAMILY.subheading,
     fontSize: 13.5,
-    fontWeight: '700',
   },
   purposeBox: {
     borderRadius: 14,
@@ -982,15 +979,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 14,
-    height: 46,
-    borderRadius: 14,
+    paddingHorizontal: 16,
+    height: 48,
+    borderRadius: RADIUS.input,
     borderWidth: 1,
   },
   searchInput: {
     flex: 1,
+    fontFamily: FONT_FAMILY.body,
     fontSize: 14,
-    fontWeight: '500',
   },
   chipScroll: {
     gap: 8,
@@ -1026,7 +1023,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   sectorCard: {
-    borderRadius: 18,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     padding: 14,
     gap: 10,

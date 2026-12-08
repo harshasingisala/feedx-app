@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import GlassCard from '@/components/ui/GlassCard';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { adminCreateChallenge } from '@/services/dailyChallengeService';
 import { supabase } from '@/lib/supabase';
 import { safeBack } from '@/utils/navigation';
@@ -125,8 +126,6 @@ export default function AdminDailyChallengesScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
-
       {/* Header */}
       <View
         style={[
@@ -135,7 +134,7 @@ export default function AdminDailyChallengesScreen() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/(tabs)/admin')}>
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]} onPress={() => safeBack('/(tabs)/admin')}>
           <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 10 }}>
@@ -143,7 +142,7 @@ export default function AdminDailyChallengesScreen() {
           <Text style={[styles.headerSub, { color: colors.textMuted }]}>Create, target, schedule & analyze challenges</Text>
         </View>
         <TouchableOpacity
-          style={styles.addBtn}
+          style={[styles.addBtn, { backgroundColor: colors.primary }]}
           onPress={() => setShowCreateModal(!showCreateModal)}
         >
           <Ionicons name={showCreateModal ? 'close' : 'add'} size={22} color="#FFF" />
@@ -157,25 +156,25 @@ export default function AdminDailyChallengesScreen() {
             <Text style={[styles.formTitle, { color: colors.textPrimary }]}>Create New Challenge</Text>
 
             <TextInput
-              style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder }]}
+              style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]}
               placeholder="Challenge Title (e.g. Solve Java Array Problem)"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.inputPlaceholder}
               value={title}
               onChangeText={setTitle}
             />
 
             <TextInput
-              style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder }]}
+              style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]}
               placeholder="Description"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.inputPlaceholder}
               value={description}
               onChangeText={setDescription}
             />
 
             <TextInput
-              style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder }]}
+              style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]}
               placeholder="Question Prompt"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.inputPlaceholder}
               value={question}
               onChangeText={setQuestion}
               multiline
@@ -183,30 +182,30 @@ export default function AdminDailyChallengesScreen() {
 
             <Text style={[styles.label, { color: colors.textMuted }]}>MCQ Options</Text>
             <View style={{ gap: 6 }}>
-              <TextInput style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder }]} placeholder="Option A" placeholderTextColor={colors.textMuted} value={optionA} onChangeText={setOptionA} />
-              <TextInput style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder }]} placeholder="Option B" placeholderTextColor={colors.textMuted} value={optionB} onChangeText={setOptionB} />
-              <TextInput style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder }]} placeholder="Option C" placeholderTextColor={colors.textMuted} value={optionC} onChangeText={setOptionC} />
-              <TextInput style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder }]} placeholder="Option D" placeholderTextColor={colors.textMuted} value={optionD} onChangeText={setOptionD} />
+              <TextInput style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]} placeholder="Option A" placeholderTextColor={colors.inputPlaceholder} value={optionA} onChangeText={setOptionA} />
+              <TextInput style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]} placeholder="Option B" placeholderTextColor={colors.inputPlaceholder} value={optionB} onChangeText={setOptionB} />
+              <TextInput style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]} placeholder="Option C" placeholderTextColor={colors.inputPlaceholder} value={optionC} onChangeText={setOptionC} />
+              <TextInput style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]} placeholder="Option D" placeholderTextColor={colors.inputPlaceholder} value={optionD} onChangeText={setOptionD} />
             </View>
 
             <TextInput
-              style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder, marginTop: 6 }]}
+              style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder, marginTop: 6 }]}
               placeholder="Correct Answer (Exact Match)"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.inputPlaceholder}
               value={correctAnswer}
               onChangeText={setCorrectAnswer}
             />
 
             <TextInput
-              style={[styles.input, { color: colors.textPrimary, borderColor: colors.cardBorder }]}
+              style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.inputBorder }]}
               placeholder="Concept Explanation"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.inputPlaceholder}
               value={explanation}
               onChangeText={setExplanation}
               multiline
             />
 
-            <TouchableOpacity style={styles.createBtn} onPress={handleCreateChallenge} disabled={submitting}>
+            <TouchableOpacity style={[styles.createBtn, { backgroundColor: colors.primary }]} onPress={handleCreateChallenge} disabled={submitting}>
               {submitting ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.createBtnText}>Publish Challenge →</Text>}
             </TouchableOpacity>
           </GlassCard>
@@ -216,14 +215,14 @@ export default function AdminDailyChallengesScreen() {
         <Text style={[styles.sectionHeading, { color: colors.textMuted }]}>PUBLISHED & SCHEDULED CHALLENGES ({challenges.length})</Text>
 
         {loading ? (
-          <ActivityIndicator size="large" color="#3B82F6" style={{ marginVertical: 30 }} />
+          <ActivityIndicator size="large" color={colors.primary} style={{ marginVertical: 30 }} />
         ) : (
           challenges.map((c) => (
             <View key={c.id} style={[styles.itemCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                  <Text style={styles.badgeCategory}>{c.category}</Text>
-                  <Text style={styles.badgeDiff}>{c.difficulty}</Text>
+                  <Text style={[styles.badgeCategory, { color: colors.primary, backgroundColor: colors.blueTint }]}>{c.category}</Text>
+                  <Text style={[styles.badgeDiff, { color: colors.orangeDark, backgroundColor: colors.orangeTint }]}>{c.difficulty}</Text>
                   <Text style={styles.statusPublished}>{c.status}</Text>
                 </View>
                 <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>{c.title}</Text>
@@ -242,26 +241,26 @@ export default function AdminDailyChallengesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
+  container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
-  backBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 15, fontWeight: '900' },
-  headerSub: { fontSize: 11, fontWeight: '600' },
-  addBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#3B82F6', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading },
+  headerSub: { fontSize: 11, fontFamily: FONT_FAMILY.body },
+  addBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   scrollContent: { padding: 16, paddingBottom: 100, gap: 14 },
-  formCard: { padding: 16, gap: 10 },
-  formTitle: { fontSize: 15, fontWeight: '900', marginBottom: 4 },
-  input: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, fontSize: 12 },
-  label: { fontSize: 11, fontWeight: '800', marginTop: 4 },
-  createBtn: { backgroundColor: '#10B981', paddingVertical: 12, borderRadius: 12, alignItems: 'center', marginTop: 6 },
-  createBtnText: { color: '#FFF', fontSize: 13, fontWeight: '900' },
-  sectionHeading: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  itemCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 16, borderWidth: 1, gap: 10 },
-  badgeCategory: { fontSize: 9, fontWeight: '900', color: '#3B82F6', backgroundColor: 'rgba(59,130,246,0.15)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  badgeDiff: { fontSize: 9, fontWeight: '800', color: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.15)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  statusPublished: { fontSize: 9, fontWeight: '900', color: '#10B981', backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  itemTitle: { fontSize: 13, fontWeight: '800' },
-  itemQuestion: { fontSize: 11, marginTop: 2 },
-  xpBox: { backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
-  xpText: { fontSize: 11, fontWeight: '900', color: '#10B981' },
+  formCard: { padding: 16, gap: 10, borderRadius: 20 },
+  formTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading, marginBottom: 4 },
+  input: { paddingHorizontal: 16, paddingVertical: 11, borderRadius: 24, borderWidth: 1, fontSize: 13, fontFamily: FONT_FAMILY.body },
+  label: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginTop: 4 },
+  createBtn: { paddingVertical: 13, borderRadius: 25, alignItems: 'center', marginTop: 6 },
+  createBtnText: { color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
+  sectionHeading: { fontSize: 11, fontFamily: FONT_FAMILY.subheading, letterSpacing: 0.8 },
+  itemCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 18, borderWidth: 1, gap: 10 },
+  badgeCategory: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeDiff: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  statusPublished: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, color: '#10B981', backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  itemTitle: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
+  itemQuestion: { fontSize: 12, fontFamily: FONT_FAMILY.body, marginTop: 2 },
+  xpBox: { backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  xpText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#10B981' },
 });

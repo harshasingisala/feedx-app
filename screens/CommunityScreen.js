@@ -34,7 +34,7 @@ import {
   togglePostReaction,
   toggleBookmark,
 } from '@/services/supabaseService';
-import { SPACING, RADIUS, FONT } from '@/constants/theme';
+import { SPACING, RADIUS, FONT, FONT_FAMILY } from '@/constants/theme';
 import { SkeletonLoader } from '@/components/ui/Loaders';
 import { CategoryFilterBar } from '@/components/community/CategoryFilterBar';
 import { CommunityPostCard } from '@/components/community/CommunityPostCard';
@@ -592,12 +592,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   headerTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: FONT.size.md,
-    fontWeight: '900',
   },
   headerSubtitle: {
+    fontFamily: FONT_FAMILY.bodyMedium,
     fontSize: 10,
-    fontWeight: '600',
   },
   headerRightActions: {
     flexDirection: 'row',
@@ -620,13 +620,14 @@ const styles = StyleSheet.create({
     gap: 8,
     marginHorizontal: SPACING.md,
     marginTop: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: RADIUS.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: RADIUS.input,
     borderWidth: 1,
   },
   searchInput: {
     flex: 1,
+    fontFamily: FONT_FAMILY.body,
     fontSize: 13,
   },
   skeletonContainer: {
@@ -639,16 +640,17 @@ const styles = StyleSheet.create({
   emptyCard: {
     margin: SPACING.md,
     padding: SPACING.lg,
-    borderRadius: RADIUS.xl,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     alignItems: 'center',
     gap: 8,
   },
   emptyTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: FONT.size.md,
-    fontWeight: '800',
   },
   emptySub: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 12,
     textAlign: 'center',
   },
@@ -669,9 +671,9 @@ const styles = StyleSheet.create({
     zIndex: 99,
   },
   stickyRefreshText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     color: '#FFFFFF',
     fontSize: 12.5,
-    fontWeight: '800',
     letterSpacing: 0.2,
   },
 });

@@ -15,6 +15,7 @@ import GlassCard from '@/components/ui/GlassCard';
 import FeedXIcon from '@/components/ui/FeedXIcon';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useGamification } from '@/context/GamificationContext';
 import { safeBack } from '@/utils/navigation';
 import { rf, rs } from '@/constants/responsive';
@@ -228,7 +229,7 @@ export default function QuickLearnDetailScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
 
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
@@ -242,8 +243,8 @@ export default function QuickLearnDetailScreen() {
           <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{lesson.title}</Text>
           <Text style={[styles.headerSub, { color: colors.textMuted }]}>{lesson.branch} • {lesson.difficulty} • {lesson.estimated_minutes} min</Text>
         </View>
-        <View style={styles.fxTag}>
-          <Text style={styles.fxTagText}>+{tokenRewardAmount} Tokens</Text>
+        <View style={[styles.fxTag, { backgroundColor: colors.orangeTint }]}>
+          <Text style={[styles.fxTagText, { color: colors.orangeDark }]}>+{tokenRewardAmount} Tokens</Text>
         </View>
       </View>
 
@@ -251,28 +252,19 @@ export default function QuickLearnDetailScreen() {
         {/* Lesson Article View */}
         {(() => {
           const { learningText, keyPoints } = parseContentMarkdown(lesson.content_markdown || '');
-          
-          const CHIP_PALETTES = [
-            { bg: isDark ? 'rgba(99, 102, 241, 0.16)' : 'rgba(99, 102, 241, 0.12)', border: '#6366F1', text: isDark ? '#A5B4FC' : '#4F46E5', icon: '#6366F1' },
-            { bg: isDark ? 'rgba(16, 185, 129, 0.16)' : 'rgba(16, 185, 129, 0.12)', border: '#10B981', text: isDark ? '#6EE7B7' : '#059669', icon: '#10B981' },
-            { bg: isDark ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.12)', border: '#F59E0B', text: isDark ? '#FDE68A' : '#D97706', icon: '#F59E0B' },
-            { bg: isDark ? 'rgba(168, 85, 247, 0.16)' : 'rgba(168, 85, 247, 0.12)', border: '#A855F7', text: isDark ? '#E9D5FF' : '#7E22CE', icon: '#A855F7' },
-            { bg: isDark ? 'rgba(6, 182, 212, 0.16)' : 'rgba(6, 182, 212, 0.12)', border: '#06B6D4', text: isDark ? '#7DD3FC' : '#0284C7', icon: '#06B6D4' },
-            { bg: isDark ? 'rgba(236, 72, 153, 0.16)' : 'rgba(236, 72, 153, 0.12)', border: '#EC4899', text: isDark ? '#FBCFE8' : '#BE185D', icon: '#EC4899' },
-          ];
 
           return (
             <GlassCard style={[styles.card, { padding: rs(20), gap: rs(16) }]}>
               {/* Header Category & Time */}
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <View style={{ backgroundColor: 'rgba(99, 102, 241, 0.18)', paddingHorizontal: rs(10), paddingVertical: rs(4), borderRadius: rs(6), borderWidth: 1, borderColor: 'rgba(99, 102, 241, 0.3)' }}>
-                  <Text style={{ fontSize: rf(11), fontWeight: '900', color: isDark ? '#A5B4FC' : '#4F46E5', textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                <View style={{ backgroundColor: colors.blueTint, paddingHorizontal: rs(10), paddingVertical: rs(4), borderRadius: 999, borderWidth: 1, borderColor: colors.activeBlueLens }}>
+                  <Text style={{ fontFamily: FONT_FAMILY.bodyBold, fontSize: rf(11), color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.6 }}>
                     {lesson.category}
                   </Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Feather name="clock" size={13} color="#F59E0B" />
-                  <Text style={{ fontSize: rf(11), fontWeight: '700', color: '#F59E0B' }}>
+                  <Feather name="clock" size={13} color={colors.orangeDark} />
+                  <Text style={{ fontFamily: FONT_FAMILY.bodySemiBold, fontSize: rf(11), color: colors.orangeDark }}>
                     {lesson.estimated_minutes} min read
                   </Text>
                 </View>
@@ -280,10 +272,10 @@ export default function QuickLearnDetailScreen() {
 
               {/* Title & Short Description */}
               <View style={{ gap: rs(4) }}>
-                <Text style={{ fontSize: rf(18), fontWeight: '900', color: colors.textPrimary, lineHeight: 24 }}>
+                <Text style={{ fontFamily: FONT_FAMILY.heading, fontSize: rf(18), color: colors.textPrimary, lineHeight: 24 }}>
                   {lesson.title}
                 </Text>
-                <Text style={{ fontSize: rf(12.5), color: colors.textSecondary, lineHeight: 19 }}>
+                <Text style={{ fontFamily: FONT_FAMILY.body, fontSize: rf(12.5), color: colors.textSecondary, lineHeight: 19 }}>
                   {lesson.short_description}
                 </Text>
               </View>
@@ -293,61 +285,58 @@ export default function QuickLearnDetailScreen() {
               {/* Core Lesson Text Highlight Callout */}
               {learningText ? (
                 <View style={{
-                  backgroundColor: isDark ? 'rgba(59, 130, 246, 0.08)' : 'rgba(239, 246, 255, 0.9)',
+                  backgroundColor: colors.blueTint,
                   borderLeftWidth: 4,
-                  borderLeftColor: '#3B82F6',
-                  borderRadius: rs(10),
+                  borderLeftColor: colors.primary,
+                  borderRadius: RADIUS.tile,
                   padding: rs(14),
                   gap: rs(8),
                   borderWidth: 1,
-                  borderColor: isDark ? 'rgba(59, 130, 246, 0.25)' : 'rgba(191, 219, 254, 0.8)'
+                  borderColor: colors.activeBlueLens
                 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Feather name="book-open" size={14} color="#3B82F6" />
-                    <Text style={{ fontSize: rf(11.5), fontWeight: '900', color: '#3B82F6', letterSpacing: 0.6, textTransform: 'uppercase' }}>
+                    <Feather name="book-open" size={14} color={colors.primary} />
+                    <Text style={{ fontFamily: FONT_FAMILY.bodyBold, fontSize: rf(11.5), color: colors.primary, letterSpacing: 0.6, textTransform: 'uppercase' }}>
                       Core Lesson Summary
                     </Text>
                   </View>
-                  <Text style={{ fontSize: rf(13.5), lineHeight: 24, color: colors.textPrimary, fontWeight: '500' }}>
+                  <Text style={{ fontFamily: FONT_FAMILY.bodyMedium, fontSize: rf(13.5), lineHeight: 24, color: colors.textPrimary }}>
                     {learningText}
                   </Text>
                 </View>
               ) : null}
 
-              {/* Colorful Key Takeaways Chips */}
+              {/* Uniform Light-Blue Key Takeaways Chips */}
               {keyPoints.length > 0 ? (
                 <View style={{ gap: rs(10), marginTop: rs(4) }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Ionicons name="key" size={16} color="#F59E0B" />
-                    <Text style={{ fontSize: rf(12), fontWeight: '900', color: colors.textPrimary, letterSpacing: 0.5 }}>
+                    <Ionicons name="key" size={16} color={colors.orangeDark} />
+                    <Text style={{ fontFamily: FONT_FAMILY.bodyBold, fontSize: rf(12), color: colors.textPrimary, letterSpacing: 0.5 }}>
                       KEY CONCEPTS & VOCABULARY
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rs(8) }}>
-                    {keyPoints.map((kp, idx) => {
-                      const palette = CHIP_PALETTES[idx % CHIP_PALETTES.length];
-                      return (
-                        <View
-                          key={idx}
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 6,
-                            backgroundColor: palette.bg,
-                            borderColor: palette.border,
-                            borderWidth: 1,
-                            paddingHorizontal: rs(10),
-                            paddingVertical: rs(6),
-                            borderRadius: rs(8),
-                          }}
-                        >
-                          <Ionicons name="checkmark-circle" size={14} color={palette.icon} />
-                          <Text style={{ fontSize: rf(12), fontWeight: '800', color: palette.text }}>
-                            {kp}
-                          </Text>
-                        </View>
-                      );
-                    })}
+                    {keyPoints.map((kp, idx) => (
+                      <View
+                        key={idx}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                          backgroundColor: colors.blueTint,
+                          borderColor: colors.activeBlueLens,
+                          borderWidth: 1,
+                          paddingHorizontal: rs(12),
+                          paddingVertical: rs(6),
+                          borderRadius: 999,
+                        }}
+                      >
+                        <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
+                        <Text style={{ fontFamily: FONT_FAMILY.bodySemiBold, fontSize: rf(12), color: colors.primary }}>
+                          {kp}
+                        </Text>
+                      </View>
+                    ))}
                   </View>
                 </View>
               ) : null}
@@ -368,8 +357,8 @@ export default function QuickLearnDetailScreen() {
                 </Text>
               </View>
               {queuedIncorrectCount > 0 && !isReviewPhase && (
-                <View style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', paddingHorizontal: rs(8), paddingVertical: rs(3), borderRadius: rs(6) }}>
-                  <Text style={{ fontSize: rf(11), fontWeight: '800', color: '#EF4444' }}>
+                <View style={{ backgroundColor: colors.dangerTint, paddingHorizontal: rs(8), paddingVertical: rs(3), borderRadius: 999 }}>
+                  <Text style={{ fontFamily: FONT_FAMILY.bodyBold, fontSize: rf(11), color: colors.danger }}>
                     {queuedIncorrectCount} Incorrect queued for end
                   </Text>
                 </View>
@@ -389,18 +378,18 @@ export default function QuickLearnDetailScreen() {
 
               if (submitted) {
                 if (isRightOption) {
-                  optionBg = 'rgba(16, 185, 129, 0.15)';
-                  optionBorder = '#10B981';
-                  textColor = '#10B981';
+                  optionBg = colors.blueTint;
+                  optionBorder = colors.primary;
+                  textColor = colors.primary;
                 } else if (isSelected && !isCorrect) {
-                  optionBg = 'rgba(239, 68, 68, 0.15)';
-                  optionBorder = '#EF4444';
-                  textColor = '#EF4444';
+                  optionBg = colors.dangerTint;
+                  optionBorder = colors.danger;
+                  textColor = colors.danger;
                 }
               } else if (isSelected) {
-                optionBg = 'rgba(59, 130, 246, 0.15)';
-                optionBorder = '#3B82F6';
-                textColor = '#3B82F6';
+                optionBg = colors.blueTint;
+                optionBorder = colors.primary;
+                textColor = colors.primary;
               }
 
               return (
@@ -417,15 +406,15 @@ export default function QuickLearnDetailScreen() {
             })}
 
             {!submitted ? (
-              <TouchableOpacity style={styles.submitBtn} onPress={handleAnswerSubmit}>
+              <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary }]} onPress={handleAnswerSubmit}>
                 <Text style={styles.submitBtnText}>Submit Answer</Text>
               </TouchableOpacity>
             ) : (
               <View style={{ gap: 10, marginTop: 10 }}>
-                <View style={[styles.resultBox, { backgroundColor: isCorrect ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)' }]}>
-                  <Ionicons name={isCorrect ? 'checkmark-circle' : 'close-circle'} size={22} color={isCorrect ? '#10B981' : '#EF4444'} />
+                <View style={[styles.resultBox, { backgroundColor: isCorrect ? colors.blueTint : colors.dangerTint }]}>
+                  <Ionicons name={isCorrect ? 'checkmark-circle' : 'close-circle'} size={22} color={isCorrect ? colors.primary : colors.danger} />
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.resultTitle, { color: isCorrect ? '#10B981' : '#EF4444' }]}>
+                    <Text style={[styles.resultTitle, { color: isCorrect ? colors.primary : colors.danger }]}>
                       {isCorrect 
                         ? (!hasMoreQuestions ? `Correct! Lesson Completed 🎉 +${tokenRewardAmount} Tokens Awarded` : 'Correct! Well done.')
                         : 'Incorrect. Added to your review queue at the end!'}
@@ -434,7 +423,7 @@ export default function QuickLearnDetailScreen() {
                 </View>
 
                 {hasMoreQuestions ? (
-                  <TouchableOpacity style={[styles.submitBtn, { backgroundColor: isCorrect ? '#10B981' : '#3B82F6', marginTop: 4 }]} onPress={handleNextQuestion}>
+                  <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary, marginTop: 4 }]} onPress={handleNextQuestion}>
                     <Text style={styles.submitBtnText}>
                       {!isReviewPhase && currentQuestionIndex === questionsList.length - 1 
                         ? `Start Review (${queuedIncorrectCount} Missed) →` 
@@ -443,7 +432,7 @@ export default function QuickLearnDetailScreen() {
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
-                    style={[styles.submitBtn, { backgroundColor: '#10B981', marginTop: 6 }]}
+                    style={[styles.submitBtn, { backgroundColor: colors.primary, marginTop: 6 }]}
                     onPress={() => safeBack('/(tabs)/explore')}
                   >
                     <Text style={styles.submitBtnText}>Done & Return →</Text>
@@ -454,10 +443,10 @@ export default function QuickLearnDetailScreen() {
 
             {/* Detailed Concept Explanation Box */}
             {submitted && currentQuestion.explanation && (
-              <View style={[styles.explanationCard, { backgroundColor: 'rgba(59, 130, 246, 0.1)', borderColor: 'rgba(59, 130, 246, 0.3)', marginTop: 14 }]}>
+              <View style={[styles.explanationCard, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens, marginTop: 14 }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                  <Ionicons name="information-circle" size={18} color="#3B82F6" />
-                  <Text style={[styles.explanationHeading, { color: '#3B82F6' }]}>Detailed Explanation & Answer Breakdown</Text>
+                  <Ionicons name="information-circle" size={18} color={colors.primary} />
+                  <Text style={[styles.explanationHeading, { color: colors.primary }]}>Detailed Explanation & Answer Breakdown</Text>
                 </View>
                 <Text style={[styles.explanationText, { color: colors.textSecondary }]}>
                   {currentQuestion.explanation}
@@ -472,28 +461,28 @@ export default function QuickLearnDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
+  container: { flex: 1 },
   header: { paddingTop: rs(54), paddingHorizontal: rs(20), paddingBottom: rs(14), flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
-  backBtn: { width: rs(38), height: rs(38), borderRadius: rs(10), borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: rf(16), fontWeight: '900' },
-  headerSub: { fontSize: rf(11), fontWeight: '600' },
-  fxTag: { backgroundColor: 'rgba(255, 212, 42, 0.15)', paddingHorizontal: rs(10), paddingVertical: rs(4), borderRadius: rs(6) },
-  fxTagText: { fontSize: rf(11), fontWeight: '900', color: '#F59E0B' },
+  backBtn: { width: rs(40), height: rs(40), borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontFamily: FONT_FAMILY.heading, fontSize: rf(16) },
+  headerSub: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: rf(11) },
+  fxTag: { backgroundColor: '#FFF1E5', paddingHorizontal: rs(10), paddingVertical: rs(5), borderRadius: 999 },
+  fxTagText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: rf(11), color: '#A94300' },
   scrollContent: { padding: rs(20), gap: rs(16), paddingBottom: rs(100) },
-  card: { padding: rs(18), gap: rs(12) },
-  description: { fontSize: rf(13), lineHeight: 20, fontWeight: '600' },
+  card: { padding: rs(18), gap: rs(12), borderRadius: RADIUS.card },
+  description: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: rf(13), lineHeight: 20 },
   divider: { height: 1, marginVertical: 4 },
-  bodyText: { fontSize: rf(12.5), lineHeight: 22 },
-  checkHeading: { fontSize: rf(15), fontWeight: '900' },
-  questionText: { fontSize: rf(13.5), fontWeight: '800', marginBottom: 4 },
-  optionBox: { flexDirection: 'row', alignItems: 'center', padding: rs(12), borderRadius: rs(10), borderWidth: 1, gap: rs(10), marginTop: rs(6) },
-  optionKey: { fontSize: rf(13), fontWeight: '900' },
-  optionText: { fontSize: rf(12.5), flex: 1, fontWeight: '600' },
-  submitBtn: { backgroundColor: '#3B82F6', paddingVertical: rs(12), borderRadius: rs(10), alignItems: 'center', marginTop: rs(10) },
-  submitBtnText: { color: '#FFF', fontSize: rf(13), fontWeight: '900' },
-  resultBox: { flexDirection: 'row', gap: rs(10), padding: rs(12), borderRadius: rs(10), marginTop: rs(10), alignItems: 'flex-start' },
-  resultTitle: { fontSize: rf(13), fontWeight: '900' },
-  explanationCard: { padding: rs(12), borderRadius: rs(12), borderWidth: 1 },
-  explanationHeading: { fontSize: rf(12), fontWeight: '900' },
-  explanationText: { fontSize: rf(11.5), lineHeight: 18, marginTop: 2 },
+  bodyText: { fontFamily: FONT_FAMILY.body, fontSize: rf(12.5), lineHeight: 22 },
+  checkHeading: { fontFamily: FONT_FAMILY.heading, fontSize: rf(15) },
+  questionText: { fontFamily: FONT_FAMILY.subheading, fontSize: rf(14), marginBottom: 4 },
+  optionBox: { flexDirection: 'row', alignItems: 'center', padding: rs(14), borderRadius: RADIUS.tile, borderWidth: 1, gap: rs(10), marginTop: rs(6) },
+  optionKey: { fontFamily: FONT_FAMILY.heading, fontSize: rf(13) },
+  optionText: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: rf(13), flex: 1 },
+  submitBtn: { backgroundColor: '#0B63F6', minHeight: 48, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center', marginTop: rs(10) },
+  submitBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, color: '#FFF', fontSize: rf(14) },
+  resultBox: { flexDirection: 'row', gap: rs(10), padding: rs(12), borderRadius: RADIUS.tile, marginTop: rs(10), alignItems: 'flex-start' },
+  resultTitle: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: rf(13) },
+  explanationCard: { padding: rs(12), borderRadius: RADIUS.tile, borderWidth: 1 },
+  explanationHeading: { fontFamily: FONT_FAMILY.bodyBold, fontSize: rf(12) },
+  explanationText: { fontFamily: FONT_FAMILY.body, fontSize: rf(11.5), lineHeight: 18, marginTop: 2 },
 });

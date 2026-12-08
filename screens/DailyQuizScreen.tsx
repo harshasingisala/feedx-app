@@ -13,6 +13,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useGamification } from '@/context/GamificationContext';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
@@ -110,8 +111,8 @@ export default function DailyQuizScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.container, styles.center, { backgroundColor: isDark ? '#0F172A' : '#F8FAFC' }]}>
-        <ActivityIndicator size="large" color="#F59E0B" />
+      <View style={[styles.container, styles.center, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading Today's 10-MCQ Daily Quiz...</Text>
       </View>
     );
@@ -119,11 +120,11 @@ export default function DailyQuizScreen() {
 
   if (!quiz || !quiz.questions || quiz.questions.length === 0) {
     return (
-      <View style={[styles.container, styles.center, { backgroundColor: isDark ? '#0F172A' : '#F8FAFC', padding: 20 }]}>
-        <Ionicons name="calendar-outline" size={48} color="#94A3B8" />
+      <View style={[styles.container, styles.center, { backgroundColor: colors.background, padding: 20 }]}>
+        <Ionicons name="calendar-outline" size={48} color={colors.textMuted} />
         <Text style={[styles.noQuizTitle, { color: colors.textPrimary }]}>No Quiz Published Today</Text>
-        <Text style={styles.noQuizSub}>Check back later! Today's Daily Quiz is being prepared by FEEDX admins.</Text>
-        <TouchableOpacity style={styles.backBtnAction} onPress={() => safeBack('/(tabs)')}>
+        <Text style={[styles.noQuizSub, { color: colors.textSecondary }]}>Check back later! Today's Daily Quiz is being prepared by FEEDX admins.</Text>
+        <TouchableOpacity style={[styles.backBtnAction, { backgroundColor: colors.primary }]} onPress={() => safeBack('/(tabs)')}>
           <Text style={styles.backBtnText}>Back to Home</Text>
         </TouchableOpacity>
       </View>
@@ -229,12 +230,12 @@ export default function DailyQuizScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#0F172A' : '#F8FAFC', paddingTop: safeTop }]}>
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: safeTop }]}>
       {/* Top Header */}
       <View
         style={[
           styles.header,
-          { borderBottomColor: isDark ? '#334155' : '#E2E8F0' },
+          { borderBottomColor: colors.border },
           isTabletOrLarger && { maxWidth: 820, width: '100%', alignSelf: 'center' },
         ]}
       >
@@ -242,9 +243,9 @@ export default function DailyQuizScreen() {
           <Ionicons name="close" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>🔥 Daily Quiz (10 MCQs)</Text>
-        <View style={styles.coinBadge}>
-          <FontAwesome5 name="coins" size={12} color="#D97706" style={{ marginRight: 4 }} />
-          <Text style={styles.coinBadgeText}>
+        <View style={[styles.coinBadge, { backgroundColor: colors.orangeTint }]}>
+          <FontAwesome5 name="coins" size={12} color={colors.orangeDark} style={{ marginRight: 4 }} />
+          <Text style={[styles.coinBadgeText, { color: colors.orangeDark }]}>
             {params.isDaily !== 'false' && params.source !== 'explore' ? '+50 Tokens' : '+15 Tokens'}
           </Text>
         </View>
@@ -256,10 +257,10 @@ export default function DailyQuizScreen() {
           <Text style={[styles.progressCounter, { color: colors.textPrimary }]}>
             Question {currentIndex + 1} of {quiz.questions.length}
           </Text>
-          <Text style={styles.percentText}>{progress}%</Text>
+          <Text style={[styles.percentText, { color: colors.primary }]}>{progress}%</Text>
         </View>
-        <View style={[styles.track, { backgroundColor: isDark ? '#334155' : '#E2E8F0' }]}>
-          <View style={[styles.fill, { width: `${progress}%` }]} />
+        <View style={[styles.track, { backgroundColor: colors.border }]}>
+          <View style={[styles.fill, { width: `${progress}%`, backgroundColor: colors.primary }]} />
         </View>
       </View>
 
@@ -268,7 +269,7 @@ export default function DailyQuizScreen() {
         <Animated.View 
           key={currentIndex}
           entering={FadeInUp.duration(350)}
-          style={[styles.qCard, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF', borderColor: isDark ? '#334155' : '#E2E8F0' }]}
+          style={[styles.qCard, { backgroundColor: colors.card, borderColor: colors.border }]}
         >
           <Text style={[styles.qText, { color: colors.textPrimary }]}>{currentQ.question_text}</Text>
 
@@ -288,9 +289,9 @@ export default function DailyQuizScreen() {
                     styles.optionBox,
                     {
                       backgroundColor: isSelected
-                        ? 'rgba(245, 158, 11, 0.15)'
-                        : isDark ? '#0F172A' : '#F8FAFC',
-                      borderColor: isSelected ? '#F59E0B' : isDark ? '#334155' : '#E2E8F0',
+                        ? colors.blueTint
+                        : colors.surface,
+                      borderColor: isSelected ? colors.primary : colors.border,
                     },
                   ]}
                   onPress={() => handleSelectOption(optKey)}
@@ -299,7 +300,7 @@ export default function DailyQuizScreen() {
                     style={[
                       styles.optBadge,
                       {
-                        backgroundColor: isSelected ? '#F59E0B' : isDark ? '#1E293B' : '#E2E8F0',
+                        backgroundColor: isSelected ? colors.primary : colors.border,
                       },
                     ]}
                   >
@@ -321,9 +322,9 @@ export default function DailyQuizScreen() {
       </ScrollView>
 
       {/* Bottom Navigation Buttons */}
-      <View style={[styles.bottomBar, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF', borderTopColor: isDark ? '#334155' : '#E2E8F0' }]}>
+      <View style={[styles.bottomBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
         <TouchableOpacity
-          style={[styles.navBtn, { backgroundColor: isDark ? '#334155' : '#E2E8F0', opacity: currentIndex === 0 ? 0.5 : 1 }]}
+          style={[styles.navBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, opacity: currentIndex === 0 ? 0.5 : 1 }]}
           disabled={currentIndex === 0}
           onPress={handlePrev}
         >
@@ -332,7 +333,7 @@ export default function DailyQuizScreen() {
         </TouchableOpacity>
 
         {currentIndex === questions.length - 1 ? (
-          <TouchableOpacity style={[styles.submitBtn]} disabled={submitting} onPress={handleSubmitQuiz}>
+          <TouchableOpacity style={[styles.submitBtn, { backgroundColor: colors.primary }]} disabled={submitting} onPress={handleSubmitQuiz}>
             {submitting ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
@@ -340,7 +341,7 @@ export default function DailyQuizScreen() {
             )}
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity style={[styles.navBtn, { backgroundColor: '#F59E0B' }]} onPress={handleNext}>
+          <TouchableOpacity style={[styles.navBtn, { backgroundColor: colors.primary }]} onPress={handleNext}>
             <Text style={[styles.navBtnText, { color: '#FFFFFF' }]}>Next</Text>
             <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
           </TouchableOpacity>
@@ -353,11 +354,11 @@ export default function DailyQuizScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { justifyContent: 'center', alignItems: 'center' },
-  loadingText: { fontSize: 13, marginTop: 12, fontWeight: '600' },
-  noQuizTitle: { fontSize: 18, fontWeight: '800', marginTop: 12 },
-  noQuizSub: { fontSize: 13, color: '#64748B', textAlign: 'center', marginTop: 4, paddingHorizontal: 20 },
-  backBtnAction: { marginTop: 20, backgroundColor: '#F59E0B', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12 },
-  backBtnText: { color: '#FFFFFF', fontWeight: '800' },
+  loadingText: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: 13, marginTop: 12 },
+  noQuizTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 18, marginTop: 12 },
+  noQuizSub: { fontFamily: FONT_FAMILY.body, fontSize: 13, color: '#64748B', textAlign: 'center', marginTop: 4, paddingHorizontal: 20 },
+  backBtnAction: { marginTop: 20, backgroundColor: '#0B63F6', paddingHorizontal: 24, minHeight: 48, justifyContent: 'center', borderRadius: RADIUS.button },
+  backBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, color: '#FFFFFF' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -366,35 +367,35 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 16, fontWeight: '800' },
+  headerTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 16 },
   coinBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: '#FFF1E5',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 999,
   },
-  coinBadgeText: { fontSize: 11, fontWeight: '800', color: '#D97706' },
+  coinBadgeText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 11, color: '#A94300' },
   progressContainer: { paddingHorizontal: 20, paddingTop: 16 },
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  progressCounter: { fontSize: 13, fontWeight: '800' },
-  percentText: { fontSize: 12, fontWeight: '700', color: '#F59E0B' },
+  progressCounter: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 13 },
+  percentText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 12, color: '#0B63F6' },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: '#F59E0B', borderRadius: 4 },
-  qCard: { padding: 20, borderRadius: 20, borderWidth: 1 },
-  qText: { fontSize: 16, fontWeight: '800', lineHeight: 24, marginBottom: 20 },
+  fill: { height: '100%', backgroundColor: '#0B63F6', borderRadius: 4 },
+  qCard: { padding: 20, borderRadius: RADIUS.card, borderWidth: 1 },
+  qText: { fontFamily: FONT_FAMILY.heading, fontSize: 16, lineHeight: 24, marginBottom: 20 },
   optionBox: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
     marginBottom: 10,
   },
   optBadge: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  optBadgeText: { fontSize: 13, fontWeight: '800' },
-  optText: { fontSize: 14, fontWeight: '600', flex: 1 },
+  optBadgeText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 },
+  optText: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: 14, flex: 1 },
   bottomBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -404,19 +405,19 @@ const styles = StyleSheet.create({
   navBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 14,
+    paddingHorizontal: 22,
+    minHeight: 48,
+    borderRadius: RADIUS.button,
     gap: 4,
   },
-  navBtnText: { fontSize: 14, fontWeight: '800' },
+  navBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 14 },
   submitBtn: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#0B63F6',
     paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 14,
+    minHeight: 48,
+    borderRadius: RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  submitBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  submitBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, color: '#FFFFFF', fontSize: 14 },
 });

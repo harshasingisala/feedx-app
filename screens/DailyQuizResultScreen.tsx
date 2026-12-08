@@ -13,6 +13,7 @@ import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useGamification } from '@/context/GamificationContext';
 import { OFFICIAL_REWARDS } from '@/constants/rewardConfig';
 import { getCalendarDateString } from '@/services/gamificationService';
@@ -230,8 +231,8 @@ export default function DailyQuizResultScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.container, styles.center, { backgroundColor: isDark ? '#0F172A' : '#F8FAFC' }]}>
-        <ActivityIndicator size="large" color="#F59E0B" />
+      <View style={[styles.container, styles.center, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -258,9 +259,9 @@ export default function DailyQuizResultScreen() {
   const tokenReward = (attempt?.coins_awarded && attempt.coins_awarded > 0) ? attempt.coins_awarded : expectedReward;
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#0F172A' : '#F8FAFC', paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 12) }]}>
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 12) }]}>
       {/* Top Header */}
-      <View style={[styles.header, { borderBottomColor: isDark ? '#334155' : '#E2E8F0' }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <TouchableOpacity style={{ padding: 4 }} onPress={() => router.replace('/(tabs)' as any)}>
           <Ionicons name="close" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
@@ -270,18 +271,18 @@ export default function DailyQuizResultScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
         {/* Result Hero Card */}
-        <View style={[styles.resultCard, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF', borderColor: isDark ? '#334155' : '#E2E8F0' }]}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(245, 158, 11, 0.15)', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
-            <Ionicons name="trophy" size={36} color="#F59E0B" />
+        <View style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.orangeTint, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+            <Ionicons name="trophy" size={36} color={colors.orange} />
           </View>
           <Text style={[styles.cardTitle, { color: colors.textPrimary, textAlign: 'center' }]}>Quiz Completed!</Text>
 
-          <Text style={styles.scoreText}>{correctCount} / {totalQuestions}</Text>
-          <Text style={styles.percentageText}>{percentage}% Accuracy</Text>
+          <Text style={[styles.scoreText, { color: colors.primary }]}>{correctCount} / {totalQuestions}</Text>
+          <Text style={[styles.percentageText, { color: colors.textSecondary }]}>{percentage}% Accuracy</Text>
 
-          <View style={styles.coinRewardBox}>
-            <Ionicons name="flash" size={16} color="#3B82F6" style={{ marginRight: 6 }} />
-            <Text style={styles.coinRewardText}>+{tokenReward} Task Tokens Awarded!</Text>
+          <View style={[styles.coinRewardBox, { backgroundColor: colors.blueTint }]}>
+            <Ionicons name="flash" size={16} color={colors.primary} style={{ marginRight: 6 }} />
+            <Text style={[styles.coinRewardText, { color: colors.primary }]}>+{tokenReward} Task Tokens Awarded!</Text>
           </View>
         </View>
 
@@ -301,24 +302,24 @@ export default function DailyQuizResultScreen() {
                 style={[
                   styles.reviewItem,
                   {
-                    backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                    borderColor: isCorrect ? '#10B981' : '#EF4444',
+                    backgroundColor: colors.card,
+                    borderColor: isCorrect ? colors.primary : colors.danger,
                   },
                 ]}
               >
                 <View style={styles.reviewHeader}>
-                  <Text style={[styles.qNum, { color: colors.textPrimary }]}>Q{idx + 1}.</Text>
+                  <Text style={[styles.qNum, { color: colors.primary }]}>Q{idx + 1}.</Text>
                   <Text style={[styles.qText, { color: colors.textPrimary }]}>{q.question_text}</Text>
                 </View>
 
                 <View style={styles.answerRow}>
-                  <Text style={styles.ansLabel}>Your Answer: <Text style={{ fontWeight: '800', color: isCorrect ? '#10B981' : '#EF4444' }}>Option {userAns || 'None'}</Text></Text>
-                  <Text style={styles.ansLabel}>Correct: <Text style={{ fontWeight: '800', color: '#10B981' }}>Option {q.correct_option}</Text></Text>
+                  <Text style={[styles.ansLabel, { color: colors.textSecondary }]}>Your Answer: <Text style={{ fontFamily: FONT_FAMILY.bodyBold, color: isCorrect ? colors.primary : colors.danger }}>Option {userAns || 'None'}</Text></Text>
+                  <Text style={[styles.ansLabel, { color: colors.textSecondary }]}>Correct: <Text style={{ fontFamily: FONT_FAMILY.bodyBold, color: colors.primary }}>Option {q.correct_option}</Text></Text>
                 </View>
 
                 {q.explanation && (
-                  <View style={[styles.expBox, { backgroundColor: isDark ? '#0F172A' : '#F8FAFC' }]}>
-                    <Text style={styles.expTitle}>💡 Explanation:</Text>
+                  <View style={[styles.expBox, { backgroundColor: colors.surface }]}>
+                    <Text style={[styles.expTitle, { color: colors.orangeDark }]}>💡 Explanation:</Text>
                     <Text style={[styles.expText, { color: colors.textSecondary }]}>{q.explanation}</Text>
                   </View>
                 )}
@@ -329,8 +330,8 @@ export default function DailyQuizResultScreen() {
       </ScrollView>
 
       {/* Action CTA */}
-      <View style={[styles.bottomBar, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF', borderTopColor: isDark ? '#334155' : '#E2E8F0' }]}>
-        <TouchableOpacity style={styles.homeBtn} onPress={() => router.replace('/(tabs)' as any)}>
+      <View style={[styles.bottomBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
+        <TouchableOpacity style={[styles.homeBtn, { backgroundColor: colors.primary }]} onPress={() => router.replace('/(tabs)' as any)}>
           <Text style={styles.homeBtnText}>Back to Home</Text>
         </TouchableOpacity>
       </View>
@@ -349,39 +350,39 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 16, fontWeight: '800' },
+  headerTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 16 },
   resultCard: {
     padding: 24,
-    borderRadius: 24,
+    borderRadius: RADIUS.hero,
     borderWidth: 1,
     alignItems: 'center',
     marginBottom: 20,
   },
-  cardTitle: { fontSize: 20, fontWeight: '900', marginBottom: 6 },
-  scoreText: { fontSize: 36, fontWeight: '900', color: '#F59E0B' },
-  percentageText: { fontSize: 14, color: '#64748B', fontWeight: '700', marginBottom: 14 },
+  cardTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 20, marginBottom: 6 },
+  scoreText: { fontFamily: FONT_FAMILY.display, fontSize: 36, color: '#0B63F6' },
+  percentageText: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 14, color: '#64748B', marginBottom: 14 },
   coinRewardBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: '#F0F5FF',
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: 999,
   },
-  coinRewardText: { fontSize: 13, fontWeight: '800', color: '#2563EB' },
-  breakdownHeader: { fontSize: 16, fontWeight: '800', marginBottom: 12 },
+  coinRewardText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 13, color: '#0B63F6' },
+  breakdownHeader: { fontFamily: FONT_FAMILY.heading, fontSize: 16, marginBottom: 12 },
   questionsList: { gap: 12 },
-  reviewItem: { padding: 16, borderRadius: 18, borderWidth: 1.5 },
+  reviewItem: { padding: 16, borderRadius: RADIUS.card, borderWidth: 1.5 },
   reviewHeader: { flexDirection: 'row', gap: 8, marginBottom: 8 },
-  qNum: { fontSize: 14, fontWeight: '900', color: '#F59E0B' },
-  qText: { fontSize: 14, fontWeight: '700', flex: 1 },
+  qNum: { fontFamily: FONT_FAMILY.heading, fontSize: 14, color: '#0B63F6' },
+  qText: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 14, flex: 1 },
   answerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
-  ansLabel: { fontSize: 12, color: '#64748B' },
-  expBox: { padding: 10, borderRadius: 10, marginTop: 4 },
-  expTitle: { fontSize: 11, fontWeight: '800', color: '#D97706', marginBottom: 2 },
-  expText: { fontSize: 11, lineHeight: 16 },
+  ansLabel: { fontFamily: FONT_FAMILY.body, fontSize: 12, color: '#64748B' },
+  expBox: { padding: 10, borderRadius: 12, marginTop: 4 },
+  expTitle: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 11, color: '#A94300', marginBottom: 2 },
+  expText: { fontFamily: FONT_FAMILY.body, fontSize: 11.5, lineHeight: 16 },
   bottomBar: { padding: 16, borderTopWidth: 1 },
-  homeBtn: { backgroundColor: '#F59E0B', paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
-  homeBtnText: { color: '#FFFFFF', fontWeight: '900', fontSize: 15 },
+  homeBtn: { backgroundColor: '#0B63F6', minHeight: 48, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center' },
+  homeBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, color: '#FFFFFF', fontSize: 15 },
 });
 

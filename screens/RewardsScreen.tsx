@@ -16,6 +16,7 @@ import { Ionicons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-ico
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGamification } from '@/context/GamificationContext';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useUser } from '@/context/UserContext';
 import { RewardItem, convertTokensToGoldCoins } from '@/services/gamificationService';
 import CertificateModal from '@/components/ui/CertificateModal';
@@ -30,16 +31,17 @@ const MILESTONES = [
 ];
 
 const RewardCardGraphic = ({ cost }: { cost: number }) => {
+  const { colors } = useTheme();
   if (cost === 5) {
     return (
-      <View style={styles.graphicBox}>
+      <View style={[styles.graphicBox, { backgroundColor: colors.blueTint, borderWidth: 1, borderColor: colors.activeBlueLens }]}>
         <View style={styles.badgeLeftGraphic}>
-          <FontAwesome5 name="award" size={28} color="#F59E0B" />
-          <Text style={styles.badgeCostText}>5 Coins</Text>
+          <FontAwesome5 name="award" size={28} color={colors.orange} />
+          <Text style={[styles.badgeCostText, { color: colors.textPrimary }]}>5 Coins</Text>
         </View>
-        <View style={styles.certCardGraphic}>
+        <View style={[styles.certCardGraphic, { borderColor: colors.orange }]}>
           <Text style={styles.certBrand}>FEEDX</Text>
-          <Text style={styles.certTitleGraphic}>VERIFIED LEARNER</Text>
+          <Text style={[styles.certTitleGraphic, { color: colors.orangeDark }]}>VERIFIED LEARNER</Text>
           <Text style={styles.certSubGraphic}>CERTIFICATE</Text>
         </View>
       </View>
@@ -48,14 +50,14 @@ const RewardCardGraphic = ({ cost }: { cost: number }) => {
 
   if (cost === 10) {
     return (
-      <View style={styles.graphicBox}>
+      <View style={[styles.graphicBox, { backgroundColor: colors.blueTint, borderWidth: 1, borderColor: colors.activeBlueLens }]}>
         <View style={styles.badgeLeftGraphic}>
-          <FontAwesome5 name="award" size={28} color="#3B82F6" />
-          <Text style={styles.badgeCostText}>10 Coins</Text>
+          <FontAwesome5 name="award" size={28} color={colors.primary} />
+          <Text style={[styles.badgeCostText, { color: colors.textPrimary }]}>10 Coins</Text>
         </View>
-        <View style={styles.certCardGraphic}>
+        <View style={[styles.certCardGraphic, { borderColor: colors.primary }]}>
           <Text style={styles.certBrand}>FEEDX</Text>
-          <Text style={styles.certTitleGraphic}>ACADEMIC EXCELLENCE</Text>
+          <Text style={[styles.certTitleGraphic, { color: colors.primary }]}>ACADEMIC EXCELLENCE</Text>
           <Text style={styles.certSubGraphic}>GOLD SEAL CERTIFICATE</Text>
         </View>
       </View>
@@ -64,16 +66,16 @@ const RewardCardGraphic = ({ cost }: { cost: number }) => {
 
   if (cost === 30) {
     return (
-      <View style={styles.graphicBox}>
+      <View style={[styles.graphicBox, { backgroundColor: colors.orangeTint, borderWidth: 1, borderColor: colors.orange }]}>
         <View style={styles.badgeLeftGraphic}>
-          <FontAwesome5 name="award" size={28} color="#F59E0B" />
-          <Text style={styles.badgeCostText}>30 Coins</Text>
+          <FontAwesome5 name="award" size={28} color={colors.orangeDark} />
+          <Text style={[styles.badgeCostText, { color: colors.textPrimary }]}>30 Coins</Text>
         </View>
         <View style={styles.bundleGraphicBox}>
-          <FontAwesome5 name="award" size={34} color="#F59E0B" />
+          <FontAwesome5 name="award" size={34} color={colors.orangeDark} />
           <View style={{ alignItems: 'center', marginTop: 4 }}>
-            <Text style={styles.awardTextGraphic}>FEEDX REWARD</Text>
-            <Text style={styles.awardSubGraphic}>EXCLUSIVE RECOGNITION</Text>
+            <Text style={[styles.awardTextGraphic, { color: colors.orangeDark }]}>FEEDX REWARD</Text>
+            <Text style={[styles.awardSubGraphic, { color: colors.textSecondary }]}>EXCLUSIVE RECOGNITION</Text>
           </View>
         </View>
       </View>
@@ -81,16 +83,16 @@ const RewardCardGraphic = ({ cost }: { cost: number }) => {
   }
 
   return (
-    <View style={styles.graphicBox}>
+    <View style={[styles.graphicBox, { backgroundColor: colors.blueTint, borderWidth: 1, borderColor: colors.activeBlueLens }]}>
       <View style={styles.badgeLeftGraphic}>
-        <FontAwesome5 name="trophy" size={28} color="#A855F7" />
-        <Text style={styles.badgeCostText}>50 Coins</Text>
+        <FontAwesome5 name="trophy" size={28} color={colors.primary} />
+        <Text style={[styles.badgeCostText, { color: colors.textPrimary }]}>50 Coins</Text>
       </View>
       <View style={styles.trophyGraphicBox}>
-        <FontAwesome5 name="trophy" size={34} color="#F59E0B" />
+        <FontAwesome5 name="trophy" size={34} color={colors.orange} />
         <View style={{ alignItems: 'center', marginTop: 4 }}>
-          <Text style={styles.awardTextGraphic}>EXCELLENCE AWARD</Text>
-          <Text style={styles.awardSubGraphic}>PREMIUM RECOGNITION</Text>
+          <Text style={[styles.awardTextGraphic, { color: colors.primary }]}>EXCELLENCE AWARD</Text>
+          <Text style={[styles.awardSubGraphic, { color: colors.textSecondary }]}>PREMIUM RECOGNITION</Text>
         </View>
       </View>
     </View>
@@ -322,121 +324,121 @@ export default function RewardsScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 12) }]}>
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: Math.max(insets.top, Platform.OS === 'ios' ? 44 : 12) }]}>
       {/* Top Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/(tabs)')}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>FEEDX Wallet & Rewards Store</Text>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>FEEDX Wallet & Rewards Store</Text>
         <TouchableOpacity style={styles.historyBtn} onPress={() => setShowHistoryModal(true)}>
-          <MaterialCommunityIcons name="receipt-text-outline" size={22} color="#FFFFFF" />
+          <MaterialCommunityIcons name="receipt-text-outline" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
         {/* 1. FEEDX Dual Currency Wallet Hero Card */}
-        <View style={styles.walletCard}>
+        <View style={[styles.walletCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.walletHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Ionicons name="wallet" size={20} color="#3B82F6" style={{ marginRight: 8 }} />
-              <Text style={styles.walletLabel}>FEEDX Dual Currency Wallet</Text>
+              <Ionicons name="wallet" size={20} color={colors.primary} style={{ marginRight: 8 }} />
+              <Text style={[styles.walletLabel, { color: colors.textPrimary }]}>FEEDX Dual Currency Wallet</Text>
             </View>
-            <View style={styles.goldBadge}>
-              <Text style={styles.goldBadgeText}>Gold Tier</Text>
+            <View style={[styles.goldBadge, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
+              <Text style={[styles.goldBadgeText, { color: colors.orangeDark }]}>Gold Tier</Text>
             </View>
           </View>
 
           {/* Dual Currency Balances Row */}
           <View style={styles.dualCurrencyRow}>
             {/* Left Card: Task Tokens */}
-            <View style={styles.tokenBox}>
+            <View style={[styles.tokenBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
               <View style={styles.currencyBoxHeader}>
-                <Ionicons name="flash" size={15} color="#818CF8" />
-                <Text style={styles.tokenBoxTitle}>TASK TOKENS</Text>
+                <Ionicons name="flash" size={15} color={colors.primary} />
+                <Text style={[styles.tokenBoxTitle, { color: colors.primary }]}>TASK TOKENS</Text>
               </View>
-              <Text style={styles.currencyNumber}>{tokens.toLocaleString()}</Text>
-              <Text style={styles.currencySubtext}>Collected from Tasks</Text>
+              <Text style={[styles.currencyNumber, { color: colors.textPrimary }]}>{tokens.toLocaleString()}</Text>
+              <Text style={[styles.currencySubtext, { color: colors.textSecondary }]}>Collected from Tasks</Text>
             </View>
 
             {/* Right Card: Gold Coins */}
-            <View style={styles.coinBox}>
+            <View style={[styles.coinBox, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
               <View style={styles.currencyBoxHeader}>
-                <FontAwesome5 name="coins" size={13} color="#F59E0B" />
-                <Text style={styles.coinBoxTitle}>GOLD COINS</Text>
+                <FontAwesome5 name="coins" size={13} color={colors.orangeDark} />
+                <Text style={[styles.coinBoxTitle, { color: colors.orangeDark }]}>GOLD COINS</Text>
               </View>
-              <Text style={styles.currencyNumber}>{coins.toLocaleString()}</Text>
-              <Text style={styles.coinSubtext}>1 Coin = 1,000 Tokens</Text>
+              <Text style={[styles.currencyNumber, { color: colors.textPrimary }]}>{coins.toLocaleString()}</Text>
+              <Text style={[styles.coinSubtext, { color: colors.orangeDark }]}>1 Coin = 1,000 Tokens</Text>
             </View>
           </View>
 
           {/* Progress Box toward Next Gold Coin */}
-          <View style={styles.progressBox}>
+          <View style={[styles.progressBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.progressHeaderRow}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="sparkles" size={15} color="#10B981" />
-                <Text style={styles.progressTitle}>Progress to Next Gold Coin</Text>
+                <Ionicons name="sparkles" size={15} color={colors.primary} />
+                <Text style={[styles.progressTitle, { color: colors.textPrimary }]}>Progress to Next Gold Coin</Text>
               </View>
-              <View style={styles.progressPill}>
-                <Text style={styles.progressPillText}>{progressPct}%</Text>
+              <View style={[styles.progressPill, { backgroundColor: colors.blueTint }]}>
+                <Text style={[styles.progressPillText, { color: colors.primary }]}>{progressPct}%</Text>
               </View>
             </View>
 
             {/* Progress Bar */}
-            <View style={styles.tokenProgressTrack}>
-              <View style={[styles.tokenProgressFill, { width: `${progressPct}%` }]} />
+            <View style={[styles.tokenProgressTrack, { backgroundColor: colors.border }]}>
+              <View style={[styles.tokenProgressFill, { width: `${progressPct}%`, backgroundColor: colors.primary }]} />
             </View>
 
             {/* 3 Stats Breakdown Columns */}
             <View style={styles.statsThreeRow}>
-              <View style={styles.miniStatCard}>
-                <Text style={styles.miniStatLabel}>TOKEN BALANCE</Text>
-                <Text style={styles.miniStatValueWhite}>{tokens.toLocaleString()}</Text>
+              <View style={[styles.miniStatCard, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }]}>
+                <Text style={[styles.miniStatLabel, { color: colors.textMuted }]}>TOKEN BALANCE</Text>
+                <Text style={[styles.miniStatValueWhite, { color: colors.textPrimary }]}>{tokens.toLocaleString()}</Text>
               </View>
-              <View style={styles.miniStatCardGold}>
-                <Text style={styles.miniStatLabelGold}>COINS EARNED</Text>
-                <Text style={styles.miniStatValueGold}>{coins} Coins</Text>
+              <View style={[styles.miniStatCardGold, { backgroundColor: colors.orangeTint }]}>
+                <Text style={[styles.miniStatLabelGold, { color: colors.orangeDark }]}>COINS EARNED</Text>
+                <Text style={[styles.miniStatValueGold, { color: colors.orangeDark }]}>{coins} Coins</Text>
               </View>
-              <View style={styles.miniStatCardGreen}>
-                <Text style={styles.miniStatLabelGreen}>TO NEXT COIN</Text>
-                <Text style={styles.miniStatValueGreen}>{toNextCoin.toLocaleString()}</Text>
+              <View style={[styles.miniStatCardGreen, { backgroundColor: colors.blueTint }]}>
+                <Text style={[styles.miniStatLabelGreen, { color: colors.primary }]}>TO NEXT COIN</Text>
+                <Text style={[styles.miniStatValueGreen, { color: colors.primary }]}>{toNextCoin.toLocaleString()}</Text>
               </View>
             </View>
 
-            <Text style={styles.progressFooterSubtext}>
+            <Text style={[styles.progressFooterSubtext, { color: colors.textSecondary }]}>
               Collect {toNextCoin.toLocaleString()} more tokens to unlock your next Gold Coin (1,000 Tokens = 1 Gold Coin).
             </Text>
           </View>
         </View>
 
         {/* 2. Token to Coin Exchange Card */}
-        <View style={styles.exchangeCard}>
+        <View style={[styles.exchangeCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.exchangeHeaderRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={styles.exchangeIconWrap}>
-                <FontAwesome5 name="exchange-alt" size={12} color="#F59E0B" />
+              <View style={[styles.exchangeIconWrap, { backgroundColor: colors.orangeTint }]}>
+                <FontAwesome5 name="exchange-alt" size={12} color={colors.orangeDark} />
               </View>
-              <Text style={styles.exchangeTitle}>Token to Coin Exchange</Text>
+              <Text style={[styles.exchangeTitle, { color: colors.textPrimary }]}>Token to Coin Exchange</Text>
             </View>
-            <View style={styles.ratePill}>
-              <Text style={styles.ratePillText}>1,000 Tokens = 1 Coin</Text>
+            <View style={[styles.ratePill, { backgroundColor: colors.blueTint }]}>
+              <Text style={[styles.ratePillText, { color: colors.primary }]}>1,000 Tokens = 1 Coin</Text>
             </View>
           </View>
 
-          <Text style={styles.exchangeDesc}>
+          <Text style={[styles.exchangeDesc, { color: colors.textSecondary }]}>
             Convert your collected Task Tokens into Gold Coins to redeem certificates and rewards!
           </Text>
 
           <TouchableOpacity
             style={[
               styles.exchangeActionBtn,
-              { backgroundColor: tokens >= 1000 ? '#2563EB' : '#1E2B47' }
+              { backgroundColor: tokens >= 1000 ? colors.primary : colors.borderStrong }
             ]}
             onPress={() => handleConvertSpecific(1000)}
             disabled={converting || tokens < 1000}
             activeOpacity={0.8}
           >
-            <Text style={styles.exchangeActionBtnText}>
+            <Text style={[styles.exchangeActionBtnText, { color: tokens >= 1000 ? '#FFFFFF' : colors.textMuted }]}>
               Exch. 1,000 Tokens (1 Coin)
             </Text>
           </TouchableOpacity>
@@ -444,21 +446,21 @@ export default function RewardsScreen() {
 
         {/* 3. Reward Tiers & Milestones Section */}
         <View style={styles.sectionWrap}>
-          <Text style={styles.sectionTitle}>Reward Tiers & Milestones</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Reward Tiers & Milestones</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.milestonesScroll}
           >
             {MILESTONES.map((m) => (
-              <View key={m.coins} style={styles.milestoneCard}>
-                <View style={styles.milestoneIconWrap}>
-                  <FontAwesome5 name={m.icon as any} size={16} color="#F59E0B" />
+              <View key={m.coins} style={[styles.milestoneCard, { backgroundColor: colors.card, borderColor: colors.orange }]}>
+                <View style={[styles.milestoneIconWrap, { backgroundColor: colors.orangeTint }]}>
+                  <FontAwesome5 name={m.icon as any} size={16} color={colors.orangeDark} />
                 </View>
-                <Text style={styles.milestoneCoins}>
+                <Text style={[styles.milestoneCoins, { color: colors.orangeDark }]}>
                   {m.coins} Coins ({m.tokens.toLocaleString()} Tokens)
                 </Text>
-                <Text style={styles.milestoneText} numberOfLines={2}>
+                <Text style={[styles.milestoneText, { color: colors.textSecondary }]} numberOfLines={2}>
                   {m.reward}
                 </Text>
               </View>
@@ -468,7 +470,7 @@ export default function RewardsScreen() {
 
         {/* 4. Redeem Rewards Store Section */}
         <View style={styles.sectionWrap}>
-          <Text style={[styles.sectionTitle, { marginBottom: 12 }]}>Redeem Rewards Store</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginBottom: 12 }]}>Redeem Rewards Store</Text>
           <View style={styles.categoriesRow}>
             {CATEGORIES.map((cat) => {
               const isSelected = selectedCategory === cat;
@@ -477,7 +479,11 @@ export default function RewardsScreen() {
                   key={cat}
                   style={[
                     styles.catTab,
-                    { backgroundColor: isSelected ? '#F59E0B' : '#141C30' },
+                    {
+                      backgroundColor: isSelected ? colors.primary : colors.surface,
+                      borderWidth: 1,
+                      borderColor: isSelected ? colors.primary : colors.border,
+                    },
                   ]}
                   onPress={() => setSelectedCategory(cat)}
                   activeOpacity={0.8}
@@ -485,7 +491,7 @@ export default function RewardsScreen() {
                   <Text
                     style={[
                       styles.catTabText,
-                      { color: isSelected ? '#FFFFFF' : '#94A3B8' },
+                      { color: isSelected ? '#FFFFFF' : colors.textSecondary },
                     ]}
                   >
                     {cat}
@@ -505,26 +511,26 @@ export default function RewardsScreen() {
               : (item.coin_cost === 30 ? 'BUNDLE' : 'TICKET');
 
             return (
-              <View key={item.id} style={styles.itemCard}>
+              <View key={item.id} style={[styles.itemCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
                 {/* Top Graphic Visual Container */}
                 <RewardCardGraphic cost={item.coin_cost} />
 
                 {/* Metadata Row */}
                 <View style={styles.itemMetaRow}>
-                  <Text style={styles.itemCategoryText}>{categoryTag}</Text>
-                  <View style={styles.costBadge}>
-                    <FontAwesome5 name="coins" size={10} color="#F59E0B" style={{ marginRight: 4 }} />
-                    <Text style={styles.costText}>{item.coin_cost} Gold Coins</Text>
+                  <Text style={[styles.itemCategoryText, { color: colors.textMuted }]}>{categoryTag}</Text>
+                  <View style={[styles.costBadge, { backgroundColor: colors.orangeTint }]}>
+                    <FontAwesome5 name="coins" size={10} color={colors.orangeDark} style={{ marginRight: 4 }} />
+                    <Text style={[styles.costText, { color: colors.orangeDark }]}>{item.coin_cost} Gold Coins</Text>
                   </View>
                 </View>
 
                 {/* Title & Description */}
-                <Text style={styles.itemTitle}>{item.title}</Text>
-                <Text style={styles.itemDesc}>{item.description}</Text>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                <Text style={[styles.itemDesc, { color: colors.textSecondary }]}>{item.description}</Text>
 
                 {/* Action Button matching screenshot View Certificate */}
                 <TouchableOpacity
-                  style={styles.viewCertBtn}
+                  style={[styles.viewCertBtn, { backgroundColor: colors.primary }]}
                   activeOpacity={0.8}
                   onPress={() => handleActionItem(item)}
                 >
@@ -537,9 +543,9 @@ export default function RewardsScreen() {
         </View>
 
         {/* 6. Footer Note Banner */}
-        <View style={styles.noteBanner}>
-          <Text style={styles.noteTitle}>📍 NOTE :</Text>
-          <Text style={styles.noteText}>
+        <View style={[styles.noteBanner, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
+          <Text style={[styles.noteTitle, { color: colors.orangeDark }]}>📍 NOTE :</Text>
+          <Text style={[styles.noteText, { color: colors.textSecondary }]}>
             Completing tasks earns you Task Tokens. Exchange 1,000 Tokens to get 1 Gold Coin. Use your Gold Coins to redeem exclusive certificates and rewards in the store!
           </Text>
         </View>
@@ -548,33 +554,33 @@ export default function RewardsScreen() {
       {/* Redemption Confirmation Modal */}
       <Modal visible={!!selectedItem} transparent animationType="fade" onRequestClose={() => setSelectedItem(null)}>
         <View style={styles.overlay}>
-          <View style={[styles.modalCard, { backgroundColor: isDark ? '#0F172A' : '#1E293B' }]}>
-            <Text style={styles.modalTitle}>Confirm Reward Redemption</Text>
+          <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Confirm Reward Redemption</Text>
             {selectedItem && (
               <>
-                <Text style={styles.modalSub}>
-                  Are you sure you want to redeem <Text style={{ fontWeight: '800', color: '#FFFFFF' }}>{selectedItem.title}</Text> for{' '}
-                  <Text style={{ color: '#10B981', fontWeight: '800' }}>
+                <Text style={[styles.modalSub, { color: colors.textSecondary }]}>
+                  Are you sure you want to redeem <Text style={{ fontFamily: FONT_FAMILY.bodyBold, color: colors.textPrimary }}>{selectedItem.title}</Text> for{' '}
+                  <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }}>
                     {(selectedItem.coin_cost * 1000).toLocaleString()} Tokens ({selectedItem.coin_cost} Gold Coins)
                   </Text>?
                 </Text>
 
                 <View style={styles.modalRow}>
                   <TouchableOpacity
-                    style={[styles.modalBtn, { backgroundColor: '#334155' }]}
+                    style={[styles.modalBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]}
                     onPress={() => setSelectedItem(null)}
                   >
-                    <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>Cancel</Text>
+                    <Text style={{ color: colors.textPrimary, fontFamily: FONT_FAMILY.bodySemiBold }}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.modalBtn, { backgroundColor: '#2563EB' }]}
+                    style={[styles.modalBtn, { backgroundColor: colors.primary }]}
                     disabled={redeeming}
                     onPress={handleConfirmRedeem}
                   >
                     {redeeming ? (
                       <ActivityIndicator size="small" color="#FFFFFF" />
                     ) : (
-                      <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Confirm Redeem</Text>
+                      <Text style={{ color: '#FFFFFF', fontFamily: FONT_FAMILY.bodySemiBold }}>Confirm Redeem</Text>
                     )}
                   </TouchableOpacity>
                 </View>
@@ -587,25 +593,25 @@ export default function RewardsScreen() {
       {/* Transaction History Modal */}
       <Modal visible={showHistoryModal} transparent animationType="slide" onRequestClose={() => setShowHistoryModal(false)}>
         <View style={styles.overlay}>
-          <View style={[styles.modalCard, { backgroundColor: '#0F172A', maxHeight: '80%' }]}>
+          <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border, maxHeight: '80%' }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <Text style={styles.modalTitle}>Transactions & Exchange Ledger</Text>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Transactions & Exchange Ledger</Text>
               <TouchableOpacity onPress={() => setShowHistoryModal(false)}>
-                <Ionicons name="close" size={24} color="#FFFFFF" />
+                <Ionicons name="close" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
               {transactions.length === 0 ? (
-                <Text style={{ color: '#94A3B8', textAlign: 'center', marginVertical: 20 }}>No transaction history found.</Text>
+                <Text style={{ color: colors.textMuted, textAlign: 'center', marginVertical: 20, fontFamily: FONT_FAMILY.body }}>No transaction history found.</Text>
               ) : (
                 transactions.map((tx) => (
-                  <View key={tx.id} style={styles.txItem}>
+                  <View key={tx.id} style={[styles.txItem, { borderBottomColor: colors.border }]}>
                     <View style={{ flex: 1, marginRight: 10 }}>
-                      <Text style={styles.txDesc}>{tx.description}</Text>
-                      <Text style={styles.txDate}>{new Date(tx.created_at).toLocaleDateString()}</Text>
+                      <Text style={[styles.txDesc, { color: colors.textPrimary }]}>{tx.description}</Text>
+                      <Text style={[styles.txDate, { color: colors.textMuted }]}>{new Date(tx.created_at).toLocaleDateString()}</Text>
                     </View>
-                    <Text style={[styles.txAmount, { color: tx.amount > 0 ? '#10B981' : '#EF4444' }]}>
+                    <Text style={[styles.txAmount, { color: tx.amount > 0 ? colors.primary : colors.danger }]}>
                       {tx.amount > 0 ? `+${tx.amount}` : tx.amount} {tx.activity_type?.includes('token') ? 'Tokens' : 'Coins'}
                     </Text>
                   </View>
@@ -631,7 +637,7 @@ export default function RewardsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0F1D',
+    backgroundColor: '#FFFFFF',
   },
   header: {
     flexDirection: 'row',
@@ -639,15 +645,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#1E293B',
+    borderBottomColor: '#E2E8F0',
   },
   backBtn: {
     padding: 4,
   },
   headerTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 17,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#101626',
     flex: 1,
     marginHorizontal: 12,
   },
@@ -660,11 +666,11 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 14,
     marginBottom: 12,
-    borderRadius: 20,
+    borderRadius: RADIUS.hero,
     padding: 16,
-    backgroundColor: '#131C31',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#1E2B47',
+    borderColor: '#E2E8F0',
   },
   walletHeader: {
     flexDirection: 'row',
@@ -672,22 +678,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   walletLabel: {
-    color: '#FFFFFF',
+    fontFamily: FONT_FAMILY.heading,
+    color: '#101626',
     fontSize: 15,
-    fontWeight: '800',
   },
   goldBadge: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: '#FFF1E5',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderColor: '#FF963D',
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: 999,
   },
   goldBadgeText: {
-    color: '#FCD34D',
+    fontFamily: FONT_FAMILY.bodyBold,
+    color: '#A94300',
     fontSize: 11,
-    fontWeight: '800',
   },
   dualCurrencyRow: {
     flexDirection: 'row',
@@ -696,11 +702,11 @@ const styles = StyleSheet.create({
   },
   tokenBox: {
     flex: 1,
-    backgroundColor: '#1B223D',
+    backgroundColor: '#F0F5FF',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
-    borderColor: '#2B355A',
+    borderColor: '#DCE9FF',
   },
   currencyBoxHeader: {
     flexDirection: 'row',
@@ -709,49 +715,51 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   tokenBoxTitle: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '800',
-    color: '#818CF8',
+    color: '#0B63F6',
     letterSpacing: 0.5,
   },
   currencyNumber: {
-    color: '#FFFFFF',
+    fontFamily: FONT_FAMILY.display,
+    color: '#101626',
     fontSize: 28,
-    fontWeight: '900',
     marginVertical: 2,
   },
   currencySubtext: {
-    color: '#94A3B8',
+    fontFamily: FONT_FAMILY.body,
+    color: '#525866',
     fontSize: 10.5,
     marginTop: 2,
   },
   coinBox: {
     flex: 1,
-    backgroundColor: '#2A2234',
+    backgroundColor: '#FFF1E5',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
-    borderColor: '#43334E',
+    borderColor: '#FF963D',
   },
   coinBoxTitle: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '800',
-    color: '#F59E0B',
+    color: '#A94300',
     letterSpacing: 0.5,
   },
   coinSubtext: {
-    color: '#FCD34D',
+    fontFamily: FONT_FAMILY.bodyMedium,
+    color: '#A94300',
     fontSize: 10.5,
     marginTop: 2,
   },
 
   // Progress Box
   progressBox: {
-    backgroundColor: '#162138',
-    borderRadius: 16,
+    backgroundColor: '#F8FAFC',
+    borderRadius: RADIUS.tile,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#223254',
+    borderColor: '#E2E8F0',
   },
   progressHeaderRow: {
     flexDirection: 'row',
@@ -760,31 +768,31 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   progressTitle: {
+    fontFamily: FONT_FAMILY.subheading,
     fontSize: 13,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#101626',
   },
   progressPill: {
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    backgroundColor: '#F0F5FF',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: 999,
   },
   progressPillText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '900',
-    color: '#10B981',
+    color: '#0B63F6',
   },
   tokenProgressTrack: {
     height: 6,
-    backgroundColor: '#1E2B47',
+    backgroundColor: '#E2E8F0',
     borderRadius: 3,
     overflow: 'hidden',
     marginBottom: 12,
   },
   tokenProgressFill: {
     height: '100%',
-    backgroundColor: '#10B981',
+    backgroundColor: '#0B63F6',
     borderRadius: 3,
   },
   statsThreeRow: {
@@ -794,64 +802,65 @@ const styles = StyleSheet.create({
   },
   miniStatCard: {
     flex: 1,
-    backgroundColor: '#1A243D',
+    backgroundColor: '#FFFFFF',
     padding: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
   },
   miniStatLabel: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9,
-    color: '#94A3B8',
-    fontWeight: '800',
+    color: '#6B7280',
     letterSpacing: 0.5,
   },
   miniStatValueWhite: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 14,
-    color: '#FFFFFF',
-    fontWeight: '900',
+    color: '#101626',
     marginTop: 2,
   },
   miniStatCardGold: {
     flex: 1,
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: '#FFF1E5',
     padding: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
   },
   miniStatLabelGold: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9,
-    color: '#FCD34D',
-    fontWeight: '800',
+    color: '#A94300',
     letterSpacing: 0.5,
   },
   miniStatValueGold: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 14,
-    color: '#FCD34D',
-    fontWeight: '900',
+    color: '#A94300',
     marginTop: 2,
   },
   miniStatCardGreen: {
     flex: 1,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: '#F0F5FF',
     padding: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
   },
   miniStatLabelGreen: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9,
-    color: '#6EE7B7',
-    fontWeight: '800',
+    color: '#0B63F6',
     letterSpacing: 0.5,
   },
   miniStatValueGreen: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 14,
-    color: '#10B981',
-    fontWeight: '900',
+    color: '#0B63F6',
     marginTop: 2,
   },
   progressFooterSubtext: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 11,
-    color: '#94A3B8',
+    color: '#525866',
     textAlign: 'center',
     lineHeight: 16,
     marginTop: 4,
@@ -862,10 +871,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 16,
     padding: 16,
-    borderRadius: 20,
-    backgroundColor: '#131C31',
+    borderRadius: RADIUS.card,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#1E2B47',
+    borderColor: '#E2E8F0',
     gap: 10,
   },
   exchangeHeaderRow: {
@@ -877,42 +886,43 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: '#FFF1E5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   exchangeTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 14,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#101626',
   },
   ratePill: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: '#F0F5FF',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: 999,
   },
   ratePillText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 10,
-    fontWeight: '800',
-    color: '#10B981',
+    color: '#0B63F6',
   },
   exchangeDesc: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 12,
-    color: '#94A3B8',
+    color: '#525866',
     lineHeight: 18,
   },
   exchangeActionBtn: {
-    height: 44,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: RADIUS.button,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,
   },
   exchangeActionBtnText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 14,
   },
 
   // 3. Reward Tiers & Milestones Section
@@ -921,9 +931,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   sectionTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 16,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#101626',
   },
   milestonesScroll: {
     gap: 12,
@@ -932,28 +942,29 @@ const styles = StyleSheet.create({
   milestoneCard: {
     width: 142,
     padding: 14,
-    borderRadius: 16,
-    backgroundColor: '#131C31',
+    borderRadius: RADIUS.tile,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderColor: '#FF963D',
   },
   milestoneIconWrap: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: '#FFF1E5',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
   },
   milestoneCoins: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '800',
-    color: '#F59E0B',
+    color: '#A94300',
   },
   milestoneText: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 10.5,
-    color: '#94A3B8',
+    color: '#525866',
     marginTop: 4,
     lineHeight: 14,
   },
@@ -966,11 +977,11 @@ const styles = StyleSheet.create({
   catTab: {
     paddingHorizontal: 18,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: 999,
   },
   catTabText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.5,
   },
 
@@ -982,10 +993,10 @@ const styles = StyleSheet.create({
   },
   itemCard: {
     padding: 14,
-    borderRadius: 20,
-    backgroundColor: '#131C31',
+    borderRadius: RADIUS.card,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#1E2B47',
+    borderColor: '#E2E8F0',
   },
   itemMetaRow: {
     flexDirection: 'row',
@@ -995,56 +1006,57 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   itemCategoryText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '800',
-    color: '#64748B',
+    color: '#6B7280',
     letterSpacing: 0.5,
   },
   costBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: '#FFF1E5',
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: 999,
   },
   costText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '800',
-    color: '#F59E0B',
+    color: '#A94300',
   },
   itemTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 15,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#101626',
     marginTop: 4,
     marginBottom: 4,
   },
   itemDesc: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 12,
-    color: '#94A3B8',
+    color: '#525866',
     lineHeight: 17,
     marginBottom: 12,
   },
   viewCertBtn: {
-    backgroundColor: '#2563EB',
-    height: 44,
-    borderRadius: 12,
+    backgroundColor: '#0B63F6',
+    minHeight: 48,
+    borderRadius: RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   viewCertBtnText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '800',
   },
 
   // Top Graphic Visual Box
   graphicBox: {
     height: 94,
-    backgroundColor: '#0B1220',
-    borderRadius: 14,
+    backgroundColor: '#F0F5FF',
+    borderRadius: RADIUS.tile,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1056,39 +1068,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeCostText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#101626',
     marginTop: 4,
   },
   certCardGraphic: {
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 6,
+    borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#F59E0B',
+    borderColor: '#FF963D',
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 150,
   },
   certBrand: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 8,
-    fontWeight: '900',
-    color: '#0F172A',
+    color: '#101626',
     letterSpacing: 1,
   },
   certTitleGraphic: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9.5,
-    fontWeight: '900',
-    color: '#D97706',
+    color: '#A94300',
     letterSpacing: 0.5,
     marginVertical: 1,
   },
   certSubGraphic: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 7.5,
-    fontWeight: '800',
-    color: '#334155',
+    color: '#525866',
   },
   bundleGraphicBox: {
     alignItems: 'center',
@@ -1099,15 +1111,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   awardTextGraphic: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9.5,
-    fontWeight: '900',
-    color: '#F59E0B',
+    color: '#A94300',
     letterSpacing: 0.5,
   },
   awardSubGraphic: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 7.5,
-    fontWeight: '800',
-    color: '#94A3B8',
+    color: '#525866',
     letterSpacing: 0.5,
   },
 
@@ -1117,21 +1129,21 @@ const styles = StyleSheet.create({
     marginTop: 18,
     marginBottom: 24,
     padding: 16,
-    borderRadius: 18,
-    backgroundColor: '#131C31',
+    borderRadius: RADIUS.card,
+    backgroundColor: '#FFF1E5',
     borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderColor: '#FF963D',
   },
   noteTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 13,
-    fontWeight: '900',
-    color: '#F59E0B',
+    color: '#A94300',
     marginBottom: 4,
   },
   noteText: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 12,
-    fontWeight: '600',
-    color: '#CBD5E1',
+    color: '#525866',
     lineHeight: 18,
   },
 
@@ -1143,20 +1155,21 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalCard: {
-    borderRadius: 24,
+    borderRadius: RADIUS.sheet,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: '#E2E8F0',
   },
   modalTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 17,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#101626',
     marginBottom: 10,
   },
   modalSub: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 14,
-    color: '#94A3B8',
+    color: '#525866',
     marginBottom: 20,
     lineHeight: 20,
   },
@@ -1166,29 +1179,31 @@ const styles = StyleSheet.create({
   },
   modalBtn: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: RADIUS.button,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   txItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1E293B',
+    borderBottomColor: '#E2E8F0',
   },
   txDesc: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 13,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    color: '#101626',
   },
   txDate: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 10,
-    color: '#94A3B8',
+    color: '#6B7280',
     marginTop: 2,
   },
   txAmount: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 14,
-    fontWeight: '800',
   },
 });

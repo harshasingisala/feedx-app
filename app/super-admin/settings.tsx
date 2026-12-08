@@ -11,11 +11,11 @@ import {
   Alert,
   Switch
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { BlurView } from 'expo-blur';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'expo-router';
 import { safeBack } from '@/utils/navigation';
@@ -23,6 +23,7 @@ import { useResponsive } from '@/constants/responsive';
 
 export default function SuperAdminSettings() {
   const { signOut, globalSettings, refreshSettings } = useUser();
+  const { colors } = useTheme();
   const router = useRouter();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
 
@@ -95,17 +96,14 @@ export default function SuperAdminSettings() {
 
   if (loading) {
     return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <LinearGradient colors={['#0F172A', '#000000']} style={StyleSheet.absoluteFill} />
-        <ActivityIndicator size="large" color="#3B82F6" />
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0B0F19', '#020408']} style={StyleSheet.absoluteFill} />
-
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.header,
@@ -113,10 +111,10 @@ export default function SuperAdminSettings() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/super-admin')}>
-          <Feather name="arrow-left" size={24} color="#FFF" />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => safeBack('/super-admin')}>
+          <Feather name="arrow-left" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>Global Governance</Text>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]} numberOfLines={1}>Global Governance</Text>
       </View>
 
       <ScrollView
@@ -130,63 +128,63 @@ export default function SuperAdminSettings() {
 
         {/* Maintenance Config */}
         <Animated.View entering={FadeInDown.delay(100).duration(400)} style={styles.section}>
-          <Text style={styles.sectionTitle}>Maintenance Control</Text>
-          <View style={styles.card}>
+          <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Maintenance Control</Text>
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.settingRow}>
-              <View style={styles.iconBox}>
-                <Feather name="shield" size={20} color="#8B5CF6" />
+              <View style={[styles.iconBox, { backgroundColor: colors.blueTint }]}>
+                <Feather name="shield" size={20} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.settingTitle}>Maintenance Blocker</Text>
-                <Text style={styles.settingDesc}>Suspend student access to the client applications.</Text>
+                <Text style={[styles.settingTitle, { color: colors.textPrimary }]}>Maintenance Blocker</Text>
+                <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>Suspend student access to the client applications.</Text>
               </View>
               <Switch
                 value={!!settings.maintenance_mode}
                 onValueChange={() => handleToggle('maintenance_mode')}
-                trackColor={{ false: '#1E293B', true: '#8B5CF6' }}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
                 thumbColor="#FFF"
               />
             </View>
 
             <View style={[styles.settingRow, { marginTop: 15 }]}>
-              <View style={[styles.iconBox, { backgroundColor: 'rgba(16,185,129,0.1)' }]}>
+              <View style={[styles.iconBox, { backgroundColor: 'rgba(16,185,129,0.12)' }]}>
                 <Feather name="users" size={20} color="#10B981" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.settingTitle}>Bypass Campus Admins</Text>
-                <Text style={styles.settingDesc}>Allow institutional administrators to bypass block.</Text>
+                <Text style={[styles.settingTitle, { color: colors.textPrimary }]}>Bypass Campus Admins</Text>
+                <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>Allow institutional administrators to bypass block.</Text>
               </View>
               <Switch
                 value={!!settings.admin_bypass_maintenance}
                 onValueChange={() => handleToggle('admin_bypass_maintenance')}
-                trackColor={{ false: '#1E293B', true: '#10B981' }}
+                trackColor={{ false: colors.borderStrong, true: '#10B981' }}
                 thumbColor="#FFF"
               />
             </View>
 
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
-            <Text style={styles.inputLabel}>Alert Banner Title</Text>
+            <Text style={[styles.inputLabel, { color: colors.textMuted }]}>Alert Banner Title</Text>
             <View style={styles.inputContainer}>
-              <TextInput style={styles.textInput} value={mTitle} onChangeText={setMTitle} />
-              <TouchableOpacity style={styles.saveInputBtn} onPress={() => handleSaveTextValue('maintenance_title', mTitle)}>
-                {savingKey === 'maintenance_title' ? <ActivityIndicator size="small" color="#000" /> : <Feather name="save" size={16} color="#000" />}
+              <TextInput style={[styles.textInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={mTitle} onChangeText={setMTitle} />
+              <TouchableOpacity style={[styles.saveInputBtn, { backgroundColor: colors.primary }]} onPress={() => handleSaveTextValue('maintenance_title', mTitle)}>
+                {savingKey === 'maintenance_title' ? <ActivityIndicator size="small" color="#FFF" /> : <Feather name="save" size={16} color="#FFF" />}
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.inputLabel}>Maintenance Description</Text>
+            <Text style={[styles.inputLabel, { color: colors.textMuted }]}>Maintenance Description</Text>
             <View style={styles.inputContainer}>
-              <TextInput style={styles.textInput} value={mDesc} onChangeText={setMDesc} multiline />
-              <TouchableOpacity style={styles.saveInputBtn} onPress={() => handleSaveTextValue('maintenance_description', mDesc)}>
-                {savingKey === 'maintenance_description' ? <ActivityIndicator size="small" color="#000" /> : <Feather name="save" size={16} color="#000" />}
+              <TextInput style={[styles.textInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={mDesc} onChangeText={setMDesc} multiline />
+              <TouchableOpacity style={[styles.saveInputBtn, { backgroundColor: colors.primary }]} onPress={() => handleSaveTextValue('maintenance_description', mDesc)}>
+                {savingKey === 'maintenance_description' ? <ActivityIndicator size="small" color="#FFF" /> : <Feather name="save" size={16} color="#FFF" />}
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.inputLabel}>Expected Recovery duration</Text>
+            <Text style={[styles.inputLabel, { color: colors.textMuted }]}>Expected Recovery duration</Text>
             <View style={styles.inputContainer}>
-              <TextInput style={styles.textInput} value={mEta} onChangeText={setMEta} />
-              <TouchableOpacity style={styles.saveInputBtn} onPress={() => handleSaveTextValue('maintenance_expected_time', mEta)}>
-                {savingKey === 'maintenance_expected_time' ? <ActivityIndicator size="small" color="#000" /> : <Feather name="save" size={16} color="#000" />}
+              <TextInput style={[styles.textInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={mEta} onChangeText={setMEta} />
+              <TouchableOpacity style={[styles.saveInputBtn, { backgroundColor: colors.primary }]} onPress={() => handleSaveTextValue('maintenance_expected_time', mEta)}>
+                {savingKey === 'maintenance_expected_time' ? <ActivityIndicator size="small" color="#FFF" /> : <Feather name="save" size={16} color="#FFF" />}
               </TouchableOpacity>
             </View>
           </View>
@@ -194,28 +192,28 @@ export default function SuperAdminSettings() {
 
         {/* Deployments & Updates */}
         <Animated.View entering={FadeInDown.delay(150).duration(400)} style={styles.section}>
-          <Text style={styles.sectionTitle}>Updates & Build Governance</Text>
-          <View style={styles.card}>
-            <Text style={styles.inputLabel}>Production App Version</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Updates & Build Governance</Text>
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.inputLabel, { color: colors.textMuted }]}>Production App Version</Text>
             <View style={styles.inputContainer}>
-              <TextInput style={styles.textInput} value={appVersion} onChangeText={setAppVersion} />
-              <TouchableOpacity style={styles.saveInputBtn} onPress={() => handleSaveTextValue('app_version', appVersion)}>
-                {savingKey === 'app_version' ? <ActivityIndicator size="small" color="#000" /> : <Feather name="save" size={16} color="#000" />}
+              <TextInput style={[styles.textInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={appVersion} onChangeText={setAppVersion} />
+              <TouchableOpacity style={[styles.saveInputBtn, { backgroundColor: colors.primary }]} onPress={() => handleSaveTextValue('app_version', appVersion)}>
+                {savingKey === 'app_version' ? <ActivityIndicator size="small" color="#FFF" /> : <Feather name="save" size={16} color="#FFF" />}
               </TouchableOpacity>
             </View>
 
             <View style={[styles.settingRow, { marginTop: 15 }]}>
-              <View style={[styles.iconBox, { backgroundColor: 'rgba(239,68,68,0.1)' }]}>
-                <Feather name="alert-octagon" size={20} color="#EF4444" />
+              <View style={[styles.iconBox, { backgroundColor: colors.dangerTint }]}>
+                <Feather name="alert-octagon" size={20} color={colors.danger} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.settingTitle}>Force Upgrade Version</Text>
-                <Text style={styles.settingDesc}>Mandate download before students can continue.</Text>
+                <Text style={[styles.settingTitle, { color: colors.textPrimary }]}>Force Upgrade Version</Text>
+                <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>Mandate download before students can continue.</Text>
               </View>
               <Switch
                 value={!!settings.force_update}
                 onValueChange={() => handleToggle('force_update')}
-                trackColor={{ false: '#1E293B', true: '#EF4444' }}
+                trackColor={{ false: colors.borderStrong, true: colors.danger }}
                 thumbColor="#FFF"
               />
             </View>
@@ -224,62 +222,62 @@ export default function SuperAdminSettings() {
 
         {/* Global Module Toggles */}
         <Animated.View entering={FadeInDown.delay(200).duration(400)} style={styles.section}>
-          <Text style={styles.sectionTitle}>Global Module Access</Text>
-          <View style={styles.card}>
+          <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Global Module Access</Text>
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {/* Registrations */}
             <View style={styles.toggleRow}>
-              <Text style={styles.toggleTitle}>Student Onboarding Signups</Text>
-              <Switch value={!!settings.registration_enabled} onValueChange={() => handleToggle('registration_enabled')} trackColor={{ false: '#1E293B', true: '#3B82F6' }} thumbColor="#FFF" />
+              <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>Student Onboarding Signups</Text>
+              <Switch value={!!settings.registration_enabled} onValueChange={() => handleToggle('registration_enabled')} trackColor={{ false: colors.borderStrong, true: colors.primary }} thumbColor="#FFF" />
             </View>
-            <View style={styles.itemDivider} />
+            <View style={[styles.itemDivider, { backgroundColor: colors.border }]} />
 
             {/* Community */}
             <View style={styles.toggleRow}>
-              <Text style={styles.toggleTitle}>Student Community Feed</Text>
-              <Switch value={!!settings.community_enabled} onValueChange={() => handleToggle('community_enabled')} trackColor={{ false: '#1E293B', true: '#3B82F6' }} thumbColor="#FFF" />
+              <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>Student Community Feed</Text>
+              <Switch value={!!settings.community_enabled} onValueChange={() => handleToggle('community_enabled')} trackColor={{ false: colors.borderStrong, true: colors.primary }} thumbColor="#FFF" />
             </View>
-            <View style={styles.itemDivider} />
+            <View style={[styles.itemDivider, { backgroundColor: colors.border }]} />
 
             {/* Events */}
             <View style={styles.toggleRow}>
-              <Text style={styles.toggleTitle}>Campus Events & Feedback</Text>
-              <Switch value={!!settings.event_module_enabled} onValueChange={() => handleToggle('event_module_enabled')} trackColor={{ false: '#1E293B', true: '#3B82F6' }} thumbColor="#FFF" />
+              <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>Campus Events & Feedback</Text>
+              <Switch value={!!settings.event_module_enabled} onValueChange={() => handleToggle('event_module_enabled')} trackColor={{ false: colors.borderStrong, true: colors.primary }} thumbColor="#FFF" />
             </View>
-            <View style={styles.itemDivider} />
+            <View style={[styles.itemDivider, { backgroundColor: colors.border }]} />
 
             {/* Resources */}
             <View style={styles.toggleRow}>
-              <Text style={styles.toggleTitle}>Academic Resources & Papers</Text>
-              <Switch value={!!settings.resource_module_enabled} onValueChange={() => handleToggle('resource_module_enabled')} trackColor={{ false: '#1E293B', true: '#3B82F6' }} thumbColor="#FFF" />
+              <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>Academic Resources & Papers</Text>
+              <Switch value={!!settings.resource_module_enabled} onValueChange={() => handleToggle('resource_module_enabled')} trackColor={{ false: colors.borderStrong, true: colors.primary }} thumbColor="#FFF" />
             </View>
-            <View style={styles.itemDivider} />
+            <View style={[styles.itemDivider, { backgroundColor: colors.border }]} />
 
             {/* Opportunities */}
             <View style={styles.toggleRow}>
-              <Text style={styles.toggleTitle}>Career Opportunities Desk</Text>
-              <Switch value={!!settings.opportunity_module_enabled} onValueChange={() => handleToggle('opportunity_module_enabled')} trackColor={{ false: '#1E293B', true: '#3B82F6' }} thumbColor="#FFF" />
+              <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>Career Opportunities Desk</Text>
+              <Switch value={!!settings.opportunity_module_enabled} onValueChange={() => handleToggle('opportunity_module_enabled')} trackColor={{ false: colors.borderStrong, true: colors.primary }} thumbColor="#FFF" />
             </View>
-            <View style={styles.itemDivider} />
+            <View style={[styles.itemDivider, { backgroundColor: colors.border }]} />
 
             {/* Support */}
             <View style={styles.toggleRow}>
-              <Text style={styles.toggleTitle}>Grievance & Support Desk</Text>
-              <Switch value={!!settings.support_desk_enabled} onValueChange={() => handleToggle('support_desk_enabled')} trackColor={{ false: '#1E293B', true: '#3B82F6' }} thumbColor="#FFF" />
+              <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>Grievance & Support Desk</Text>
+              <Switch value={!!settings.support_desk_enabled} onValueChange={() => handleToggle('support_desk_enabled')} trackColor={{ false: colors.borderStrong, true: colors.primary }} thumbColor="#FFF" />
             </View>
           </View>
         </Animated.View>
 
         {/* Global Broadcasts */}
         <Animated.View entering={FadeInDown.delay(250).duration(400)} style={styles.section}>
-          <Text style={styles.sectionTitle}>Announcement Banner</Text>
-          <View style={styles.card}>
+          <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Announcement Banner</Text>
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.settingRow}>
-              <View style={[styles.iconBox, { backgroundColor: 'rgba(59,130,246,0.1)' }]}>
-                <Feather name="bell" size={20} color="#3B82F6" />
+              <View style={[styles.iconBox, { backgroundColor: colors.blueTint }]}>
+                <Feather name="bell" size={20} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.settingTitle}>Broadcast Banner</Text>
-                <Text style={styles.settingDesc}>Render global banner at the top of client dashboard.</Text>
+                <Text style={[styles.settingTitle, { color: colors.textPrimary }]}>Broadcast Banner</Text>
+                <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>Render global banner at the top of client dashboard.</Text>
               </View>
               <Switch
                 value={!!settings.announcement_banner?.enabled}
@@ -294,34 +292,32 @@ export default function SuperAdminSettings() {
                     setSettings(prev => ({ ...prev, announcement_banner: currentBanner }));
                   }
                 }}
-                trackColor={{ false: '#1E293B', true: '#3B82F6' }}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
                 thumbColor="#FFF"
               />
             </View>
 
-            <Text style={styles.inputLabel}>Banner Broadcast Message</Text>
+            <Text style={[styles.inputLabel, { color: colors.textMuted }]}>Banner Broadcast Message</Text>
             <View style={[styles.inputContainer, { marginTop: 10 }]}>
-              <TextInput style={styles.textInput} value={bannerText} onChangeText={setBannerText} />
+              <TextInput style={[styles.textInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={bannerText} onChangeText={setBannerText} />
               <TouchableOpacity
-                style={styles.saveInputBtn}
+                style={[styles.saveInputBtn, { backgroundColor: colors.primary }]}
                 onPress={() => {
                   const currentBanner = settings.announcement_banner || { enabled: false, text: '' };
                   const newBanner = { ...currentBanner, text: bannerText };
                   handleSaveTextValue('announcement_banner', newBanner);
                 }}
               >
-                {savingKey === 'announcement_banner' ? <ActivityIndicator size="small" color="#000" /> : <Feather name="save" size={16} color="#000" />}
+                {savingKey === 'announcement_banner' ? <ActivityIndicator size="small" color="#FFF" /> : <Feather name="save" size={16} color="#FFF" />}
               </TouchableOpacity>
             </View>
           </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(300).duration(400)} style={{ marginTop: 20 }}>
-          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
-            <LinearGradient colors={['rgba(239, 68, 68, 0.1)', 'rgba(239, 68, 68, 0.05)']} style={styles.logoutGradient}>
-              <Feather name="log-out" size={20} color="#EF4444" />
-              <Text style={styles.logoutText}>Sign Out Enterprise Session</Text>
-            </LinearGradient>
+          <TouchableOpacity style={[styles.logoutBtn, { backgroundColor: colors.dangerTint, borderColor: colors.danger }]} onPress={handleLogout} activeOpacity={0.8}>
+            <Feather name="log-out" size={20} color={colors.danger} />
+            <Text style={[styles.logoutText, { color: colors.danger }]}>Sign Out Enterprise Session</Text>
           </TouchableOpacity>
         </Animated.View>
 
@@ -331,32 +327,31 @@ export default function SuperAdminSettings() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 20 },
-  backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', marginRight: 15 },
-  headerTitle: { fontSize: 24, fontWeight: '900', color: '#FFF' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, marginRight: 15 },
+  headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 120 },
 
   section: { marginBottom: 25 },
-  sectionTitle: { fontSize: 12, color: 'rgba(255,255,255,0.4)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10, marginLeft: 4 },
-  card: { backgroundColor: 'rgba(255,255,255,0.02)', padding: 18, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  sectionTitle: { fontSize: 11, fontFamily: FONT_FAMILY.subheading, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10, marginLeft: 4 },
+  card: { padding: 18, borderRadius: 20, borderWidth: 1 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(139, 92, 246, 0.1)', alignItems: 'center', justifyContent: 'center' },
-  settingTitle: { fontSize: 15, fontWeight: '800', color: '#FFF' },
-  settingDesc: { fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 2, fontWeight: '500' },
+  iconBox: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  settingTitle: { fontSize: 15, fontFamily: FONT_FAMILY.subheading },
+  settingDesc: { fontSize: 11.5, marginTop: 2, fontFamily: FONT_FAMILY.body },
 
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginVertical: 18 },
-  itemDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.03)', marginVertical: 12 },
+  divider: { height: 1, marginVertical: 18 },
+  itemDivider: { height: 1, marginVertical: 12 },
 
-  inputLabel: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '800', textTransform: 'uppercase', marginTop: 12, marginBottom: 6, letterSpacing: 0.5 },
+  inputLabel: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', marginTop: 12, marginBottom: 6, letterSpacing: 0.5 },
   inputContainer: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  textInput: { flex: 1, height: 42, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 10, paddingHorizontal: 12, color: '#FFF', fontSize: 13 },
-  saveInputBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center' },
+  textInput: { flex: 1, height: 44, borderWidth: 1, borderRadius: 24, paddingHorizontal: 16, fontSize: 13, fontFamily: FONT_FAMILY.body },
+  saveInputBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 
   toggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
-  toggleTitle: { color: '#FFF', fontSize: 14, fontWeight: '800' },
+  toggleTitle: { fontSize: 14, fontFamily: FONT_FAMILY.bodySemiBold },
 
-  logoutBtn: { borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.3)' },
-  logoutGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 16 },
-  logoutText: { color: '#EF4444', fontWeight: '800', fontSize: 15 }
+  logoutBtn: { borderRadius: 25, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 15 },
+  logoutText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 15 }
 });

@@ -9,7 +9,7 @@ import { ShieldAlert, ShieldCheck, PlusCircle, List, ArrowRight } from 'lucide-r
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
-import { SPACING, FONT, RADIUS } from '@/constants/theme';
+import { SPACING, FONT, FONT_FAMILY, RADIUS } from '@/constants/theme';
 
 interface CollegeGrievanceSectionProps {
   userId?: string;
@@ -55,8 +55,8 @@ export function CollegeGrievanceSection({ userId }: CollegeGrievanceSectionProps
             <View style={styles.badgeRow}>
               <Text style={[styles.badgeText, { color: colors.orangeDark }]}>Confidential helpdesk</Text>
               <View style={[styles.dotSeparator, { backgroundColor: colors.textMuted }]} />
-              <ShieldCheck size={12} color="#10B981" strokeWidth={2} />
-              <Text style={[styles.confidentialTag, { color: '#059669' }]}>Protected</Text>
+              <ShieldCheck size={12} color={colors.primary} strokeWidth={2} />
+              <Text style={[styles.confidentialTag, { color: colors.primary }]}>Protected</Text>
             </View>
             <Text style={[styles.promoTitle, { color: colors.textPrimary }]}>Student support & grievances</Text>
             <Text style={[styles.promoSub, { color: colors.textSecondary }]}>
@@ -116,8 +116,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: FONT.size.sm,
-    fontWeight: '900',
     letterSpacing: 0.5,
   },
   helpdeskLinkBtn: {
@@ -126,14 +126,14 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: RADIUS.md,
+    borderRadius: 999,
   },
   helpdeskLinkText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 11.5,
-    fontWeight: '700',
   },
   card: {
-    borderRadius: RADIUS.xl,
+    borderRadius: RADIUS.card,
     padding: SPACING.md,
     gap: 14,
   },

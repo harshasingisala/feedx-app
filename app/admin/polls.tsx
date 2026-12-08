@@ -14,7 +14,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { fetchAdminPolls, closePollAdmin, deletePollAdmin } from '@/services/supabaseService';
-import { SPACING, FONT, RADIUS, SHADOWS } from '@/constants/theme';
+import { SPACING, FONT, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import { useUser } from '@/context/UserContext';
 import { CreatePollModal } from '@/components/community/CreatePollModal';
 import { supabase } from '@/lib/supabase';
@@ -256,7 +256,7 @@ export default function AdminPollsScreen() {
                         <View
                           style={[
                             styles.optionBarBg,
-                            { backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(15, 23, 42, 0.04)' },
+                            { backgroundColor: colors.surface },
                           ]}
                         >
                           <View
@@ -264,7 +264,7 @@ export default function AdminPollsScreen() {
                               styles.optionBarFill,
                               {
                                 width: `${pct}%`,
-                                backgroundColor: count > 0 ? 'rgba(59, 130, 246, 0.24)' : 'transparent',
+                                backgroundColor: count > 0 ? colors.activeBlueLens : 'transparent',
                               },
                             ]}
                           />
@@ -272,7 +272,7 @@ export default function AdminPollsScreen() {
                             <Text style={[styles.optionBarLabel, { color: colors.textPrimary }]} numberOfLines={2}>
                               {opt.option_text}
                             </Text>
-                            <Text style={[styles.optionBarPct, { color: count > 0 ? '#3B82F6' : colors.textMuted }]}>
+                            <Text style={[styles.optionBarPct, { color: count > 0 ? colors.primary : colors.textMuted }]}>
                               {pct}% ({count})
                             </Text>
                           </View>
@@ -286,12 +286,12 @@ export default function AdminPollsScreen() {
                                 style={[
                                   styles.voterChip,
                                   {
-                                    backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(59, 130, 246, 0.08)',
-                                    borderColor: isDark ? 'rgba(59, 130, 246, 0.28)' : 'rgba(59, 130, 246, 0.2)',
+                                    backgroundColor: colors.blueTint,
+                                    borderColor: colors.activeBlueLens,
                                   },
                                 ]}
                               >
-                                <Feather name="user" size={10} color="#3B82F6" />
+                                <Feather name="user" size={10} color={colors.primary} />
                                 <Text style={[styles.voterChipText, { color: colors.textPrimary }]} numberOfLines={1}>
                                   {voter.roll_number || voter.pin_number
                                     ? `${voter.full_name} • ${voter.roll_number || voter.pin_number}`
@@ -307,14 +307,14 @@ export default function AdminPollsScreen() {
                   })}
                 </View>
 
-                <View style={styles.actionsRow}>
+                <View style={[styles.actionsRow, { borderTopColor: colors.border }]}>
                   {totalVotes > 0 && (
                     <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}
+                      style={[styles.actionBtn, { backgroundColor: colors.blueTint }]}
                       onPress={() => toggleVoters(poll.id)}
                     >
-                      <Feather name="users" size={14} color="#3B82F6" />
-                      <Text style={[styles.actionBtnText, { color: '#3B82F6' }]}>
+                      <Feather name="users" size={14} color={colors.primary} />
+                      <Text style={[styles.actionBtnText, { color: colors.primary }]}>
                         {showVoters ? 'Hide Student Votes' : `View Student Votes (${totalVoters})`}
                       </Text>
                     </TouchableOpacity>
@@ -322,20 +322,20 @@ export default function AdminPollsScreen() {
 
                   {!isClosed && (
                     <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: 'rgba(239, 68, 68, 0.12)' }]}
+                      style={[styles.actionBtn, { backgroundColor: colors.dangerTint }]}
                       onPress={() => handleClosePoll(poll.id)}
                     >
-                      <Feather name="slash" size={14} color="#EF4444" />
-                      <Text style={[styles.actionBtnText, { color: '#EF4444' }]}>Close Poll</Text>
+                      <Feather name="slash" size={14} color={colors.danger} />
+                      <Text style={[styles.actionBtnText, { color: colors.danger }]}>Close Poll</Text>
                     </TouchableOpacity>
                   )}
 
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: 'rgba(239, 68, 68, 0.08)' }]}
+                    style={[styles.actionBtn, { backgroundColor: colors.dangerTint }]}
                     onPress={() => handleDeletePoll(poll.id)}
                   >
-                    <Feather name="trash-2" size={14} color="#EF4444" />
-                    <Text style={[styles.actionBtnText, { color: '#EF4444' }]}>Delete</Text>
+                    <Feather name="trash-2" size={14} color={colors.danger} />
+                    <Text style={[styles.actionBtnText, { color: colors.danger }]}>Delete</Text>
                   </TouchableOpacity>
                 </View>
               </Animated.View>
@@ -379,22 +379,23 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: FONT.size.md,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
   },
   headerSub: {
     fontSize: 11,
+    fontFamily: FONT_FAMILY.body,
   },
   createBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: RADIUS.md,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 25,
   },
   createBtnText: {
     color: '#FFF',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 12,
   },
   scrollList: {
@@ -403,7 +404,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: SPACING.lg,
-    borderRadius: RADIUS.xl,
+    borderRadius: 20,
     borderWidth: 1,
     alignItems: 'center',
     gap: 8,
@@ -411,14 +412,15 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: FONT.size.md,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.subheading,
   },
   emptySub: {
     fontSize: 12,
+    fontFamily: FONT_FAMILY.body,
     textAlign: 'center',
   },
   pollCard: {
-    borderRadius: RADIUS.xl,
+    borderRadius: 20,
     padding: SPACING.md,
     borderWidth: 1,
     gap: 10,
@@ -439,27 +441,28 @@ const styles = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 999,
   },
   statusBadgeText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   metaBadge: {
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 999,
   },
   metaBadgeText: {
     fontSize: 8.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   dateText: {
     fontSize: 10,
+    fontFamily: FONT_FAMILY.body,
   },
   questionText: {
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.subheading,
   },
   statsRow: {
     flexDirection: 'row',
@@ -468,6 +471,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
+    fontFamily: FONT_FAMILY.body,
   },
   optionsBreakdown: {
     gap: 8,
@@ -478,7 +482,7 @@ const styles = StyleSheet.create({
   },
   optionBarBg: {
     minHeight: 36,
-    borderRadius: RADIUS.md,
+    borderRadius: 12,
     overflow: 'hidden',
     justifyContent: 'center',
     position: 'relative',
@@ -488,7 +492,7 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    borderRadius: RADIUS.md,
+    borderRadius: 12,
   },
   optionBarContent: {
     flexDirection: 'row',
@@ -500,12 +504,12 @@ const styles = StyleSheet.create({
   },
   optionBarLabel: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     flex: 1,
   },
   optionBarPct: {
     fontSize: 12,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   votersChipsWrap: {
     flexDirection: 'row',
@@ -524,7 +528,7 @@ const styles = StyleSheet.create({
   },
   voterChipText: {
     fontSize: 10.5,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     maxWidth: 230,
   },
   actionsRow: {
@@ -532,7 +536,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(148, 163, 184, 0.15)',
     paddingTop: 10,
   },
   actionBtn: {
@@ -540,11 +543,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: RADIUS.md,
+    paddingVertical: 7,
+    borderRadius: 999,
   },
   actionBtnText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

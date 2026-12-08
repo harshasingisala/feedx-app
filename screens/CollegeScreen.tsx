@@ -14,7 +14,7 @@ import * as Haptics from 'expo-haptics';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
-import { SPACING, RADIUS, SHADOWS, FONT } from '@/constants/theme';
+import { SPACING, RADIUS, SHADOWS, FONT, FONT_FAMILY } from '@/constants/theme';
 import { PressableCard } from '@/components/ui/PressableCard';
 import { useResponsive } from '@/constants/responsive';
 
@@ -257,17 +257,17 @@ const styles = StyleSheet.create({
     ...SHADOWS.small,
   },
   tabBtnText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 12.5,
-    fontWeight: '800',
   },
   tabBadge: {
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
     paddingVertical: 1.5,
-    borderRadius: 6,
+    borderRadius: 999,
     marginLeft: 2,
   },
   tabBadgeText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9.5,
-    fontWeight: '900',
   },
 });

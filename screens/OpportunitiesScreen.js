@@ -31,7 +31,7 @@ import BookmarkButton from '@/components/ui/BookmarkButton';
 import PressableCard from '@/components/ui/PressableCard';
 import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
+import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import AnimatedBackground from '@/components/ui/AnimatedBackground';
 import { SkeletonLoader } from '@/components/ui/Loaders';
 
@@ -172,7 +172,7 @@ const OpportunityCard = React.memo(function OpportunityCard({ item, index, isBoo
             {item.deadline && (
               <Text style={[styles.deadlineText, { color: colors.textMuted }]}>Apply by {new Date(item.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Text>
             )}
-            <View style={[styles.applyBtnMini, isApplied && { backgroundColor: '#10B981' }]}>
+            <View style={[styles.applyBtnMini, isApplied && { backgroundColor: colors.orange }]}>
               <Text style={styles.applyBtnText}>{isApplied ? 'Applied ✓' : 'Details'}</Text>
               <Feather name={isApplied ? "check-circle" : "arrow-right"} size={14} color="#FFF" />
             </View>
@@ -551,7 +551,7 @@ export default function OpportunitiesScreen() {
             renderItem={renderOpportunityItem}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
-            refreshControl={<RefreshControl refreshing={refreshing || isFetching} onRefresh={onRefresh} tintColor={isDark ? '#FFF' : '#0F172A'} />}
+            refreshControl={<RefreshControl refreshing={refreshing || isFetching} onRefresh={onRefresh} tintColor={colors.textPrimary} />}
             ListEmptyComponent={
               <View style={styles.emptyState}>
                 <MaterialCommunityIcons name="briefcase-search" size={64} color={colors.textMuted} />
@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
   },
   filterLabel: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: COLORS.textMuted,
     textTransform: 'uppercase',
   },
@@ -638,9 +638,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   filterChip: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 10,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    borderRadius: RADIUS.full,
     backgroundColor: 'rgba(255,255,255,0.04)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: COLORS.textSecondary,
   },
   filterChipTextActive: {
@@ -661,42 +661,42 @@ const styles = StyleSheet.create({
   chip: {
     paddingVertical: 8,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: RADIUS.full,
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
     marginRight: 8
   },
   chipSelected: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
-  chipText: { color: COLORS.textSecondary, fontWeight: '600', fontSize: 13 },
-  chipTextSelected: { color: '#FFF', fontWeight: '800' },
+  chipText: { color: COLORS.textSecondary, fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 13 },
+  chipTextSelected: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold },
   listContent: { paddingHorizontal: 16, paddingBottom: 110 },
   cardWrapper: { marginBottom: 12 },
-  card: { borderRadius: RADIUS.xl, backgroundColor: COLORS.card, padding: 18, borderWidth: 1, borderColor: COLORS.border, ...SHADOWS.small },
+  card: { borderRadius: RADIUS.card, backgroundColor: COLORS.card, padding: 18, borderWidth: 1, borderColor: COLORS.border, ...SHADOWS.small },
   cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
-  itemTitle: { flex: 1, fontSize: 16, fontWeight: '800', color: COLORS.textPrimary, lineHeight: 22, paddingRight: 12 },
+  itemTitle: { flex: 1, fontSize: 16, fontFamily: FONT_FAMILY.heading, color: COLORS.textPrimary, lineHeight: 22, paddingRight: 12 },
   saveBtn: { padding: 4 },
   badgesRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 16 },
-  badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.04)' },
-  badgeText: { fontSize: 11, fontWeight: '700', color: COLORS.textSecondary },
+  badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.xs, backgroundColor: 'rgba(255,255,255,0.04)' },
+  badgeText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.textSecondary },
   companyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
   companyLogo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   companyLogoImg: { width: '100%', height: '100%', resizeMode: 'cover' },
-  logoText: { color: '#FFF', fontSize: 16, fontWeight: '900' },
+  logoText: { color: '#FFF', fontSize: 16, fontFamily: FONT_FAMILY.display },
   companyInfo: { flex: 1, justifyContent: 'center' },
-  companyName: { fontSize: 14, fontWeight: '700', color: COLORS.textPrimary },
-  companyLocation: { fontSize: 12, color: COLORS.textMuted, marginTop: 1, fontWeight: '600' },
+  companyName: { fontSize: 14, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.textPrimary },
+  companyLocation: { fontSize: 12, color: COLORS.textMuted, marginTop: 1, fontFamily: FONT_FAMILY.bodySemiBold },
   divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginVertical: 12 },
   cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  stipendLabel: { fontSize: 9, fontWeight: '800', color: COLORS.textMuted, letterSpacing: 0.5, marginBottom: 2 },
-  stipendText: { fontSize: 15, fontWeight: '800', color: COLORS.textPrimary },
+  stipendLabel: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.textMuted, letterSpacing: 0.5, marginBottom: 2 },
+  stipendText: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: COLORS.textPrimary },
   actionBlock: { alignItems: 'flex-end', gap: 4 },
-  deadlineText: { fontSize: 10, color: COLORS.textMuted, fontWeight: '600' },
-  applyBtnMini: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 10, backgroundColor: COLORS.primary, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  applyBtnText: { fontSize: 12, fontWeight: '800', color: '#FFF' },
+  deadlineText: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONT_FAMILY.bodySemiBold },
+  applyBtnMini: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: RADIUS.button, backgroundColor: COLORS.primary, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  applyBtnText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
   emptyState: { marginTop: 80, alignItems: 'center', paddingHorizontal: 40 },
-  emptyTitle: { fontSize: 18, fontWeight: '800', color: COLORS.textPrimary, marginBottom: 8, marginTop: 16 },
-  emptySubtitle: { fontSize: 13, color: COLORS.textMuted, textAlign: 'center', lineHeight: 20 },
+  emptyTitle: { fontSize: 18, fontFamily: FONT_FAMILY.heading, color: COLORS.textPrimary, marginBottom: 8, marginTop: 16 },
+  emptySubtitle: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: COLORS.textMuted, textAlign: 'center', lineHeight: 20 },
   skeletonContainer: { paddingHorizontal: 16, marginTop: 10 },
   skeletonCard: { backgroundColor: COLORS.card, borderRadius: RADIUS.xl, padding: 18, marginBottom: 12, borderWidth: 1, borderColor: COLORS.border },
   skeletonTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },

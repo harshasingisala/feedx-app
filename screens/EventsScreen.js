@@ -6,6 +6,7 @@ import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { getSafeTopPadding } from '@/constants/responsive';
 import { safeBack } from '@/utils/navigation';
 
@@ -14,19 +15,19 @@ const UPCOMING_PILLARS = [
     icon: 'calendar-star',
     title: 'Workshops & Hackathons',
     desc: 'Discover Polytechnic hackathons, coding contests, and inter-college symposiums.',
-    accent: '#3B82F6',
+    accent: '#0B63F6',
   },
   {
     icon: 'qrcode-scan',
     title: 'Digital Pass & Check-In',
     desc: 'One-tap registration with instant QR entry passes and verified attendance.',
-    accent: '#10B981',
+    accent: '#FF963D',
   },
   {
     icon: 'certificate-outline',
     title: 'Verified Certificates',
     desc: 'Unlock participation credentials directly into your FEEDX portfolio after check-in.',
-    accent: '#8B5CF6',
+    accent: '#0B63F6',
   },
 ];
 
@@ -37,7 +38,7 @@ export default function EventsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#090D16', '#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.background, colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
 
       {/* Header */}
       <View
@@ -74,18 +75,18 @@ export default function EventsScreen() {
           style={[
             styles.heroCard,
             {
-              backgroundColor: isDark ? 'rgba(15, 23, 42, 0.85)' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(59, 130, 246, 0.25)' : '#DBEAFE',
+              backgroundColor: colors.card,
+              borderColor: colors.activeBlueLens,
             },
           ]}
         >
-          <LinearGradient colors={['#3B82F6', '#6366F1']} style={styles.heroIconWrap}>
+          <LinearGradient colors={COLORS.gradientPrimary} style={styles.heroIconWrap}>
             <MaterialCommunityIcons name="calendar-clock" size={38} color="#FFFFFF" />
           </LinearGradient>
 
-          <View style={styles.comingSoonBadge}>
-            <View style={styles.dot} />
-            <Text style={styles.comingSoonBadgeText}>COMING SOON</Text>
+          <View style={[styles.comingSoonBadge, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary }]}>
+            <View style={[styles.dot, { backgroundColor: colors.orange }]} />
+            <Text style={[styles.comingSoonBadgeText, { color: colors.orangeDark }]}>COMING SOON</Text>
           </View>
 
           <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
@@ -125,7 +126,7 @@ export default function EventsScreen() {
           onPress={() => safeBack('/(tabs)')}
           activeOpacity={0.85}
         >
-          <LinearGradient colors={['#2563EB', '#4F46E5']} style={styles.primaryBtnGradient}>
+          <LinearGradient colors={COLORS.gradientPrimary} style={styles.primaryBtnGradient}>
             <Feather name="home" size={18} color="#FFFFFF" />
             <Text style={styles.primaryBtnText}>Back to Home</Text>
           </LinearGradient>
@@ -136,7 +137,7 @@ export default function EventsScreen() {
           onPress={() => router.push('/(tabs)/opportunities')}
           activeOpacity={0.85}
         >
-          <Feather name="briefcase" size={17} color="#3B82F6" />
+          <Feather name="briefcase" size={17} color={colors.primary} />
           <Text style={[styles.secondaryBtnText, { color: colors.textPrimary }]}>
             Explore Active Opportunities
           </Text>
@@ -164,14 +165,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerTitle: { fontSize: 18, fontWeight: '900' },
-  headerSub: { fontSize: 12, fontWeight: '600', marginTop: 1 },
+  headerTitle: { fontSize: 18, fontFamily: FONT_FAMILY.heading },
+  headerSub: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 1 },
   scrollContent: {
     padding: 18,
     gap: 16,
   },
   heroCard: {
-    borderRadius: 24,
+    borderRadius: RADIUS.hero,
     borderWidth: 1,
     padding: 24,
     alignItems: 'center',
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
   heroIconWrap: {
     width: 76,
     height: 76,
-    borderRadius: 24,
+    borderRadius: RADIUS.hero,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -190,30 +191,31 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    borderRadius: RADIUS.full,
+    backgroundColor: '#FFF1E5',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderColor: '#FFB36B',
   },
   dot: {
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#FF963D',
   },
   comingSoonBadgeText: {
     fontSize: 11,
-    fontWeight: '900',
-    color: '#F59E0B',
+    fontFamily: FONT_FAMILY.bodyBold,
+    color: '#A94300',
     letterSpacing: 0.9,
   },
   heroTitle: {
     fontSize: 21,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     textAlign: 'center',
   },
   heroSubtitle: {
     fontSize: 13.5,
+    fontFamily: FONT_FAMILY.body,
     lineHeight: 20,
     textAlign: 'center',
   },
@@ -222,7 +224,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.8,
     marginLeft: 2,
   },
@@ -231,20 +233,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 14,
-    borderRadius: 16,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
   },
   featureIcon: {
     width: 44,
     height: 44,
-    borderRadius: 13,
+    borderRadius: RADIUS.tile,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  featureTitle: { fontSize: 14.5, fontWeight: '800', marginBottom: 2 },
-  featureDesc: { fontSize: 12.5, lineHeight: 18 },
+  featureTitle: { fontSize: 14.5, fontFamily: FONT_FAMILY.heading, marginBottom: 2 },
+  featureDesc: { fontSize: 12.5, fontFamily: FONT_FAMILY.body, lineHeight: 18 },
   primaryBtn: {
-    borderRadius: 15,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
     marginTop: 4,
   },
@@ -258,11 +260,11 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   secondaryBtn: {
     height: 50,
-    borderRadius: 15,
+    borderRadius: RADIUS.button,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -271,6 +273,6 @@ const styles = StyleSheet.create({
   },
   secondaryBtnText: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

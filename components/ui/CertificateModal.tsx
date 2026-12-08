@@ -14,6 +14,8 @@ import {
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 
 const { width } = Dimensions.get('window');
 
@@ -35,6 +37,7 @@ export default function CertificateModal({
   issueDate,
 }: CertificateModalProps) {
   const { user } = useUser();
+  const { colors } = useTheme();
   const isExcellence = certificateType === 'excellence' || certificateType.toLowerCase().includes('excellence');
   const typeCode = isExcellence ? 'EX' : 'VL';
 
@@ -65,15 +68,15 @@ export default function CertificateModal({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
-        <View style={styles.containerCard}>
+        <View style={[styles.containerCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           {/* Header Bar */}
-          <View style={styles.modalHeader}>
+          <View style={[styles.modalHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <FontAwesome5 name="award" size={20} color="#F59E0B" />
-              <Text style={styles.modalTitleText}>Official E-Certificate</Text>
+              <FontAwesome5 name="award" size={20} color={colors.orange} />
+              <Text style={[styles.modalTitleText, { color: colors.textPrimary }]}>Official E-Certificate</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color="#FFF" />
+            <TouchableOpacity onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.blueTint }]}>
+              <Ionicons name="close" size={22} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -211,13 +214,13 @@ export default function CertificateModal({
 
             {/* Action Controls */}
             <View style={styles.actionRow}>
-              <TouchableOpacity style={styles.shareBtn} onPress={handleShareCertificate} activeOpacity={0.8}>
+              <TouchableOpacity style={[styles.shareBtn, { backgroundColor: colors.primary }]} onPress={handleShareCertificate} activeOpacity={0.8}>
                 <Ionicons name="share-social-outline" size={18} color="#FFF" />
                 <Text style={styles.actionBtnText}>Share Certificate</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.downloadBtn}
+                style={[styles.downloadBtn, { backgroundColor: colors.orange }]}
                 onPress={() => Alert.alert('Certificate Downloaded! 📜', `Official digital certificate ${certId} saved to your device profile.`)}
                 activeOpacity={0.8}
               >
@@ -243,11 +246,11 @@ const styles = StyleSheet.create({
   containerCard: {
     width: '100%',
     maxHeight: '92%',
-    backgroundColor: '#0F172A',
-    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    borderRadius: RADIUS.hero,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: '#E2E8F0',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -255,14 +258,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 14,
-    backgroundColor: '#1E293B',
+    backgroundColor: '#F8FAFC',
     borderBottomWidth: 1,
-    borderBottomColor: '#334155',
+    borderBottomColor: '#E2E8F0',
   },
   modalTitleText: {
-    color: '#FFF',
+    color: '#101626',
     fontSize: 16,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.heading,
   },
   closeBtn: {
     width: 32,
@@ -649,28 +652,30 @@ const styles = StyleSheet.create({
   },
   shareBtn: {
     flex: 1,
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0B63F6',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 48,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: RADIUS.button,
     gap: 6,
   },
   downloadBtn: {
     flex: 1,
-    backgroundColor: '#10B981',
+    backgroundColor: '#FF963D',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 48,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: RADIUS.button,
     gap: 6,
   },
   actionBtnText: {
     color: '#FFF',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   certScaleContainer: {
     justifyContent: 'center',

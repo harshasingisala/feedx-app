@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import { Feather } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, SHADOWS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
 import { completeUserOnboarding, uploadResourceFile } from '@/services/supabaseService';
@@ -296,7 +296,7 @@ export default function ProfileSetupScreen() {
 
           <Animated.View entering={FadeInUp.delay(500).duration(500)}>
             <TouchableOpacity style={styles.cta} onPress={handleSubmit} disabled={loading} activeOpacity={0.85}>
-              <LinearGradient colors={COLORS.gradientPrimary || ['#3b82f6', '#2563eb']} style={styles.ctaGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+              <LinearGradient colors={COLORS.gradientPrimary} style={styles.ctaGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
                 {loading ? (
                   <ActivityIndicator color="#FFF" />
                 ) : (
@@ -318,11 +318,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
   scrollContent: { flexGrow: 1, padding: 24, justifyContent: 'center', paddingBottom: 60 },
   header: { alignItems: 'center', marginBottom: 30, marginTop: 40 },
-  title: { color: '#FFF', fontSize: 28, fontWeight: '900', textAlign: 'center', marginBottom: 12, letterSpacing: -0.5 },
-  subtitle: { color: 'rgba(255,255,255,0.6)', fontSize: 14, textAlign: 'center', lineHeight: 22, paddingHorizontal: 20 },
+  title: { fontFamily: FONT_FAMILY.display, color: '#FFF', fontSize: 28, textAlign: 'center', marginBottom: 12, letterSpacing: -0.5 },
+  subtitle: { fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.6)', fontSize: 14, textAlign: 'center', lineHeight: 22, paddingHorizontal: 20 },
   card: {
     backgroundColor: 'rgba(20,20,20,0.5)',
-    borderRadius: 32,
+    borderRadius: RADIUS.hero,
     padding: 24,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
@@ -371,26 +371,26 @@ const styles = StyleSheet.create({
     borderColor: '#0a0a0a',
   },
   inputGroup: { marginBottom: 16 },
-  label: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 1, marginLeft: 4, marginBottom: 8 },
+  label: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 10, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 1, marginLeft: 4, marginBottom: 8 },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 16,
+    borderRadius: RADIUS.input,
     paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     height: 54,
   },
-  input: { flex: 1, marginLeft: 12, color: '#FFF', fontSize: 15, fontWeight: '600' },
+  input: { flex: 1, marginLeft: 12, color: '#FFF', fontFamily: FONT_FAMILY.bodyMedium, fontSize: 15 },
   textAreaWrapper: { height: 110, alignItems: 'flex-start', paddingTop: 14 },
   textAreaIcon: { marginTop: 2 },
   textArea: { height: 80 },
   errorBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(239,68,68,0.1)', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)', marginBottom: 20 },
-  errorText: { color: COLORS.danger, fontSize: 13, fontWeight: '600', flex: 1 },
-  cta: { height: 56, borderRadius: 18, overflow: 'hidden', marginTop: 12, shadowColor: COLORS.primary || '#3b82f6', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 8 },
+  errorText: { color: COLORS.danger, fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 13, flex: 1 },
+  cta: { height: 52, borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 12, shadowColor: COLORS.primary, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 8 },
   ctaGradient: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  ctaText: { color: '#FFF', fontWeight: '800', fontSize: 16, letterSpacing: 0.5 },
+  ctaText: { fontFamily: FONT_FAMILY.bodySemiBold, color: '#FFF', fontSize: 16, letterSpacing: 0.5 },
   optionsDropdown: {
     marginTop: 6,
     backgroundColor: 'rgba(15, 23, 42, 0.95)',
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   optionTextActive: {
-    color: '#3B82F6',
-    fontWeight: '800',
+    color: '#0B63F6',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

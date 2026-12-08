@@ -10,11 +10,13 @@ import Animated, {
   runOnJS,
   interpolate,
 } from 'react-native-reanimated';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather } from '@expo/vector-icons';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
+import { DARK_THEME_COLORS, LIGHT_THEME_COLORS } from '@/context/ThemeContext';
+import { FeedxBrandMark } from './FeedxBrandMark';
 
 const { width } = Dimensions.get('window');
 
@@ -45,6 +47,7 @@ export default function AppLoader({
 }: AppLoaderProps) {
   const insets = useSafeAreaInsets();
   const isDark = theme === 'dark';
+  const themeColors = isDark ? DARK_THEME_COLORS : LIGHT_THEME_COLORS;
 
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
@@ -167,8 +170,8 @@ export default function AppLoader({
       <LinearGradient
         colors={
           isDark
-            ? ['#0D1527', '#0A0F1D', '#060913']
-            : ['#FFFFFF', '#F8FAFC', '#F1F5F9']
+            ? [themeColors.surface, themeColors.background, '#070B16']
+            : [themeColors.background, themeColors.surface, themeColors.blueTint]
         }
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
@@ -186,7 +189,7 @@ export default function AppLoader({
           ]}
         />
 
-        {/* Official FEEDX Logo (Exact project asset, unclipped & crisp) */}
+        {/* Official FEEDX Brand Mark */}
         <Animated.View
           style={[
             styles.logoWrapper,
@@ -194,13 +197,10 @@ export default function AppLoader({
             animatedLogoStyle,
           ]}
         >
-          <Image
-            source={require('../../assets/images/icon.png')}
-            style={styles.logoImage}
-            contentFit="contain"
-            priority="high"
-            transition={0}
-            cachePolicy="memory-disk"
+          <FeedxBrandMark
+            variant="fx"
+            tone={isDark ? 'dark' : 'primary'}
+            size={logoDimension * 0.72}
           />
         </Animated.View>
 
@@ -240,7 +240,7 @@ export default function AppLoader({
         >
           <Animated.View style={[styles.progressBar, animatedProgressStyle]}>
             <LinearGradient
-              colors={['#38BDF8', '#3B82F6', '#6366F1']}
+              colors={[themeColors.primary, themeColors.orange]}
               style={StyleSheet.absoluteFill}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
@@ -252,8 +252,8 @@ export default function AppLoader({
         <View style={styles.statusBox}>
           {isOffline ? (
             <View style={styles.offlineRow}>
-              <Feather name="wifi-off" size={12} color="#F59E0B" style={{ marginRight: 6 }} />
-              <Text style={styles.offlineText}>Offline Mode • Loading cached session</Text>
+              <Feather name="wifi-off" size={12} color={themeColors.orange} style={{ marginRight: 6 }} />
+              <Text style={[styles.offlineText, { color: themeColors.orange }]}>Offline Mode • Loading cached session</Text>
             </View>
           ) : (
             <Text
@@ -287,8 +287,8 @@ export default function AppLoader({
             onPress={onRetry}
             activeOpacity={0.8}
           >
-            <Feather name="arrow-right-circle" size={14} color="#60A5FA" />
-            <Text style={styles.retryText}>Continue to App</Text>
+            <Feather name="arrow-right-circle" size={14} color={themeColors.primary} />
+            <Text style={[styles.retryText, { color: themeColors.primary }]}>Continue to App</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -330,10 +330,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   containerDark: {
-    backgroundColor: '#0A0F1D',
+    backgroundColor: DARK_THEME_COLORS.background,
   },
   containerLight: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: LIGHT_THEME_COLORS.background,
   },
   centerContainer: {
     alignItems: 'center',
@@ -349,10 +349,10 @@ const styles = StyleSheet.create({
     top: '18%',
   },
   ambientAuraDark: {
-    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+    backgroundColor: DARK_THEME_COLORS.blueTint,
   },
   ambientAuraLight: {
-    backgroundColor: 'rgba(37, 99, 235, 0.04)',
+    backgroundColor: LIGHT_THEME_COLORS.blueTint,
   },
   logoWrapper: {
     alignItems: 'center',
@@ -360,48 +360,44 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     backgroundColor: 'transparent',
   },
-  logoImage: {
-    width: '100%',
-    height: '100%',
-  },
   brandTitle: {
     fontSize: 26,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     letterSpacing: 4.5,
     marginBottom: 8,
   },
   brandTitleDark: {
-    color: '#F8FAFC',
+    color: DARK_THEME_COLORS.textPrimary,
   },
   brandTitleLight: {
-    color: '#0F172A',
+    color: LIGHT_THEME_COLORS.textPrimary,
   },
   badgeWrap: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: RADIUS.full,
     marginBottom: 26,
   },
   badgeWrapDark: {
-    backgroundColor: 'rgba(59, 130, 246, 0.08)',
+    backgroundColor: DARK_THEME_COLORS.blueTint,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.22)',
+    borderColor: DARK_THEME_COLORS.activeBlueLens,
   },
   badgeWrapLight: {
-    backgroundColor: 'rgba(37, 99, 235, 0.06)',
+    backgroundColor: LIGHT_THEME_COLORS.blueTint,
     borderWidth: 1,
-    borderColor: 'rgba(37, 99, 235, 0.15)',
+    borderColor: LIGHT_THEME_COLORS.activeBlueLens,
   },
   badgeText: {
     fontSize: 9.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 1.6,
   },
   badgeTextDark: {
-    color: '#60A5FA',
+    color: '#FFFFFF',
   },
   badgeTextLight: {
-    color: '#2563EB',
+    color: LIGHT_THEME_COLORS.primary,
   },
   progressTrack: {
     width: 140,
@@ -414,7 +410,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   progressTrackLight: {
-    backgroundColor: 'rgba(37, 99, 235, 0.12)',
+    backgroundColor: LIGHT_THEME_COLORS.activeBlueLens,
   },
   progressBar: {
     width: 80,
@@ -432,49 +428,49 @@ const styles = StyleSheet.create({
   },
   offlineText: {
     fontSize: 11.5,
-    fontWeight: '600',
-    color: '#F59E0B',
+    fontFamily: FONT_FAMILY.bodySemiBold,
+    color: LIGHT_THEME_COLORS.orange,
   },
   messageText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
     letterSpacing: 0.3,
     textAlign: 'center',
   },
   messageTextDark: {
-    color: '#94A3B8',
+    color: DARK_THEME_COLORS.textSecondary,
   },
   messageTextLight: {
-    color: '#475569',
+    color: LIGHT_THEME_COLORS.textSecondary,
   },
   subMessageText: {
     marginTop: 4,
     fontSize: 11,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.body,
     textAlign: 'center',
   },
   subMessageTextDark: {
-    color: '#64748B',
+    color: DARK_THEME_COLORS.textMuted,
   },
   subMessageTextLight: {
-    color: '#64748B',
+    color: LIGHT_THEME_COLORS.textMuted,
   },
   retryBtn: {
     marginTop: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: RADIUS.full,
+    backgroundColor: LIGHT_THEME_COLORS.blueTint,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
+    borderColor: LIGHT_THEME_COLORS.activeBlueLens,
   },
   retryText: {
-    color: '#60A5FA',
-    fontSize: 11.5,
-    fontWeight: '700',
+    color: LIGHT_THEME_COLORS.primary,
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   footer: {
     position: 'absolute',
@@ -485,25 +481,25 @@ const styles = StyleSheet.create({
   },
   taglineText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     letterSpacing: 0.6,
     marginBottom: 4,
   },
   taglineTextDark: {
-    color: '#94A3B8',
+    color: DARK_THEME_COLORS.textSecondary,
   },
   taglineTextLight: {
-    color: '#475569',
+    color: LIGHT_THEME_COLORS.textSecondary,
   },
   versionText: {
     fontSize: 10,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.body,
     letterSpacing: 0.4,
   },
   versionTextDark: {
-    color: '#475569',
+    color: DARK_THEME_COLORS.textMuted,
   },
   versionTextLight: {
-    color: '#94A3B8',
+    color: LIGHT_THEME_COLORS.textMuted,
   },
 });

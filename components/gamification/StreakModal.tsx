@@ -4,6 +4,7 @@ import { Ionicons, FontAwesome5, MaterialCommunityIcons, Feather } from '@expo/v
 import { useGamification } from '@/context/GamificationContext';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { FeedxToken } from '@/components/ui/FeedxToken';
 import { StreakBadgeShareSvg } from '@/components/share/ShareCardTemplates';
 import { resolveBundledAssetDataUri, shareRenderedCardAsImage } from '@/utils/shareCardImage';
@@ -32,15 +33,15 @@ const BADGE_IMAGES = {
 };
 
 const MILESTONES: MilestoneItem[] = [
-  { day: 1, reward: '1 FEEDX Token', title: 'Beginner Flame', badgeType: 'flame_starter', icon: 'fire', accentColor: '#F59E0B', image: BADGE_IMAGES.flame },
-  { day: 2, reward: '1 FEEDX Token', title: 'Spark Scholar', badgeType: 'iron_streak', icon: 'zap', accentColor: '#06B6D4', image: BADGE_IMAGES.flame },
-  { day: 3, reward: '2 FEEDX Tokens', title: 'Blaze Champion', badgeType: 'blaze_scholar', icon: 'trending-up', accentColor: '#EF4444', image: BADGE_IMAGES.flame },
-  { day: 7, reward: '5 Tokens + Bonus Badge', title: 'Weekly Knight', badgeType: 'weekly_champ', icon: 'award', accentColor: '#8B5CF6', image: BADGE_IMAGES.knight },
-  { day: 15, reward: 'Bronze Learner Badge', title: 'Bronze Guardian', badgeType: 'bronze_shield', icon: 'shield', accentColor: '#D97706', image: BADGE_IMAGES.knight },
-  { day: 30, reward: 'Silver Learner Badge + 15 Tokens', title: 'Silver Titan', badgeType: 'silver_shield', icon: 'star', accentColor: '#38BDF8', image: BADGE_IMAGES.titan },
-  { day: 50, reward: 'Gold Learner Badge', title: 'Gold Master', badgeType: 'gold_crown', icon: 'award', accentColor: '#EAB308', image: BADGE_IMAGES.gold },
-  { day: 100, reward: 'Platinum Learner Badge', title: 'Platinum Genius', badgeType: 'platinum_diamond', icon: 'award', accentColor: '#A855F7', image: BADGE_IMAGES.gold },
-  { day: 365, reward: 'FEEDX Legend Status', title: 'FEEDX Legend', badgeType: 'legend_star', icon: 'star', accentColor: '#EC4899', image: BADGE_IMAGES.gold },
+  { day: 1, reward: '1 FEEDX Token', title: 'Beginner Flame', badgeType: 'flame_starter', icon: 'fire', accentColor: '#FF963D', image: BADGE_IMAGES.flame },
+  { day: 2, reward: '1 FEEDX Token', title: 'Spark Scholar', badgeType: 'iron_streak', icon: 'zap', accentColor: '#0B63F6', image: BADGE_IMAGES.flame },
+  { day: 3, reward: '2 FEEDX Tokens', title: 'Blaze Champion', badgeType: 'blaze_scholar', icon: 'trending-up', accentColor: '#FF963D', image: BADGE_IMAGES.flame },
+  { day: 7, reward: '5 Tokens + Bonus Badge', title: 'Weekly Knight', badgeType: 'weekly_champ', icon: 'award', accentColor: '#0B63F6', image: BADGE_IMAGES.knight },
+  { day: 15, reward: 'Bronze Learner Badge', title: 'Bronze Guardian', badgeType: 'bronze_shield', icon: 'shield', accentColor: '#A94300', image: BADGE_IMAGES.knight },
+  { day: 30, reward: 'Silver Learner Badge + 15 Tokens', title: 'Silver Titan', badgeType: 'silver_shield', icon: 'star', accentColor: '#0B63F6', image: BADGE_IMAGES.titan },
+  { day: 50, reward: 'Gold Learner Badge', title: 'Gold Master', badgeType: 'gold_crown', icon: 'award', accentColor: '#FF963D', image: BADGE_IMAGES.gold },
+  { day: 100, reward: 'Platinum Learner Badge', title: 'Platinum Genius', badgeType: 'platinum_diamond', icon: 'award', accentColor: '#0B63F6', image: BADGE_IMAGES.gold },
+  { day: 365, reward: 'FEEDX Legend Status', title: 'FEEDX Legend', badgeType: 'legend_star', icon: 'star', accentColor: '#FF963D', image: BADGE_IMAGES.gold },
 ];
 
 export default function StreakModal({ visible, onClose }: StreakModalProps) {
@@ -98,11 +99,11 @@ export default function StreakModal({ visible, onClose }: StreakModalProps) {
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={[styles.modalCard, { backgroundColor: isDark ? '#0F172A' : '#FFFFFF' }]}>
+        <View style={[styles.modalCard, { backgroundColor: colors.card }]}>
           {/* Header */}
           <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <MaterialCommunityIcons name="fire" size={22} color="#F59E0B" />
+              <MaterialCommunityIcons name="fire" size={22} color={colors.orange} />
               <Text style={[styles.title, { color: colors.textPrimary }]}>Daily Streak Engine</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -113,16 +114,18 @@ export default function StreakModal({ visible, onClose }: StreakModalProps) {
           <ScrollView showsVerticalScrollIndicator={false}>
             {/* Hero Flame Section */}
             <View style={styles.heroSection}>
-              <View style={styles.flameCircle}>
-                <MaterialCommunityIcons name="fire" size={48} color="#F59E0B" />
+              <View style={[styles.flameCircle, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
+                <MaterialCommunityIcons name="fire" size={48} color={colors.orange} />
               </View>
-              <Text style={[styles.heroCount, { color: colors.textPrimary }]}>{currentStreak} Days</Text>
-              <Text style={styles.heroSub}>Keep learning daily to maintain your multiplier!</Text>
+              <Text style={[styles.heroCount, { color: colors.textPrimary }]}>
+                {currentStreak === 1 ? '1 Day' : `${currentStreak} Days`}
+              </Text>
+              <Text style={[styles.heroSub, { color: colors.textSecondary }]}>Keep learning daily to maintain your multiplier!</Text>
 
               {/* Share Streak Badge Button */}
               <TouchableOpacity
                 activeOpacity={0.8}
-                style={styles.shareStreakBtn}
+                style={[styles.shareStreakBtn, { backgroundColor: colors.primary }]}
                 onPress={() => {
                   const activeMilestone = MILESTONES.slice().reverse().find((m) => currentStreak >= m.day) || MILESTONES[0];
                   setShareBadge(activeMilestone);
@@ -133,35 +136,35 @@ export default function StreakModal({ visible, onClose }: StreakModalProps) {
               </TouchableOpacity>
 
               {/* Stats & Balances Bar */}
-              <View style={[styles.statsBar, { backgroundColor: isDark ? '#1E293B' : '#F8FAFC' }]}>
+              <View style={[styles.statsBar, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]}>
                 <View style={styles.statItem}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Ionicons name="flash" size={13} color="#818CF8" />
-                    <Text style={styles.statVal}>{streak?.xp_points ?? user?.xp_points ?? 0}</Text>
+                    <Ionicons name="flash" size={13} color={colors.primary} />
+                    <Text style={[styles.statVal, { color: colors.primary }]}>{streak?.xp_points ?? user?.xp_points ?? 0}</Text>
                   </View>
-                  <Text style={styles.statLbl}>FX Points</Text>
+                  <Text style={[styles.statLbl, { color: colors.textMuted }]}>FX Points</Text>
                 </View>
-                <View style={styles.divider} />
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.statItem}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     <FeedxToken size="sm" />
-                    <Text style={styles.statVal}>{wallet?.gold_coins !== undefined ? wallet.gold_coins : (user?.gold_coins ?? 0)}</Text>
+                    <Text style={[styles.statVal, { color: colors.orangeDark }]}>{wallet?.gold_coins !== undefined ? wallet.gold_coins : (user?.gold_coins ?? 0)}</Text>
                   </View>
-                  <Text style={styles.statLbl}>Tokens</Text>
+                  <Text style={[styles.statLbl, { color: colors.textMuted }]}>Tokens</Text>
                 </View>
-                <View style={styles.divider} />
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.statItem}>
-                  <Text style={styles.statVal}>{longestStreak}d</Text>
-                  <Text style={styles.statLbl}>Best Streak</Text>
+                  <Text style={[styles.statVal, { color: colors.primary }]}>{longestStreak}d</Text>
+                  <Text style={[styles.statLbl, { color: colors.textMuted }]}>Best Streak</Text>
                 </View>
               </View>
 
               {/* 5-Day Streak Visual Sequence */}
               <View style={{ width: '100%', marginTop: 14 }}>
-                <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary, marginBottom: 8, textAlign: 'center', letterSpacing: 0.5 }}>
+                <Text style={{ fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 11, color: colors.textSecondary, marginBottom: 8, textAlign: 'center', letterSpacing: 0.5 }}>
                   CONSECUTIVE 5-DAY STREAK CHAIN
                 </Text>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: isDark ? '#1E293B' : '#F1F5F9', padding: 12, borderRadius: 16, borderWidth: 1, borderColor: isDark ? '#334155' : '#E2E8F0' }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.surface, padding: 12, borderRadius: RADIUS.card, borderWidth: 1, borderColor: colors.border }}>
                   {[1, 2, 3, 4, 5].map((d) => {
                     const isDayDone = currentStreak >= d;
                     return (
@@ -170,19 +173,19 @@ export default function StreakModal({ visible, onClose }: StreakModalProps) {
                           width: 36,
                           height: 36,
                           borderRadius: 18,
-                          backgroundColor: isDayDone ? '#F59E0B' : (isDark ? '#334155' : '#CBD5E1'),
+                          backgroundColor: isDayDone ? colors.primary : colors.border,
                           alignItems: 'center',
                           justifyContent: 'center',
                           borderWidth: isDayDone ? 2 : 1,
-                          borderColor: isDayDone ? '#FCD34D' : 'transparent',
+                          borderColor: isDayDone ? colors.activeBlueLens : 'transparent',
                         }}>
                           {isDayDone ? (
                             <MaterialCommunityIcons name="fire" size={18} color="#FFF" />
                           ) : (
-                            <Feather name="lock" size={14} color="#94A3B8" />
+                            <Feather name="lock" size={14} color={colors.textMuted} />
                           )}
                         </View>
-                        <Text style={{ fontSize: 10, fontWeight: '900', color: isDayDone ? '#F59E0B' : colors.textMuted }}>
+                        <Text style={{ fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 10, color: isDayDone ? colors.primary : colors.textMuted }}>
                           Day {d}
                         </Text>
                       </View>
@@ -192,27 +195,27 @@ export default function StreakModal({ visible, onClose }: StreakModalProps) {
               </View>
 
               {/* 24-Hour Cycle & Streak Reset Policy Banner */}
-              <View style={[styles.cycleRulesCard, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.08)' : '#FEF2F2', borderColor: isDark ? 'rgba(239, 68, 68, 0.3)' : '#FCA5A5' }]}>
+              <View style={[styles.cycleRulesCard, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <MaterialCommunityIcons name="timer-sand" size={18} color="#EF4444" />
-                  <Text style={[styles.cycleRulesTitle, { color: '#EF4444' }]}>24-HOUR DAILY CYCLE & RESET RULE</Text>
+                  <MaterialCommunityIcons name="timer-sand" size={18} color={colors.orangeDark} />
+                  <Text style={[styles.cycleRulesTitle, { color: colors.orangeDark }]}>24-HOUR DAILY CYCLE & RESET RULE</Text>
                 </View>
 
                 <Text style={[styles.cycleRulesDesc, { color: colors.textSecondary }]}>
-                  • <Text style={{ fontWeight: '800', color: colors.textPrimary }}>Daily 24-Hour Window (12:00 AM – 12:00 AM):</Text> Complete at least 1 verified learning activity every calendar day to advance your streak.
+                  • <Text style={{ fontFamily: FONT_FAMILY.bodyBold, color: colors.textPrimary }}>Daily 24-Hour Window (12:00 AM – 12:00 AM):</Text> Complete at least 1 verified learning activity every calendar day to advance your streak.
                 </Text>
 
                 <Text style={[styles.cycleRulesDesc, { color: colors.textSecondary, marginTop: 5 }]}>
-                  • <Text style={{ fontWeight: '800', color: '#EF4444' }}>Miss a Day = Streak Reset:</Text> If you miss even a single day (exceeding 24–48 hours without completing an activity), your streak automatically resets to Day 0.
+                  • <Text style={{ fontFamily: FONT_FAMILY.bodyBold, color: colors.orangeDark }}>Miss a Day = Streak Reset:</Text> If you miss even a single day (exceeding 24–48 hours without completing an activity), your streak automatically resets to Day 0.
                 </Text>
 
                 <Text style={[styles.cycleRulesDesc, { color: colors.textSecondary, marginTop: 5 }]}>
-                  • <Text style={{ fontWeight: '800', color: colors.textPrimary }}>Next Increment After 24 Hours:</Text> You cannot increment streak twice in the same day. Return after 24 hours (12:00 AM midnight reset) for the next streak day.
+                  • <Text style={{ fontFamily: FONT_FAMILY.bodyBold, color: colors.textPrimary }}>Next Increment After 24 Hours:</Text> You cannot increment streak twice in the same day. Return after 24 hours (12:00 AM midnight reset) for the next streak day.
                 </Text>
 
-                <View style={[styles.cycleStatusRow, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }]}>
-                  <View style={[styles.statusPillBadge, { backgroundColor: isTodayActive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)', borderColor: isTodayActive ? '#10B981' : '#F59E0B' }]}>
-                    <Text style={[styles.statusPillText, { color: isTodayActive ? '#10B981' : '#F59E0B' }]}>
+                <View style={[styles.cycleStatusRow, { borderTopColor: colors.border }]}>
+                  <View style={[styles.statusPillBadge, { backgroundColor: isTodayActive ? colors.blueTint : colors.card, borderColor: isTodayActive ? colors.primary : colors.orange }]}>
+                    <Text style={[styles.statusPillText, { color: isTodayActive ? colors.primary : colors.orangeDark }]}>
                       {isTodayActive ? '✓ Today\'s Streak Maintained' : '⏳ Action Needed Today'}
                     </Text>
                   </View>
@@ -237,14 +240,8 @@ export default function StreakModal({ visible, onClose }: StreakModalProps) {
                     style={[
                       styles.milestoneItem,
                       {
-                        backgroundColor: reached
-                          ? isDark
-                            ? 'rgba(245, 158, 11, 0.12)'
-                            : '#FEF3C7'
-                          : isDark
-                          ? '#1E293B'
-                          : '#F8FAFC',
-                        borderColor: reached ? m.accentColor : 'transparent',
+                        backgroundColor: reached ? colors.orangeTint : colors.surface,
+                        borderColor: reached ? m.accentColor : colors.border,
                       },
                     ]}
                   >
@@ -317,7 +314,7 @@ export default function StreakModal({ visible, onClose }: StreakModalProps) {
                   </View>
                   <View style={styles.badgeMetaItem}>
                     <Text style={styles.badgeMetaLabel}>VERIFIED</Text>
-                    <Text style={[styles.badgeMetaVal, { color: '#10B981' }]}>✓ UNLOCKED</Text>
+                    <Text style={[styles.badgeMetaVal, { color: colors.primary }]}>✓ UNLOCKED</Text>
                   </View>
                   <View style={styles.badgeMetaItem}>
                     <Text style={styles.badgeMetaLabel}>PLATFORM</Text>
@@ -391,8 +388,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: RADIUS.sheet,
+    borderTopRightRadius: RADIUS.sheet,
     padding: 20,
     maxHeight: '85%',
   },
@@ -403,8 +400,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 18,
-    fontWeight: '800',
   },
   closeBtn: {
     padding: 4,
@@ -417,23 +414,24 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF1E5',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
     borderWidth: 2,
-    borderColor: '#F59E0B',
+    borderColor: '#FF963D',
   },
   bigFlame: {
     fontSize: 36,
   },
   heroCount: {
-    fontSize: 26,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
+    fontSize: 28,
   },
   heroSub: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 13,
-    color: '#94A3B8',
+    color: '#6B7280',
     marginTop: 2,
   },
   statsBar: {
@@ -442,30 +440,31 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     width: '100%',
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     marginTop: 16,
   },
   statItem: {
     alignItems: 'center',
   },
   statVal: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 16,
-    fontWeight: '800',
-    color: '#F59E0B',
+    color: '#0B63F6',
   },
   statLbl: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 11,
-    color: '#64748B',
+    color: '#6B7280',
     marginTop: 2,
   },
   divider: {
     width: 1,
     height: 24,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#E2E8F0',
   },
   sectionHeading: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 15,
-    fontWeight: '800',
     marginBottom: 10,
     marginTop: 8,
   },
@@ -478,7 +477,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 12,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
   },
   milestoneLeft: {
@@ -497,38 +496,39 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   milestoneTitle: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 13,
-    fontWeight: '800',
   },
   milestoneReward: {
+    fontFamily: FONT_FAMILY.bodyMedium,
     fontSize: 12,
-    color: '#D97706',
-    fontWeight: '600',
+    color: '#A94300',
   },
   unlockedBadge: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#0B63F6',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 999,
   },
   unlockedText: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9,
-    fontWeight: '900',
     color: '#FFFFFF',
   },
   shareStreakBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F59E0B',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    marginTop: 10,
+    justifyContent: 'center',
+    backgroundColor: '#0B63F6',
+    paddingHorizontal: 18,
+    minHeight: 44,
+    borderRadius: RADIUS.button,
+    marginTop: 12,
   },
   shareStreakBtnText: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 13,
   },
   badgeOverlay: {
     flex: 1,
@@ -539,13 +539,13 @@ const styles = StyleSheet.create({
   },
   badgeCard: {
     width: '100%',
-    borderRadius: 24,
+    borderRadius: RADIUS.hero,
     padding: 12,
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#F59E0B',
+    borderColor: '#FF963D',
     position: 'relative',
-    shadowColor: '#F59E0B',
+    shadowColor: '#0B63F6',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.4)',
+    borderColor: 'rgba(255, 150, 61, 0.4)',
     padding: 16,
     alignItems: 'center',
   },
@@ -570,30 +570,30 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: 'rgba(255, 150, 61, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#F59E0B',
+    borderColor: '#FF963D',
     marginBottom: 8,
   },
   badgeHonorTag: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9,
-    fontWeight: '900',
-    color: '#F59E0B',
+    color: '#FF963D',
     letterSpacing: 1.5,
     marginBottom: 2,
   },
   badgeCertSub: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 10,
-    fontWeight: '800',
     color: '#94A3B8',
     letterSpacing: 1,
     marginBottom: 4,
   },
   badgeCertTitle: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 20,
-    fontWeight: '900',
     color: '#FFFFFF',
     textAlign: 'center',
     marginBottom: 16,
@@ -607,18 +607,19 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   badgeRecipientLabel: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 9,
-    fontWeight: '800',
     color: '#94A3B8',
     letterSpacing: 1,
   },
   badgeRecipientName: {
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 16,
-    fontWeight: '900',
     color: '#FFFFFF',
     marginTop: 2,
   },
   badgeDescText: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 12,
     color: '#CBD5E1',
     textAlign: 'center',
@@ -638,13 +639,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   badgeMetaLabel: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 9,
-    fontWeight: '800',
     color: '#94A3B8',
   },
   badgeMetaVal: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 12,
-    fontWeight: '900',
     color: '#FFFFFF',
     marginTop: 2,
   },
@@ -652,29 +653,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F59E0B',
-    paddingVertical: 14,
-    borderRadius: 14,
+    backgroundColor: '#0B63F6',
+    minHeight: 48,
+    borderRadius: RADIUS.button,
     width: '100%',
   },
   badgeShareActionBtnText: {
-    fontSize: 13,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodySemiBold,
+    fontSize: 14,
     color: '#FFFFFF',
   },
   cycleRulesCard: {
     marginTop: 14,
     width: '100%',
-    borderRadius: 16,
+    borderRadius: RADIUS.card,
     borderWidth: 1.5,
     padding: 14,
   },
   cycleRulesTitle: {
+    fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    fontWeight: '900',
     letterSpacing: 0.8,
   },
   cycleRulesDesc: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 11.5,
     lineHeight: 17,
   },

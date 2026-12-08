@@ -1,4 +1,4 @@
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import { getSafeTopPadding } from '@/constants/responsive';
 import { useTheme } from '@/context/ThemeContext';
 import { useUser } from '@/context/UserContext';
@@ -249,7 +249,7 @@ export default function LoginScreen() {
                 <Feather
                   name="user"
                   size={18}
-                  color={focusedField === 'email' ? '#3B82F6' : colors.textMuted}
+                  color={focusedField === 'email' ? colors.primary : colors.textMuted}
                 />
                 <TextInput
                   style={[styles.input, { color: colors.textPrimary }]}
@@ -264,7 +264,7 @@ export default function LoginScreen() {
                   autoCorrect={false}
                   onFocus={() => setFocusedField('email')}
                   onBlur={() => setFocusedField(null)}
-                  selectionColor="#3B82F6"
+                  selectionColor={colors.primary}
                 />
               </View>
             </View>
@@ -282,7 +282,7 @@ export default function LoginScreen() {
                 <Feather
                   name="lock"
                   size={18}
-                  color={focusedField === 'password' ? '#3B82F6' : colors.textMuted}
+                  color={focusedField === 'password' ? colors.primary : colors.textMuted}
                 />
                 <TextInput
                   style={[styles.input, { color: colors.textPrimary }]}
@@ -296,13 +296,13 @@ export default function LoginScreen() {
                   }}
                   onFocus={() => setFocusedField('password')}
                   onBlur={() => setFocusedField(null)}
-                  selectionColor="#3B82F6"
+                  selectionColor={colors.primary}
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={{ padding: 6 }}>
                   <Feather
                     name={showPassword ? 'eye' : 'eye-off'}
                     size={18}
-                    color={focusedField === 'password' ? '#3B82F6' : colors.textMuted}
+                    color={focusedField === 'password' ? colors.primary : colors.textMuted}
                   />
                 </TouchableOpacity>
               </View>
@@ -314,7 +314,7 @@ export default function LoginScreen() {
                 activeOpacity={0.7}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Text style={[styles.forgotPasswordText, { color: isDark ? '#60A5FA' : '#2563EB' }]}>
+                <Text style={[styles.forgotPasswordText, { color: colors.primary }]}>
                   Forgot password?
                 </Text>
               </TouchableOpacity>
@@ -358,7 +358,7 @@ export default function LoginScreen() {
               activeOpacity={0.75}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Text style={[styles.bottomAction, { color: isDark ? '#60A5FA' : '#2563EB' }]}>
+              <Text style={[styles.bottomAction, { color: colors.primary }]}>
                 Activate account
               </Text>
             </TouchableOpacity>
@@ -405,18 +405,18 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 30,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     letterSpacing: -0.6,
   },
   subtitle: {
     fontSize: 14.5,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.bodyMedium,
     marginTop: 6,
     lineHeight: 20,
   },
   formCard: {
     width: '100%',
-    borderRadius: 24,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     padding: 20,
     gap: 16,
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   inputGroup: { gap: 8 },
   label: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.2,
     marginLeft: 2,
   },
@@ -433,19 +433,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: 54,
-    borderRadius: 15,
+    borderRadius: RADIUS.input,
     paddingHorizontal: 15,
     borderWidth: 1.5,
   },
   inputWrapperFocused: {
-    borderColor: '#3B82F6',
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderColor: '#0B63F6',
+    backgroundColor: 'rgba(11, 99, 246, 0.08)',
   },
   input: {
     flex: 1,
     marginLeft: 10,
     fontSize: 15.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   forgotPasswordTouchable: {
     alignSelf: 'flex-end',
@@ -454,11 +454,11 @@ const styles = StyleSheet.create({
   },
   forgotPasswordText: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   loginBtn: {
     height: 54,
-    borderRadius: 15,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
     marginTop: 4,
     ...SHADOWS.glow(COLORS.primary),
@@ -471,25 +471,25 @@ const styles = StyleSheet.create({
   btnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.3,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    backgroundColor: 'rgba(220, 38, 38, 0.10)',
     paddingVertical: 13,
     paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
+    borderColor: 'rgba(220, 38, 38, 0.3)',
   },
   errorText: {
     flex: 1,
-    color: '#EF4444',
+    color: '#DC2626',
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     lineHeight: 18,
   },
   bottomRow: {
@@ -500,10 +500,10 @@ const styles = StyleSheet.create({
   },
   bottomPrompt: {
     fontSize: 14,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   bottomAction: {
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

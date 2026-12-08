@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, Dimensions, Alert, Platform } from 'react-native';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
+import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useResponsive } from '@/constants/responsive';
 
@@ -15,19 +16,22 @@ interface StatCardProps {
   cardWidth?: string | number;
 }
 
-const StatCard = ({ title, count, icon, cardWidth }: StatCardProps) => (
-  <View style={[styles.statCardContainer, cardWidth ? { width: cardWidth as any } : undefined]}>
-    <View style={styles.statCard}>
-      <View style={[styles.iconCircle, { backgroundColor: 'rgba(59, 130, 246, 0.1)' }]}>
-         <MaterialCommunityIcons name={icon} size={24} color="#3B82F6" />
-      </View>
-      <View style={styles.statText}>
-        <Text style={styles.statCount}>{count || 0}</Text>
-        <Text style={styles.statTitle}>{title}</Text>
+const StatCard = ({ title, count, icon, cardWidth }: StatCardProps) => {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.statCardContainer, cardWidth ? { width: cardWidth as any } : undefined]}>
+      <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={[styles.iconCircle, { backgroundColor: colors.blueTint }]}>
+           <MaterialCommunityIcons name={icon} size={22} color={colors.primary} />
+        </View>
+        <View style={styles.statText}>
+          <Text style={[styles.statCount, { color: colors.textPrimary }]}>{count || 0}</Text>
+          <Text style={[styles.statTitle, { color: colors.textMuted }]}>{title}</Text>
+        </View>
       </View>
     </View>
-  </View>
-);
+  );
+};
 
 interface ModuleBtnProps {
   title: string;
@@ -35,24 +39,26 @@ interface ModuleBtnProps {
   icon: any;
   route: any;
   color: string;
+  tint?: string;
 }
 
-const ModuleBtn = ({ title, subtitle, icon, route, color }: ModuleBtnProps) => {
+const ModuleBtn = ({ title, subtitle, icon, route, color, tint }: ModuleBtnProps) => {
   const router = useRouter();
+  const { colors } = useTheme();
   return (
     <TouchableOpacity 
-      style={styles.moduleBtn} 
+      style={[styles.moduleBtn, { backgroundColor: colors.card, borderColor: colors.border }]} 
       activeOpacity={0.8}
       onPress={() => router.push(route)}
     >
-      <View style={[styles.moduleIconBox, { backgroundColor: `${color}15` }]}>
-        <MaterialCommunityIcons name={icon} size={28} color={color} />
+      <View style={[styles.moduleIconBox, { backgroundColor: tint || colors.blueTint }]}>
+        <MaterialCommunityIcons name={icon} size={26} color={color} />
       </View>
       <View style={styles.moduleInfo}>
-        <Text style={styles.moduleTitle}>{title}</Text>
-        <Text style={styles.moduleSubtitle}>{subtitle}</Text>
+        <Text style={[styles.moduleTitle, { color: colors.textPrimary }]}>{title}</Text>
+        <Text style={[styles.moduleSubtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
       </View>
-      <Feather name="chevron-right" size={20} color="rgba(255,255,255,0.2)" />
+      <Feather name="chevron-right" size={20} color={colors.textMuted} />
     </TouchableOpacity>
   );
 };
@@ -60,6 +66,7 @@ const ModuleBtn = ({ title, subtitle, icon, route, color }: ModuleBtnProps) => {
 export default function AdminDashboard() {
   const router = useRouter();
   const { user, signOut } = useUser();
+  const { colors } = useTheme();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger, isDesktopOrLaptop, isSmallPhone, contentMaxWidth } = useResponsive();
   const statCardWidth = isSmallPhone ? '100%' : isDesktopOrLaptop ? '23.5%' : '48.5%';
   const [stats, setStats] = useState<Record<string, number>>({
@@ -182,7 +189,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
@@ -194,32 +201,32 @@ export default function AdminDashboard() {
         <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 8 }}>
               <TouchableOpacity 
-                style={[styles.actionBtn, { marginRight: 10, backgroundColor: 'rgba(255,255,255,0.06)' }]} 
+                style={[styles.actionBtn, { marginRight: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]} 
                 onPress={handleExitPortal}
                 activeOpacity={0.7}
               >
-                <Feather name="arrow-left" size={20} color="#FFF" />
+                <Feather name="arrow-left" size={20} color={colors.textPrimary} />
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <View style={styles.syncIndicator}>
-                  <View style={[styles.syncDot, { backgroundColor: isSyncing ? '#F59E0B' : '#10B981' }]} />
-                  <Text style={styles.syncText}>{isSyncing ? 'SYNCING...' : 'SYSTEM STABLE'}</Text>
-                  <Text style={[styles.roleScopeBadge, { color: isSuperAdmin ? '#A855F7' : '#3B82F6' }]}>
+                  <View style={[styles.syncDot, { backgroundColor: isSyncing ? colors.orange : '#10B981' }]} />
+                  <Text style={[styles.syncText, { color: colors.textMuted }]}>{isSyncing ? 'SYNCING...' : 'SYSTEM STABLE'}</Text>
+                  <Text style={[styles.roleScopeBadge, { color: isSuperAdmin ? colors.orangeDark : colors.primary }]}>
                     {isSuperAdmin ? '• SUPER ADMIN' : '• CAMPUS ADMIN'}
                   </Text>
                 </View>
-                <Text style={styles.brandText}>COMMAND <Text style={styles.proBadge}>DECK</Text></Text>
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#94A3B8', marginTop: 3 }} numberOfLines={1}>
+                <Text style={[styles.brandText, { color: colors.textPrimary }]}>COMMAND <Text style={[styles.proBadge, { color: colors.primary }]}>DECK</Text></Text>
+                <Text style={{ fontSize: 12, fontFamily: FONT_FAMILY.bodyMedium, color: colors.textSecondary, marginTop: 3 }} numberOfLines={1}>
                   {user?.college_name || (isSuperAdmin ? 'FEEDX Master Control' : 'Government Institute of Electronics')}
                 </Text>
               </View>
             </View>
             <View style={styles.headerActions}>
-              <TouchableOpacity style={styles.actionBtn} onPress={fetchStats}>
-                 <Feather name="refresh-cw" size={20} color="rgba(255,255,255,0.6)" />
+              <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]} onPress={fetchStats}>
+                 <Feather name="refresh-cw" size={18} color={colors.textSecondary} />
               </TouchableOpacity>
               <TouchableOpacity 
-                style={[styles.actionBtn, { backgroundColor: 'rgba(239, 68, 68, 0.1)' }]} 
+                style={[styles.actionBtn, { backgroundColor: colors.dangerTint, borderWidth: 1, borderColor: colors.border }]} 
                 onPress={() => {
                   Alert.alert(
                     'Admin Portal Session',
@@ -242,28 +249,28 @@ export default function AdminDashboard() {
                   );
                 }}
               >
-                 <Feather name="power" size={20} color="#EF4444" />
+                 <Feather name="power" size={18} color={colors.danger} />
               </TouchableOpacity>
             </View>
         </View>
 
         {/* Super Admin Scope Toggle Pill */}
         {isSuperAdmin && (
-          <View style={styles.scopeToggleContainer}>
+          <View style={[styles.scopeToggleContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <TouchableOpacity
-              style={[styles.scopeBtn, scopeMode === 'global' && styles.scopeBtnActive]}
+              style={[styles.scopeBtn, scopeMode === 'global' && { backgroundColor: colors.primary }]}
               onPress={() => setScopeMode('global')}
             >
-              <MaterialCommunityIcons name="earth" size={14} color={scopeMode === 'global' ? '#FFF' : '#94A3B8'} />
-              <Text style={[styles.scopeBtnText, scopeMode === 'global' && styles.scopeBtnTextActive]}>Global System Scope</Text>
+              <MaterialCommunityIcons name="earth" size={14} color={scopeMode === 'global' ? '#FFF' : colors.textSecondary} />
+              <Text style={[styles.scopeBtnText, { color: colors.textSecondary }, scopeMode === 'global' && styles.scopeBtnTextActive]}>Global System Scope</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.scopeBtn, scopeMode === 'college' && styles.scopeBtnActive]}
+              style={[styles.scopeBtn, scopeMode === 'college' && { backgroundColor: colors.primary }]}
               onPress={() => setScopeMode('college')}
             >
-              <MaterialCommunityIcons name="school" size={14} color={scopeMode === 'college' ? '#FFF' : '#94A3B8'} />
-              <Text style={[styles.scopeBtnText, scopeMode === 'college' && styles.scopeBtnTextActive]}>Campus Scope</Text>
+              <MaterialCommunityIcons name="school" size={14} color={scopeMode === 'college' ? '#FFF' : colors.textSecondary} />
+              <Text style={[styles.scopeBtnText, { color: colors.textSecondary }, scopeMode === 'college' && styles.scopeBtnTextActive]}>Campus Scope</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -276,65 +283,60 @@ export default function AdminDashboard() {
         </View>
 
         {/* Support Desk Live Breakdown Banner */}
-        <View style={styles.supportBreakdownContainer}>
+        <View style={[styles.supportBreakdownContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.supportBreakdownHeader}>
             <View style={styles.supportBreakdownTitleRow}>
-              <MaterialCommunityIcons name="lifebuoy" size={16} color="#EF4444" />
-              <Text style={styles.supportBreakdownTitle}>SUPPORT DESK SUMMARY</Text>
+              <MaterialCommunityIcons name="lifebuoy" size={16} color={colors.danger} />
+              <Text style={[styles.supportBreakdownTitle, { color: colors.danger }]}>SUPPORT DESK SUMMARY</Text>
             </View>
-            <Text style={styles.supportBreakdownTotal}>{stats.totalGrievances} Total</Text>
+            <Text style={[styles.supportBreakdownTotal, { color: colors.textPrimary }]}>{stats.totalGrievances} Total</Text>
           </View>
           <View style={styles.supportPillRow}>
-            <View style={[styles.supportPill, { backgroundColor: 'rgba(239, 68, 68, 0.15)', borderColor: '#EF444440' }]}>
-              <Text style={[styles.supportPillText, { color: '#EF4444' }]}>{stats.pendingGrievances} Pending</Text>
+            <View style={[styles.supportPill, { backgroundColor: colors.dangerTint, borderColor: colors.border }]}>
+              <Text style={[styles.supportPillText, { color: colors.danger }]}>{stats.pendingGrievances} Pending</Text>
             </View>
-            <View style={[styles.supportPill, { backgroundColor: 'rgba(245, 158, 11, 0.15)', borderColor: '#F59E0B40' }]}>
-              <Text style={[styles.supportPillText, { color: '#F59E0B' }]}>{stats.reviewGrievances} Review</Text>
+            <View style={[styles.supportPill, { backgroundColor: colors.orangeTint, borderColor: colors.border }]}>
+              <Text style={[styles.supportPillText, { color: colors.orangeDark }]}>{stats.reviewGrievances} Review</Text>
             </View>
-            <View style={[styles.supportPill, { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: '#10B98140' }]}>
+            <View style={[styles.supportPill, { backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: colors.border }]}>
               <Text style={[styles.supportPillText, { color: '#10B981' }]}>{stats.resolvedGrievances} Resolved</Text>
             </View>
-            <View style={[styles.supportPill, { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: '#3B82F640' }]}>
-              <Text style={[styles.supportPillText, { color: '#3B82F6' }]}>{stats.suggestionCount} Ideas</Text>
+            <View style={[styles.supportPill, { backgroundColor: colors.blueTint, borderColor: colors.border }]}>
+              <Text style={[styles.supportPillText, { color: colors.primary }]}>{stats.suggestionCount} Ideas</Text>
             </View>
           </View>
         </View>
 
         {/* Host Campus Event Banner Action */}
         <TouchableOpacity
-          style={styles.hostEventBanner}
+          style={[styles.hostEventBanner, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}
           activeOpacity={0.85}
           onPress={() => router.push('/(tabs)/admin/events' as any)}
         >
-          <LinearGradient
-            colors={['rgba(6, 182, 212, 0.18)', 'rgba(59, 130, 246, 0.18)']}
-            style={styles.hostEventGradient}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-          >
-            <View style={styles.hostEventIconBox}>
-              <MaterialCommunityIcons name="calendar-star" size={24} color="#06B6D4" />
+          <View style={styles.hostEventGradient}>
+            <View style={[styles.hostEventIconBox, { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}>
+              <MaterialCommunityIcons name="calendar-star" size={24} color={colors.primary} />
             </View>
             <View style={{ flex: 1, marginLeft: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={styles.hostEventTitle}>Host Campus Event</Text>
-                <View style={styles.hostEventNewBadge}>
-                  <Text style={styles.hostEventNewBadgeText}>NEW</Text>
+                <Text style={[styles.hostEventTitle, { color: colors.textPrimary }]}>Host Campus Event</Text>
+                <View style={[styles.hostEventNewBadge, { backgroundColor: colors.orangeTint }]}>
+                  <Text style={[styles.hostEventNewBadgeText, { color: colors.orangeDark }]}>NEW</Text>
                 </View>
               </View>
-              <Text style={styles.hostEventSub}>
+              <Text style={[styles.hostEventSub, { color: colors.textSecondary }]}>
                 Publish college fests, workshops & hackathons for your students to register
               </Text>
             </View>
-            <View style={styles.hostEventActionBtn}>
+            <View style={[styles.hostEventActionBtn, { backgroundColor: colors.primary }]}>
               <Text style={styles.hostEventActionBtnText}>Create</Text>
               <Feather name="arrow-right" size={13} color="#FFF" />
             </View>
-          </LinearGradient>
+          </View>
         </TouchableOpacity>
 
         <View style={styles.operationalSection}>
-           <Text style={styles.sectionTitle}>Operations</Text>
+           <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Operations</Text>
            <View style={styles.modulesGrid}>
               {isSuperAdmin && (
                 <ModuleBtn
@@ -342,7 +344,8 @@ export default function AdminDashboard() {
                   subtitle="Manage college information"
                   icon="school-outline"
                   route="/(tabs)/admin/colleges"
-                  color="#14B8A6"
+                  color={colors.primary}
+                  tint={colors.blueTint}
                 />
               )}
               <ModuleBtn
@@ -350,35 +353,40 @@ export default function AdminDashboard() {
                 subtitle="Announcements, Notices & Polls"
                 icon="message-flash-outline"
                 route="/(tabs)/admin/notifications"
-                color="#F59E0B"
+                color={colors.orangeDark}
+                tint={colors.orangeTint}
               />
               <ModuleBtn
                 title="Support Desk"
                 subtitle={`${stats.totalGrievances} Total • ${stats.pendingGrievances} Pending • ${stats.reviewGrievances} Review`}
                 icon="lifebuoy"
                 route="/(tabs)/admin/issues"
-                color="#EF4444"
+                color={colors.danger}
+                tint={colors.dangerTint}
               />
               <ModuleBtn
                 title={isSuperAdmin ? "Student Registry" : "Manage Students"}
                 subtitle={isSuperAdmin ? "Global student enrollment & registry" : `${stats.activeStudents} Campus Students • Edit & Manage Records`}
                 icon={isSuperAdmin ? "account-details" : "account-group-outline"}
                 route="/(tabs)/admin/students"
-                color="#3B82F6"
+                color={colors.primary}
+                tint={colors.blueTint}
               />
               <ModuleBtn
                 title="Previous Papers"
                 subtitle="Exam questions & study resources"
                 icon="layers-triple"
                 route="/(tabs)/admin/resources"
-                color="#8B5CF6"
+                color={colors.primary}
+                tint={colors.blueTint}
               />
               <ModuleBtn
                 title="Events Hub"
                 subtitle="Registrations & QR attendance"
                 icon="calendar-star"
                 route="/(tabs)/admin/events"
-                color="#06B6D4"
+                color={colors.primary}
+                tint={colors.blueTint}
               />
               {isSuperAdmin && (
                 <ModuleBtn
@@ -386,7 +394,8 @@ export default function AdminDashboard() {
                   subtitle="Assign tasks & track completion"
                   icon="clipboard-list"
                   route="/(tabs)/admin/tasks"
-                  color="#A855F7"
+                  color={colors.orangeDark}
+                  tint={colors.orangeTint}
                 />
               )}
               {isSuperAdmin && (
@@ -395,7 +404,8 @@ export default function AdminDashboard() {
                   subtitle="Manage institution admins"
                   icon="shield-account"
                   route="/(tabs)/admin/admins"
-                  color="#A855F7"
+                  color={colors.primary}
+                  tint={colors.blueTint}
                 />
               )}
               {isSuperAdmin && (
@@ -404,7 +414,8 @@ export default function AdminDashboard() {
                   subtitle="Timetables & schedules"
                   icon="calendar-multiselect"
                   route="/(tabs)/admin/timetable"
-                  color="#10B981"
+                  color={colors.primary}
+                  tint={colors.blueTint}
                 />
               )}
               <ModuleBtn
@@ -412,7 +423,8 @@ export default function AdminDashboard() {
                 subtitle="Job & internship opportunities"
                 icon="briefcase-plus"
                 route="/(tabs)/admin/opportunities"
-                color="#EC4899"
+                color={colors.orangeDark}
+                tint={colors.orangeTint}
               />
               {isSuperAdmin && (
                 <ModuleBtn
@@ -420,14 +432,15 @@ export default function AdminDashboard() {
                   subtitle="User roles & overrides"
                   icon="shield-key"
                   route="/(tabs)/admin/security"
-                  color="#6366F1"
+                  color={colors.danger}
+                  tint={colors.dangerTint}
                 />
               )}
            </View>
         </View>
 
         <View style={styles.footer}>
-           <Text style={styles.footerText}>FEEDX OS v3.0.0 • CONCURRENT ADMIN CONTROL</Text>
+           <Text style={[styles.footerText, { color: colors.textMuted }]}>FEEDX OS v3.0.0 • CONCURRENT ADMIN CONTROL</Text>
         </View>
       </ScrollView>
     </View>
@@ -435,23 +448,21 @@ export default function AdminDashboard() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   scroll: { paddingBottom: 120 },
   header: { paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
   headerActions: { flexDirection: 'row', gap: 10 },
   syncIndicator: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 4 },
   syncDot: { width: 6, height: 6, borderRadius: 3 },
-  syncText: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '800', letterSpacing: 1 },
-  roleScopeBadge: { fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+  syncText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 1 },
+  roleScopeBadge: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.5 },
   scopeToggleContainer: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 16,
+    borderRadius: 999,
     padding: 4,
     marginHorizontal: 20,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
     gap: 4,
   },
   scopeBtn: {
@@ -461,39 +472,33 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 12,
-  },
-  scopeBtnActive: {
-    backgroundColor: '#3B82F6',
+    borderRadius: 999,
   },
   scopeBtnText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#94A3B8',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   scopeBtnTextActive: {
     color: '#FFFFFF',
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
-  brandText: { fontSize: 24, fontWeight: '900', color: '#FFF' },
-  proBadge: { color: '#3B82F6', fontWeight: '400' },
-  actionBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
+  brandText: { fontSize: 24, fontFamily: FONT_FAMILY.heading },
+  proBadge: { fontFamily: FONT_FAMILY.subheading },
+  actionBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, justifyContent: 'space-between', marginBottom: 24 },
   statCardContainer: { width: '48%', marginBottom: 12 },
-  statCard: { minHeight: 76, borderRadius: 24, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  statCard: { minHeight: 76, borderRadius: 20, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1 },
   iconCircle: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   statText: { flex: 1 },
-  statCount: { fontSize: 20, fontWeight: '900', color: '#FFF' },
-  statTitle: { fontSize: 9, color: 'rgba(255,255,255,0.4)', fontWeight: '700', textTransform: 'uppercase' },
+  statCount: { fontSize: 20, fontFamily: FONT_FAMILY.heading },
+  statTitle: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', letterSpacing: 0.5 },
   operationalSection: { paddingHorizontal: 20 },
   supportBreakdownContainer: {
     marginHorizontal: 20,
     marginBottom: 20,
     padding: 16,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.2)',
   },
   supportBreakdownHeader: {
     flexDirection: 'row',
@@ -508,14 +513,12 @@ const styles = StyleSheet.create({
   },
   supportBreakdownTitle: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#EF4444',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 1,
   },
   supportBreakdownTotal: {
     fontSize: 13,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    fontFamily: FONT_FAMILY.heading,
   },
   supportPillRow: {
     flexDirection: 'row',
@@ -525,29 +528,28 @@ const styles = StyleSheet.create({
   supportPill: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: 999,
     borderWidth: 1,
   },
   supportPillText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
-  sectionTitle: { fontSize: 12, fontWeight: '800', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', marginBottom: 16 },
+  sectionTitle: { fontSize: 12, fontFamily: FONT_FAMILY.subheading, textTransform: 'uppercase', marginBottom: 14, letterSpacing: 0.8 },
   modulesGrid: { gap: 12 },
-  moduleBtn: { minHeight: 80, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, gap: 16 },
-  moduleIconBox: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  moduleBtn: { minHeight: 78, borderRadius: 20, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, gap: 16 },
+  moduleIconBox: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   moduleInfo: { flex: 1 },
-  moduleTitle: { fontSize: 16, fontWeight: '800', color: '#FFF', textAlign: 'left' },
-  moduleSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 3, textAlign: 'left', lineHeight: 17 },
+  moduleTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading, textAlign: 'left' },
+  moduleSubtitle: { fontSize: 12, fontFamily: FONT_FAMILY.body, marginTop: 3, textAlign: 'left', lineHeight: 17 },
   footer: { marginTop: 60, alignItems: 'center' },
-  footerText: { fontSize: 9, color: 'rgba(255,255,255,0.2)', fontWeight: '700', letterSpacing: 1 },
+  footerText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyMedium, letterSpacing: 1 },
   hostEventBanner: {
     marginHorizontal: 20,
     marginBottom: 20,
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.35)',
   },
   hostEventGradient: {
     padding: 16,
@@ -558,32 +560,27 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 14,
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
   },
   hostEventTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.subheading,
   },
   hostEventNewBadge: {
-    backgroundColor: '#06B6D4',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 999,
   },
   hostEventNewBadgeText: {
-    color: '#042F2E',
     fontSize: 9,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.5,
   },
   hostEventSub: {
     fontSize: 11.5,
-    color: 'rgba(255, 255, 255, 0.55)',
+    fontFamily: FONT_FAMILY.body,
     marginTop: 2,
     lineHeight: 16,
   },
@@ -591,15 +588,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#06B6D4',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 25,
     marginLeft: 8,
   },
   hostEventActionBtnText: {
     color: '#FFF',
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

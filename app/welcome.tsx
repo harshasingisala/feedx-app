@@ -11,7 +11,7 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import { useResponsive } from '@/constants/responsive';
 import { storage } from '@/store/storage';
 import FeedxAppLogo from '@/components/ui/FeedxAppLogo';
@@ -23,7 +23,7 @@ const PILLARS = [
     subtitle: 'Attendance, timetables & verified student credentials',
     tag: 'ID + Docs',
     icon: 'shield-check-outline',
-    accent: '#3B82F6',
+    accent: '#0B63F6',
   },
   {
     id: 'career',
@@ -31,7 +31,7 @@ const PILLARS = [
     subtitle: 'Polytechnic pathways, internships, fests & daily quizzes',
     tag: '10 Tracks',
     icon: 'compass-outline',
-    accent: '#10B981',
+    accent: '#FF963D',
   },
   {
     id: 'community',
@@ -39,7 +39,7 @@ const PILLARS = [
     subtitle: 'Official notices, peer polls & real-time updates',
     tag: 'Live',
     icon: 'account-group-outline',
-    accent: '#8B5CF6',
+    accent: '#0B63F6',
   },
 ] as const;
 
@@ -73,8 +73,8 @@ export default function WelcomeScreen() {
       <LinearGradient
         colors={
           isDark
-            ? ['#060B17', '#0B1325', '#060A14']
-            : ['#F4F7FF', '#F8FAFC', '#FFFFFF']
+            ? [colors.background, colors.surface, colors.background]
+            : [colors.blueTint, colors.surface, colors.background]
         }
         style={StyleSheet.absoluteFill}
       />
@@ -85,7 +85,7 @@ export default function WelcomeScreen() {
         style={[
           styles.ambientWashTop,
           {
-            backgroundColor: isDark ? 'rgba(37, 99, 235, 0.14)' : 'rgba(59, 130, 246, 0.08)',
+            backgroundColor: colors.blueTint,
           },
         ]}
       />
@@ -94,7 +94,7 @@ export default function WelcomeScreen() {
         style={[
           styles.ambientWashBottom,
           {
-            backgroundColor: isDark ? 'rgba(99, 102, 241, 0.10)' : 'rgba(99, 102, 241, 0.06)',
+            backgroundColor: colors.orangeTint,
           },
         ]}
       />
@@ -132,13 +132,13 @@ export default function WelcomeScreen() {
             style={[
               styles.editionBadge,
               {
-                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.09)',
-                borderColor: isDark ? 'rgba(16, 185, 129, 0.28)' : 'rgba(16, 185, 129, 0.24)',
+                backgroundColor: colors.orangeTint,
+                borderColor: colors.orangeSecondary,
               },
             ]}
           >
-            <View style={styles.liveDot} />
-            <Text style={[styles.editionText, { color: isDark ? '#6EE7B7' : '#047857' }]}>
+            <View style={[styles.liveDot, { backgroundColor: colors.orange }]} />
+            <Text style={[styles.editionText, { color: colors.orangeDark }]}>
               Polytechnic Hub
             </Text>
           </View>
@@ -150,13 +150,13 @@ export default function WelcomeScreen() {
             style={[
               styles.eyebrowPill,
               {
-                backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(37, 99, 235, 0.08)',
-                borderColor: isDark ? 'rgba(96, 165, 250, 0.24)' : 'rgba(37, 99, 235, 0.18)',
+                backgroundColor: colors.blueTint,
+                borderColor: colors.activeBlueLens,
               },
             ]}
           >
-            <MaterialCommunityIcons name="school-outline" size={14} color={isDark ? '#60A5FA' : '#2563EB'} />
-            <Text style={[styles.eyebrowText, { color: isDark ? '#93C5FD' : '#1D4ED8' }]}>
+            <MaterialCommunityIcons name="school-outline" size={14} color={colors.primary} />
+            <Text style={[styles.eyebrowText, { color: colors.primary }]}>
               ALL-IN-ONE STUDENT PORTAL
             </Text>
           </View>
@@ -194,8 +194,8 @@ export default function WelcomeScreen() {
           style={[
             styles.featureSurface,
             {
-              backgroundColor: isDark ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.94)',
-              borderColor: isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)',
+              backgroundColor: colors.card,
+              borderColor: colors.cardBorder,
             },
           ]}
         >
@@ -288,7 +288,7 @@ export default function WelcomeScreen() {
           >
             <Text style={[styles.legalText, { color: colors.textMuted }]}>
               By continuing, you agree to our{' '}
-              <Text style={[styles.legalLink, { color: isDark ? '#93C5FD' : '#2563EB' }]}>
+              <Text style={[styles.legalLink, { color: colors.primary }]}>
                 Terms & Privacy Policy
               </Text>
             </Text>
@@ -337,12 +337,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   brandName: {
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     letterSpacing: 0.6,
   },
   brandSub: {
     fontSize: 9.5,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 1.1,
     marginTop: 1,
   },
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: RADIUS.full,
     borderWidth: 1,
     flexShrink: 0,
   },
@@ -360,11 +360,11 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: '#FF963D',
   },
   editionText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   heroSection: {
     gap: 12,
@@ -375,32 +375,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: RADIUS.full,
     borderWidth: 1,
   },
   eyebrowText: {
     fontSize: 10.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.9,
   },
   heroTitle: {
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     letterSpacing: -0.8,
   },
   heroLead: {
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.bodyMedium,
     maxWidth: 460,
   },
   featureSurface: {
-    borderRadius: 20,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     paddingVertical: 6,
     paddingHorizontal: 16,
-    shadowColor: '#0F172A',
+    shadowColor: '#101626',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.08,
     shadowRadius: 18,
     elevation: 4,
   },
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   pillarIconWrap: {
     width: 42,
     height: 42,
-    borderRadius: 12,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -432,23 +432,23 @@ const styles = StyleSheet.create({
   },
   pillarTitle: {
     fontSize: 14.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
     flexShrink: 1,
   },
   pillarTag: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: RADIUS.xs,
     flexShrink: 0,
   },
   pillarTagText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.3,
   },
   pillarSub: {
     fontSize: 12.5,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.bodyMedium,
     lineHeight: 17,
   },
   rowDivider: {
@@ -467,16 +467,16 @@ const styles = StyleSheet.create({
   },
   trustText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   ctaButton: {
-    borderRadius: 16,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
-    minHeight: 54,
-    ...SHADOWS.glow('#2563EB'),
+    minHeight: 52,
+    ...SHADOWS.glow('#0B63F6'),
   },
   ctaGradient: {
-    height: 54,
+    height: 52,
     paddingHorizontal: 22,
     flexDirection: 'row',
     alignItems: 'center',
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   ctaText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.2,
   },
   ctaArrowWrap: {
@@ -504,11 +504,11 @@ const styles = StyleSheet.create({
   },
   legalText: {
     fontSize: 12,
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.bodyMedium,
     textAlign: 'center',
     lineHeight: 18,
   },
   legalLink: {
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
 });

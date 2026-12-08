@@ -17,7 +17,8 @@ import { useRouter } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { supabase } from '@/lib/supabase';
 import { exportReportAsCsv } from '@/services/downloadService';
-import { SHADOWS } from '@/constants/theme';
+import { FONT_FAMILY, SHADOWS } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 import GlassCard from '@/components/ui/GlassCard';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
@@ -26,6 +27,7 @@ type TimeRangeType = 'today' | '7days' | '30days' | 'all';
 
 export default function SuperAdminAnalyticsScreen() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -256,52 +258,54 @@ export default function SuperAdminAnalyticsScreen() {
       : 100;
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#030712', '#0B132B', '#020617']} style={StyleSheet.absoluteFill} />
-
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header Bar */}
       <View
         style={[
           styles.header,
-          { paddingTop: safeTop, paddingHorizontal: horizontalPadding },
+          { paddingTop: safeTop, paddingHorizontal: horizontalPadding, borderBottomColor: colors.border },
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/super-admin')} activeOpacity={0.7}>
-          <Feather name="arrow-left" size={20} color="#FFF" />
+        <TouchableOpacity
+          style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+          onPress={() => safeBack('/super-admin')}
+          activeOpacity={0.7}
+        >
+          <Feather name="arrow-left" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
 
         <View style={{ flex: 1, marginLeft: 14 }}>
           <View style={styles.headerTitleRow}>
-            <Text style={styles.headerTitle}>Platform Intelligence</Text>
-            <View style={styles.liveIndicator}>
-              <View style={styles.liveDot} />
-              <Text style={styles.liveText}>LIVE</Text>
+            <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Platform Intelligence</Text>
+            <View style={[styles.liveIndicator, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5', borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : '#A7F3D0' }]}>
+              <View style={[styles.liveDot, { backgroundColor: colors.secondary }]} />
+              <Text style={[styles.liveText, { color: colors.secondary }]}>LIVE</Text>
             </View>
           </View>
-          <Text style={styles.headerSub}>Real-Time Telemetry & System Analytics</Text>
+          <Text style={[styles.headerSub, { color: colors.textMuted }]}>Real-Time Telemetry & System Analytics</Text>
         </View>
 
         <View style={styles.headerActions}>
           <TouchableOpacity
-            style={styles.refreshIconBtn}
+            style={[styles.refreshIconBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
             onPress={onRefresh}
             activeOpacity={0.7}
           >
-            <Feather name="refresh-cw" size={17} color="#94A3B8" />
+            <Feather name="refresh-cw" size={17} color={colors.textSecondary} />
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.exportIconBtn}
+            style={[styles.exportIconBtn, { backgroundColor: colors.blueTint, borderColor: colors.primary + '40' }]}
             onPress={handleExportAnalyticsReport}
             activeOpacity={0.7}
           >
-            <Feather name="download" size={17} color="#38BDF8" />
+            <Feather name="download" size={17} color={colors.primary} />
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Time Range Selector */}
-      <View style={styles.timeRangeContainer}>
+      <View style={[styles.timeRangeContainer, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <View style={styles.timeRangeRow}>
           {[
             { id: 'today', label: 'Today' },
@@ -313,19 +317,21 @@ export default function SuperAdminAnalyticsScreen() {
             return (
               <TouchableOpacity
                 key={t.id}
-                style={[styles.rangeChip, isActive && styles.rangeChipActive]}
+                style={[
+                  styles.rangeChip,
+                  { backgroundColor: colors.card, borderColor: colors.cardBorder },
+                  isActive && { backgroundColor: colors.primary, borderColor: colors.primary },
+                ]}
                 onPress={() => setTimeRange(t.id as TimeRangeType)}
                 activeOpacity={0.8}
               >
-                {isActive && (
-                  <LinearGradient
-                    colors={['#2563EB', '#38BDF8']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                )}
-                <Text style={[styles.rangeChipText, isActive && styles.rangeChipTextActive]}>
+                <Text
+                  style={[
+                    styles.rangeChipText,
+                    { color: colors.textSecondary },
+                    isActive && styles.rangeChipTextActive,
+                  ]}
+                >
                   {t.label}
                 </Text>
               </TouchableOpacity>
@@ -337,132 +343,116 @@ export default function SuperAdminAnalyticsScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#38BDF8" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
         {loading && !refreshing ? (
           <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color="#38BDF8" />
-            <Text style={styles.loadingText}>Compiling live platform telemetry...</Text>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={[styles.loadingText, { color: colors.textMuted }]}>Compiling live platform telemetry...</Text>
           </View>
         ) : (
           <>
             {/* Primary KPI Hero Grid */}
             <Animated.View entering={FadeInDown.duration(400)}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Primary Key Metrics</Text>
-                <Text style={styles.sectionSubtitle}>Direct platform engagement</Text>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Primary Key Metrics</Text>
+                <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>Direct platform engagement</Text>
               </View>
 
               <View style={styles.kpiGrid}>
                 {/* 1. TOTAL DOWNLOADS CARD (FIXED & REAL) */}
-                <View style={[styles.kpiCard, { borderColor: 'rgba(16, 185, 129, 0.35)' }]}>
-                  <LinearGradient
-                    colors={['rgba(16, 185, 129, 0.12)', 'rgba(6, 78, 59, 0.04)']}
-                    style={StyleSheet.absoluteFill}
-                  />
+                <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                   <View style={styles.kpiHeader}>
-                    <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(16, 185, 129, 0.2)' }]}>
-                      <MaterialCommunityIcons name="cloud-download" size={20} color="#10B981" />
+                    <View style={[styles.kpiIconWrap, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#ECFDF5' }]}>
+                      <MaterialCommunityIcons name="cloud-download" size={20} color={colors.secondary} />
                     </View>
-                    <View style={[styles.kpiBadge, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-                      <Text style={[styles.kpiBadgeText, { color: '#10B981' }]}>Verified</Text>
+                    <View style={[styles.kpiBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5' }]}>
+                      <Text style={[styles.kpiBadgeText, { color: colors.secondary }]}>Verified</Text>
                     </View>
                   </View>
-                  <Text style={styles.kpiValue}>{stats.totalDownloads.toLocaleString()}</Text>
-                  <Text style={styles.kpiLabel}>Total Downloads</Text>
-                  <Text style={styles.kpiSubLabel}>Resource & notes access</Text>
+                  <Text style={[styles.kpiValue, { color: colors.textPrimary }]}>{stats.totalDownloads.toLocaleString()}</Text>
+                  <Text style={[styles.kpiLabel, { color: colors.textPrimary }]}>Total Downloads</Text>
+                  <Text style={[styles.kpiSubLabel, { color: colors.textMuted }]}>Resource & notes access</Text>
                 </View>
 
                 {/* 2. ACTIVE STUDENTS */}
-                <View style={[styles.kpiCard, { borderColor: 'rgba(56, 189, 248, 0.35)' }]}>
-                  <LinearGradient
-                    colors={['rgba(56, 189, 248, 0.12)', 'rgba(3, 105, 161, 0.04)']}
-                    style={StyleSheet.absoluteFill}
-                  />
+                <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                   <View style={styles.kpiHeader}>
-                    <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(56, 189, 248, 0.2)' }]}>
-                      <Feather name="users" size={19} color="#38BDF8" />
+                    <View style={[styles.kpiIconWrap, { backgroundColor: colors.blueTint }]}>
+                      <Feather name="users" size={19} color={colors.primary} />
                     </View>
-                    <View style={[styles.kpiBadge, { backgroundColor: 'rgba(56, 189, 248, 0.15)' }]}>
-                      <Text style={[styles.kpiBadgeText, { color: '#38BDF8' }]}>{stats.totalUsers} Total</Text>
+                    <View style={[styles.kpiBadge, { backgroundColor: colors.activeBlueLens }]}>
+                      <Text style={[styles.kpiBadgeText, { color: colors.primary }]}>{stats.totalUsers} Total</Text>
                     </View>
                   </View>
-                  <Text style={styles.kpiValue}>{stats.totalStudents.toLocaleString()}</Text>
-                  <Text style={styles.kpiLabel}>Active Students</Text>
-                  <Text style={styles.kpiSubLabel}>Registered polytechnic learners</Text>
+                  <Text style={[styles.kpiValue, { color: colors.textPrimary }]}>{stats.totalStudents.toLocaleString()}</Text>
+                  <Text style={[styles.kpiLabel, { color: colors.textPrimary }]}>Active Students</Text>
+                  <Text style={[styles.kpiSubLabel, { color: colors.textMuted }]}>Registered polytechnic learners</Text>
                 </View>
 
                 {/* 3. STUDY RESOURCES */}
-                <View style={[styles.kpiCard, { borderColor: 'rgba(168, 85, 247, 0.35)' }]}>
-                  <LinearGradient
-                    colors={['rgba(168, 85, 247, 0.12)', 'rgba(88, 28, 135, 0.04)']}
-                    style={StyleSheet.absoluteFill}
-                  />
+                <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                   <View style={styles.kpiHeader}>
-                    <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(168, 85, 247, 0.2)' }]}>
-                      <Feather name="book-open" size={19} color="#A855F7" />
+                    <View style={[styles.kpiIconWrap, { backgroundColor: colors.blueTint }]}>
+                      <Feather name="book-open" size={19} color={colors.primary} />
                     </View>
-                    <View style={[styles.kpiBadge, { backgroundColor: 'rgba(168, 85, 247, 0.15)' }]}>
-                      <Text style={[styles.kpiBadgeText, { color: '#A855F7' }]}>Repository</Text>
+                    <View style={[styles.kpiBadge, { backgroundColor: colors.blueTint }]}>
+                      <Text style={[styles.kpiBadgeText, { color: colors.primary }]}>Repository</Text>
                     </View>
                   </View>
-                  <Text style={styles.kpiValue}>{stats.totalResources.toLocaleString()}</Text>
-                  <Text style={styles.kpiLabel}>Study Resources</Text>
-                  <Text style={styles.kpiSubLabel}>{stats.totalNotes} notes, {stats.totalPastPapers} papers</Text>
+                  <Text style={[styles.kpiValue, { color: colors.textPrimary }]}>{stats.totalResources.toLocaleString()}</Text>
+                  <Text style={[styles.kpiLabel, { color: colors.textPrimary }]}>Study Resources</Text>
+                  <Text style={[styles.kpiSubLabel, { color: colors.textMuted }]}>{stats.totalNotes} notes, {stats.totalPastPapers} papers</Text>
                 </View>
 
                 {/* 4. QUIZ ENGAGEMENT */}
-                <View style={[styles.kpiCard, { borderColor: 'rgba(245, 158, 11, 0.35)' }]}>
-                  <LinearGradient
-                    colors={['rgba(245, 158, 11, 0.12)', 'rgba(120, 53, 15, 0.04)']}
-                    style={StyleSheet.absoluteFill}
-                  />
+                <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                   <View style={styles.kpiHeader}>
-                    <View style={[styles.kpiIconWrap, { backgroundColor: 'rgba(245, 158, 11, 0.2)' }]}>
-                      <MaterialCommunityIcons name="lightning-bolt" size={20} color="#F59E0B" />
+                    <View style={[styles.kpiIconWrap, { backgroundColor: colors.orangeTint }]}>
+                      <MaterialCommunityIcons name="lightning-bolt" size={20} color={colors.orange} />
                     </View>
-                    <View style={[styles.kpiBadge, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
-                      <Text style={[styles.kpiBadgeText, { color: '#F59E0B' }]}>{stats.activeStreaksCount} Streaks</Text>
+                    <View style={[styles.kpiBadge, { backgroundColor: colors.orangeTint }]}>
+                      <Text style={[styles.kpiBadgeText, { color: colors.orangeDark }]}>{stats.activeStreaksCount} Streaks</Text>
                     </View>
                   </View>
-                  <Text style={styles.kpiValue}>{stats.totalQuizzesTaken.toLocaleString()}</Text>
-                  <Text style={styles.kpiLabel}>Quizzes Completed</Text>
-                  <Text style={styles.kpiSubLabel}>Adaptive tests & challenges</Text>
+                  <Text style={[styles.kpiValue, { color: colors.textPrimary }]}>{stats.totalQuizzesTaken.toLocaleString()}</Text>
+                  <Text style={[styles.kpiLabel, { color: colors.textPrimary }]}>Quizzes Completed</Text>
+                  <Text style={[styles.kpiSubLabel, { color: colors.textMuted }]}>Adaptive tests & challenges</Text>
                 </View>
               </View>
             </Animated.View>
 
             {/* Platform Overview Secondary Strip */}
             <Animated.View entering={FadeInDown.duration(400).delay(80)}>
-              <View style={styles.secondaryGrid}>
+              <View style={[styles.secondaryGrid, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <View style={styles.secondaryItem}>
-                  <MaterialCommunityIcons name="domain" size={18} color="#38BDF8" />
-                  <Text style={styles.secondaryVal}>{stats.totalColleges}</Text>
-                  <Text style={styles.secondaryLbl}>Colleges</Text>
+                  <MaterialCommunityIcons name="domain" size={18} color={colors.primary} />
+                  <Text style={[styles.secondaryVal, { color: colors.textPrimary }]}>{stats.totalColleges}</Text>
+                  <Text style={[styles.secondaryLbl, { color: colors.textMuted }]}>Colleges</Text>
                 </View>
 
-                <View style={styles.secondaryDivider} />
+                <View style={[styles.secondaryDivider, { backgroundColor: colors.border }]} />
 
                 <View style={styles.secondaryItem}>
-                  <Feather name="briefcase" size={18} color="#10B981" />
-                  <Text style={styles.secondaryVal}>{stats.totalOpportunities}</Text>
-                  <Text style={styles.secondaryLbl}>Opportunities</Text>
+                  <Feather name="briefcase" size={18} color={colors.secondary} />
+                  <Text style={[styles.secondaryVal, { color: colors.textPrimary }]}>{stats.totalOpportunities}</Text>
+                  <Text style={[styles.secondaryLbl, { color: colors.textMuted }]}>Opportunities</Text>
                 </View>
 
-                <View style={styles.secondaryDivider} />
+                <View style={[styles.secondaryDivider, { backgroundColor: colors.border }]} />
 
                 <View style={styles.secondaryItem}>
-                  <Feather name="calendar" size={18} color="#F59E0B" />
-                  <Text style={styles.secondaryVal}>{stats.totalEvents}</Text>
-                  <Text style={styles.secondaryLbl}>Events</Text>
+                  <Feather name="calendar" size={18} color={colors.orange} />
+                  <Text style={[styles.secondaryVal, { color: colors.textPrimary }]}>{stats.totalEvents}</Text>
+                  <Text style={[styles.secondaryLbl, { color: colors.textMuted }]}>Events</Text>
                 </View>
 
-                <View style={styles.secondaryDivider} />
+                <View style={[styles.secondaryDivider, { backgroundColor: colors.border }]} />
 
                 <View style={styles.secondaryItem}>
-                  <Feather name="message-square" size={18} color="#EC4899" />
-                  <Text style={styles.secondaryVal}>{stats.totalCommunities}</Text>
-                  <Text style={styles.secondaryLbl}>Posts</Text>
+                  <Feather name="message-square" size={18} color={colors.primary} />
+                  <Text style={[styles.secondaryVal, { color: colors.textPrimary }]}>{stats.totalCommunities}</Text>
+                  <Text style={[styles.secondaryLbl, { color: colors.textMuted }]}>Posts</Text>
                 </View>
               </View>
             </Animated.View>
@@ -470,41 +460,41 @@ export default function SuperAdminAnalyticsScreen() {
             {/* Infrastructure & Telemetry Cockpit */}
             <Animated.View entering={FadeInDown.duration(400).delay(120)}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Infrastructure & Reliability SLA</Text>
-                <Text style={styles.sectionSubtitle}>Database & API latency monitor</Text>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Infrastructure & Reliability SLA</Text>
+                <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>Database & API latency monitor</Text>
               </View>
 
-              <GlassCard style={[styles.infraCard, { backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)' }]}>
+              <GlassCard style={styles.infraCard}>
                 <View style={styles.infraGrid}>
                   <View style={styles.infraCol}>
                     <View style={styles.infraLabelRow}>
-                      <View style={styles.greenPulseDot} />
-                      <Text style={styles.infraLabel}>System Uptime</Text>
+                      <View style={[styles.greenPulseDot, { backgroundColor: colors.secondary }]} />
+                      <Text style={[styles.infraLabel, { color: colors.textMuted }]}>System Uptime</Text>
                     </View>
-                    <Text style={[styles.infraValue, { color: '#10B981' }]}>{stats.systemUptime}</Text>
-                    <Text style={styles.infraNote}>Continuous SLA</Text>
+                    <Text style={[styles.infraValue, { color: colors.secondary }]}>{stats.systemUptime}</Text>
+                    <Text style={[styles.infraNote, { color: colors.textMuted }]}>Continuous SLA</Text>
                   </View>
 
-                  <View style={styles.infraVerticalDivider} />
+                  <View style={[styles.infraVerticalDivider, { backgroundColor: colors.border }]} />
 
                   <View style={styles.infraCol}>
                     <View style={styles.infraLabelRow}>
-                      <Ionicons name="speedometer-outline" size={14} color="#38BDF8" />
-                      <Text style={styles.infraLabel}>API Latency</Text>
+                      <Ionicons name="speedometer-outline" size={14} color={colors.primary} />
+                      <Text style={[styles.infraLabel, { color: colors.textMuted }]}>API Latency</Text>
                     </View>
-                    <Text style={[styles.infraValue, { color: '#38BDF8' }]}>{stats.apiLatency}</Text>
-                    <Text style={styles.infraNote}>Supabase Edge</Text>
+                    <Text style={[styles.infraValue, { color: colors.primary }]}>{stats.apiLatency}</Text>
+                    <Text style={[styles.infraNote, { color: colors.textMuted }]}>Supabase Edge</Text>
                   </View>
 
-                  <View style={styles.infraVerticalDivider} />
+                  <View style={[styles.infraVerticalDivider, { backgroundColor: colors.border }]} />
 
                   <View style={styles.infraCol}>
                     <View style={styles.infraLabelRow}>
-                      <Feather name="check-circle" size={14} color="#A855F7" />
-                      <Text style={styles.infraLabel}>Resolution Rate</Text>
+                      <Feather name="check-circle" size={14} color={colors.orange} />
+                      <Text style={[styles.infraLabel, { color: colors.textMuted }]}>Resolution Rate</Text>
                     </View>
-                    <Text style={[styles.infraValue, { color: '#A855F7' }]}>{resolutionRate}%</Text>
-                    <Text style={styles.infraNote}>{stats.resolvedTicketsCount} resolved</Text>
+                    <Text style={[styles.infraValue, { color: colors.orange }]}>{resolutionRate}%</Text>
+                    <Text style={[styles.infraNote, { color: colors.textMuted }]}>{stats.resolvedTicketsCount} resolved</Text>
                   </View>
                 </View>
               </GlassCard>
@@ -513,33 +503,33 @@ export default function SuperAdminAnalyticsScreen() {
             {/* Student Branch Demographics */}
             <Animated.View entering={FadeInDown.duration(400).delay(160)}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Branch Enrollment Demographics</Text>
-                <Text style={styles.sectionSubtitle}>Student distribution by engineering discipline</Text>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Branch Enrollment Demographics</Text>
+                <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>Student distribution by engineering discipline</Text>
               </View>
 
-              <GlassCard style={[styles.branchCard, { backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)' }]}>
+              <GlassCard style={styles.branchCard}>
                 {branchBreakdown.map((item, idx) => {
-                  const colors = [
-                    ['#38BDF8', '#2563EB'],
-                    ['#10B981', '#059669'],
-                    ['#F59E0B', '#D97706'],
-                    ['#A855F7', '#7C3AED'],
-                    ['#EC4899', '#DB2777'],
+                  const palette = [
+                    [colors.primary, '#0752D0'],
+                    [colors.secondary, '#059669'],
+                    [colors.orange, colors.orangeDark],
+                    ['#0B63F6', '#3B82F6'],
+                    ['#D97706', '#B45309'],
                   ];
-                  const colorPair = colors[idx % colors.length];
+                  const colorPair = palette[idx % palette.length];
 
                   return (
                     <View key={item.name} style={styles.branchItem}>
                       <View style={styles.branchHeaderRow}>
                         <View style={styles.branchNameGroup}>
                           <View style={[styles.branchColorSquare, { backgroundColor: colorPair[0] }]} />
-                          <Text style={styles.branchNameText}>{item.name}</Text>
+                          <Text style={[styles.branchNameText, { color: colors.textPrimary }]}>{item.name}</Text>
                         </View>
-                        <Text style={styles.branchPctText}>
+                        <Text style={[styles.branchPctText, { color: colors.textSecondary }]}>
                           {item.percentage}% ({item.count} student{item.count === 1 ? '' : 's'})
                         </Text>
                       </View>
-                      <View style={styles.branchTrack}>
+                      <View style={[styles.branchTrack, { backgroundColor: colors.inputBg }]}>
                         <LinearGradient
                           colors={colorPair as any}
                           start={{ x: 0, y: 0 }}
@@ -559,45 +549,45 @@ export default function SuperAdminAnalyticsScreen() {
             {/* Connected Institutions Leaderboard */}
             <Animated.View entering={FadeInDown.duration(400).delay(200)}>
               <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionTitle}>Connected Institutions</Text>
-                <Text style={styles.sectionSubtitle}>Partner polytechnic campuses</Text>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Connected Institutions</Text>
+                <Text style={[styles.sectionSubtitle, { color: colors.textMuted }]}>Partner polytechnic campuses</Text>
               </View>
 
-              <GlassCard style={[styles.collegesCard, { backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)' }]}>
+              <GlassCard style={styles.collegesCard}>
                 {topColleges.length > 0 ? (
                   topColleges.map((c, i) => {
-                    const rankColors = ['#F59E0B', '#94A3B8', '#D97706'];
-                    const badgeColor = i < 3 ? rankColors[i] : 'rgba(255,255,255,0.4)';
+                    const rankColors = [colors.orange, colors.textSecondary, colors.orangeDark];
+                    const badgeColor = i < 3 ? rankColors[i] : colors.textMuted;
 
                     return (
                       <View
                         key={c.id || i}
-                        style={[styles.collegeRow, i > 0 && styles.collegeRowBorder]}
+                        style={[styles.collegeRow, i > 0 && [styles.collegeRowBorder, { borderTopColor: colors.border }]]}
                       >
-                        <View style={[styles.collegeRankBadge, { borderColor: badgeColor }]}>
+                        <View style={[styles.collegeRankBadge, { borderColor: badgeColor, backgroundColor: colors.surface }]}>
                           <Text style={[styles.collegeRankText, { color: badgeColor }]}>
                             #{i + 1}
                           </Text>
                         </View>
                         <View style={{ flex: 1, marginLeft: 12 }}>
                           <View style={styles.collegeNameRow}>
-                            <Text style={styles.collegeNameText} numberOfLines={1}>
+                            <Text style={[styles.collegeNameText, { color: colors.textPrimary }]} numberOfLines={1}>
                               {c.college_name}
                             </Text>
                             {c.college_code && (
-                              <View style={styles.collegeCodeBadge}>
-                                <Text style={styles.collegeCodeText}>{c.college_code}</Text>
+                              <View style={[styles.collegeCodeBadge, { backgroundColor: colors.blueTint }]}>
+                                <Text style={[styles.collegeCodeText, { color: colors.primary }]}>{c.college_code}</Text>
                               </View>
                             )}
                           </View>
-                          <Text style={styles.collegeLocText}>{c.location || 'Andhra Pradesh & Telangana'}</Text>
+                          <Text style={[styles.collegeLocText, { color: colors.textMuted }]}>{c.location || 'Andhra Pradesh & Telangana'}</Text>
                         </View>
-                        <View style={styles.verifiedDot} />
+                        <View style={[styles.verifiedDot, { backgroundColor: colors.secondary }]} />
                       </View>
                     );
                   })
                 ) : (
-                  <Text style={styles.emptyCardText}>No institutions data available.</Text>
+                  <Text style={[styles.emptyCardText, { color: colors.textMuted }]}>No institutions data available.</Text>
                 )}
               </GlassCard>
             </Animated.View>
@@ -611,7 +601,6 @@ export default function SuperAdminAnalyticsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#020617',
   },
   header: {
     flexDirection: 'row',
@@ -619,17 +608,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   backBtn: {
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -638,37 +624,31 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.heading,
     letterSpacing: -0.3,
   },
   liveIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   liveDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
   },
   liveText: {
-    color: '#10B981',
     fontSize: 9,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.5,
   },
   headerSub: {
     fontSize: 11,
-    color: 'rgba(255,255,255,0.45)',
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
     marginTop: 2,
   },
   headerActions: {
@@ -679,28 +659,22 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.05)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   exportIconBtn: {
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.3)',
   },
   timeRangeContainer: {
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: 'rgba(255,255,255,0.02)',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.04)',
   },
   timeRangeRow: {
     flexDirection: 'row',
@@ -709,25 +683,19 @@ const styles = StyleSheet.create({
   rangeChip: {
     flex: 1,
     height: 34,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  rangeChipActive: {
-    borderColor: '#38BDF8',
-  },
   rangeChipText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.5)',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   rangeChipTextActive: {
     color: '#FFF',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -741,9 +709,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    color: 'rgba(255,255,255,0.4)',
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   sectionHeaderRow: {
     marginBottom: 10,
@@ -751,14 +718,12 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 14,
-    fontWeight: '800',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.subheading,
     letterSpacing: -0.2,
   },
   sectionSubtitle: {
     fontSize: 11,
-    color: 'rgba(255,255,255,0.4)',
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.body,
     marginTop: 2,
   },
   kpiGrid: {
@@ -771,8 +736,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: '45%',
     minWidth: 148,
-    backgroundColor: '#0F172A',
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
     overflow: 'hidden',
@@ -792,42 +756,37 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   kpiBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
   },
   kpiBadgeText: {
     fontSize: 9,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     textTransform: 'uppercase',
   },
   kpiValue: {
     fontSize: 26,
-    fontWeight: '900',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.heading,
     letterSpacing: -0.5,
     marginBottom: 2,
   },
   kpiLabel: {
     fontSize: 12,
-    color: '#F8FAFC',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.subheading,
     marginBottom: 2,
   },
   kpiSubLabel: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.4)',
-    fontWeight: '500',
+    fontFamily: FONT_FAMILY.body,
   },
   secondaryGrid: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 16,
+    borderRadius: 18,
     paddingVertical: 14,
     paddingHorizontal: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
     marginBottom: 16,
   },
   secondaryItem: {
@@ -836,22 +795,19 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   secondaryVal: {
-    color: '#FFF',
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
   },
   secondaryLbl: {
-    color: 'rgba(255,255,255,0.45)',
     fontSize: 10,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
   secondaryDivider: {
     width: 1,
     height: 24,
-    backgroundColor: 'rgba(255,255,255,0.08)',
   },
   infraCard: {
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
   },
@@ -874,31 +830,27 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
   },
   infraLabel: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.5)',
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   infraValue: {
     fontSize: 17,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.heading,
     letterSpacing: -0.3,
   },
   infraNote: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.35)',
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
     marginTop: 2,
   },
   infraVerticalDivider: {
     width: 1,
     height: 36,
-    backgroundColor: 'rgba(255,255,255,0.08)',
   },
   branchCard: {
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     gap: 14,
     marginBottom: 16,
@@ -922,19 +874,16 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   branchNameText: {
-    color: '#FFF',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.subheading,
   },
   branchPctText: {
-    color: 'rgba(255,255,255,0.5)',
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   branchTrack: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.06)',
     overflow: 'hidden',
   },
   branchFill: {
@@ -942,7 +891,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   collegesCard: {
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 20,
   },
@@ -953,19 +902,17 @@ const styles = StyleSheet.create({
   },
   collegeRowBorder: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
   },
   collegeRankBadge: {
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.04)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
   },
   collegeRankText: {
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.heading,
     fontSize: 11,
   },
   collegeNameRow: {
@@ -974,37 +921,33 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   collegeNameText: {
-    color: '#FFF',
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.subheading,
     flexShrink: 1,
   },
   collegeCodeBadge: {
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 999,
   },
   collegeCodeText: {
-    color: '#38BDF8',
     fontSize: 9,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   collegeLocText: {
-    color: 'rgba(255,255,255,0.4)',
     fontSize: 11,
+    fontFamily: FONT_FAMILY.body,
     marginTop: 2,
   },
   verifiedDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#10B981',
   },
   emptyCardText: {
-    color: 'rgba(255,255,255,0.4)',
     textAlign: 'center',
     paddingVertical: 16,
     fontSize: 12,
+    fontFamily: FONT_FAMILY.bodyMedium,
   },
 });

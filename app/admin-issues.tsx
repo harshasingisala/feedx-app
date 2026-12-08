@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { StyleSheet, Text, View, FlatList, TouchableOpacity, Alert, ActivityIndicator, Modal, ScrollView, TextInput, Platform, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
@@ -13,9 +12,9 @@ import {
 } from '@/services/supabaseService';
 import { exportReportAsCsv, downloadOrOpenFile } from '@/services/downloadService';
 import { useUser } from '@/context/UserContext';
-import { COLORS, SHADOWS, RADIUS } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { COLORS, FONT_FAMILY, SHADOWS, RADIUS } from '@/constants/theme';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { BlurView } from 'expo-blur';
 import { isAdminRole } from '@/utils/roles';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
@@ -95,6 +94,7 @@ const TriageBadge = ({ triageStatus, status }: { triageStatus?: string; status: 
 export default function AdminIssuesConsole() {
   const router = useRouter();
   const { user, booting, isSuperAdmin } = useUser();
+  const { colors } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const isAdmin = isAdminRole(user);
 
@@ -646,9 +646,7 @@ export default function AdminIssuesConsole() {
   }
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View
         style={[
@@ -657,12 +655,12 @@ export default function AdminIssuesConsole() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/(tabs)/admin')}>
-          <Feather name="arrow-left" size={22} color="#FFF" />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]} onPress={() => safeBack('/(tabs)/admin')}>
+          <Feather name="arrow-left" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>{isSuperAdmin ? 'Super Admin Support Triage' : 'College Support Desk'}</Text>
-          <Text style={styles.headerSubtitle}>{isSuperAdmin ? 'Governance & Impact Analysis' : 'Grievances & Suggestions Desk'}</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{isSuperAdmin ? 'Super Admin Support Triage' : 'College Support Desk'}</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>{isSuperAdmin ? 'Governance & Impact Analysis' : 'Grievances & Suggestions Desk'}</Text>
         </View>
         <TouchableOpacity
           style={[styles.exportTopBtn, exportingReport && { opacity: 0.6 }]}
@@ -678,71 +676,71 @@ export default function AdminIssuesConsole() {
             </>
           )}
         </TouchableOpacity>
-        <TouchableOpacity style={styles.refreshBtn} onPress={fetchIssues}>
-          <Feather name="refresh-cw" size={17} color="#3B82F6" />
+        <TouchableOpacity style={[styles.refreshBtn, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]} onPress={fetchIssues}>
+          <Feather name="refresh-cw" size={17} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
       {/* Institutional Support Desk KPI Summary Banner */}
       {!isSuperAdmin && (
-        <View style={styles.kpiContainer}>
+        <View style={[styles.kpiContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <TouchableOpacity
-            style={[styles.kpiBox, statusFilter === 'all' && styles.kpiBoxActive]}
+            style={[styles.kpiBox, statusFilter === 'all' && { backgroundColor: colors.blueTint }]}
             onPress={() => setStatusFilter('all')}
           >
-            <Text style={styles.kpiNum}>{issues.length}</Text>
-            <Text style={styles.kpiLabel}>TOTAL</Text>
+            <Text style={[styles.kpiNum, { color: colors.textPrimary }]}>{issues.length}</Text>
+            <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>TOTAL</Text>
           </TouchableOpacity>
-          <View style={styles.kpiDivider} />
+          <View style={[styles.kpiDivider, { backgroundColor: colors.border }]} />
           <TouchableOpacity
-            style={[styles.kpiBox, statusFilter === 'pending' && styles.kpiBoxActive]}
+            style={[styles.kpiBox, statusFilter === 'pending' && { backgroundColor: colors.dangerTint }]}
             onPress={() => setStatusFilter('pending')}
           >
-            <Text style={[styles.kpiNum, { color: '#EF4444' }]}>{pendingCount}</Text>
-            <Text style={styles.kpiLabel}>PENDING</Text>
+            <Text style={[styles.kpiNum, { color: colors.danger }]}>{pendingCount}</Text>
+            <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>PENDING</Text>
           </TouchableOpacity>
-          <View style={styles.kpiDivider} />
+          <View style={[styles.kpiDivider, { backgroundColor: colors.border }]} />
           <TouchableOpacity
-            style={[styles.kpiBox, statusFilter === 'in_progress' && styles.kpiBoxActive]}
+            style={[styles.kpiBox, statusFilter === 'in_progress' && { backgroundColor: colors.orangeTint }]}
             onPress={() => setStatusFilter('in_progress')}
           >
-            <Text style={[styles.kpiNum, { color: '#F59E0B' }]}>{reviewCount}</Text>
-            <Text style={styles.kpiLabel}>REVIEW</Text>
+            <Text style={[styles.kpiNum, { color: colors.orangeDark }]}>{reviewCount}</Text>
+            <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>REVIEW</Text>
           </TouchableOpacity>
-          <View style={styles.kpiDivider} />
+          <View style={[styles.kpiDivider, { backgroundColor: colors.border }]} />
           <TouchableOpacity
-            style={[styles.kpiBox, statusFilter === 'resolved' && styles.kpiBoxActive]}
+            style={[styles.kpiBox, statusFilter === 'resolved' && { backgroundColor: 'rgba(16, 185, 129, 0.14)' }]}
             onPress={() => setStatusFilter('resolved')}
           >
             <Text style={[styles.kpiNum, { color: '#10B981' }]}>{resolvedCount}</Text>
-            <Text style={styles.kpiLabel}>RESOLVED</Text>
+            <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>RESOLVED</Text>
           </TouchableOpacity>
         </View>
       )}
 
       {/* Primary Segmented Tab Switcher */}
-      <View style={styles.segmentedContainer}>
+      <View style={[styles.segmentedContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <TouchableOpacity
-          style={[styles.segmentBtn, reportType === 'issues' && styles.segmentBtnActive]}
+          style={[styles.segmentBtn, reportType === 'issues' && { backgroundColor: colors.primary }]}
           onPress={() => setReportType('issues')}
         >
-          <Text style={[styles.segmentText, reportType === 'issues' && styles.segmentTextActive]}>
+          <Text style={[styles.segmentText, { color: colors.textSecondary }, reportType === 'issues' && styles.segmentTextActive]}>
             🔴 Grievances ({issues.length})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.segmentBtn, reportType === 'suggestions' && styles.segmentBtnActive]}
+          style={[styles.segmentBtn, reportType === 'suggestions' && { backgroundColor: colors.primary }]}
           onPress={() => setReportType('suggestions')}
         >
-          <Text style={[styles.segmentText, reportType === 'suggestions' && styles.segmentTextActive]}>
+          <Text style={[styles.segmentText, { color: colors.textSecondary }, reportType === 'suggestions' && styles.segmentTextActive]}>
             💡 Suggestions ({suggestions.length})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.segmentBtn, reportType === 'feedbacks' && styles.segmentBtnActive]}
+          style={[styles.segmentBtn, reportType === 'feedbacks' && { backgroundColor: colors.primary }]}
           onPress={() => setReportType('feedbacks')}
         >
-          <Text style={[styles.segmentText, reportType === 'feedbacks' && styles.segmentTextActive]}>
+          <Text style={[styles.segmentText, { color: colors.textSecondary }, reportType === 'feedbacks' && styles.segmentTextActive]}>
             💬 Feedback ({feedbacks.length})
           </Text>
         </TouchableOpacity>
@@ -757,43 +755,59 @@ export default function AdminIssuesConsole() {
           contentContainerStyle={styles.filterScroll}
         >
           <TouchableOpacity
-            style={[styles.chipBtn, statusFilter === 'all' && priorityFilter === 'all' && styles.chipBtnActive]}
+            style={[
+              styles.chipBtn,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              statusFilter === 'all' && priorityFilter === 'all' && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary },
+            ]}
             onPress={() => {
               setStatusFilter('all');
               setPriorityFilter('all');
             }}
           >
-            <Text style={[styles.chipText, statusFilter === 'all' && priorityFilter === 'all' && styles.chipTextActive]}>
+            <Text style={[styles.chipText, { color: colors.textSecondary }, statusFilter === 'all' && priorityFilter === 'all' && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
               All ({issues.length})
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.chipBtn, statusFilter === 'pending' && styles.chipBtnActivePending]}
+            style={[
+              styles.chipBtn,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              statusFilter === 'pending' && { backgroundColor: colors.dangerTint, borderColor: colors.danger },
+            ]}
             onPress={() => setStatusFilter(statusFilter === 'pending' ? 'all' : 'pending')}
           >
-            <View style={[styles.dotIndicator, { backgroundColor: '#EF4444' }]} />
-            <Text style={[styles.chipText, statusFilter === 'pending' && { color: '#EF4444', fontWeight: '800' }]}>
+            <View style={[styles.dotIndicator, { backgroundColor: colors.danger }]} />
+            <Text style={[styles.chipText, { color: colors.textSecondary }, statusFilter === 'pending' && { color: colors.danger, fontFamily: FONT_FAMILY.bodyBold }]}>
               Pending ({pendingCount})
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.chipBtn, statusFilter === 'in_progress' && styles.chipBtnActiveReview]}
+            style={[
+              styles.chipBtn,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              statusFilter === 'in_progress' && { backgroundColor: colors.orangeTint, borderColor: colors.orange },
+            ]}
             onPress={() => setStatusFilter(statusFilter === 'in_progress' ? 'all' : 'in_progress')}
           >
-            <View style={[styles.dotIndicator, { backgroundColor: '#F59E0B' }]} />
-            <Text style={[styles.chipText, statusFilter === 'in_progress' && { color: '#F59E0B', fontWeight: '800' }]}>
+            <View style={[styles.dotIndicator, { backgroundColor: colors.orange }]} />
+            <Text style={[styles.chipText, { color: colors.textSecondary }, statusFilter === 'in_progress' && { color: colors.orangeDark, fontFamily: FONT_FAMILY.bodyBold }]}>
               Under Review ({reviewCount})
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.chipBtn, statusFilter === 'resolved' && styles.chipBtnActiveResolved]}
+            style={[
+              styles.chipBtn,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              statusFilter === 'resolved' && styles.chipBtnActiveResolved,
+            ]}
             onPress={() => setStatusFilter(statusFilter === 'resolved' ? 'all' : 'resolved')}
           >
             <View style={[styles.dotIndicator, { backgroundColor: '#10B981' }]} />
-            <Text style={[styles.chipText, statusFilter === 'resolved' && { color: '#10B981', fontWeight: '800' }]}>
+            <Text style={[styles.chipText, { color: colors.textSecondary }, statusFilter === 'resolved' && { color: '#10B981', fontFamily: FONT_FAMILY.bodyBold }]}>
               Resolved ({resolvedCount})
             </Text>
           </TouchableOpacity>
@@ -801,13 +815,13 @@ export default function AdminIssuesConsole() {
           <TouchableOpacity
             style={[
               styles.chipBtn,
-              priorityFilter === 'high' && styles.chipBtnActiveEscalated,
-              { borderColor: priorityFilter === 'high' ? '#EF4444' : 'rgba(239, 68, 68, 0.3)' }
+              { backgroundColor: colors.surface, borderColor: priorityFilter === 'high' ? colors.danger : colors.border },
+              priorityFilter === 'high' && { backgroundColor: colors.dangerTint },
             ]}
             onPress={() => setPriorityFilter(priorityFilter === 'high' ? 'all' : 'high')}
           >
-            <MaterialCommunityIcons name="alert-decagram" size={13} color="#EF4444" style={{ marginRight: 4 }} />
-            <Text style={[styles.chipText, { color: '#EF4444', fontWeight: priorityFilter === 'high' ? '900' : '700' }]}>
+            <MaterialCommunityIcons name="alert-decagram" size={13} color={colors.danger} style={{ marginRight: 4 }} />
+            <Text style={[styles.chipText, { color: colors.danger, fontFamily: priorityFilter === 'high' ? FONT_FAMILY.bodyBold : FONT_FAMILY.bodySemiBold }]}>
               Escalated ({escalatedCount})
             </Text>
           </TouchableOpacity>
@@ -816,20 +830,20 @@ export default function AdminIssuesConsole() {
 
       {/* Super Admin Analytics Banner */}
       {isSuperAdmin && analytics && (
-        <View style={styles.analyticsBar}>
+        <View style={[styles.analyticsBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>{analytics.pendingReview}</Text>
-            <Text style={styles.statLabel}>TRIAGE QUEUE</Text>
+            <Text style={[styles.statValue, { color: colors.orangeDark }]}>{analytics.pendingReview}</Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>TRIAGE QUEUE</Text>
           </View>
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
           <View style={styles.statBox}>
-            <Text style={[styles.statValue, { color: '#3B82F6' }]}>{analytics.totalAffectedStudents}</Text>
-            <Text style={styles.statLabel}>AFFECTED</Text>
+            <Text style={[styles.statValue, { color: colors.primary }]}>{analytics.totalAffectedStudents}</Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>AFFECTED</Text>
           </View>
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
           <View style={styles.statBox}>
             <Text style={[styles.statValue, { color: '#10B981' }]}>{analytics.approved}</Text>
-            <Text style={styles.statLabel}>APPROVED</Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>APPROVED</Text>
           </View>
         </View>
       )}
@@ -838,18 +852,18 @@ export default function AdminIssuesConsole() {
       {isSuperAdmin && (
         <View style={styles.tabContainer}>
           <TouchableOpacity
-            style={[styles.tabBtn, activeTab === 'triage' && styles.tabBtnActive]}
+            style={[styles.tabBtn, { backgroundColor: colors.surface, borderColor: colors.border }, activeTab === 'triage' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
             onPress={() => setActiveTab('triage')}
           >
-            <Text style={[styles.tabText, activeTab === 'triage' && styles.tabTextActive]}>
+            <Text style={[styles.tabText, { color: colors.textSecondary }, activeTab === 'triage' && styles.tabTextActive]}>
               Triage Queue ({issues.filter(i => i.triage_status === 'pending_review' || !i.triage_status).length})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.tabBtn, activeTab === 'approved' && styles.tabBtnActive]}
+            style={[styles.tabBtn, { backgroundColor: colors.surface, borderColor: colors.border }, activeTab === 'approved' && { backgroundColor: colors.primary, borderColor: colors.primary }]}
             onPress={() => setActiveTab('approved')}
           >
-            <Text style={[styles.tabText, activeTab === 'approved' && styles.tabTextActive]}>
+            <Text style={[styles.tabText, { color: colors.textSecondary }, activeTab === 'approved' && styles.tabTextActive]}>
               Processed & Approved
             </Text>
           </TouchableOpacity>
@@ -858,13 +872,13 @@ export default function AdminIssuesConsole() {
 
       {/* List Views */}
       {loading ? (
-        <ActivityIndicator size="large" color="#3B82F6" style={{ marginTop: 60 }} />
+        <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />
       ) : reportType === 'suggestions' ? (
         suggestions.length === 0 ? (
           <View style={styles.emptyBox}>
-            <MaterialCommunityIcons name="lightbulb-outline" size={56} color="rgba(255,255,255,0.2)" />
-            <Text style={styles.emptyTitle}>No Suggestions Yet</Text>
-            <Text style={styles.emptyDesc}>Student institutional suggestions will appear here.</Text>
+            <MaterialCommunityIcons name="lightbulb-outline" size={56} color={colors.textMuted} />
+            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Suggestions Yet</Text>
+            <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>Student institutional suggestions will appear here.</Text>
           </View>
         ) : (
           <FlatList
@@ -874,18 +888,18 @@ export default function AdminIssuesConsole() {
             contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
             renderItem={({ item, index }) => (
               <TouchableOpacity activeOpacity={0.8} onPress={() => setSelectedSuggestion(item)}>
-                <Animated.View entering={FadeInDown.delay(index * 40)} style={styles.card}>
+                <Animated.View entering={FadeInDown.delay(index * 40)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
                   <View style={styles.cardHeader}>
-                    <Text style={styles.studentName}>{item.category?.toUpperCase() || 'SUGGESTION'}</Text>
-                    <View style={[styles.badge, { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: 'rgba(59, 130, 246, 0.3)' }]}>
-                      <Text style={[styles.badgeText, { color: '#3B82F6' }]}>Suggestion</Text>
+                    <Text style={[styles.studentName, { color: colors.textPrimary }]}>{item.category?.toUpperCase() || 'SUGGESTION'}</Text>
+                    <View style={[styles.badge, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                      <Text style={[styles.badgeText, { color: colors.primary }]}>Suggestion</Text>
                     </View>
                   </View>
-                  <Text style={styles.issueTitle}>{item.title}</Text>
-                  <Text style={styles.issueDesc} numberOfLines={2}>{item.description}</Text>
-                  <View style={styles.cardFooter}>
-                    <Text style={styles.tapToViewText}>Tap to view whole report →</Text>
-                    <Text style={styles.dateText}>{item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}</Text>
+                  <Text style={[styles.issueTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                  <Text style={[styles.issueDesc, { color: colors.textSecondary }]} numberOfLines={2}>{item.description}</Text>
+                  <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
+                    <Text style={[styles.tapToViewText, { color: colors.primary }]}>Tap to view whole report →</Text>
+                    <Text style={[styles.dateText, { color: colors.textMuted }]}>{item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}</Text>
                   </View>
                 </Animated.View>
               </TouchableOpacity>
@@ -895,9 +909,9 @@ export default function AdminIssuesConsole() {
       ) : reportType === 'feedbacks' ? (
         feedbacks.length === 0 ? (
           <View style={styles.emptyBox}>
-            <MaterialCommunityIcons name="message-text-outline" size={56} color="rgba(255,255,255,0.2)" />
-            <Text style={styles.emptyTitle}>No Feedback Submitted</Text>
-            <Text style={styles.emptyDesc}>Student feedback logs will appear here.</Text>
+            <MaterialCommunityIcons name="message-text-outline" size={56} color={colors.textMuted} />
+            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Feedback Submitted</Text>
+            <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>Student feedback logs will appear here.</Text>
           </View>
         ) : (
           <FlatList
@@ -907,17 +921,17 @@ export default function AdminIssuesConsole() {
             contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
             renderItem={({ item, index }) => (
               <TouchableOpacity activeOpacity={0.8} onPress={() => setSelectedFeedback(item)}>
-                <Animated.View entering={FadeInDown.delay(index * 40)} style={styles.card}>
+                <Animated.View entering={FadeInDown.delay(index * 40)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
                   <View style={styles.cardHeader}>
-                    <Text style={styles.studentName}>{item.category?.toUpperCase() || 'FEEDBACK'}</Text>
-                    <View style={[styles.badge, { backgroundColor: 'rgba(245, 158, 11, 0.15)', borderColor: 'rgba(245, 158, 11, 0.3)' }]}>
-                      <Text style={[styles.badgeText, { color: '#F59E0B' }]}>★ {item.rating || 5}/5</Text>
+                    <Text style={[styles.studentName, { color: colors.textPrimary }]}>{item.category?.toUpperCase() || 'FEEDBACK'}</Text>
+                    <View style={[styles.badge, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
+                      <Text style={[styles.badgeText, { color: colors.orangeDark }]}>★ {item.rating || 5}/5</Text>
                     </View>
                   </View>
-                  <Text style={styles.issueTitle}>{item.feedback_text}</Text>
-                  <View style={styles.cardFooter}>
-                    <Text style={styles.tapToViewText}>Tap to view details →</Text>
-                    <Text style={styles.dateText}>{item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}</Text>
+                  <Text style={[styles.issueTitle, { color: colors.textPrimary }]}>{item.feedback_text}</Text>
+                  <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
+                    <Text style={[styles.tapToViewText, { color: colors.primary }]}>Tap to view details →</Text>
+                    <Text style={[styles.dateText, { color: colors.textMuted }]}>{item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}</Text>
                   </View>
                 </Animated.View>
               </TouchableOpacity>
@@ -926,9 +940,9 @@ export default function AdminIssuesConsole() {
         )
       ) : displayedIssues.length === 0 ? (
         <View style={styles.emptyBox}>
-          <MaterialCommunityIcons name="shield-check-outline" size={56} color="rgba(255,255,255,0.2)" />
-          <Text style={styles.emptyTitle}>No Grievance Issues Found</Text>
-          <Text style={styles.emptyDesc}>No tickets match the selected filters.</Text>
+          <MaterialCommunityIcons name="shield-check-outline" size={56} color={colors.textMuted} />
+          <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Grievance Issues Found</Text>
+          <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>No tickets match the selected filters.</Text>
         </View>
       ) : (
         <FlatList
@@ -944,31 +958,31 @@ export default function AdminIssuesConsole() {
 
             return (
               <TouchableOpacity activeOpacity={0.8} onPress={() => setSelectedIssue(item)}>
-                <Animated.View entering={FadeInDown.delay(index * 40)} style={[styles.card, isEscalated && { borderColor: 'rgba(239, 68, 68, 0.4)', borderWidth: 1.5 }]}>
+                <Animated.View entering={FadeInDown.delay(index * 40)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }, isEscalated && { borderColor: colors.danger, borderWidth: 1.5 }]}>
                   {isEscalated && (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: 'rgba(239, 68, 68, 0.15)', alignSelf: 'flex-start' }}>
-                      <MaterialCommunityIcons name="alert-decagram" size={12} color="#EF4444" />
-                      <Text style={{ fontSize: 10, fontWeight: '900', color: '#EF4444', letterSpacing: 0.5 }}>HIGH PRIORITY ESCALATED</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.dangerTint, alignSelf: 'flex-start' }}>
+                      <MaterialCommunityIcons name="alert-decagram" size={12} color={colors.danger} />
+                      <Text style={{ fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: colors.danger, letterSpacing: 0.5 }}>HIGH PRIORITY ESCALATED</Text>
                     </View>
                   )}
 
                   <View style={styles.cardHeader}>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.studentName}>
+                      <Text style={[styles.studentName, { color: colors.textPrimary }]}>
                         {item.is_anonymous ? 'Anonymous Student' : (item.users?.full_name || 'Student')}
                       </Text>
                       <View style={styles.studentBadgeRow}>
                         {!item.is_anonymous && studentPin ? (
-                          <View style={styles.pinPill}>
-                            <Text style={styles.pinPillText}>PIN: {studentPin}</Text>
+                          <View style={[styles.pinPill, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                            <Text style={[styles.pinPillText, { color: colors.primary }]}>PIN: {studentPin}</Text>
                           </View>
                         ) : null}
                         {!item.is_anonymous && studentBranch ? (
-                          <Text style={styles.studentMeta}>
+                          <Text style={[styles.studentMeta, { color: colors.textSecondary }]}>
                             {studentBranch} {studentYear ? `• ${studentYear}` : ''}
                           </Text>
                         ) : (
-                          <Text style={styles.studentMeta}>
+                          <Text style={[styles.studentMeta, { color: colors.textSecondary }]}>
                             {item.is_anonymous ? 'Identity protected' : item.users?.email || 'Student Account'}
                           </Text>
                         )}
@@ -977,15 +991,15 @@ export default function AdminIssuesConsole() {
                     <TriageBadge triageStatus={item.triage_status} status={item.status} />
                   </View>
 
-                  <Text style={styles.issueTitle}>{item.title}</Text>
-                  <Text style={styles.issueDesc} numberOfLines={2}>{item.description}</Text>
+                  <Text style={[styles.issueTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                  <Text style={[styles.issueDesc, { color: colors.textSecondary }]} numberOfLines={2}>{item.description}</Text>
 
-                  <View style={styles.cardFooter}>
+                  <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
                     <View style={styles.affectedTag}>
-                      <Feather name="users" size={12} color="#3B82F6" />
-                      <Text style={styles.affectedText}>{item.affected_count || 1} Student(s) Affected</Text>
+                      <Feather name="users" size={12} color={colors.primary} />
+                      <Text style={[styles.affectedText, { color: colors.primary }]}>{item.affected_count || 1} Student(s) Affected</Text>
                     </View>
-                    <Text style={styles.dateText}>{new Date(item.created_at).toLocaleDateString()}</Text>
+                    <Text style={[styles.dateText, { color: colors.textMuted }]}>{new Date(item.created_at).toLocaleDateString()}</Text>
                   </View>
                 </Animated.View>
               </TouchableOpacity>
@@ -997,18 +1011,17 @@ export default function AdminIssuesConsole() {
       {/* 1. Grievance Detail Modal / Triage Actions & Live Chat */}
       <Modal visible={!!selectedIssue} transparent animationType="slide" onRequestClose={() => setSelectedIssue(null)}>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
           <TouchableOpacity style={styles.modalDismiss} activeOpacity={1} onPress={() => setSelectedIssue(null)} />
 
-          <View style={styles.modalContent}>
-            <View style={styles.modalHandle} />
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.modalHandle, { backgroundColor: colors.borderStrong }]} />
 
             <View style={styles.modalHeader}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.modalStudent}>
+                <Text style={[styles.modalStudent, { color: colors.textPrimary }]}>
                   {selectedIssue?.is_anonymous ? 'Anonymous Student Report' : selectedIssue?.users?.full_name || 'Student Report'}
                 </Text>
-                <Text style={styles.modalEmail}>
+                <Text style={[styles.modalEmail, { color: colors.textMuted }]}>
                   {selectedIssue?.is_anonymous ? 'Identity hidden by student request' : selectedIssue?.users?.email || 'Email verified'}
                 </Text>
               </View>
@@ -1026,45 +1039,45 @@ export default function AdminIssuesConsole() {
             <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
               {/* Comprehensive Student Profile Card */}
               {!selectedIssue?.is_anonymous && (
-                <View style={styles.studentProfileCard}>
-                  <View style={styles.profileCardHeader}>
-                    <MaterialCommunityIcons name="card-account-details-outline" size={16} color="#3B82F6" />
-                    <Text style={styles.profileCardTitle}>STUDENT REPORTER INFORMATION</Text>
+                <View style={[styles.studentProfileCard, { backgroundColor: colors.surface, borderColor: colors.activeBlueLens }]}>
+                  <View style={[styles.profileCardHeader, { borderBottomColor: colors.border }]}>
+                    <MaterialCommunityIcons name="card-account-details-outline" size={16} color={colors.primary} />
+                    <Text style={[styles.profileCardTitle, { color: colors.primary }]}>STUDENT REPORTER INFORMATION</Text>
                   </View>
 
                   <View style={styles.profileGrid}>
                     <View style={styles.profileGridItem}>
-                      <Text style={styles.profileItemLabel}>Full Name</Text>
-                      <Text style={styles.profileItemValue}>{selectedIssue?.users?.full_name || 'N/A'}</Text>
+                      <Text style={[styles.profileItemLabel, { color: colors.textMuted }]}>Full Name</Text>
+                      <Text style={[styles.profileItemValue, { color: colors.textPrimary }]}>{selectedIssue?.users?.full_name || 'N/A'}</Text>
                     </View>
 
                     <View style={styles.profileGridItem}>
-                      <Text style={styles.profileItemLabel}>Roll No / PIN</Text>
-                      <Text style={[styles.profileItemValue, { color: '#3B82F6', fontWeight: '900' }]}>
+                      <Text style={[styles.profileItemLabel, { color: colors.textMuted }]}>Roll No / PIN</Text>
+                      <Text style={[styles.profileItemValue, { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                         {selectedIssue?.users?.pin_number || selectedIssue?.users?.roll_number || 'N/A'}
                       </Text>
                     </View>
 
                     <View style={styles.profileGridItem}>
-                      <Text style={styles.profileItemLabel}>Branch / Course</Text>
-                      <Text style={styles.profileItemValue}>{selectedIssue?.users?.branch || selectedIssue?.category || 'N/A'}</Text>
+                      <Text style={[styles.profileItemLabel, { color: colors.textMuted }]}>Branch / Course</Text>
+                      <Text style={[styles.profileItemValue, { color: colors.textPrimary }]}>{selectedIssue?.users?.branch || selectedIssue?.category || 'N/A'}</Text>
                     </View>
 
                     <View style={styles.profileGridItem}>
-                      <Text style={styles.profileItemLabel}>Academic Year</Text>
-                      <Text style={styles.profileItemValue}>
+                      <Text style={[styles.profileItemLabel, { color: colors.textMuted }]}>Academic Year</Text>
+                      <Text style={[styles.profileItemValue, { color: colors.textPrimary }]}>
                         {selectedIssue?.users?.year || selectedIssue?.users?.academic_year || (selectedIssue?.users?.semester ? `Sem ${selectedIssue.users.semester}` : 'Diploma Scholar')}
                       </Text>
                     </View>
 
                     <View style={styles.profileGridItem}>
-                      <Text style={styles.profileItemLabel}>Phone Number</Text>
-                      <Text style={styles.profileItemValue}>{selectedIssue?.users?.phone || 'Not provided'}</Text>
+                      <Text style={[styles.profileItemLabel, { color: colors.textMuted }]}>Phone Number</Text>
+                      <Text style={[styles.profileItemValue, { color: colors.textPrimary }]}>{selectedIssue?.users?.phone || 'Not provided'}</Text>
                     </View>
 
                     <View style={styles.profileGridItem}>
-                      <Text style={styles.profileItemLabel}>College Campus</Text>
-                      <Text style={styles.profileItemValue}>
+                      <Text style={[styles.profileItemLabel, { color: colors.textMuted }]}>College Campus</Text>
+                      <Text style={[styles.profileItemValue, { color: colors.textPrimary }]}>
                         {selectedIssue?.users?.college_name || selectedIssue?.colleges?.college_name || selectedIssue?.colleges?.name || 'Institution Desk'}
                       </Text>
                     </View>
@@ -1073,30 +1086,30 @@ export default function AdminIssuesConsole() {
               )}
 
               {/* Issue Content Header */}
-              <Text style={styles.modalIssueTitle}>{selectedIssue?.title}</Text>
+              <Text style={[styles.modalIssueTitle, { color: colors.textPrimary }]}>{selectedIssue?.title}</Text>
 
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
                 {selectedIssue?.category && (
-                  <View style={styles.metaBadge}>
-                    <Text style={styles.metaText}>{selectedIssue.category}</Text>
+                  <View style={[styles.metaBadge, { backgroundColor: colors.surface }]}>
+                    <Text style={[styles.metaText, { color: colors.textSecondary }]}>{selectedIssue.category}</Text>
                   </View>
                 )}
                 {selectedIssue?.priority && (
-                  <View style={[styles.metaBadge, { backgroundColor: 'rgba(239, 68, 68, 0.1)' }]}>
-                    <Text style={[styles.metaText, { color: '#EF4444' }]}>{selectedIssue.priority} PRIORITY</Text>
+                  <View style={[styles.metaBadge, { backgroundColor: colors.dangerTint }]}>
+                    <Text style={[styles.metaText, { color: colors.danger }]}>{selectedIssue.priority} PRIORITY</Text>
                   </View>
                 )}
-                <View style={[styles.metaBadge, { backgroundColor: 'rgba(59, 130, 246, 0.1)' }]}>
-                  <Text style={[styles.metaText, { color: '#3B82F6' }]}>
+                <View style={[styles.metaBadge, { backgroundColor: colors.blueTint }]}>
+                  <Text style={[styles.metaText, { color: colors.primary }]}>
                     Reported: {selectedIssue?.created_at ? new Date(selectedIssue.created_at).toLocaleString() : ''}
                   </Text>
                 </View>
               </View>
 
-              <Text style={styles.modalIssueDesc}>{selectedIssue?.description}</Text>
+              <Text style={[styles.modalIssueDesc, { color: colors.textSecondary }]}>{selectedIssue?.description}</Text>
 
               {selectedIssue?.location ? (
-                <Text style={{ color: '#94A3B8', fontSize: 12, fontWeight: '700', marginTop: 8 }}>
+                <Text style={{ color: colors.textMuted, fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 8 }}>
                   📍 Location: {selectedIssue.location}
                   {[selectedIssue.building, selectedIssue.floor, selectedIssue.room].filter(Boolean).length > 0
                     ? ` (${[selectedIssue.building, selectedIssue.floor, selectedIssue.room].filter(Boolean).join(', ')})`
@@ -1112,7 +1125,7 @@ export default function AdminIssuesConsole() {
                 if (mergedAtts.length === 0) return null;
                 return (
                   <View style={{ marginTop: 14 }}>
-                    <Text style={styles.replyLabel}>ATTACHMENTS ({mergedAtts.length})</Text>
+                    <Text style={[styles.replyLabel, { color: colors.primary }]}>ATTACHMENTS ({mergedAtts.length})</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                       {mergedAtts.map((att, i) => {
                         const isImg = att.startsWith('data:image/') || /\.(jpg|jpeg|png|webp|gif)($|\?)/i.test(att) || att.includes('image') || att.includes('uploads') || att.includes('support-attachments');
@@ -1120,15 +1133,15 @@ export default function AdminIssuesConsole() {
                         return (
                           <TouchableOpacity
                             key={i}
-                            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(59, 130, 246, 0.1)', borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.25)', borderRadius: 10, padding: 6 }}
+                            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.blueTint, borderWidth: 1, borderColor: colors.activeBlueLens, borderRadius: 10, padding: 6 }}
                             onPress={() => isImg ? setPreviewAttachment(att) : downloadOrOpenFile(att, fileName, 'Attachment')}
                           >
                             {isImg ? (
                               <Image source={{ uri: att }} style={{ width: 38, height: 38, borderRadius: 6 }} resizeMode="cover" />
                             ) : (
-                              <Feather name="paperclip" size={14} color="#3B82F6" />
+                              <Feather name="paperclip" size={14} color={colors.primary} />
                             )}
-                            <Text style={{ color: '#60A5FA', fontSize: 11.5, fontWeight: '700', maxWidth: 140 }} numberOfLines={1}>
+                            <Text style={{ color: colors.primary, fontSize: 11.5, fontFamily: FONT_FAMILY.bodySemiBold, maxWidth: 140 }} numberOfLines={1}>
                               {fileName}
                             </Text>
                           </TouchableOpacity>
@@ -1140,20 +1153,20 @@ export default function AdminIssuesConsole() {
               })()}
 
               {/* Two-Way Live Chat Session Widget */}
-              <View style={styles.chatSessionContainer}>
-                <View style={styles.chatHeaderRow}>
+              <View style={[styles.chatSessionContainer, { backgroundColor: colors.surface, borderColor: colors.activeBlueLens }]}>
+                <View style={[styles.chatHeaderRow, { borderBottomColor: colors.border }]}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <MaterialCommunityIcons
                       name={selectedIssue?.status === 'resolved' ? 'lock-outline' : 'chat-processing-outline'}
                       size={18}
-                      color={selectedIssue?.status === 'resolved' ? '#10B981' : '#3B82F6'}
+                      color={selectedIssue?.status === 'resolved' ? '#10B981' : colors.primary}
                     />
-                    <Text style={styles.chatHeaderTitle}>
+                    <Text style={[styles.chatHeaderTitle, { color: colors.textPrimary }]}>
                       {selectedIssue?.status === 'resolved' ? 'RESOLVED CHAT ARCHIVE' : 'LIVE CHAT WITH STUDENT'}
                     </Text>
                   </View>
-                  <View style={[styles.chatStatusTag, { backgroundColor: selectedIssue?.status === 'resolved' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(59, 130, 246, 0.15)' }]}>
-                    <Text style={[styles.chatStatusTagText, { color: selectedIssue?.status === 'resolved' ? '#10B981' : '#60A5FA' }]}>
+                  <View style={[styles.chatStatusTag, { backgroundColor: selectedIssue?.status === 'resolved' ? 'rgba(16, 185, 129, 0.15)' : colors.blueTint }]}>
+                    <Text style={[styles.chatStatusTagText, { color: selectedIssue?.status === 'resolved' ? '#10B981' : colors.primary }]}>
                       {selectedIssue?.status === 'resolved' ? '🔒 Resolved' : '🟢 Open Session'}
                     </Text>
                   </View>
@@ -1163,7 +1176,7 @@ export default function AdminIssuesConsole() {
                 <View style={styles.chatMessagesWrap}>
                   {chatMessages.filter(m => m.note && (m.note.startsWith('User:') || m.note.startsWith('Admin:'))).length === 0 ? (
                     <View style={styles.noChatBox}>
-                      <Text style={styles.noChatText}>No messages exchanged yet. Send a message to the student below.</Text>
+                      <Text style={[styles.noChatText, { color: colors.textMuted }]}>No messages exchanged yet. Send a message to the student below.</Text>
                     </View>
                   ) : (
                     chatMessages
@@ -1183,14 +1196,14 @@ export default function AdminIssuesConsole() {
                             <View
                               style={[
                                 styles.chatBubble,
-                                isFromAdmin ? styles.chatBubbleAdmin : styles.chatBubbleStudent
+                                isFromAdmin ? [styles.chatBubbleAdmin, { backgroundColor: colors.primary }] : [styles.chatBubbleStudent, { backgroundColor: colors.card, borderColor: colors.border }]
                               ]}
                             >
-                              <Text style={[styles.chatSenderLabel, { color: isFromAdmin ? '#93C5FD' : '#A7F3D0' }]}>
+                              <Text style={[styles.chatSenderLabel, { color: isFromAdmin ? '#DCE9FF' : colors.primary }]}>
                                 {isFromAdmin ? 'College Admin (You)' : (selectedIssue?.is_anonymous ? 'Student' : selectedIssue?.users?.full_name || 'Student')}
                               </Text>
-                              <Text style={styles.chatMessageText}>{cleanContent}</Text>
-                              <Text style={styles.chatMessageTime}>
+                              <Text style={[styles.chatMessageText, { color: isFromAdmin ? '#FFF' : colors.textPrimary }]}>{cleanContent}</Text>
+                              <Text style={[styles.chatMessageTime, { color: isFromAdmin ? 'rgba(255,255,255,0.7)' : colors.textMuted }]}>
                                 {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </Text>
                             </View>
@@ -1202,16 +1215,16 @@ export default function AdminIssuesConsole() {
 
                 {/* Chat Send Input */}
                 {selectedIssue?.status !== 'resolved' ? (
-                  <View style={styles.chatInputRow}>
+                  <View style={[styles.chatInputRow, { borderTopColor: colors.border }]}>
                     <TextInput
-                      style={styles.chatTextInput}
+                      style={[styles.chatTextInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                       placeholder="Type a message to the student..."
-                      placeholderTextColor="rgba(255,255,255,0.3)"
+                      placeholderTextColor={colors.inputPlaceholder}
                       value={newChatMessage}
                       onChangeText={setNewChatMessage}
                     />
                     <TouchableOpacity
-                      style={[styles.chatSendBtn, (!newChatMessage.trim() || sendingMessage) && { opacity: 0.5 }]}
+                      style={[styles.chatSendBtn, { backgroundColor: colors.primary }, (!newChatMessage.trim() || sendingMessage) && { opacity: 0.5 }]}
                       onPress={handleSendChatMessage}
                       disabled={!newChatMessage.trim() || sendingMessage}
                     >
@@ -1234,20 +1247,20 @@ export default function AdminIssuesConsole() {
 
               {/* Resolution Note */}
               {selectedIssue?.response && (
-                <View style={styles.replyBox}>
-                  <Text style={styles.replyLabel}>EXISTING RESOLUTION / NOTE:</Text>
-                  <Text style={styles.replyText}>{selectedIssue.response}</Text>
+                <View style={[styles.replyBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                  <Text style={[styles.replyLabel, { color: colors.primary }]}>EXISTING RESOLUTION / NOTE:</Text>
+                  <Text style={[styles.replyText, { color: colors.textPrimary }]}>{selectedIssue.response}</Text>
                 </View>
               )}
 
               {/* Resolution Note Input before updating status */}
               {selectedIssue?.status !== 'resolved' && selectedIssue?.triage_status !== 'rejected' && selectedIssue?.triage_status !== 'merged' && (
                 <View style={{ marginTop: 14 }}>
-                  <Text style={styles.replyLabel}>RESOLUTION / PROGRESS NOTE FOR STUDENT (OPTIONAL):</Text>
+                  <Text style={[styles.replyLabel, { color: colors.primary }]}>RESOLUTION / PROGRESS NOTE FOR STUDENT (OPTIONAL):</Text>
                   <TextInput
-                    style={[styles.modalInput, { height: 50, textAlignVertical: 'top' }]}
+                    style={[styles.modalInput, { height: 54, textAlignVertical: 'top', backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="e.g. Inspected on campus and resolved by Department HOD."
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     multiline
                     value={resolutionNote}
                     onChangeText={setResolutionNote}
@@ -1258,7 +1271,7 @@ export default function AdminIssuesConsole() {
 
             {/* Actions */}
             {actionLoading ? (
-              <ActivityIndicator color="#3B82F6" style={{ marginVertical: 20 }} />
+              <ActivityIndicator color={colors.primary} style={{ marginVertical: 20 }} />
             ) : isSuperAdmin && (selectedIssue?.triage_status === 'pending_review' || !selectedIssue?.triage_status) ? (
               <View style={styles.superActionGroup}>
                 <TouchableOpacity
@@ -1270,15 +1283,15 @@ export default function AdminIssuesConsole() {
                 </TouchableOpacity>
 
                 <TextInput
-                  style={styles.modalInput}
+                  style={[styles.modalInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   placeholder="Rejection reason (if rejecting)..."
-                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   value={rejectReason}
                   onChangeText={setRejectReason}
                 />
 
                 <TouchableOpacity
-                  style={[styles.actionBtn, { backgroundColor: '#EF4444' }]}
+                  style={[styles.actionBtn, { backgroundColor: colors.danger }]}
                   onPress={() => selectedIssue && handleReject(selectedIssue)}
                 >
                   <Feather name="x" size={16} color="#FFF" />
@@ -1287,14 +1300,14 @@ export default function AdminIssuesConsole() {
 
                 <View style={styles.mergeRow}>
                   <TextInput
-                    style={[styles.modalInput, { flex: 1 }]}
+                    style={[styles.modalInput, { flex: 1, backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                     placeholder="Main Issue ID to merge into..."
-                    placeholderTextColor="rgba(255,255,255,0.3)"
+                    placeholderTextColor={colors.inputPlaceholder}
                     value={targetMergeId}
                     onChangeText={setTargetMergeId}
                   />
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: '#8B5CF6', paddingHorizontal: 16 }]}
+                    style={[styles.actionBtn, { backgroundColor: colors.primary, paddingHorizontal: 16 }]}
                     onPress={() => selectedIssue && handleMerge(selectedIssue)}
                   >
                     <Feather name="git-merge" size={16} color="#FFF" />
@@ -1306,7 +1319,7 @@ export default function AdminIssuesConsole() {
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
                 {selectedIssue?.status === 'pending' && (
                   <TouchableOpacity
-                    style={[styles.actionBtn, { flex: 1, backgroundColor: '#6366F1' }]}
+                    style={[styles.actionBtn, { flex: 1, backgroundColor: colors.primary }]}
                     onPress={() => selectedIssue && handleUpdateIssueStatus(selectedIssue, 'in_progress')}
                   >
                     <Feather name="tool" size={15} color="#FFF" />
@@ -1318,7 +1331,9 @@ export default function AdminIssuesConsole() {
                     styles.actionBtn,
                     {
                       flex: 1.3,
-                      backgroundColor: selectedIssue?.status === 'resolved' ? 'rgba(255,255,255,0.1)' : '#10B981',
+                      backgroundColor: selectedIssue?.status === 'resolved' ? colors.surface : '#10B981',
+                      borderWidth: selectedIssue?.status === 'resolved' ? 1 : 0,
+                      borderColor: colors.border,
                     }
                   ]}
                   onPress={() => selectedIssue && handleUpdateIssueStatus(selectedIssue, selectedIssue.status === 'resolved' ? 'in_progress' : 'resolved')}
@@ -1326,9 +1341,9 @@ export default function AdminIssuesConsole() {
                   <Feather
                     name={selectedIssue?.status === 'resolved' ? 'rotate-ccw' : 'check-circle'}
                     size={16}
-                    color="#FFF"
+                    color={selectedIssue?.status === 'resolved' ? colors.textPrimary : '#FFF'}
                   />
-                  <Text style={styles.actionBtnText}>
+                  <Text style={[styles.actionBtnText, selectedIssue?.status === 'resolved' && { color: colors.textPrimary }]}>
                     {selectedIssue?.status === 'resolved' ? 'REOPEN ISSUE' : 'MARK RESOLVED'}
                   </Text>
                 </TouchableOpacity>
@@ -1356,41 +1371,40 @@ export default function AdminIssuesConsole() {
       {/* 2. Suggestion Detail Modal */}
       <Modal visible={!!selectedSuggestion} transparent animationType="slide" onRequestClose={() => setSelectedSuggestion(null)}>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
           <TouchableOpacity style={styles.modalDismiss} activeOpacity={1} onPress={() => setSelectedSuggestion(null)} />
 
-          <View style={styles.modalContent}>
-            <View style={styles.modalHandle} />
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.modalHandle, { backgroundColor: colors.borderStrong }]} />
             <View style={styles.modalHeader}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.modalStudent}>Institutional Suggestion Report</Text>
-                <Text style={styles.modalEmail}>
+                <Text style={[styles.modalStudent, { color: colors.textPrimary }]}>Institutional Suggestion Report</Text>
+                <Text style={[styles.modalEmail, { color: colors.textMuted }]}>
                   Submitted: {selectedSuggestion?.created_at ? new Date(selectedSuggestion.created_at).toLocaleString() : 'Recent'}
                 </Text>
               </View>
-              <View style={[styles.badge, { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: 'rgba(59, 130, 246, 0.3)' }]}>
-                <Text style={[styles.badgeText, { color: '#3B82F6' }]}>{selectedSuggestion?.category?.toUpperCase() || 'SUGGESTION'}</Text>
+              <View style={[styles.badge, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                <Text style={[styles.badgeText, { color: colors.primary }]}>{selectedSuggestion?.category?.toUpperCase() || 'SUGGESTION'}</Text>
               </View>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
-              <Text style={styles.modalIssueTitle}>{selectedSuggestion?.title}</Text>
+              <Text style={[styles.modalIssueTitle, { color: colors.textPrimary }]}>{selectedSuggestion?.title}</Text>
 
-              <Text style={styles.replyLabel}>PROPOSED SUGGESTION:</Text>
-              <Text style={[styles.modalIssueDesc, { marginBottom: 16 }]}>{selectedSuggestion?.description}</Text>
+              <Text style={[styles.replyLabel, { color: colors.primary }]}>PROPOSED SUGGESTION:</Text>
+              <Text style={[styles.modalIssueDesc, { marginBottom: 16, color: colors.textSecondary }]}>{selectedSuggestion?.description}</Text>
 
               {selectedSuggestion?.expected_benefits && (
                 <>
-                  <Text style={styles.replyLabel}>EXPECTED BENEFITS TO STUDENTS / CAMPUS:</Text>
-                  <View style={styles.replyBox}>
-                    <Text style={styles.replyText}>{selectedSuggestion.expected_benefits}</Text>
+                  <Text style={[styles.replyLabel, { color: colors.primary }]}>EXPECTED BENEFITS TO STUDENTS / CAMPUS:</Text>
+                  <View style={[styles.replyBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                    <Text style={[styles.replyText, { color: colors.textPrimary }]}>{selectedSuggestion.expected_benefits}</Text>
                   </View>
                 </>
               )}
             </ScrollView>
 
             <TouchableOpacity
-              style={[styles.actionBtn, { backgroundColor: '#3B82F6', marginTop: 12 }]}
+              style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 12 }]}
               onPress={() => setSelectedSuggestion(null)}
             >
               <Text style={styles.actionBtnText}>CLOSE REPORT</Text>
@@ -1402,33 +1416,32 @@ export default function AdminIssuesConsole() {
       {/* 3. Feedback Detail Modal */}
       <Modal visible={!!selectedFeedback} transparent animationType="slide" onRequestClose={() => setSelectedFeedback(null)}>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
           <TouchableOpacity style={styles.modalDismiss} activeOpacity={1} onPress={() => setSelectedFeedback(null)} />
 
-          <View style={styles.modalContent}>
-            <View style={styles.modalHandle} />
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.modalHandle, { backgroundColor: colors.borderStrong }]} />
             <View style={styles.modalHeader}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.modalStudent}>Student Feedback & Rating Report</Text>
-                <Text style={styles.modalEmail}>
+                <Text style={[styles.modalStudent, { color: colors.textPrimary }]}>Student Feedback & Rating Report</Text>
+                <Text style={[styles.modalEmail, { color: colors.textMuted }]}>
                   Submitted: {selectedFeedback?.created_at ? new Date(selectedFeedback.created_at).toLocaleString() : 'Recent'}
                 </Text>
               </View>
-              <View style={[styles.badge, { backgroundColor: 'rgba(245, 158, 11, 0.15)', borderColor: 'rgba(245, 158, 11, 0.3)' }]}>
-                <Text style={[styles.badgeText, { color: '#F59E0B' }]}>★ {selectedFeedback?.rating || 5}/5 STARS</Text>
+              <View style={[styles.badge, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
+                <Text style={[styles.badgeText, { color: colors.orangeDark }]}>★ {selectedFeedback?.rating || 5}/5 STARS</Text>
               </View>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
-              <Text style={styles.replyLabel}>CATEGORY: {selectedFeedback?.category?.toUpperCase() || 'GENERAL EXPERIENCE'}</Text>
-              <Text style={styles.replyLabel}>STUDENT FEEDBACK:</Text>
-              <View style={styles.replyBox}>
-                <Text style={styles.replyText}>{selectedFeedback?.feedback_text}</Text>
+              <Text style={[styles.replyLabel, { color: colors.primary }]}>CATEGORY: {selectedFeedback?.category?.toUpperCase() || 'GENERAL EXPERIENCE'}</Text>
+              <Text style={[styles.replyLabel, { color: colors.primary }]}>STUDENT FEEDBACK:</Text>
+              <View style={[styles.replyBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                <Text style={[styles.replyText, { color: colors.textPrimary }]}>{selectedFeedback?.feedback_text}</Text>
               </View>
             </ScrollView>
 
             <TouchableOpacity
-              style={[styles.actionBtn, { backgroundColor: '#3B82F6', marginTop: 12 }]}
+              style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 12 }]}
               onPress={() => setSelectedFeedback(null)}
             >
               <Text style={styles.actionBtnText}>CLOSE REPORT</Text>
@@ -1441,18 +1454,18 @@ export default function AdminIssuesConsole() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 16, flexDirection: 'row', alignItems: 'center' },
-  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 19, fontWeight: '900', color: '#FFF' },
-  headerSubtitle: { fontSize: 11, color: 'rgba(255,255,255,0.4)', fontWeight: '700', marginTop: 2 },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 19, fontFamily: FONT_FAMILY.heading },
+  headerSubtitle: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 2 },
   exportTopBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 999,
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.3)',
@@ -1461,17 +1474,15 @@ const styles = StyleSheet.create({
   exportTopText: {
     color: '#10B981',
     fontSize: 12,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   refreshBtn: {
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.2)',
   },
   modalExportIconBtn: {
     width: 32,
@@ -1483,57 +1494,52 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  analyticsBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 20, marginBottom: 16, padding: 16, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', justifyContent: 'space-around' },
+  analyticsBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 20, marginBottom: 16, padding: 16, borderRadius: 20, borderWidth: 1, justifyContent: 'space-around' },
   statBox: { alignItems: 'center' },
-  statValue: { fontSize: 18, fontWeight: '900', color: '#F59E0B' },
-  statLabel: { fontSize: 9, color: 'rgba(255,255,255,0.4)', fontWeight: '800', marginTop: 2, letterSpacing: 0.5 },
-  statDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.1)' },
+  statValue: { fontSize: 18, fontFamily: FONT_FAMILY.heading },
+  statLabel: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, marginTop: 2, letterSpacing: 0.5 },
+  statDivider: { width: 1, height: 28 },
   tabContainer: { flexDirection: 'row', paddingHorizontal: 20, marginBottom: 16, gap: 10 },
-  tabBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  tabBtnActive: { backgroundColor: '#3B82F6', borderColor: '#3B82F6' },
-  tabText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '700' },
-  tabTextActive: { color: '#FFF' },
-  card: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' },
+  tabBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1 },
+  tabText: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold },
+  tabTextActive: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold },
+  card: { borderRadius: 20, padding: 16, marginBottom: 12, borderWidth: 1 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
-  studentName: { color: '#FFF', fontSize: 15, fontWeight: '800' },
+  studentName: { fontSize: 15, fontFamily: FONT_FAMILY.subheading },
   studentBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' },
-  pinPill: { backgroundColor: 'rgba(59, 130, 246, 0.15)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.3)' },
-  pinPillText: { color: '#60A5FA', fontSize: 10, fontWeight: '900' },
-  studentMeta: { color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: '600' },
-  issueTitle: { color: '#FFF', fontSize: 14, fontWeight: '700', marginBottom: 6 },
-  issueDesc: { color: 'rgba(255,255,255,0.6)', fontSize: 12, lineHeight: 18, marginBottom: 12 },
-  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
+  pinPill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
+  pinPillText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
+  studentMeta: { fontSize: 11, fontFamily: FONT_FAMILY.bodyMedium },
+  issueTitle: { fontSize: 14, fontFamily: FONT_FAMILY.subheading, marginBottom: 6 },
+  issueDesc: { fontSize: 12, fontFamily: FONT_FAMILY.body, lineHeight: 18, marginBottom: 12 },
+  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTopWidth: 1 },
   affectedTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  affectedText: { color: '#3B82F6', fontSize: 11, fontWeight: '700' },
-  tapToViewText: { color: '#3B82F6', fontSize: 11, fontWeight: '700' },
-  dateText: { color: 'rgba(255,255,255,0.3)', fontSize: 11 },
-  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, borderWidth: 1 },
-  badgeText: { fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
+  affectedText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
+  tapToViewText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
+  dateText: { fontSize: 11, fontFamily: FONT_FAMILY.body },
+  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1 },
+  badgeText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.5 },
   emptyBox: { alignItems: 'center', justifyContent: 'center', padding: 40, marginTop: 40 },
-  emptyTitle: { color: '#FFF', fontSize: 16, fontWeight: '800', marginTop: 12 },
-  emptyDesc: { color: 'rgba(255,255,255,0.4)', fontSize: 12, textAlign: 'center', marginTop: 4 },
-  modalOverlay: { flex: 1, justifyContent: 'flex-end' },
+  emptyTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading, marginTop: 12 },
+  emptyDesc: { fontSize: 12, fontFamily: FONT_FAMILY.body, textAlign: 'center', marginTop: 4 },
+  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.55)' },
   modalDismiss: { ...StyleSheet.absoluteFill },
   modalContent: {
-    backgroundColor: '#0F172A',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
     maxHeight: '92%',
     minHeight: 380,
     flex: 1,
   },
-  modalHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.2)', alignSelf: 'center', marginBottom: 14 },
+  modalHandle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 14 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
-  modalStudent: { color: '#FFF', fontSize: 17, fontWeight: '900' },
-  modalEmail: { color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 2 },
+  modalStudent: { fontSize: 17, fontFamily: FONT_FAMILY.heading },
+  modalEmail: { fontSize: 12, fontFamily: FONT_FAMILY.body, marginTop: 2 },
   studentProfileCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderRadius: RADIUS.md,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
     padding: 12,
     marginBottom: 14,
     gap: 8,
@@ -1543,13 +1549,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
     paddingBottom: 6,
   },
   profileCardTitle: {
     fontSize: 10,
-    fontWeight: '900',
-    color: '#60A5FA',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.6,
   },
   profileGrid: {
@@ -1563,27 +1567,23 @@ const styles = StyleSheet.create({
   },
   profileItemLabel: {
     fontSize: 9.5,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.4)',
+    fontFamily: FONT_FAMILY.bodyBold,
     textTransform: 'uppercase',
   },
   profileItemValue: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     marginTop: 1,
   },
-  modalIssueTitle: { color: '#FFF', fontSize: 16, fontWeight: '800', marginBottom: 8 },
-  metaBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.06)' },
-  metaText: { color: 'rgba(255,255,255,0.7)', fontSize: 10, fontWeight: '700' },
-  modalIssueDesc: { color: 'rgba(255,255,255,0.8)', fontSize: 13, lineHeight: 20 },
+  modalIssueTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading, marginBottom: 8 },
+  metaBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  metaText: { fontSize: 10, fontFamily: FONT_FAMILY.bodySemiBold },
+  modalIssueDesc: { fontSize: 13, fontFamily: FONT_FAMILY.body, lineHeight: 20 },
   chatSessionContainer: {
     marginTop: 16,
     padding: 12,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
   },
   chatHeaderRow: {
     flexDirection: 'row',
@@ -1591,22 +1591,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
   },
   chatHeaderTitle: {
     fontSize: 11,
-    fontWeight: '900',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.5,
   },
   chatStatusTag: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 999,
   },
   chatStatusTagText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   chatMessagesWrap: {
     paddingVertical: 10,
@@ -1620,8 +1618,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   noChatText: {
-    color: 'rgba(255, 255, 255, 0.4)',
     fontSize: 11,
+    fontFamily: FONT_FAMILY.body,
     textAlign: 'center',
   },
   chatBubbleRow: {
@@ -1638,31 +1636,28 @@ const styles = StyleSheet.create({
     maxWidth: '85%',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 14,
   },
   chatBubbleAdmin: {
-    backgroundColor: '#1E40AF',
     borderTopRightRadius: 2,
   },
   chatBubbleStudent: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderTopLeftRadius: 2,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   chatSenderLabel: {
     fontSize: 9.5,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     marginBottom: 2,
   },
   chatMessageText: {
-    color: '#FFF',
     fontSize: 12.5,
+    fontFamily: FONT_FAMILY.body,
     lineHeight: 17,
   },
   chatMessageTime: {
-    color: 'rgba(255, 255, 255, 0.4)',
     fontSize: 9,
+    fontFamily: FONT_FAMILY.body,
     marginTop: 4,
     alignSelf: 'flex-end',
   },
@@ -1673,24 +1668,20 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.06)',
   },
   chatTextInput: {
     flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    height: 38,
-    color: '#FFF',
+    borderRadius: 24,
+    paddingHorizontal: 14,
+    height: 40,
     fontSize: 12,
+    fontFamily: FONT_FAMILY.body,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   chatSendBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: '#2563EB',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1700,22 +1691,22 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
     padding: 8,
-    borderRadius: 8,
+    borderRadius: 10,
     marginTop: 6,
   },
   chatArchivedText: {
     fontSize: 10.5,
     color: '#10B981',
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodySemiBold,
     flex: 1,
   },
-  replyBox: { marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: 'rgba(59, 130, 246, 0.1)', borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.2)' },
-  replyLabel: { color: '#3B82F6', fontSize: 10, fontWeight: '800', marginBottom: 4 },
-  replyText: { color: '#FFF', fontSize: 12 },
+  replyBox: { marginTop: 14, padding: 12, borderRadius: 14, borderWidth: 1 },
+  replyLabel: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, marginBottom: 4 },
+  replyText: { fontSize: 12, fontFamily: FONT_FAMILY.body },
   superActionGroup: { gap: 10, marginTop: 16 },
-  actionBtn: { height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
-  actionBtnText: { color: '#FFF', fontSize: 13, fontWeight: '900', letterSpacing: 0.5 },
-  modalInput: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, color: '#FFF', fontSize: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  actionBtn: { height: 48, borderRadius: 25, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
+  actionBtnText: { color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.5 },
+  modalInput: { borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, fontSize: 12, fontFamily: FONT_FAMILY.body, borderWidth: 1 },
   mergeRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   kpiContainer: {
     flexDirection: 'row',
@@ -1724,66 +1715,52 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     paddingVertical: 12,
     paddingHorizontal: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
   },
   kpiBox: {
     flex: 1,
     alignItems: 'center',
     paddingVertical: 4,
-    borderRadius: 10,
-  },
-  kpiBoxActive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderRadius: 12,
   },
   kpiNum: {
     fontSize: 17,
-    fontWeight: '900',
-    color: '#FFF',
+    fontFamily: FONT_FAMILY.heading,
   },
   kpiLabel: {
     fontSize: 9,
-    fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.4)',
+    fontFamily: FONT_FAMILY.bodyBold,
     marginTop: 2,
     letterSpacing: 0.5,
   },
   kpiDivider: {
     width: 1,
     height: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   segmentedContainer: {
     flexDirection: 'row',
     marginHorizontal: 20,
     marginBottom: 12,
     padding: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderRadius: 14,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
     gap: 4,
   },
   segmentBtn: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentBtnActive: {
-    backgroundColor: '#3B82F6',
-  },
   segmentText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.5)',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   segmentTextActive: {
     color: '#FFFFFF',
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodyBold,
   },
   filterScrollView: {
     flexGrow: 0,
@@ -1805,41 +1782,18 @@ const styles = StyleSheet.create({
   chipBtn: {
     height: 36,
     paddingHorizontal: 12,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  chipBtnActive: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    borderColor: '#3B82F6',
-  },
-  chipBtnActivePending: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    borderColor: '#EF4444',
-  },
-  chipBtnActiveReview: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderColor: '#F59E0B',
   },
   chipBtnActiveResolved: {
     backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderColor: '#10B981',
   },
-  chipBtnActiveEscalated: {
-    backgroundColor: 'rgba(239, 68, 68, 0.2)',
-    borderColor: '#EF4444',
-  },
   chipText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#94A3B8',
-  },
-  chipTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
 });

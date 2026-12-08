@@ -13,18 +13,19 @@ import {
   Alert,
   ActivityIndicator
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import { saListColleges, saCreateAdmin, saDeleteAdmin } from '@/services/supabaseService';
 import { supabase } from '@/lib/supabase';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 
 export default function CollegesManager() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [colleges, setColleges] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -472,37 +473,50 @@ export default function CollegesManager() {
 
   const renderItem = ({ item, index }: any) => (
     <Animated.View entering={FadeInDown.delay(index * 100).duration(400)}>
-      <BlurView intensity={20} tint="dark" style={[styles.card, !item.is_active && styles.cardInactive]}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.card, borderColor: colors.cardBorder },
+          !item.is_active && styles.cardInactive,
+        ]}
+      >
         <View style={styles.cardHeader}>
-          <View style={styles.iconBox}>
-            <MaterialCommunityIcons name="domain" size={24} color={item.is_active ? '#3B82F6' : '#64748B'} />
+          <View style={[styles.iconBox, { backgroundColor: item.is_active ? colors.blueTint : colors.inputBg }]}>
+            <MaterialCommunityIcons name="domain" size={24} color={item.is_active ? colors.primary : colors.textMuted} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.collegeName}>{item.college_name}</Text>
-            <Text style={styles.collegeCode}>CODE: {item.college_code}  •  {item.location || 'No Location'}</Text>
+            <Text style={[styles.collegeName, { color: colors.textPrimary }]}>{item.college_name}</Text>
+            <Text style={[styles.collegeCode, { color: colors.textMuted }]}>CODE: {item.college_code}  •  {item.location || 'No Location'}</Text>
           </View>
           <TouchableOpacity style={styles.actionBtn} onPress={() => handleOpenActionMenu(item)}>
-            <Feather name="more-vertical" size={20} color="#FFF" />
+            <Feather name="more-vertical" size={20} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
         <View style={styles.cardFooter}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{item.type || 'Engineering'}</Text>
+          <View style={[styles.badge, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.badgeText, { color: colors.textSecondary }]}>{item.type || 'Engineering'}</Text>
           </View>
-          <View style={[styles.badge, { backgroundColor: item.is_active ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)' }]}>
-            <Text style={[styles.badgeText, { color: item.is_active ? '#10B981' : '#EF4444' }]}>
+          <View
+            style={[
+              styles.badge,
+              {
+                backgroundColor: item.is_active
+                  ? (isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5')
+                  : colors.dangerTint,
+              },
+            ]}
+          >
+            <Text style={[styles.badgeText, { color: item.is_active ? colors.secondary : colors.danger }]}>
               {item.is_active ? 'ACTIVE' : 'SUSPENDED'}
             </Text>
           </View>
         </View>
-      </BlurView>
+      </View>
     </Animated.View>
   );
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0F172A', '#000000']} style={StyleSheet.absoluteFill} />
-
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.header,
@@ -510,11 +524,14 @@ export default function CollegesManager() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/super-admin')}>
-          <Feather name="arrow-left" size={24} color="#FFF" />
+        <TouchableOpacity
+          style={[styles.backBtn, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+          onPress={() => safeBack('/super-admin')}
+        >
+          <Feather name="arrow-left" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Colleges Registry</Text>
-        <TouchableOpacity style={styles.addBtn} onPress={handleOpenAdd}>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Colleges Registry</Text>
+        <TouchableOpacity style={[styles.addBtn, { backgroundColor: colors.primary }]} onPress={handleOpenAdd}>
           <Feather name="plus" size={20} color="#FFF" />
         </TouchableOpacity>
       </View>
@@ -524,243 +541,259 @@ export default function CollegesManager() {
         keyExtractor={item => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={fetchColleges} tintColor="#FFF" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={fetchColleges} tintColor={colors.primary} />}
         ListEmptyComponent={() => (
-          !loading ? <Text style={styles.emptyText}>No colleges found.</Text> : null
+          !loading ? <Text style={[styles.emptyText, { color: colors.textMuted }]}>No colleges found.</Text> : null
         )}
       />
 
       {/* 3-Dot Action Menu Sheet Modal */}
       <Modal visible={actionMenuVisible} animationType="slide" transparent>
         <TouchableOpacity style={styles.sheetOverlay} activeOpacity={1} onPress={() => setActionMenuVisible(false)}>
-          <BlurView intensity={40} tint="dark" style={styles.sheetContainer}>
-            <View style={styles.sheetHeader}>
-              <View style={styles.sheetLine} />
-              <Text style={styles.sheetTitle}>{selectedCollege?.college_name}</Text>
-              <Text style={styles.sheetSub}>{selectedCollege?.college_code}</Text>
+          <View style={[styles.sheetContainer, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderTopWidth: 1 }]}>
+            <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
+              <View style={[styles.sheetLine, { backgroundColor: colors.borderStrong }]} />
+              <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>{selectedCollege?.college_name}</Text>
+              <Text style={[styles.sheetSub, { color: colors.textMuted }]}>{selectedCollege?.college_code}</Text>
             </View>
 
             <ScrollView contentContainerStyle={styles.sheetButtons}>
-              <TouchableOpacity style={styles.sheetBtn} onPress={handleViewDetails}>
-                <Feather name="info" size={20} color="#FFF" />
-                <Text style={styles.sheetBtnText}>View Full Details</Text>
+              <TouchableOpacity style={[styles.sheetBtn, { borderBottomColor: colors.border }]} onPress={handleViewDetails}>
+                <Feather name="info" size={20} color={colors.textPrimary} />
+                <Text style={[styles.sheetBtnText, { color: colors.textPrimary }]}>View Full Details</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.sheetBtn} onPress={handleOpenEdit}>
-                <Feather name="edit" size={20} color="#FFF" />
-                <Text style={styles.sheetBtnText}>Edit Institution Settings</Text>
+              <TouchableOpacity style={[styles.sheetBtn, { borderBottomColor: colors.border }]} onPress={handleOpenEdit}>
+                <Feather name="edit" size={20} color={colors.textPrimary} />
+                <Text style={[styles.sheetBtnText, { color: colors.textPrimary }]}>Edit Institution Settings</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.sheetBtn} onPress={handleToggleActivation}>
-                <Feather name={selectedCollege?.is_active ? 'user-x' : 'user-check'} size={20} color={selectedCollege?.is_active ? '#EF4444' : '#10B981'} />
-                <Text style={[styles.sheetBtnText, { color: selectedCollege?.is_active ? '#EF4444' : '#10B981' }]}>
+              <TouchableOpacity style={[styles.sheetBtn, { borderBottomColor: colors.border }]} onPress={handleToggleActivation}>
+                <Feather name={selectedCollege?.is_active ? 'user-x' : 'user-check'} size={20} color={selectedCollege?.is_active ? colors.danger : colors.secondary} />
+                <Text style={[styles.sheetBtnText, { color: selectedCollege?.is_active ? colors.danger : colors.secondary }]}>
                   {selectedCollege?.is_active ? 'Deactivate / Suspend' : 'Activate / Restore'}
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.sheetBtn} onPress={handleFetchStats}>
-                <Feather name="bar-chart-2" size={20} color="#FFF" />
-                <Text style={styles.sheetBtnText}>View Statistics</Text>
+              <TouchableOpacity style={[styles.sheetBtn, { borderBottomColor: colors.border }]} onPress={handleFetchStats}>
+                <Feather name="bar-chart-2" size={20} color={colors.textPrimary} />
+                <Text style={[styles.sheetBtnText, { color: colors.textPrimary }]}>View Statistics</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.sheetBtn} onPress={handleFetchAdmins}>
-                <Feather name="shield" size={20} color="#FFF" />
-                <Text style={styles.sheetBtnText}>View Admins Registry</Text>
+              <TouchableOpacity style={[styles.sheetBtn, { borderBottomColor: colors.border }]} onPress={handleFetchAdmins}>
+                <Feather name="shield" size={20} color={colors.textPrimary} />
+                <Text style={[styles.sheetBtnText, { color: colors.textPrimary }]}>View Admins Registry</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.sheetBtn} onPress={handleOpenBranches}>
-                <Feather name="git-branch" size={20} color="#FFF" />
-                <Text style={styles.sheetBtnText}>Manage Branches</Text>
+              <TouchableOpacity style={[styles.sheetBtn, { borderBottomColor: colors.border }]} onPress={handleOpenBranches}>
+                <Feather name="git-branch" size={20} color={colors.textPrimary} />
+                <Text style={[styles.sheetBtnText, { color: colors.textPrimary }]}>Manage Branches</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.sheetBtn} onPress={handleOpenAcademics}>
-                <Feather name="calendar" size={20} color="#FFF" />
-                <Text style={styles.sheetBtnText}>Manage Academic Years</Text>
+              <TouchableOpacity style={[styles.sheetBtn, { borderBottomColor: colors.border }]} onPress={handleOpenAcademics}>
+                <Feather name="calendar" size={20} color={colors.textPrimary} />
+                <Text style={[styles.sheetBtnText, { color: colors.textPrimary }]}>Manage Academic Years</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.sheetBtn, styles.deleteBtn]} onPress={handleDeleteCollege}>
-                <Feather name="trash-2" size={20} color="#EF4444" />
-                <Text style={[styles.sheetBtnText, { color: '#EF4444' }]}>Delete Permanently</Text>
+                <Feather name="trash-2" size={20} color={colors.danger} />
+                <Text style={[styles.sheetBtnText, { color: colors.danger }]}>Delete Permanently</Text>
               </TouchableOpacity>
             </ScrollView>
-          </BlurView>
+          </View>
         </TouchableOpacity>
       </Modal>
 
       {/* College Info Details Modal */}
       <Modal visible={detailsModalVisible} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={50} tint="dark" style={styles.detailsContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>College Dossier</Text>
+          <View style={[styles.detailsContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>College Dossier</Text>
               <TouchableOpacity onPress={() => setDetailsModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
             <ScrollView style={styles.detailsScroll}>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Name</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.college_name}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Name</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.college_name}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Code</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.college_code}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Code</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.college_code}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Category</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.type}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Category</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.type}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Location</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.location || 'Unspecified'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Location</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.location || 'Unspecified'}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Principal Head</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.principal_name || 'N/A'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Principal Head</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.principal_name || 'N/A'}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>E-mail</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.email || 'N/A'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>E-mail</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.email || 'N/A'}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Phone contact</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.phone || 'N/A'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Phone contact</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.phone || 'N/A'}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Website URL</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.website || 'N/A'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Website URL</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.website || 'N/A'}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>National Ranking</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.ranking ? `#${selectedCollege.ranking}` : 'Unranked'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>National Ranking</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.ranking ? `#${selectedCollege.ranking}` : 'Unranked'}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Annual Tuition Fee</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.fee || 'Not Registered'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Annual Tuition Fee</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.fee || 'Not Registered'}</Text>
               </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Placement Matrix</Text>
-                <Text style={styles.detailValue}>{selectedCollege?.placements || 'Not Registered'}</Text>
+              <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Placement Matrix</Text>
+                <Text style={[styles.detailValue, { color: colors.textPrimary }]}>{selectedCollege?.placements || 'Not Registered'}</Text>
               </View>
             </ScrollView>
-          </BlurView>
+          </View>
         </View>
       </Modal>
 
       {/* College Add / Edit Modal */}
       <Modal visible={formModalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={50} tint="dark" style={styles.formContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{isEditing ? 'Edit College' : 'Add New College'}</Text>
+          <View style={[styles.formContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>{isEditing ? 'Edit College' : 'Add New College'}</Text>
               <TouchableOpacity onPress={() => setFormModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
             <ScrollView style={{ paddingHorizontal: 20 }}>
-              <Text style={styles.fieldLabel}>College Name *</Text>
-              <TextInput style={styles.formInput} value={formName} onChangeText={setFormName} placeholder="e.g. Government Engineering College" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>College Name *</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formName} onChangeText={setFormName} placeholder="e.g. Government Engineering College" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>College Code *</Text>
-              <TextInput style={styles.formInput} value={formCode} onChangeText={setFormCode} autoCapitalize="characters" placeholder="e.g. GEC" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>College Code *</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formCode} onChangeText={setFormCode} autoCapitalize="characters" placeholder="e.g. GEC" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Location</Text>
-              <TextInput style={styles.formInput} value={formLocation} onChangeText={setFormLocation} placeholder="e.g. Bengaluru, Karnataka" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Location</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formLocation} onChangeText={setFormLocation} placeholder="e.g. Bengaluru, Karnataka" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Ranking (National)</Text>
-              <TextInput style={styles.formInput} value={formRanking} onChangeText={setFormRanking} keyboardType="numeric" placeholder="e.g. 45" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Ranking (National)</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formRanking} onChangeText={setFormRanking} keyboardType="numeric" placeholder="e.g. 45" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Principal Name</Text>
-              <TextInput style={styles.formInput} value={formPrincipal} onChangeText={setFormPrincipal} placeholder="e.g. Dr. Rajesh Rao" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Principal Name</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formPrincipal} onChangeText={setFormPrincipal} placeholder="e.g. Dr. Rajesh Rao" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Email Address</Text>
-              <TextInput style={styles.formInput} value={formEmail} onChangeText={setFormEmail} keyboardType="email-address" autoCapitalize="none" placeholder="e.g. contact@gec.edu" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Email Address</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formEmail} onChangeText={setFormEmail} keyboardType="email-address" autoCapitalize="none" placeholder="e.g. contact@gec.edu" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Phone number</Text>
-              <TextInput style={styles.formInput} value={formPhone} onChangeText={setFormPhone} keyboardType="phone-pad" placeholder="e.g. +91 9876543210" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Phone number</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formPhone} onChangeText={setFormPhone} keyboardType="phone-pad" placeholder="e.g. +91 9876543210" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Website</Text>
-              <TextInput style={styles.formInput} value={formWebsite} onChangeText={setFormWebsite} autoCapitalize="none" placeholder="e.g. www.gec.edu" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Website</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formWebsite} onChangeText={setFormWebsite} autoCapitalize="none" placeholder="e.g. www.gec.edu" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Average Fee</Text>
-              <TextInput style={styles.formInput} value={formFee} onChangeText={setFormFee} placeholder="e.g. ₹85,000 / year" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Average Fee</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formFee} onChangeText={setFormFee} placeholder="e.g. ₹85,000 / year" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Placement Info</Text>
-              <TextInput style={styles.formInput} value={formPlacements} onChangeText={setFormPlacements} placeholder="e.g. 94% placed, Max CTC ₹22LPA" placeholderTextColor="rgba(255,255,255,0.3)" />
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Placement Info</Text>
+              <TextInput style={[styles.formInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} value={formPlacements} onChangeText={setFormPlacements} placeholder="e.g. 94% placed, Max CTC ₹22LPA" placeholderTextColor={colors.inputPlaceholder} />
 
-              <Text style={styles.fieldLabel}>Institution Type</Text>
+              <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Institution Type</Text>
               <View style={styles.typeGroup}>
                 {['Private', 'Govt', 'Autonomous'].map((t) => (
-                  <TouchableOpacity key={t} style={[styles.typeSelect, formType === t && styles.typeSelectActive]} onPress={() => setFormType(t)}>
-                    <Text style={[styles.typeSelectText, formType === t && styles.typeSelectTextActive]}>{t}</Text>
+                  <TouchableOpacity
+                    key={t}
+                    style={[
+                      styles.typeSelect,
+                      { backgroundColor: colors.inputBg, borderColor: colors.inputBorder },
+                      formType === t && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary },
+                    ]}
+                    onPress={() => setFormType(t)}
+                  >
+                    <Text
+                      style={[
+                        styles.typeSelectText,
+                        { color: colors.textSecondary },
+                        formType === t && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold },
+                      ]}
+                    >
+                      {t}
+                    </Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
-              <TouchableOpacity style={styles.saveBtn} onPress={handleSaveCollege} disabled={actionLoading}>
+              <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleSaveCollege} disabled={actionLoading}>
                 {actionLoading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.saveBtnText}>Save College Settings</Text>}
               </TouchableOpacity>
             </ScrollView>
-          </BlurView>
+          </View>
         </View>
       </Modal>
 
       {/* College Statistics Modal */}
       <Modal visible={statsModalVisible} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={50} tint="dark" style={styles.statsContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Statistics Dashboard</Text>
+          <View style={[styles.statsContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Statistics Dashboard</Text>
               <TouchableOpacity onPress={() => setStatsModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
             {collegeStats ? (
               <View style={styles.statsGrid}>
-                <View style={styles.statBox}>
-                  <Feather name="users" size={28} color="#3B82F6" />
-                  <Text style={styles.statCount}>{collegeStats.students}</Text>
-                  <Text style={styles.statLabel}>Students</Text>
+                <View style={[styles.statBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <Feather name="users" size={28} color={colors.primary} />
+                  <Text style={[styles.statCount, { color: colors.textPrimary }]}>{collegeStats.students}</Text>
+                  <Text style={[styles.statLabel, { color: colors.textMuted }]}>Students</Text>
                 </View>
 
-                <View style={styles.statBox}>
-                  <Feather name="git-branch" size={28} color="#10B981" />
-                  <Text style={styles.statCount}>{collegeStats.branches}</Text>
-                  <Text style={styles.statLabel}>Branches</Text>
+                <View style={[styles.statBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <Feather name="git-branch" size={28} color={colors.secondary} />
+                  <Text style={[styles.statCount, { color: colors.textPrimary }]}>{collegeStats.branches}</Text>
+                  <Text style={[styles.statLabel, { color: colors.textMuted }]}>Branches</Text>
                 </View>
 
-                <View style={styles.statBox}>
-                  <Feather name="shield" size={28} color="#F59E0B" />
-                  <Text style={styles.statCount}>{collegeStats.admins}</Text>
-                  <Text style={styles.statLabel}>Admins</Text>
+                <View style={[styles.statBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <Feather name="shield" size={28} color={colors.orange} />
+                  <Text style={[styles.statCount, { color: colors.textPrimary }]}>{collegeStats.admins}</Text>
+                  <Text style={[styles.statLabel, { color: colors.textMuted }]}>Admins</Text>
                 </View>
               </View>
             ) : (
-              <ActivityIndicator size="large" color="#3B82F6" style={{ marginVertical: 40 }} />
+              <ActivityIndicator size="large" color={colors.primary} style={{ marginVertical: 40 }} />
             )}
-          </BlurView>
+          </View>
         </View>
       </Modal>
 
       {/* College Admins Modal */}
       <Modal visible={adminsModalVisible} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={50} tint="dark" style={styles.detailsContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Institutional Admins</Text>
+          <View style={[styles.detailsContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Institutional Admins</Text>
               <TouchableOpacity onPress={() => setAdminsModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
-            <View style={styles.branchAddBox}>
-              <TextInput style={styles.branchInput} placeholder="Admin Name" placeholderTextColor="rgba(255,255,255,0.3)" value={newAdminName} onChangeText={setNewAdminName} />
-              <TextInput style={styles.branchInput} placeholder="Email Address" placeholderTextColor="rgba(255,255,255,0.3)" value={newAdminEmail} onChangeText={setNewAdminEmail} keyboardType="email-address" autoCapitalize="none" />
-              <TextInput style={styles.branchInput} placeholder="Initial Password" placeholderTextColor="rgba(255,255,255,0.3)" value={newAdminPassword} onChangeText={setNewAdminPassword} secureTextEntry />
-              <TouchableOpacity style={styles.branchAddBtn} onPress={handleAddAdmin} disabled={adminActionLoading}>
+            <View style={[styles.branchAddBox, { borderBottomColor: colors.border }]}>
+              <TextInput style={[styles.branchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholder="Admin Name" placeholderTextColor={colors.inputPlaceholder} value={newAdminName} onChangeText={setNewAdminName} />
+              <TextInput style={[styles.branchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholder="Email Address" placeholderTextColor={colors.inputPlaceholder} value={newAdminEmail} onChangeText={setNewAdminEmail} keyboardType="email-address" autoCapitalize="none" />
+              <TextInput style={[styles.branchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholder="Initial Password" placeholderTextColor={colors.inputPlaceholder} value={newAdminPassword} onChangeText={setNewAdminPassword} secureTextEntry />
+              <TouchableOpacity style={[styles.branchAddBtn, { backgroundColor: colors.primary }]} onPress={handleAddAdmin} disabled={adminActionLoading}>
                 {adminActionLoading ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={styles.branchAddBtnText}>Create Admin</Text>}
               </TouchableOpacity>
             </View>
@@ -770,41 +803,41 @@ export default function CollegesManager() {
               keyExtractor={item => item.id}
               contentContainerStyle={{ padding: 20 }}
               renderItem={({ item }) => (
-                <View style={styles.adminRow}>
-                  <Feather name="user" size={18} color="#3B82F6" />
+                <View style={[styles.adminRow, { borderBottomColor: colors.border }]}>
+                  <Feather name="user" size={18} color={colors.primary} />
                   <View style={{ flex: 1, marginLeft: 12 }}>
-                    <Text style={styles.adminNameText}>{item.admin_name || item.name || 'Admin'}</Text>
-                    <Text style={styles.adminEmailText}>{item.email}</Text>
+                    <Text style={[styles.adminNameText, { color: colors.textPrimary }]}>{item.admin_name || item.name || 'Admin'}</Text>
+                    <Text style={[styles.adminEmailText, { color: colors.textMuted }]}>{item.email}</Text>
                   </View>
                   <TouchableOpacity style={{ padding: 8 }} onPress={() => handleDeleteAdmin(item.id)}>
-                    <Feather name="trash-2" size={18} color="#EF4444" />
+                    <Feather name="trash-2" size={18} color={colors.danger} />
                   </TouchableOpacity>
                 </View>
               )}
               ListEmptyComponent={() => (
-                <Text style={styles.emptyText}>No administrators assigned yet.</Text>
+                <Text style={[styles.emptyText, { color: colors.textMuted }]}>No administrators assigned yet.</Text>
               )}
             />
-          </BlurView>
+          </View>
         </View>
       </Modal>
 
       {/* Manage Branches Modal */}
       <Modal visible={branchesModalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={50} tint="dark" style={styles.branchContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Branches Manager</Text>
+          <View style={[styles.branchContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Branches Manager</Text>
               <TouchableOpacity onPress={() => setBranchesModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
-            <View style={styles.branchAddBox}>
-              <TextInput style={styles.branchInput} placeholder="Branch Name (e.g. Computer Science)" placeholderTextColor="rgba(255,255,255,0.3)" value={newBranchName} onChangeText={setNewBranchName} />
-              <TextInput style={styles.branchInput} placeholder="Branch Code (e.g. CSE)" placeholderTextColor="rgba(255,255,255,0.3)" value={newBranchCode} onChangeText={setNewBranchCode} />
-              <TextInput style={styles.branchInput} placeholder="HOD Name" placeholderTextColor="rgba(255,255,255,0.3)" value={newBranchHOD} onChangeText={setNewBranchHOD} />
-              <TouchableOpacity style={styles.branchAddBtn} onPress={handleAddBranch}>
+            <View style={[styles.branchAddBox, { borderBottomColor: colors.border }]}>
+              <TextInput style={[styles.branchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholder="Branch Name (e.g. Computer Science)" placeholderTextColor={colors.inputPlaceholder} value={newBranchName} onChangeText={setNewBranchName} />
+              <TextInput style={[styles.branchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholder="Branch Code (e.g. CSE)" placeholderTextColor={colors.inputPlaceholder} value={newBranchCode} onChangeText={setNewBranchCode} />
+              <TextInput style={[styles.branchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholder="HOD Name" placeholderTextColor={colors.inputPlaceholder} value={newBranchHOD} onChangeText={setNewBranchHOD} />
+              <TouchableOpacity style={[styles.branchAddBtn, { backgroundColor: colors.primary }]} onPress={handleAddBranch}>
                 <Text style={styles.branchAddBtnText}>Add Branch</Text>
               </TouchableOpacity>
             </View>
@@ -814,61 +847,61 @@ export default function CollegesManager() {
               keyExtractor={item => item.id}
               contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
               renderItem={({ item }) => (
-                <View style={styles.branchRow}>
+                <View style={[styles.branchRow, { borderBottomColor: colors.border }]}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.branchRowName}>{item.branch_name}</Text>
-                    <Text style={styles.branchRowCode}>Code: {item.branch_code}  •  HOD: {item.hod_name || 'N/A'}</Text>
+                    <Text style={[styles.branchRowName, { color: colors.textPrimary }]}>{item.branch_name}</Text>
+                    <Text style={[styles.branchRowCode, { color: colors.textMuted }]}>Code: {item.branch_code}  •  HOD: {item.hod_name || 'N/A'}</Text>
                   </View>
                   <TouchableOpacity onPress={() => handleDeleteBranch(item.id)}>
-                    <Feather name="trash" size={18} color="#EF4444" />
+                    <Feather name="trash" size={18} color={colors.danger} />
                   </TouchableOpacity>
                 </View>
               )}
             />
-          </BlurView>
+          </View>
         </View>
       </Modal>
 
       {/* Manage Academic Years Modal */}
       <Modal visible={academicsModalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={50} tint="dark" style={styles.branchContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Academic Calendar Manager</Text>
+          <View style={[styles.branchContent, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Academic Calendar Manager</Text>
               <TouchableOpacity onPress={() => setAcademicsModalVisible(false)}>
-                <Feather name="x" size={24} color="#FFF" />
+                <Feather name="x" size={24} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
             {!selectedBranch ? (
               <View style={{ padding: 20 }}>
-                <Text style={styles.fieldLabel}>Select Branch to Manage Years:</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Select Branch to Manage Years:</Text>
                 <FlatList
                   data={branches}
                   keyExtractor={item => item.id}
                   renderItem={({ item }) => (
-                    <TouchableOpacity style={styles.branchSelectRow} onPress={() => selectBranchForAcademics(item)}>
-                      <Text style={styles.branchSelectText}>{item.branch_name} ({item.branch_code})</Text>
-                      <Feather name="chevron-right" size={16} color="#FFF" />
+                    <TouchableOpacity style={[styles.branchSelectRow, { borderBottomColor: colors.border }]} onPress={() => selectBranchForAcademics(item)}>
+                      <Text style={[styles.branchSelectText, { color: colors.textPrimary }]}>{item.branch_name} ({item.branch_code})</Text>
+                      <Feather name="chevron-right" size={16} color={colors.textMuted} />
                     </TouchableOpacity>
                   )}
                   ListEmptyComponent={() => (
-                    <Text style={styles.emptyText}>Please add branches first.</Text>
+                    <Text style={[styles.emptyText, { color: colors.textMuted }]}>Please add branches first.</Text>
                   )}
                 />
               </View>
             ) : (
               <View style={{ flex: 1 }}>
                 <TouchableOpacity style={styles.backToBranchesRow} onPress={() => setSelectedBranch(null)}>
-                  <Feather name="chevron-left" size={16} color="#3B82F6" />
-                  <Text style={styles.backToBranchesText}>Back to Branches Selection</Text>
+                  <Feather name="chevron-left" size={16} color={colors.primary} />
+                  <Text style={[styles.backToBranchesText, { color: colors.primary }]}>Back to Branches Selection</Text>
                 </TouchableOpacity>
 
-                <View style={styles.branchAddBox}>
-                  <Text style={styles.branchHeaderTitle}>{selectedBranch.branch_name}</Text>
-                  <TextInput style={styles.branchInput} placeholder="Year Name (e.g. 1st Year)" placeholderTextColor="rgba(255,255,255,0.3)" value={newYearName} onChangeText={setNewYearName} />
-                  <TextInput style={styles.branchInput} placeholder="Semester (e.g. Semester 2)" placeholderTextColor="rgba(255,255,255,0.3)" value={newYearSemester} onChangeText={setNewYearSemester} />
-                  <TouchableOpacity style={styles.branchAddBtn} onPress={handleAddAcademicYear}>
+                <View style={[styles.branchAddBox, { borderBottomColor: colors.border }]}>
+                  <Text style={[styles.branchHeaderTitle, { color: colors.textPrimary }]}>{selectedBranch.branch_name}</Text>
+                  <TextInput style={[styles.branchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholder="Year Name (e.g. 1st Year)" placeholderTextColor={colors.inputPlaceholder} value={newYearName} onChangeText={setNewYearName} />
+                  <TextInput style={[styles.branchInput, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholder="Semester (e.g. Semester 2)" placeholderTextColor={colors.inputPlaceholder} value={newYearSemester} onChangeText={setNewYearSemester} />
+                  <TouchableOpacity style={[styles.branchAddBtn, { backgroundColor: colors.primary }]} onPress={handleAddAcademicYear}>
                     <Text style={styles.branchAddBtnText}>Add Academic Year</Text>
                   </TouchableOpacity>
                 </View>
@@ -878,20 +911,20 @@ export default function CollegesManager() {
                   keyExtractor={item => item.id}
                   contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
                   renderItem={({ item }) => (
-                    <View style={styles.branchRow}>
+                    <View style={[styles.branchRow, { borderBottomColor: colors.border }]}>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.branchRowName}>{item.year_name}</Text>
-                        <Text style={styles.branchRowCode}>Semester: {item.semester || 'N/A'}</Text>
+                        <Text style={[styles.branchRowName, { color: colors.textPrimary }]}>{item.year_name}</Text>
+                        <Text style={[styles.branchRowCode, { color: colors.textMuted }]}>Semester: {item.semester || 'N/A'}</Text>
                       </View>
                       <TouchableOpacity onPress={() => handleDeleteAcademicYear(item.id)}>
-                        <Feather name="trash" size={18} color="#EF4444" />
+                        <Feather name="trash" size={18} color={colors.danger} />
                       </TouchableOpacity>
                     </View>
                   )}
                 />
               </View>
             )}
-          </BlurView>
+          </View>
         </View>
       </Modal>
     </View>
@@ -899,82 +932,80 @@ export default function CollegesManager() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 20 },
-  backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  headerTitle: { fontSize: 22, fontWeight: '900', color: '#FFF' },
-  addBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#3B82F6', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
+  addBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   listContent: { paddingHorizontal: 20, paddingBottom: 120, gap: 16 },
-  card: { padding: 16, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.2)', overflow: 'hidden' },
-  cardInactive: { borderColor: 'rgba(100, 116, 139, 0.2)', opacity: 0.6 },
+  card: { padding: 16, borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
+  cardInactive: { opacity: 0.6 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  iconBox: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(59, 130, 246, 0.1)', alignItems: 'center', justifyContent: 'center' },
-  collegeName: { fontSize: 16, fontWeight: '800', color: '#FFF' },
-  collegeCode: { fontSize: 12, color: 'rgba(255,255,255,0.5)', fontWeight: '600', marginTop: 2 },
+  iconBox: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  collegeName: { fontSize: 16, fontFamily: FONT_FAMILY.subheading },
+  collegeCode: { fontSize: 12, fontFamily: FONT_FAMILY.bodyMedium, marginTop: 2 },
   actionBtn: { padding: 8 },
   cardFooter: { flexDirection: 'row', gap: 8 },
-  badge: { backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  badgeText: { color: 'rgba(255,255,255,0.7)', fontSize: 11, fontWeight: '700' },
-  emptyText: { color: 'rgba(255,255,255,0.5)', textAlign: 'center', marginTop: 40, fontSize: 14 },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  badgeText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
+  emptyText: { textAlign: 'center', marginTop: 40, fontSize: 14, fontFamily: FONT_FAMILY.bodyMedium },
 
   // Bottom action menu sheet
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  sheetContainer: { backgroundColor: '#0B0F19', borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingBottom: 40, overflow: 'hidden' },
-  sheetHeader: { alignItems: 'center', paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  sheetLine: { width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.2)', marginBottom: 12 },
-  sheetTitle: { color: '#FFF', fontSize: 18, fontWeight: '900', textAlign: 'center', paddingHorizontal: 20 },
-  sheetSub: { color: 'rgba(255,255,255,0.4)', fontSize: 12, fontWeight: '700', marginTop: 4 },
+  sheetContainer: { borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 40, overflow: 'hidden' },
+  sheetHeader: { alignItems: 'center', paddingVertical: 15, borderBottomWidth: 1 },
+  sheetLine: { width: 40, height: 4, borderRadius: 2, marginBottom: 12 },
+  sheetTitle: { fontSize: 18, fontFamily: FONT_FAMILY.heading, textAlign: 'center', paddingHorizontal: 20 },
+  sheetSub: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 4 },
   sheetButtons: { paddingHorizontal: 20, paddingTop: 10, gap: 4 },
-  sheetBtn: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.02)' },
-  sheetBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
+  sheetBtn: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: 1 },
+  sheetBtnText: { fontSize: 15, fontFamily: FONT_FAMILY.bodySemiBold },
   deleteBtn: { borderBottomWidth: 0, marginTop: 10 },
 
   // Modals General
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center' },
-  detailsContent: { width: '90%', height: '70%', backgroundColor: '#0B0F19', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
-  formContent: { width: '90%', height: '80%', backgroundColor: '#0B0F19', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
-  statsContent: { width: '85%', backgroundColor: '#0B0F19', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden', paddingBottom: 20 },
-  branchContent: { width: '90%', height: '75%', backgroundColor: '#0B0F19', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'center', alignItems: 'center' },
+  detailsContent: { width: '90%', height: '70%', borderRadius: 22, borderWidth: 1, overflow: 'hidden' },
+  formContent: { width: '90%', height: '80%', borderRadius: 22, borderWidth: 1, overflow: 'hidden' },
+  statsContent: { width: '85%', borderRadius: 22, borderWidth: 1, overflow: 'hidden', paddingBottom: 20 },
+  branchContent: { width: '90%', height: '75%', borderRadius: 22, borderWidth: 1, overflow: 'hidden' },
 
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  modalTitle: { color: '#FFF', fontSize: 18, fontWeight: '900' },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1 },
+  modalTitle: { fontSize: 18, fontFamily: FONT_FAMILY.heading },
   detailsScroll: { padding: 20 },
-  detailRow: { borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)', paddingVertical: 12 },
-  detailLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
-  detailValue: { color: '#FFF', fontSize: 14, fontWeight: '700', marginTop: 4 },
+  detailRow: { borderBottomWidth: 1, paddingVertical: 12 },
+  detailLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase' },
+  detailValue: { fontSize: 14, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 4 },
 
-  fieldLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', marginTop: 16, marginBottom: 6 },
-  formInput: { height: 48, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingHorizontal: 16, color: '#FFF', fontSize: 14 },
+  fieldLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', marginTop: 16, marginBottom: 6 },
+  formInput: { height: 48, borderWidth: 1, borderRadius: 24, paddingHorizontal: 16, fontSize: 14, fontFamily: FONT_FAMILY.body },
   typeGroup: { flexDirection: 'row', gap: 8, marginVertical: 12 },
-  typeSelect: { flex: 1, height: 42, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  typeSelectActive: { backgroundColor: '#FFF', borderColor: '#FFF' },
-  typeSelectText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '700' },
-  typeSelectTextActive: { color: '#000' },
-  saveBtn: { backgroundColor: '#3B82F6', height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginVertical: 24 },
-  saveBtnText: { color: '#FFF', fontSize: 15, fontWeight: '800' },
+  typeSelect: { flex: 1, height: 42, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  typeSelectText: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold },
+  saveBtn: { height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginVertical: 24 },
+  saveBtnText: { color: '#FFF', fontSize: 15, fontFamily: FONT_FAMILY.bodyBold },
 
   statsGrid: { flexDirection: 'row', padding: 20, gap: 12 },
-  statBox: { flex: 1, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 16, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  statCount: { color: '#FFF', fontSize: 22, fontWeight: '900', marginVertical: 8 },
-  statLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
+  statBox: { flex: 1, borderRadius: 18, padding: 16, alignItems: 'center', borderWidth: 1 },
+  statCount: { fontSize: 22, fontFamily: FONT_FAMILY.heading, marginVertical: 8 },
+  statLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold, textTransform: 'uppercase' },
 
-  adminRow: { flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
-  adminNameText: { color: '#FFF', fontSize: 14, fontWeight: '800' },
-  adminEmailText: { color: 'rgba(255,255,255,0.5)', fontSize: 12, fontWeight: '500' },
-  adminBadge: { backgroundColor: 'rgba(59, 130, 246, 0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
-  adminBadgeText: { color: '#3B82F6', fontSize: 10, fontWeight: '800' },
+  adminRow: { flexDirection: 'row', alignItems: 'center', padding: 14, borderBottomWidth: 1 },
+  adminNameText: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
+  adminEmailText: { fontSize: 12, fontFamily: FONT_FAMILY.body },
+  adminBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  adminBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
 
-  branchAddBox: { padding: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', gap: 10 },
-  branchInput: { height: 42, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', borderRadius: 10, paddingHorizontal: 12, color: '#FFF', fontSize: 13 },
-  branchAddBtn: { backgroundColor: '#10B981', height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  branchAddBtnText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
-  branchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.02)' },
-  branchRowName: { color: '#FFF', fontSize: 14, fontWeight: '800' },
-  branchRowCode: { color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2, fontWeight: '600' },
+  branchAddBox: { padding: 20, borderBottomWidth: 1, gap: 10 },
+  branchInput: { height: 44, borderWidth: 1, borderRadius: 24, paddingHorizontal: 14, fontSize: 13, fontFamily: FONT_FAMILY.body },
+  branchAddBtn: { height: 44, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
+  branchAddBtnText: { color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
+  branchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 20, borderBottomWidth: 1 },
+  branchRowName: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
+  branchRowCode: { fontSize: 11, marginTop: 2, fontFamily: FONT_FAMILY.bodyMedium },
 
-  branchSelectRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.03)' },
-  branchSelectText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
+  branchSelectRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1 },
+  branchSelectText: { fontSize: 14, fontFamily: FONT_FAMILY.bodySemiBold },
   backToBranchesRow: { flexDirection: 'row', alignItems: 'center', padding: 15, gap: 8 },
-  backToBranchesText: { color: '#3B82F6', fontSize: 13, fontWeight: '700' },
-  branchHeaderTitle: { color: '#FFF', fontSize: 15, fontWeight: '900', marginBottom: 5 }
+  backToBranchesText: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold },
+  branchHeaderTitle: { fontSize: 15, fontFamily: FONT_FAMILY.heading, marginBottom: 5 }
 });

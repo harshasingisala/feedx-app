@@ -17,7 +17,7 @@ import Animated, {
   interpolate,
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import { getSafeTopPadding } from '@/constants/responsive';
 import { useTheme } from '@/context/ThemeContext';
 import { useUser } from '@/context/UserContext';
@@ -58,7 +58,7 @@ function AnimatedAmbientGlow({ isDark }) {
           {
             top: -height * 0.12,
             left: -width * 0.18,
-            backgroundColor: '#10B981',
+            backgroundColor: '#FF963D',
             width: width * 0.88,
             height: width * 0.88,
           },
@@ -71,7 +71,7 @@ function AnimatedAmbientGlow({ isDark }) {
           {
             bottom: -height * 0.14,
             right: -width * 0.2,
-            backgroundColor: '#3B82F6',
+            backgroundColor: '#0B63F6',
             width: width * 0.9,
             height: width * 0.9,
           },
@@ -167,13 +167,13 @@ export default function ActivationSuccessScreen() {
             style={[
               styles.successCircle,
               {
-                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#DCFCE7',
-                borderColor: isDark ? 'rgba(16, 185, 129, 0.42)' : '#86EFAC',
+                backgroundColor: colors.blueTint,
+                borderColor: colors.activeBlueLens,
               },
               checkAnimatedStyle,
             ]}
           >
-            <Feather name="check" size={44} color="#10B981" />
+            <Feather name="check" size={44} color={colors.primary} />
           </Animated.View>
         </Animated.View>
 
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     height: 104,
     borderRadius: 52,
     borderWidth: 2,
-    borderColor: 'rgba(16, 185, 129, 0.45)',
+    borderColor: 'rgba(11, 99, 246, 0.35)',
   },
   successCircle: {
     width: 104,
@@ -281,13 +281,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     textAlign: 'center',
     letterSpacing: -0.5,
     marginBottom: 10,
   },
   subtitle: {
     fontSize: 14,
+    fontFamily: FONT_FAMILY.body,
     textAlign: 'center',
     lineHeight: 20,
     maxWidth: 280,
@@ -295,7 +296,7 @@ const styles = StyleSheet.create({
   },
   summaryCard: {
     width: '100%',
-    borderRadius: 20,
+    borderRadius: RADIUS.card,
     borderWidth: 1,
     paddingHorizontal: 18,
     paddingVertical: 14,
@@ -310,13 +311,13 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
   summaryValue: {
     flex: 1,
     textAlign: 'right',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
   },
   divider: {
     height: 1,
@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
   },
   cta: {
     height: 54,
-    borderRadius: 16,
+    borderRadius: RADIUS.button,
     overflow: 'hidden',
     ...SHADOWS.glow(COLORS.primary),
   },
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
   ctaText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.bodyBold,
     letterSpacing: 0.2,
   },
 });

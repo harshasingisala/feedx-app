@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-nati
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
@@ -25,7 +25,7 @@ export default function TimetableScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
       
       {/* Header */}
       <View
@@ -78,8 +78,8 @@ export default function TimetableScreen() {
               ))}
             </View>
 
-            <View style={[styles.noticeBox, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.1)' : 'rgba(245, 158, 11, 0.05)' }]}>
-              <Feather name="info" size={18} color="#F59E0B" />
+            <View style={[styles.noticeBox, { backgroundColor: colors.orangeTint, borderColor: colors.orangeSecondary }]}>
+              <Feather name="info" size={18} color={colors.orange} />
               <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
                 No server requests or database logs are active yet. Ask your class coordinator for updates in the meantime!
               </Text>
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 15,
   },
-  headerTitle: { fontSize: 22, fontWeight: '800', color: '#FFF' },
-  headerSub: { fontSize: 13, color: COLORS.textMuted, marginTop: 2 },
+  headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  headerSub: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: COLORS.textMuted, marginTop: 2 },
   scrollContent: {
     padding: 20,
     paddingBottom: 40,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   comingSoonCard: {
-    borderRadius: 24,
+    borderRadius: RADIUS.hero,
     padding: 20,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.05)',
@@ -133,26 +133,27 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: 'rgba(11, 99, 246, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   comingSoonTitle: {
     fontSize: 20,
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.display,
     color: '#FFF',
     marginBottom: 6,
   },
   comingSoonSub: {
     fontSize: 13,
+    fontFamily: FONT_FAMILY.body,
     color: COLORS.textMuted,
     textAlign: 'center',
     lineHeight: 18,
   },
   sectionHeading: {
     fontSize: 15,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
     color: '#FFF',
     marginBottom: 16,
     letterSpacing: 0.5,
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.02)',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 16,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.03)',
   },
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    backgroundColor: 'rgba(11, 99, 246, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -186,29 +187,31 @@ const styles = StyleSheet.create({
   },
   featureTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyBold,
     color: '#FFF',
     marginBottom: 2,
   },
   featureText: {
     fontSize: 12,
+    fontFamily: FONT_FAMILY.body,
     color: COLORS.textMuted,
     lineHeight: 16,
   },
   noticeBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.05)',
+    backgroundColor: '#FFF1E5',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.1)',
+    borderColor: '#FFB36B',
     padding: 14,
-    borderRadius: 16,
+    borderRadius: RADIUS.tile,
     gap: 12,
   },
   noticeText: {
     flex: 1,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.6)',
+    fontFamily: FONT_FAMILY.body,
+    color: '#525866',
     lineHeight: 18,
   },
 });

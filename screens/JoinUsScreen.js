@@ -18,7 +18,8 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { FullScreenLoader, ButtonLoading } from '@/components/ui/Loaders';
-import { COLORS, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp, Layout } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
@@ -43,6 +44,7 @@ export default function JoinUsScreen() {
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger, contentMaxWidth, columns, gridItemWidth } = useResponsive();
   const gridCols = columns(1, 2, 2, 3, 4, 4);
   const dynamicCardWidth = gridItemWidth(gridCols, 12, horizontalPadding, contentMaxWidth);
+  const { colors, isDark } = useTheme();
 
   const [currentView, setCurrentView] = useState('home'); // home, feed, forum, collaboration, groups, placement, marketplace, clubs, alumni, reputation
   
@@ -661,11 +663,11 @@ export default function JoinUsScreen() {
   const filteredMarket = marketFilter === 'All' ? marketplaceItems : marketplaceItems.filter(m => m.category === marketFilter);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={StyleSheet.absoluteFill}>
-        <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-        <View style={[styles.glowBlob, { top: -100, left: -50, backgroundColor: 'rgba(99, 102, 241, 0.15)' }]} />
-        <View style={[styles.glowBlob, { bottom: 100, right: -100, backgroundColor: 'rgba(168, 85, 247, 0.1)' }]} />
+        {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
+        <View style={[styles.glowBlob, { top: -100, left: -50, backgroundColor: colors.blueTint }]} />
+        <View style={[styles.glowBlob, { bottom: 100, right: -100, backgroundColor: colors.orangeTint }]} />
       </View>
 
       <View
@@ -684,7 +686,7 @@ export default function JoinUsScreen() {
           </TouchableOpacity>
         ) : (
           <View style={styles.headerIconCircle}>
-            <MaterialCommunityIcons name="google-circles-group" size={22} color="#8B5CF6" />
+            <MaterialCommunityIcons name="google-circles-group" size={22} color={colors.primary} />
           </View>
         )}
         <View style={styles.headerInfo}>
@@ -711,7 +713,7 @@ export default function JoinUsScreen() {
         {currentView === 'home' && (
           <Animated.View entering={FadeInUp.duration(400)}>
             {/* Reputation Banner */}
-            <LinearGradient colors={['#1E1B4B', '#311042']} style={styles.reputationCard}>
+            <LinearGradient colors={COLORS.gradientPrimary} style={styles.reputationCard}>
               <View style={styles.repLeft}>
                 <Text style={styles.repLevelLabel}>COMMUNITY STATUS</Text>
                 <Text style={styles.repLevelValue}>{getReputationLevel(xp)}</Text>
@@ -730,7 +732,7 @@ export default function JoinUsScreen() {
             {/* Pinned Announcements */}
             <View style={styles.announcementSection}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-                <MaterialCommunityIcons name="bullhorn-outline" size={18} color="#8B5CF6" />
+                <MaterialCommunityIcons name="bullhorn-outline" size={18} color={colors.primary} />
                 <Text style={[styles.sectionHeading, { marginBottom: 0 }]}>College Announcements</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.announcementScroll}>
@@ -748,69 +750,69 @@ export default function JoinUsScreen() {
 
             {/* Categories Selection Grid */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-              <Feather name="grid" size={16} color="#8B5CF6" />
+              <Feather name="grid" size={16} color={colors.primary} />
               <Text style={[styles.sectionHeading, { marginBottom: 0 }]}>Community Channels</Text>
             </View>
             <View style={styles.grid}>
               <TouchableOpacity style={[styles.gridCard, { width: dynamicCardWidth }]} onPress={() => setCurrentView('feed')}>
-                <View style={[styles.gridIconCircle, { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
-                  <Feather name="activity" size={22} color="#3B82F6" />
+                <View style={[styles.gridIconCircle, { backgroundColor: colors.blueTint }]}>
+                  <Feather name="activity" size={22} color={colors.primary} />
                 </View>
                 <Text style={styles.gridCardTitle}>Community Portal</Text>
                 <Text style={styles.gridCardDesc}>Admin Posts & Discussions</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.gridCard, { width: dynamicCardWidth }]} onPress={() => setCurrentView('forum')}>
-                <View style={[styles.gridIconCircle, { backgroundColor: 'rgba(168, 85, 247, 0.15)' }]}>
-                  <Feather name="message-square" size={22} color="#A855F7" />
+                <View style={[styles.gridIconCircle, { backgroundColor: colors.orangeTint }]}>
+                  <Feather name="message-square" size={22} color={colors.orange} />
                 </View>
                 <Text style={styles.gridCardTitle}>Academic Forum</Text>
                 <Text style={styles.gridCardDesc}>DSA, DBMS, Subjects Q&A</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.gridCard, { width: dynamicCardWidth }]} onPress={() => setCurrentView('collaboration')}>
-                <View style={[styles.gridIconCircle, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-                  <Feather name="users" size={22} color="#10B981" />
+                <View style={[styles.gridIconCircle, { backgroundColor: colors.blueTint }]}>
+                  <Feather name="users" size={22} color={colors.primary} />
                 </View>
                 <Text style={styles.gridCardTitle}>Teammate Finder</Text>
                 <Text style={styles.gridCardDesc}>Hackathons & Coursework</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.gridCard, { width: dynamicCardWidth }]} onPress={() => setCurrentView('marketplace')}>
-                <View style={[styles.gridIconCircle, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
-                  <Feather name="shopping-bag" size={22} color="#F59E0B" />
+                <View style={[styles.gridIconCircle, { backgroundColor: colors.orangeTint }]}>
+                  <Feather name="shopping-bag" size={22} color={colors.orange} />
                 </View>
                 <Text style={styles.gridCardTitle}>Marketplace</Text>
                 <Text style={styles.gridCardDesc}>Buy & Sell Books/Gear</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.gridCard, { width: dynamicCardWidth }]} onPress={() => setCurrentView('groups')}>
-                <View style={[styles.gridIconCircle, { backgroundColor: 'rgba(6, 182, 212, 0.15)' }]}>
-                  <Feather name="book-open" size={22} color="#06B6D4" />
+                <View style={[styles.gridIconCircle, { backgroundColor: colors.blueTint }]}>
+                  <Feather name="book-open" size={22} color={colors.primary} />
                 </View>
                 <Text style={styles.gridCardTitle}>Study Groups</Text>
                 <Text style={styles.gridCardDesc}>Mid-exam preparation rooms</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.gridCard, { width: dynamicCardWidth }]} onPress={() => setCurrentView('placement')}>
-                <View style={[styles.gridIconCircle, { backgroundColor: 'rgba(239, 68, 68, 0.15)' }]}>
-                  <Feather name="briefcase" size={22} color="#EF4444" />
+                <View style={[styles.gridIconCircle, { backgroundColor: colors.orangeTint }]}>
+                  <Feather name="briefcase" size={22} color={colors.orange} />
                 </View>
                 <Text style={styles.gridCardTitle}>Placements</Text>
                 <Text style={styles.gridCardDesc}>Amazon/TCS experiences</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.gridCard, { width: dynamicCardWidth }]} onPress={() => setCurrentView('clubs')}>
-                <View style={[styles.gridIconCircle, { backgroundColor: 'rgba(236, 72, 153, 0.15)' }]}>
-                  <Feather name="zap" size={22} color="#EC4899" />
+                <View style={[styles.gridIconCircle, { backgroundColor: colors.blueTint }]}>
+                  <Feather name="zap" size={22} color={colors.primary} />
                 </View>
                 <Text style={styles.gridCardTitle}>Clubs</Text>
                 <Text style={styles.gridCardDesc}>Robotics, Coding club cells</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.gridCard, { width: dynamicCardWidth }]} onPress={() => setCurrentView('alumni')}>
-                <View style={[styles.gridIconCircle, { backgroundColor: 'rgba(74, 222, 128, 0.15)' }]}>
-                  <Feather name="globe" size={22} color="#4ADE80" />
+                <View style={[styles.gridIconCircle, { backgroundColor: colors.orangeTint }]}>
+                  <Feather name="globe" size={22} color={colors.orange} />
                 </View>
                 <Text style={styles.gridCardTitle}>Alumni Connect</Text>
                 <Text style={styles.gridCardDesc}>Mentorship & referrals</Text>
@@ -856,8 +858,8 @@ export default function JoinUsScreen() {
                     <Text style={styles.instaMeta}>{post.roll} • {post.time}</Text>
                   </View>
                   
-                  <View style={[styles.instaTagBadge, { backgroundColor: post.type === 'achievement' ? 'rgba(16, 185, 129, 0.15)' : post.type === 'announcement' ? 'rgba(139, 92, 246, 0.15)' : 'rgba(59, 130, 246, 0.15)' }]}>
-                    <Text style={[styles.instaTagText, { color: post.type === 'achievement' ? '#10B981' : post.type === 'announcement' ? '#A855F7' : '#3B82F6' }]}>{post.type.toUpperCase()}</Text>
+                  <View style={[styles.instaTagBadge, { backgroundColor: post.type === 'achievement' ? colors.blueTint : post.type === 'announcement' ? colors.orangeTint : colors.blueTint }]}>
+                    <Text style={[styles.instaTagText, { color: post.type === 'achievement' ? colors.primary : post.type === 'announcement' ? colors.orangeDark : colors.primary }]}>{post.type.toUpperCase()}</Text>
                   </View>
                 </View>
 
@@ -943,7 +945,7 @@ export default function JoinUsScreen() {
                         onChangeText={setNewCommentText}
                       />
                       <TouchableOpacity style={styles.instaCommentSendBtn} onPress={() => handleAddComment(post.id)}>
-                        <Ionicons name="arrow-up-circle" size={28} color="#8B5CF6" />
+                        <Ionicons name="arrow-up-circle" size={28} color={colors.primary} />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -1194,7 +1196,7 @@ export default function JoinUsScreen() {
                     <Text style={styles.marketChatBtnText}>Chat Seller</Text>
                   </TouchableOpacity>
                   {!item.sold && (item.user_id === user.id || item.author === user.full_name) && (
-                    <TouchableOpacity style={[styles.marketChatBtn, { backgroundColor: '#10B981', marginLeft: 10 }]} onPress={() => handleMarkSold(item.id)}>
+                    <TouchableOpacity style={[styles.marketChatBtn, { backgroundColor: colors.primary, marginLeft: 10 }]} onPress={() => handleMarkSold(item.id)}>
                       <Feather name="check" size={14} color="#FFF" style={{ marginRight: 6 }} />
                       <Text style={styles.marketChatBtnText}>Mark Sold</Text>
                     </TouchableOpacity>
@@ -1515,34 +1517,34 @@ const styles = StyleSheet.create({
   repLevelLabel: { fontSize: 9, color: 'rgba(255,255,255,0.4)', fontWeight: '800', letterSpacing: 1 },
   repLevelValue: { fontSize: 20, fontWeight: '900', color: '#FFF', marginVertical: 4 },
   xpBarBg: { height: 6, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 3, marginVertical: 6, overflow: 'hidden' },
-  xpBarFill: { height: 6, backgroundColor: '#8B5CF6', borderRadius: 3 },
-  xpText: { fontSize: 10, color: 'rgba(255,255,255,0.45)', fontWeight: '700' },
+  xpBarFill: { height: 6, backgroundColor: COLORS.orange, borderRadius: 3 },
+  xpText: { fontSize: 10, color: 'rgba(255,255,255,0.7)', fontFamily: FONT_FAMILY.bodyBold },
   repRight: { width: 60, alignItems: 'center', justifyContent: 'center' },
-  trophyIcon: { width: 50, height: 50, borderRadius: 18, backgroundColor: 'rgba(251, 191, 36, 0.1)', alignItems: 'center', justifyContent: 'center' },
+  trophyIcon: { width: 50, height: 50, borderRadius: RADIUS.tile, backgroundColor: 'rgba(255, 255, 255, 0.18)', alignItems: 'center', justifyContent: 'center' },
 
   // Announcements
   announcementSection: { marginBottom: 20 },
-  sectionHeading: { fontSize: 15, fontWeight: '800', color: '#FFF', marginBottom: 12, letterSpacing: -0.2 },
+  sectionHeading: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF', marginBottom: 12, letterSpacing: -0.2 },
   announcementScroll: { gap: 12, paddingRight: 20 },
-  announcementCard: { width: 260, padding: 16, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', marginRight: 12 },
-  annCardTag: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.08)', marginBottom: 8 },
-  annTagText: { fontSize: 8, fontWeight: '900', color: '#8B5CF6', letterSpacing: 1 },
-  annCardTitle: { fontSize: 13, fontWeight: '700', color: '#FFF', lineHeight: 18 },
-  annCardDate: { fontSize: 10, color: 'rgba(255,255,255,0.3)', marginTop: 8, fontWeight: '700' },
+  announcementCard: { width: 260, padding: 16, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', marginRight: 12 },
+  annCardTag: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full, backgroundColor: 'rgba(11, 99, 246, 0.16)', marginBottom: 8 },
+  annTagText: { fontSize: 8, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 1 },
+  annCardTitle: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF', lineHeight: 18 },
+  annCardDate: { fontSize: 10, color: 'rgba(255,255,255,0.3)', marginTop: 8, fontFamily: FONT_FAMILY.bodyBold },
 
   // Selection Grid
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  gridCard: { flexGrow: 1, minWidth: 148, padding: 20, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', gap: 12 },
-  gridIconCircle: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  gridCardTitle: { fontSize: 15, fontWeight: '800', color: '#FFF' },
-  gridCardDesc: { fontSize: 10.5, color: 'rgba(255,255,255,0.35)', fontWeight: '600', lineHeight: 14 },
+  gridCard: { flexGrow: 1, minWidth: 148, padding: 20, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', gap: 12 },
+  gridIconCircle: { width: 44, height: 44, borderRadius: RADIUS.tile, alignItems: 'center', justifyContent: 'center' },
+  gridCardTitle: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  gridCardDesc: { fontSize: 10.5, color: 'rgba(255,255,255,0.35)', fontFamily: FONT_FAMILY.bodySemiBold, lineHeight: 14 },
 
   // Common styles
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 20 },
-  viewHeading: { fontSize: 18, fontWeight: '800', color: '#FFF' },
-  composerBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: '#8B5CF6' },
-  composerBtnText: { fontSize: 12, fontWeight: '800', color: '#FFF' },
-  card: { padding: 20, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginBottom: 12 },
+  viewHeading: { fontSize: 18, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  composerBtn: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button, backgroundColor: COLORS.primary },
+  composerBtnText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
+  card: { padding: 20, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginBottom: 12 },
 
   // Feed styles
   postHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
@@ -1558,16 +1560,16 @@ const styles = StyleSheet.create({
   postActionText: { fontSize: 12, color: 'rgba(255,255,255,0.45)', fontWeight: '600' },
   commentsWrap: { marginTop: 12, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.04)', paddingTop: 12 },
   commentItem: { marginBottom: 8, paddingHorizontal: 8 },
-  commentAuthor: { fontSize: 12, fontWeight: '800', color: '#8B5CF6' },
-  commentBody: { fontSize: 12.5, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
+  commentAuthor: { fontSize: 12, fontFamily: FONT_FAMILY.heading, color: COLORS.primary },
+  commentBody: { fontSize: 12.5, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
   commentInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-  commentInput: { flex: 1, height: 40, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, paddingHorizontal: 12, color: '#FFF', fontSize: 13 },
-  commentSendBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#8B5CF6', alignItems: 'center', justifyContent: 'center' },
+  commentInput: { flex: 1, height: 40, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: RADIUS.input, paddingHorizontal: 12, color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.body },
+  commentSendBtn: { width: 40, height: 40, borderRadius: RADIUS.button, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center' },
 
   // Forum chips
   chipsScroll: { gap: 8, marginBottom: 16, paddingRight: 20 },
-  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.02)' },
-  activeChip: { backgroundColor: '#A855F7', borderColor: '#A855F7' },
+  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.02)' },
+  activeChip: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   chipText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
   activeChipText: { color: '#FFF' },
 
@@ -1603,7 +1605,7 @@ const styles = StyleSheet.create({
   colHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   colTitle: { fontSize: 16, fontWeight: '800', color: '#FFF' },
   colMeta: { fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 2 },
-  applyBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: '#10B981' },
+  applyBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: RADIUS.button, backgroundColor: COLORS.primary },
   applyBtnSuccess: { backgroundColor: 'rgba(16, 185, 129, 0.2)' },
   applyBtnText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
   colDesc: { fontSize: 13, color: 'rgba(255,255,255,0.6)', lineHeight: 18, marginBottom: 12 },
@@ -1630,45 +1632,45 @@ const styles = StyleSheet.create({
   marketHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   marketItemTitle: { fontSize: 16, fontWeight: '800', color: '#FFF' },
   marketItemMeta: { fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 2 },
-  marketItemPrice: { fontSize: 18, fontWeight: '900', color: '#F59E0B' },
-  marketItemDesc: { fontSize: 13, color: 'rgba(255,255,255,0.6)', lineHeight: 18, marginBottom: 12 },
+  marketItemPrice: { fontSize: 18, fontFamily: FONT_FAMILY.display, color: COLORS.orange },
+  marketItemDesc: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.6)', lineHeight: 18, marginBottom: 12 },
   marketActions: { borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.04)', paddingTop: 10 },
-  marketChatBtn: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: '#F59E0B' },
-  marketChatBtnText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
+  marketChatBtn: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button, backgroundColor: COLORS.orange },
+  marketChatBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 12 },
 
   // Club styles
   clubHeader: { flexDirection: 'row', alignItems: 'center' },
-  clubIconBg: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(236, 72, 153, 0.12)', alignItems: 'center', justifyContent: 'center' },
-  clubTitle: { fontSize: 15, fontWeight: '800', color: '#FFF' },
-  clubDesc: { fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
-  clubMeta: { fontSize: 10, color: 'rgba(255,255,255,0.3)', marginTop: 6, fontWeight: '700' },
-  clubActionBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, backgroundColor: '#EC4899' },
-  clubActionBtnText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
+  clubIconBg: { width: 44, height: 44, borderRadius: RADIUS.tile, backgroundColor: 'rgba(11, 99, 246, 0.12)', alignItems: 'center', justifyContent: 'center' },
+  clubTitle: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  clubDesc: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
+  clubMeta: { fontSize: 10, color: 'rgba(255,255,255,0.3)', marginTop: 6, fontFamily: FONT_FAMILY.bodyBold },
+  clubActionBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button, backgroundColor: COLORS.primary },
+  clubActionBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 12 },
 
   // Alumni Connect
   alumHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
-  alumAvatar: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(74, 222, 128, 0.12)', alignItems: 'center', justifyContent: 'center' },
-  alumName: { fontSize: 15, fontWeight: '850', color: '#FFF' },
-  alumJob: { fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
-  alumSkills: { fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 4, fontWeight: '750' },
+  alumAvatar: { width: 44, height: 44, borderRadius: RADIUS.tile, backgroundColor: 'rgba(11, 99, 246, 0.12)', alignItems: 'center', justifyContent: 'center' },
+  alumName: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
+  alumJob: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
+  alumSkills: { fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 4, fontFamily: FONT_FAMILY.bodyBold },
   alumActionsRow: { flexDirection: 'row', gap: 10 },
-  alumCtaBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, backgroundColor: '#10B981' },
-  alumCtaText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
+  alumCtaBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: RADIUS.button, backgroundColor: COLORS.primary },
+  alumCtaText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 12 },
 
   // Modals
   modalCentered: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 },
-  modalView: { width: '100%', backgroundColor: '#0F172A', borderRadius: 28, padding: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  modalView: { width: '100%', backgroundColor: '#162033', borderRadius: RADIUS.sheet, padding: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalTitle: { fontSize: 18, fontWeight: '900', color: '#FFF' },
-  modalLabel: { fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
+  modalTitle: { fontSize: 18, fontFamily: FONT_FAMILY.display, color: '#FFF' },
+  modalLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
   postTypeRow: { flexDirection: 'row', gap: 6, marginBottom: 14 },
-  postTypeBtn: { flex: 1, paddingVertical: 8, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
-  activePostType: { backgroundColor: '#8B5CF6' },
-  postTypeText: { fontSize: 9, fontWeight: '800', color: '#FFF' },
-  modalTextInputLine: { height: 50, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, paddingHorizontal: 14, color: '#FFF', fontSize: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 12 },
-  modalInput: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12, padding: 14, color: '#FFF', fontSize: 14, minHeight: 100, textAlignVertical: 'top', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 20 },
-  modalSubmitBtn: { height: 54, borderRadius: 14, backgroundColor: '#8B5CF6', alignItems: 'center', justifyContent: 'center' },
-  modalSubmitText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
+  postTypeBtn: { flex: 1, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
+  activePostType: { backgroundColor: COLORS.primary },
+  postTypeText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
+  modalTextInputLine: { height: 50, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.input, paddingHorizontal: 14, color: '#FFF', fontSize: 14, fontFamily: FONT_FAMILY.body, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 12 },
+  modalInput: { backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.input, padding: 14, color: '#FFF', fontSize: 14, fontFamily: FONT_FAMILY.body, minHeight: 100, textAlignVertical: 'top', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 20 },
+  modalSubmitBtn: { height: 54, borderRadius: RADIUS.button, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center' },
+  modalSubmitText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 15 },
 
   // Instagram Feed Redesign Styles
   instaCard: {

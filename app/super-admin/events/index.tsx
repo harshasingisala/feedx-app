@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator, Alert, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { adminListEvents, adminDeleteEvent, getEventAnalytics } from '@/services/supabaseService';
-import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { supabase } from '@/lib/supabase';
 import { safeBack } from '@/utils/navigation';
@@ -14,6 +14,7 @@ import { useResponsive } from '@/constants/responsive';
 export default function SuperAdminEventsDashboard() {
   const router = useRouter();
   const { user } = useUser();
+  const { colors } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,49 +100,49 @@ export default function SuperAdminEventsDashboard() {
     const isLive = item.status === 'Published';
     
     return (
-      <Animated.View entering={FadeInDown.delay(index * 100).duration(400)} style={styles.eventCard}>
-        <BlurView intensity={20} tint="dark" style={styles.cardBlur}>
+      <Animated.View entering={FadeInDown.delay(index * 100).duration(400)} style={[styles.eventCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={styles.cardBlur}>
           <View style={styles.cardHeader}>
             <View style={{ flex: 1 }}>
               <View style={styles.titleRow}>
-                <Text style={styles.eventTitle} numberOfLines={1}>{item.title}</Text>
-                <View style={[styles.statusBadge, { backgroundColor: isLive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)' }]}>
-                  <Text style={[styles.statusText, { color: isLive ? '#10B981' : '#EF4444' }]}>{item.status}</Text>
+                <Text style={[styles.eventTitle, { color: colors.textPrimary }]} numberOfLines={1}>{item.title}</Text>
+                <View style={[styles.statusBadge, { backgroundColor: isLive ? 'rgba(16, 185, 129, 0.15)' : colors.dangerTint }]}>
+                  <Text style={[styles.statusText, { color: isLive ? '#10B981' : colors.danger }]}>{item.status}</Text>
                 </View>
               </View>
-              <Text style={styles.eventSub}>{new Date(item.date).toDateString()} | {item.time || 'TBA'} | {item.venue}</Text>
+              <Text style={[styles.eventSub, { color: colors.textSecondary }]}>{new Date(item.date).toDateString()} | {item.time || 'TBA'} | {item.venue}</Text>
             </View>
           </View>
           
-          <View style={styles.statsRow}>
+          <View style={[styles.statsRow, { backgroundColor: colors.surface }]}>
             <View style={styles.statBox}>
-              <Text style={styles.statVal}>{item.stats?.totalRegistrations || 0}</Text>
-              <Text style={styles.statLbl}>Registrations</Text>
+              <Text style={[styles.statVal, { color: colors.textPrimary }]}>{item.stats?.totalRegistrations || 0}</Text>
+              <Text style={[styles.statLbl, { color: colors.textMuted }]}>Registrations</Text>
             </View>
             <View style={styles.statBox}>
-              <Text style={styles.statVal}>{item.stats?.present || 0}</Text>
-              <Text style={styles.statLbl}>Verified</Text>
+              <Text style={[styles.statVal, { color: colors.textPrimary }]}>{item.stats?.present || 0}</Text>
+              <Text style={[styles.statLbl, { color: colors.textMuted }]}>Verified</Text>
             </View>
             <View style={styles.statBox}>
-              <Text style={styles.statVal}>{item.max_participants || '∞'}</Text>
-              <Text style={styles.statLbl}>Capacity</Text>
+              <Text style={[styles.statVal, { color: colors.textPrimary }]}>{item.max_participants || '∞'}</Text>
+              <Text style={[styles.statLbl, { color: colors.textMuted }]}>Capacity</Text>
             </View>
           </View>
 
           <View style={styles.actionRow}>
-            <TouchableOpacity style={styles.actionBtn} onPress={() => router.push(`/super-admin/events/scanner?eventId=${item.id}`)}>
-              <MaterialCommunityIcons name="qrcode-scan" size={16} color="#3B82F6" />
-              <Text style={[styles.actionText, { color: '#3B82F6' }]}>Scan</Text>
+            <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]} onPress={() => router.push(`/super-admin/events/scanner?eventId=${item.id}`)}>
+              <MaterialCommunityIcons name="qrcode-scan" size={16} color={colors.primary} />
+              <Text style={[styles.actionText, { color: colors.primary }]}>Scan</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity style={styles.actionBtn} onPress={() => router.push(`/super-admin/events/create?id=${item.id}`)}>
-              <Feather name="edit-2" size={16} color="#FFF" />
-              <Text style={styles.actionText}>Edit</Text>
+            <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => router.push(`/super-admin/events/create?id=${item.id}`)}>
+              <Feather name="edit-2" size={16} color={colors.textPrimary} />
+              <Text style={[styles.actionText, { color: colors.textPrimary }]}>Edit</Text>
             </TouchableOpacity>
 
             {item.status === 'Draft' ? (
               <TouchableOpacity 
-                style={[styles.actionBtn, { backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.2)' }]} 
+                style={[styles.actionBtn, { backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.25)' }]} 
                 onPress={async () => {
                   try {
                     const { error } = await supabase.from('events').update({ status: 'Published' }).eq('id', item.id);
@@ -156,7 +157,7 @@ export default function SuperAdminEventsDashboard() {
               </TouchableOpacity>
             ) : item.status === 'Published' ? (
               <TouchableOpacity 
-                style={[styles.actionBtn, { backgroundColor: 'rgba(245, 158, 11, 0.1)', borderColor: 'rgba(245, 158, 11, 0.2)' }]} 
+                style={[styles.actionBtn, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]} 
                 onPress={async () => {
                   try {
                     const { error } = await supabase.from('events').update({ status: 'Closed' }).eq('id', item.id);
@@ -166,24 +167,22 @@ export default function SuperAdminEventsDashboard() {
                   } catch (e: any) { Alert.alert('Error', e.message); }
                 }}
               >
-                <Feather name="x" size={16} color="#F59E0B" />
-                <Text style={[styles.actionText, { color: '#F59E0B' }]}>Close</Text>
+                <Feather name="x" size={16} color={colors.orangeDark} />
+                <Text style={[styles.actionText, { color: colors.orangeDark }]}>Close</Text>
               </TouchableOpacity>
             ) : null}
             
-            <TouchableOpacity style={[styles.actionBtn, { borderColor: 'rgba(239, 68, 68, 0.3)', flex: 0, width: 40 }]} onPress={() => handleDelete(item.id, item.title)}>
-              <Feather name="trash-2" size={16} color="#EF4444" />
+            <TouchableOpacity style={[styles.actionBtn, { backgroundColor: colors.dangerTint, borderColor: colors.border, flex: 0, width: 42 }]} onPress={() => handleDelete(item.id, item.title)}>
+              <Feather name="trash-2" size={16} color={colors.danger} />
             </TouchableOpacity>
           </View>
-        </BlurView>
+        </View>
       </Animated.View>
     );
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0B0F19', '#020408']} style={StyleSheet.absoluteFill} />
-      
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View
         style={[
           styles.header,
@@ -191,33 +190,33 @@ export default function SuperAdminEventsDashboard() {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity onPress={() => safeBack('/super-admin')} style={styles.backBtn}>
-          <Feather name="arrow-left" size={24} color="#FFF" />
+        <TouchableOpacity onPress={() => safeBack('/super-admin')} style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}>
+          <Feather name="arrow-left" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Event Hub</Text>
-        <TouchableOpacity style={styles.createBtn} onPress={() => router.push('/super-admin/events/create')}>
-          <Feather name="plus" size={20} color="#000" />
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Event Hub</Text>
+        <TouchableOpacity style={[styles.createBtn, { backgroundColor: colors.primary }]} onPress={() => router.push('/super-admin/events/create')}>
+          <Feather name="plus" size={20} color="#FFF" />
         </TouchableOpacity>
       </View>
 
       <View style={[styles.summaryGrid, isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' }]}>
-        <View style={styles.summaryBox}>
-          <Text style={styles.summaryVal}>{analytics.live}</Text>
-          <Text style={styles.summaryLbl}>Live Events</Text>
+        <View style={[styles.summaryBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.summaryVal, { color: colors.textPrimary }]}>{analytics.live}</Text>
+          <Text style={[styles.summaryLbl, { color: colors.textMuted }]}>Live Events</Text>
         </View>
-        <View style={styles.summaryBox}>
-          <Text style={styles.summaryVal}>{analytics.totalRegistrations}</Text>
-          <Text style={styles.summaryLbl}>Total Registered</Text>
+        <View style={[styles.summaryBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.summaryVal, { color: colors.primary }]}>{analytics.totalRegistrations}</Text>
+          <Text style={[styles.summaryLbl, { color: colors.textMuted }]}>Total Registered</Text>
         </View>
-        <View style={styles.summaryBox}>
-          <Text style={styles.summaryVal}>{analytics.total}</Text>
-          <Text style={styles.summaryLbl}>All Events</Text>
+        <View style={[styles.summaryBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.summaryVal, { color: colors.textPrimary }]}>{analytics.total}</Text>
+          <Text style={[styles.summaryLbl, { color: colors.textMuted }]}>All Events</Text>
         </View>
       </View>
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#F59E0B" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
         <FlatList
@@ -226,12 +225,12 @@ export default function SuperAdminEventsDashboard() {
           renderItem={renderEventItem}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(); }} tintColor="#FFF" />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(); }} tintColor={colors.primary} />}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <Feather name="calendar" size={48} color="rgba(255,255,255,0.2)" />
-              <Text style={styles.emptyTitle}>No Events Found</Text>
-              <Text style={styles.emptyDesc}>Click the + button to create a new event.</Text>
+              <Feather name="calendar" size={48} color={colors.textMuted} />
+              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Events Found</Text>
+              <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>Click the + button to create a new event.</Text>
             </View>
           }
         />
@@ -241,38 +240,38 @@ export default function SuperAdminEventsDashboard() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020408' },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 20 },
-  backBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 22, fontWeight: '900', color: '#FFF' },
-  createBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
+  createBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   
   summaryGrid: { flexDirection: 'row', paddingHorizontal: 20, gap: 12, marginBottom: 20 },
-  summaryBox: { flex: 1, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 16, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  summaryVal: { fontSize: 24, fontWeight: '900', color: '#FFF', marginBottom: 4 },
-  summaryLbl: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: '700', textTransform: 'uppercase' },
+  summaryBox: { flex: 1, borderRadius: 20, padding: 16, alignItems: 'center', borderWidth: 1 },
+  summaryVal: { fontSize: 22, fontFamily: FONT_FAMILY.heading, marginBottom: 4 },
+  summaryLbl: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase' },
 
   listContent: { paddingHorizontal: 20, paddingBottom: 100, gap: 16 },
-  eventCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  eventCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1 },
   cardBlur: { padding: 16 },
   cardHeader: { marginBottom: 16 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 },
-  eventTitle: { fontSize: 18, fontWeight: '800', color: '#FFF', flex: 1 },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  statusText: { fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
-  eventSub: { fontSize: 13, color: 'rgba(255,255,255,0.5)', fontWeight: '500' },
+  eventTitle: { fontSize: 17, fontFamily: FONT_FAMILY.subheading, flex: 1 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  statusText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase' },
+  eventSub: { fontSize: 12.5, fontFamily: FONT_FAMILY.body },
   
-  statsRow: { flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 12, padding: 12, marginBottom: 16 },
+  statsRow: { flexDirection: 'row', borderRadius: 14, padding: 12, marginBottom: 16 },
   statBox: { flex: 1, alignItems: 'center' },
-  statVal: { fontSize: 16, fontWeight: '800', color: '#FFF' },
-  statLbl: { fontSize: 10, color: 'rgba(255,255,255,0.5)', marginTop: 2, textTransform: 'uppercase' },
+  statVal: { fontSize: 16, fontFamily: FONT_FAMILY.heading },
+  statLbl: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, marginTop: 2, textTransform: 'uppercase' },
   
   actionRow: { flexDirection: 'row', gap: 10 },
-  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  actionText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
+  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, borderRadius: 25, borderWidth: 1 },
+  actionText: { fontSize: 12.5, fontFamily: FONT_FAMILY.bodyBold },
   
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60 },
-  emptyTitle: { fontSize: 18, fontWeight: '800', color: '#FFF', marginTop: 16 },
-  emptyDesc: { fontSize: 14, color: 'rgba(255,255,255,0.5)', marginTop: 8 }
+  emptyTitle: { fontSize: 18, fontFamily: FONT_FAMILY.subheading, marginTop: 16 },
+  emptyDesc: { fontSize: 13, fontFamily: FONT_FAMILY.body, marginTop: 8 }
 });

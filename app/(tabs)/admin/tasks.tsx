@@ -1,13 +1,12 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { Alert, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Modal, Platform } from 'react-native';
-import { COLORS, SHADOWS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, SHADOWS } from '@/constants/theme';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
-import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
 import { adminDeleteTask, adminListTasks, adminUpsertTask, adminListStudents } from '@/services/supabaseService';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
@@ -24,6 +23,7 @@ interface StudentItem {
 const AdminTasksScreen: React.FC = () => {
   const router = useRouter();
   const { user } = useUser();
+  const { colors } = useTheme();
   const { safeTop, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
 
   const [tasks, setTasks] = useState<any[]>([]);
@@ -174,9 +174,7 @@ const AdminTasksScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View
         style={[
@@ -185,18 +183,18 @@ const AdminTasksScreen: React.FC = () => {
           isTabletOrLarger && { maxWidth: contentMaxWidth, width: '100%', alignSelf: 'center' },
         ]}
       >
-        <TouchableOpacity style={styles.backBtn} onPress={() => safeBack('/(tabs)/admin')}>
-          <Feather name="arrow-left" size={22} color="#FFF" />
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]} onPress={() => safeBack('/(tabs)/admin')}>
+          <Feather name="arrow-left" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerTextContainer}>
-          <Text style={styles.headerTitle}>Task Console</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Task Console</Text>
           <View style={styles.statusRow}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusText}>TASK SCHEDULER ACTIVE</Text>
+            <View style={[styles.statusDot, { backgroundColor: colors.primary }]} />
+            <Text style={[styles.statusText, { color: colors.textMuted }]}>TASK SCHEDULER ACTIVE</Text>
           </View>
         </View>
-        <View style={styles.logoBox}>
-          <MaterialCommunityIcons name="clipboard-check-multiple-outline" size={24} color="#A855F7" />
+        <View style={[styles.logoBox, { backgroundColor: colors.orangeTint }]}>
+          <MaterialCommunityIcons name="clipboard-check-multiple-outline" size={24} color={colors.orangeDark} />
         </View>
       </View>
 
@@ -211,112 +209,110 @@ const AdminTasksScreen: React.FC = () => {
         removeClippedSubviews={false}
         ListHeaderComponent={
           <Animated.View entering={FadeInDown} style={styles.formSection}>
-            <BlurView intensity={10} tint="light" style={styles.composerCard}>
-              <Text style={styles.composerLabel}>ASSIGN NEW TASK</Text>
+            <View style={[styles.composerCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.composerLabel, { color: colors.primary }]}>ASSIGN NEW TASK</Text>
 
               {/* Student Picker Trigger */}
               <View style={styles.field}>
-                <Text style={styles.label}>Select Student</Text>
-                <TouchableOpacity style={styles.selectorBtn} onPress={() => setIsModalVisible(true)}>
-                  <Text style={[styles.selectorText, !activeStudent && styles.placeholderText]}>
+                <Text style={[styles.label, { color: colors.textMuted }]}>Select Student</Text>
+                <TouchableOpacity style={[styles.selectorBtn, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]} onPress={() => setIsModalVisible(true)}>
+                  <Text style={[styles.selectorText, { color: colors.textPrimary }, !activeStudent && { color: colors.inputPlaceholder }]}>
                     {activeStudent ? `${activeStudent.full_name} (${activeStudent.roll_number})` : 'Choose Student...'}
                   </Text>
-                  <Feather name="user-check" size={16} color="rgba(255,255,255,0.4)" />
+                  <Feather name="user-check" size={16} color={colors.textMuted} />
                 </TouchableOpacity>
               </View>
 
               {/* Task Title */}
               <View style={styles.field}>
-                <Text style={styles.label}>Task Title</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>Task Title</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   value={form.title}
                   onChangeText={t => setForm(f => ({ ...f, title: t }))}
                   placeholder="e.g. Submit Microprocessor Record"
-                  placeholderTextColor="rgba(255,255,255,0.2)"
+                  placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
 
               {/* Task Description */}
               <View style={styles.field}>
-                <Text style={styles.label}>Description</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>Description</Text>
                 <TextInput
-                  style={[styles.input, { height: 80, textAlignVertical: 'top', paddingTop: 12 }]}
+                  style={[styles.input, { height: 84, textAlignVertical: 'top', paddingTop: 12, borderRadius: 18, backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   value={form.description}
                   onChangeText={t => setForm(f => ({ ...f, description: t }))}
                   placeholder="Details and instructions..."
-                  placeholderTextColor="rgba(255,255,255,0.2)"
+                  placeholderTextColor={colors.inputPlaceholder}
                   multiline
                 />
               </View>
 
               {/* Task Deadline */}
               <View style={styles.field}>
-                <Text style={styles.label}>Deadline (YYYY-MM-DD)</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>Deadline (YYYY-MM-DD)</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]}
                   value={form.deadline}
                   onChangeText={t => setForm(f => ({ ...f, deadline: t }))}
                   placeholder="e.g. 2026-07-15"
-                  placeholderTextColor="rgba(255,255,255,0.2)"
+                  placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
 
-              <TouchableOpacity style={styles.primaryButton} onPress={handleSave} disabled={syncing}>
-                <LinearGradient colors={['#A855F7', '#8B5CF6']} style={styles.buttonGradient}>
-                  {syncing ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={styles.primaryButtonText}>{form.id ? 'UPDATE ASSIGNED TASK' : 'ALLOCATE TASK'}</Text>}
-                </LinearGradient>
+              <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={handleSave} disabled={syncing}>
+                {syncing ? <ActivityIndicator color="#FFF" size="small" /> : <Text style={styles.primaryButtonText}>{form.id ? 'UPDATE ASSIGNED TASK' : 'ALLOCATE TASK'}</Text>}
               </TouchableOpacity>
-            </BlurView>
+            </View>
 
             {/* Task Category Tabs */}
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 24, marginBottom: 12 }}>
               <TouchableOpacity
-                style={[styles.taskTabBtn, taskTabFilter === 'all' && styles.taskTabBtnActive]}
+                style={[styles.taskTabBtn, { backgroundColor: colors.surface, borderColor: colors.border }, taskTabFilter === 'all' && { backgroundColor: colors.activeBlueLens, borderColor: colors.primary }]}
                 onPress={() => setTaskTabFilter('all')}
               >
-                <Text style={[styles.taskTabText, taskTabFilter === 'all' && styles.taskTabTextActive]}>
+                <Text style={[styles.taskTabText, { color: colors.textSecondary }, taskTabFilter === 'all' && { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
                   All ({tasks.length})
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.taskTabBtn, taskTabFilter === 'pending' && styles.taskTabBtnActive, { borderColor: '#F59E0B60' }]}
+                style={[styles.taskTabBtn, { backgroundColor: colors.surface, borderColor: colors.border }, taskTabFilter === 'pending' && { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}
                 onPress={() => setTaskTabFilter('pending')}
               >
-                <Text style={[styles.taskTabText, taskTabFilter === 'pending' && styles.taskTabTextActive, { color: '#F59E0B' }]}>
+                <Text style={[styles.taskTabText, { color: colors.orangeDark }, taskTabFilter === 'pending' && { fontFamily: FONT_FAMILY.bodyBold }]}>
                   Pending ({tasks.filter(t => !t.completed).length})
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.taskTabBtn, taskTabFilter === 'completed' && styles.taskTabBtnActive, { borderColor: '#10B98160' }]}
+                style={[styles.taskTabBtn, { backgroundColor: colors.surface, borderColor: colors.border }, taskTabFilter === 'completed' && { backgroundColor: 'rgba(16, 185, 129, 0.14)', borderColor: '#10B981' }]}
                 onPress={() => setTaskTabFilter('completed')}
               >
-                <Text style={[styles.taskTabText, taskTabFilter === 'completed' && styles.taskTabTextActive, { color: '#10B981' }]}>
+                <Text style={[styles.taskTabText, { color: '#10B981' }, taskTabFilter === 'completed' && { fontFamily: FONT_FAMILY.bodyBold }]}>
                   Completed ({tasks.filter(t => Boolean(t.completed)).length})
                 </Text>
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.listSectionTitle}>
+            <Text style={[styles.listSectionTitle, { color: colors.textPrimary }]}>
               {taskTabFilter === 'completed' ? 'Completed Student Tasks' : taskTabFilter === 'pending' ? 'Pending Tasks' : 'All Allocated Tasks'}
             </Text>
           </Animated.View>
         }
         renderItem={({ item, index }) => (
           <Animated.View entering={FadeInRight.delay(index * 40)} style={styles.taskCardContainer}>
-            <View style={styles.taskCard}>
+            <View style={[styles.taskCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={styles.taskInfoBox}>
-                <Text style={styles.taskTitle}>{item.title}</Text>
-                <Text style={styles.taskAssignee}>{getStudentDisplay(item.user_id)}</Text>
-                {item.description && <Text style={styles.taskDesc}>{item.description}</Text>}
+                <Text style={[styles.taskTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                <Text style={[styles.taskAssignee, { color: colors.primary }]}>{getStudentDisplay(item.user_id)}</Text>
+                {item.description && <Text style={[styles.taskDesc, { color: colors.textSecondary }]}>{item.description}</Text>}
 
-                <View style={styles.taskFooterRow}>
+                <View style={[styles.taskFooterRow, { borderTopColor: colors.border }]}>
                   <View style={styles.deadlineTag}>
-                    <Feather name="calendar" size={11} color="rgba(255,255,255,0.4)" />
-                    <Text style={styles.deadlineText}>Due: {item.deadline || 'No Deadline'}</Text>
+                    <Feather name="calendar" size={11} color={colors.textMuted} />
+                    <Text style={[styles.deadlineText, { color: colors.textSecondary }]}>Due: {item.deadline || 'No Deadline'}</Text>
                   </View>
-                  <View style={[styles.statusBadge, { backgroundColor: item.completed ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)' }]}>
-                    <Text style={[styles.statusBadgeText, { color: item.completed ? '#10B981' : '#F59E0B' }]}>
+                  <View style={[styles.statusBadge, { backgroundColor: item.completed ? 'rgba(16, 185, 129, 0.15)' : colors.orangeTint }]}>
+                    <Text style={[styles.statusBadgeText, { color: item.completed ? '#10B981' : colors.orangeDark }]}>
                       {item.completed ? 'COMPLETED' : 'PENDING'}
                     </Text>
                   </View>
@@ -324,11 +320,11 @@ const AdminTasksScreen: React.FC = () => {
               </View>
 
               <View style={styles.actionColumn}>
-                <TouchableOpacity style={styles.editBtn} onPress={() => handleEdit(item)}>
-                  <Feather name="edit-3" size={16} color="#A855F7" />
+                <TouchableOpacity style={[styles.editBtn, { backgroundColor: colors.blueTint }]} onPress={() => handleEdit(item)}>
+                  <Feather name="edit-3" size={16} color={colors.primary} />
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.deleteBtn} onPress={() => handleDelete(item.id)}>
-                  <Feather name="trash-2" size={16} color="#EF4444" />
+                <TouchableOpacity style={[styles.deleteBtn, { backgroundColor: colors.dangerTint }]} onPress={() => handleDelete(item.id)}>
+                  <Feather name="trash-2" size={16} color={colors.danger} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -337,8 +333,8 @@ const AdminTasksScreen: React.FC = () => {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <MaterialCommunityIcons name="clipboard-check-outline" size={48} color="rgba(255,255,255,0.15)" />
-            <Text style={styles.emptyText}>No allocated tasks in the registry.</Text>
+            <MaterialCommunityIcons name="clipboard-check-outline" size={48} color={colors.textMuted} />
+            <Text style={[styles.emptyText, { color: colors.textMuted }]}>No allocated tasks in the registry.</Text>
           </View>
         }
       />
@@ -346,22 +342,21 @@ const AdminTasksScreen: React.FC = () => {
       {/* Searchable Student Picker Modal */}
       <Modal visible={isModalVisible} transparent animationType="slide" onRequestClose={() => setIsModalVisible(false)}>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill} />
           <TouchableOpacity style={styles.modalDismiss} activeOpacity={1} onPress={() => setIsModalVisible(false)} />
 
-          <View style={styles.modalContent}>
-            <View style={styles.modalHandle} />
-            <Text style={styles.modalHeading}>SELECT STUDENT USER</Text>
+          <View style={[styles.modalContent, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
+            <View style={[styles.modalHandle, { backgroundColor: colors.borderStrong }]} />
+            <Text style={[styles.modalHeading, { color: colors.textPrimary }]}>SELECT STUDENT USER</Text>
 
             {/* Search Bar */}
-            <View style={styles.searchBarBox}>
-              <Feather name="search" size={16} color="rgba(255,255,255,0.3)" />
+            <View style={[styles.searchBarBox, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder }]}>
+              <Feather name="search" size={16} color={colors.textMuted} />
               <TextInput
-                style={styles.searchInput}
+                style={[styles.searchInput, { color: colors.textPrimary }]}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder="Search by Roll number or Name..."
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
 
@@ -375,20 +370,20 @@ const AdminTasksScreen: React.FC = () => {
               windowSize={5}
               removeClippedSubviews={false}
               renderItem={({ item }) => (
-                <TouchableOpacity style={styles.studentOptionRow} onPress={() => selectStudent(item)}>
-                  <View style={styles.studentOptionAvatar}>
-                    <Text style={styles.studentOptionAvatarText}>{item.full_name?.[0]}</Text>
+                <TouchableOpacity style={[styles.studentOptionRow, { borderBottomColor: colors.border }]} onPress={() => selectStudent(item)}>
+                  <View style={[styles.studentOptionAvatar, { backgroundColor: colors.blueTint }]}>
+                    <Text style={[styles.studentOptionAvatarText, { color: colors.primary }]}>{item.full_name?.[0]}</Text>
                   </View>
                   <View style={styles.studentOptionMeta}>
-                    <Text style={styles.studentOptionRoll}>{item.roll_number}</Text>
-                    <Text style={styles.studentOptionName}>{item.full_name}</Text>
+                    <Text style={[styles.studentOptionRoll, { color: colors.primary }]}>{item.roll_number}</Text>
+                    <Text style={[styles.studentOptionName, { color: colors.textPrimary }]}>{item.full_name}</Text>
                   </View>
-                  <Feather name="chevron-right" size={14} color="rgba(255,255,255,0.2)" />
+                  <Feather name="chevron-right" size={14} color={colors.textMuted} />
                 </TouchableOpacity>
               )}
               ListEmptyComponent={
                 <View style={styles.modalEmpty}>
-                  <Text style={styles.modalEmptyText}>No matching students found.</Text>
+                  <Text style={[styles.modalEmptyText, { color: colors.textMuted }]}>No matching students found.</Text>
                 </View>
               }
             />
@@ -403,79 +398,66 @@ const AdminTasksScreen: React.FC = () => {
 export default AdminTasksScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   headerTextContainer: { flex: 1 },
-  headerTitle: { fontSize: 22, fontWeight: '900', color: '#FFF' },
+  headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#A855F7' },
-  statusText: { fontSize: 9, color: 'rgba(255,255,255,0.4)', fontWeight: '800', letterSpacing: 1 },
-  logoBox: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(168, 85, 247, 0.08)', alignItems: 'center', justifyContent: 'center' },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
+  statusText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 1 },
+  logoBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   formSection: { padding: 20 },
-  composerCard: { padding: 24, borderRadius: 28, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
-  composerLabel: { fontSize: 10, fontWeight: '900', color: '#A855F7', letterSpacing: 1.5, marginBottom: 20 },
+  composerCard: { padding: 20, borderRadius: 22, borderWidth: 1, overflow: 'hidden' },
+  composerLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 1.2, marginBottom: 18 },
   field: { marginBottom: 16 },
-  label: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', marginBottom: 8, letterSpacing: 1 },
-  selectorBtn: { height: 50, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  selectorText: { color: '#FFF', fontSize: 15, fontWeight: '600' },
-  placeholderText: { color: 'rgba(255,255,255,0.25)' },
-  input: { height: 50, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 14, paddingHorizontal: 16, color: '#FFF', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  primaryButton: { height: 54, borderRadius: 16, overflow: 'hidden', marginTop: 12 },
-  buttonGradient: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  primaryButtonText: { color: '#FFF', fontWeight: '900', fontSize: 14, letterSpacing: 1 },
-  listSectionTitle: { color: '#FFF', fontSize: 18, fontWeight: '800', marginTop: 32, marginBottom: 4, marginLeft: 4 },
+  label: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase', marginBottom: 8, letterSpacing: 0.8 },
+  selectorBtn: { height: 48, borderRadius: 24, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1 },
+  selectorText: { fontSize: 14, fontFamily: FONT_FAMILY.bodyMedium },
+  input: { height: 48, borderRadius: 24, paddingHorizontal: 16, fontSize: 14, fontFamily: FONT_FAMILY.body, borderWidth: 1 },
+  primaryButton: { height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  primaryButtonText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14, letterSpacing: 0.8 },
+  listSectionTitle: { fontSize: 17, fontFamily: FONT_FAMILY.subheading, marginTop: 20, marginBottom: 4, marginLeft: 4 },
   listContent: { paddingBottom: 120 },
   taskCardContainer: { marginHorizontal: 20, marginBottom: 12 },
-  taskCard: { flexDirection: 'row', padding: 18, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', gap: 14 },
+  taskCard: { flexDirection: 'row', padding: 18, borderRadius: 20, borderWidth: 1, gap: 14 },
   taskInfoBox: { flex: 1 },
-  taskTitle: { color: '#FFF', fontSize: 16, fontWeight: '800' },
-  taskAssignee: { color: '#A855F7', fontSize: 12, fontWeight: '700', marginTop: 4 },
-  taskDesc: { color: 'rgba(255,255,255,0.4)', fontSize: 12.5, lineHeight: 18, marginTop: 8 },
-  taskFooterRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
+  taskTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading },
+  taskAssignee: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 4 },
+  taskDesc: { fontSize: 12.5, fontFamily: FONT_FAMILY.body, lineHeight: 18, marginTop: 6 },
+  taskFooterRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 10, borderTopWidth: 1 },
   deadlineTag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  deadlineText: { color: 'rgba(255,255,255,0.35)', fontSize: 11, fontWeight: '600' },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  statusBadgeText: { fontSize: 9, fontWeight: '900' },
+  deadlineText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyMedium },
+  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  statusBadgeText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold },
   actionColumn: { gap: 8, justifyContent: 'center' },
-  editBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(168, 85, 247, 0.08)', alignItems: 'center', justifyContent: 'center' },
-  deleteBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(239, 68, 68, 0.08)', alignItems: 'center', justifyContent: 'center' },
+  editBtn: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  deleteBtn: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   emptyBox: { alignItems: 'center', paddingVertical: 40 },
-  emptyText: { color: 'rgba(255,255,255,0.25)', fontSize: 13, fontWeight: '700' },
-  modalOverlay: { flex: 1, justifyContent: 'flex-end' },
+  emptyText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyMedium, marginTop: 8 },
+  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.55)' },
   modalDismiss: { flex: 1 },
-  modalContent: { backgroundColor: '#1E293B', borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, maxHeight: '80%', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
-  modalHandle: { width: 40, height: 4, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
-  modalHeading: { color: '#FFF', fontSize: 12, fontWeight: '900', letterSpacing: 1.5, marginBottom: 16, alignSelf: 'center' },
-  searchBarBox: { height: 48, backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 12, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 16 },
-  searchInput: { flex: 1, marginLeft: 10, color: '#FFF', fontSize: 14 },
-  studentOptionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)', gap: 12 },
-  studentOptionAvatar: { width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(168, 85, 247, 0.1)', alignItems: 'center', justifyContent: 'center' },
-  studentOptionAvatarText: { color: '#A855F7', fontWeight: '900', fontSize: 15 },
+  modalContent: { borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 24, maxHeight: '80%', borderTopWidth: 1 },
+  modalHandle: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 18 },
+  modalHeading: { fontSize: 13, fontFamily: FONT_FAMILY.subheading, letterSpacing: 1.2, marginBottom: 16, alignSelf: 'center' },
+  searchBarBox: { height: 48, borderRadius: 24, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, borderWidth: 1, marginBottom: 16 },
+  searchInput: { flex: 1, marginLeft: 10, fontSize: 14, fontFamily: FONT_FAMILY.body },
+  studentOptionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, gap: 12 },
+  studentOptionAvatar: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  studentOptionAvatarText: { fontFamily: FONT_FAMILY.heading, fontSize: 15 },
   studentOptionMeta: { flex: 1 },
-  studentOptionRoll: { fontSize: 11, fontWeight: '900', color: '#A855F7' },
-  studentOptionName: { fontSize: 14, color: '#FFF', fontWeight: '700', marginTop: 1 },
+  studentOptionRoll: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold },
+  studentOptionName: { fontSize: 14, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 1 },
   modalEmpty: { paddingVertical: 32, alignItems: 'center' },
-  modalEmptyText: { color: 'rgba(255,255,255,0.3)', fontSize: 13, fontWeight: '700' },
+  modalEmptyText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyMedium },
   taskTabBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  taskTabBtnActive: {
-    backgroundColor: 'rgba(168, 85, 247, 0.15)',
-    borderColor: '#A855F7',
   },
   taskTabText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#94A3B8',
-  },
-  taskTabTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '900',
+    fontFamily: FONT_FAMILY.bodySemiBold,
   },
 });
