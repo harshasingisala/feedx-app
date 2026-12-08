@@ -10,6 +10,7 @@ import {
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import SuccessCheckmark from '@/components/ui/SuccessCheckmark';
 
 export interface FeedbackModalProps {
@@ -43,10 +44,10 @@ export default function FeedbackModal({
   if (!visible) return null;
 
   const isSuccess = type === 'success';
-  const accentColor = isSuccess ? '#10B981' : '#EF4444';
+  const accentColor = isSuccess ? colors.primary : colors.danger;
   const accentGradient: [string, string] = isSuccess
-    ? ['#10B981', '#059669']
-    : ['#EF4444', '#DC2626'];
+    ? [colors.primary, colors.pressedBlue]
+    : [colors.danger, '#B91C1C'];
   const handleDismiss = onRequestClose || onCancel || onConfirm;
 
   return (
@@ -94,8 +95,8 @@ export default function FeedbackModal({
 
               {/* Status Emblem with Soft Halo */}
               {isSuccess ? (
-                <View style={[styles.iconHalo, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
-                  <SuccessCheckmark size={64} color="#10B981" />
+                <View style={[styles.iconHalo, { backgroundColor: colors.blueTint }]}>
+                  <SuccessCheckmark size={64} color={colors.primary} />
                 </View>
               ) : (
                 <View style={[styles.iconHalo, { backgroundColor: 'rgba(239, 68, 68, 0.1)' }]}>

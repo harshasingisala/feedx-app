@@ -1,34 +1,71 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { COLORS } from '@/constants/theme';
+import { FONT_FAMILY } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 
 interface ErrorStateProps {
   title?: string;
   message?: string;
   onRetry: () => void;
+  retryLabel?: string;
+  variant?: 'error' | 'warning';
   style?: ViewStyle | ViewStyle[];
 }
 
-export const ErrorState = ({ 
-  title = 'Something went wrong', 
-  message = 'We encountered an error while loading this data. Please check your connection and try again.', 
+export const ErrorState = ({
+  title = 'Something went wrong',
+  message = 'We encountered an error while loading this data. Please check your connection and try again.',
   onRetry,
-  style 
+  retryLabel = 'Try Again',
+  variant = 'error',
+  style,
 }: ErrorStateProps) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const isWarning = variant === 'warning';
+  const accentColor = isWarning ? (isDark ? colors.orange : colors.orangeDark) : colors.danger;
+  const iconBg = isWarning ? colors.orangeTint : colors.dangerTint;
+  const borderCol = isWarning
+    ? (isDark ? 'rgba(255, 150, 61, 0.28)' : '#FFDDC1')
+    : (isDark ? 'rgba(220, 38, 38, 0.28)' : '#FECACA');
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.cardBorder }, style]}>
-      <View style={styles.iconContainer}>
-        <Feather name="alert-triangle" size={32} color="#EF4444" />
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.card, borderColor: borderCol },
+        style,
+      ]}
+    >
+      <View style={[styles.iconContainer, { backgroundColor: iconBg }]}>
+        <Feather name="alert-triangle" size={28} color={accentColor} />
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
-      <Text style={[styles.message, { color: colors.textMuted }]}>{message}</Text>
-      <TouchableOpacity style={styles.retryButton} onPress={onRetry} activeOpacity={0.8}>
-        <Feather name="refresh-cw" size={16} color={COLORS.white} style={styles.retryIcon} />
-        <Text style={styles.retryText}>Retry</Text>
+      <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text>
+      <TouchableOpacity
+        style={[
+          styles.retryButton,
+          { backgroundColor: isWarning ? colors.orange : colors.primary },
+        ]}
+        onPress={onRetry}
+        activeOpacity={0.82}
+        accessibilityRole="button"
+        accessibilityLabel={retryLabel}
+      >
+        <Feather
+          name="refresh-cw"
+          size={18}
+          color={isWarning ? '#101626' : '#FFFFFF'}
+          style={styles.retryIcon}
+        />
+        <Text
+          style={[
+            styles.retryText,
+            { color: isWarning ? '#101626' : '#FFFFFF' },
+          ]}
+        >
+          {retryLabel}
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -39,50 +76,46 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 32,
-    backgroundColor: COLORS.cardElevated,
+    padding: 24,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.2)', // Red tint border
     margin: 16,
   },
   iconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(239, 68, 68, 0.1)', // Red tint background
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: COLORS.white,
+    fontFamily: FONT_FAMILY.heading,
+    fontSize: 19,
+    lineHeight: 25,
     marginBottom: 8,
     textAlign: 'center',
   },
   message: {
+    fontFamily: FONT_FAMILY.body,
     fontSize: 14,
-    color: COLORS.textMuted,
+    lineHeight: 21,
     textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 24,
+    marginBottom: 22,
   },
   retryButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EF4444',
+    justifyContent: 'center',
+    minHeight: 48,
     paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 24,
   },
   retryIcon: {
     marginRight: 8,
   },
   retryText: {
-    color: COLORS.white,
-    fontSize: 14,
-    fontWeight: '700',
-  }
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 15,
+  },
 });

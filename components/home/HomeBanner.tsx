@@ -162,90 +162,80 @@ export function HomeBanner({ banners = [] }: HomeBannerProps) {
                 key={banner.id}
                 style={[styles.bannerTouch, { width: bannerWidth }]}
               >
-                <LinearGradient
-                  colors={isDark ? ['#0C4A6E', '#0369A1'] : ['#E0F2FE', '#BAE6FD']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
+                <View
                   style={[
                     styles.officialBannerCard,
                     {
-                      borderColor: isDark ? '#38BDF8' : '#7DD3FC',
-                      borderWidth: 1.5,
+                      backgroundColor: colors.blueTint,
+                      borderColor: isDark ? 'rgba(11, 99, 246, 0.35)' : '#DCE9FF',
+                      borderWidth: 1,
+                      borderRadius: 24,
                     },
                   ]}
                 >
-                  {/* Top Row: Badge + Campus Hub CTA Pill */}
+                  {/* Top Row: Label + Campus Hub link (exact PDF Home UI) */}
                   <View style={styles.officialTopRow}>
-                    <View
-                      style={[
-                        styles.officialBadgePill,
-                        { backgroundColor: isDark ? 'rgba(255,255,255,0.16)' : '#FFFFFF' },
-                      ]}
-                    >
-                      <ShieldCheck size={13} color={isDark ? '#7DD3FC' : '#0284C7'} strokeWidth={2} />
-                      <Text style={[styles.officialBadgeText, { color: isDark ? '#E0F2FE' : '#0369A1' }]}>
-                        FEEDX Campus Hub
-                      </Text>
-                    </View>
+                    <Text style={[styles.officialBadgeText, { color: colors.primary, fontFamily: FONT_FAMILY.bodySemiBold }]}>
+                      FEEDX Campus Hub
+                    </Text>
 
                     <TouchableOpacity
                       activeOpacity={0.8}
                       onPress={() => router.push('/(tabs)/college' as any)}
-                      style={[styles.officialCtaPill, { backgroundColor: isDark ? '#0EA5E9' : '#0284C7' }]}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
                     >
-                      <Text style={styles.officialCtaPillText}>Campus Hub</Text>
-                      <ArrowRight size={12} color="#FFFFFF" strokeWidth={2} />
+                      <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyMedium, fontSize: 12.5 }}>Campus Hub</Text>
+                      <ArrowRight size={13} color={colors.primary} strokeWidth={2} />
                     </TouchableOpacity>
                   </View>
 
-                  {/* Middle Headline Section (Tapping navigates to Campus Hub) */}
+                  {/* Middle Headline Section */}
                   <TouchableOpacity
                     activeOpacity={0.88}
                     onPress={() => router.push('/(tabs)/college' as any)}
                     style={styles.officialMiddleWrap}
                   >
-                    <View style={styles.officialTitleRow}>
-                      <Text style={[styles.officialFeedxTitle, { color: isDark ? '#7DD3FC' : '#0369A1' }]}>FEEDX </Text>
-                      <Text style={[styles.officialPolyTitle, { color: isDark ? '#FFFFFF' : '#0F172A' }]}>Polytechnic</Text>
-                    </View>
-                    <Text style={[styles.officialSubText, { color: isDark ? '#E0F2FE' : '#1E293B' }]} numberOfLines={2}>
+                    <Text style={[styles.officialPolyTitle, { color: colors.textPrimary, fontFamily: FONT_FAMILY.heading, fontSize: 22 }]}>
+                      FEEDX Polytechnic
+                    </Text>
+                    <Text style={[styles.officialSubText, { color: colors.textSecondary, fontFamily: FONT_FAMILY.body }]} numberOfLines={2}>
                       Verified campus notices, academic resources, and placement updates in one place.
                     </Text>
                   </TouchableOpacity>
 
-                  {/* Bottom Quick Action Pills */}
+                  {/* Bottom Equal-Width White Rounded Buttons */}
                   <View style={styles.officialBottomPillsRow}>
                     <TouchableOpacity
                       style={[
                         styles.quickPillBtn,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : '#FFFFFF',
-                          borderColor: isDark ? 'rgba(186,230,253,0.35)' : '#7DD3FC',
+                          backgroundColor: colors.card,
+                          borderColor: isDark ? 'rgba(11, 99, 246, 0.35)' : '#DCE9FF',
+                          borderRadius: 20,
                         },
                       ]}
                       onPress={() => router.push('/(tabs)/academics' as any)}
                       activeOpacity={0.75}
                     >
-                      <GraduationCap size={13} color={isDark ? '#7DD3FC' : '#0284C7'} strokeWidth={2} />
-                      <Text style={[styles.quickPillText, { color: isDark ? '#FFFFFF' : '#0F172A' }]}>Academics</Text>
+                      <Text style={[styles.quickPillText, { color: colors.primary, fontFamily: FONT_FAMILY.bodyMedium }]}>Academics</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
                       style={[
                         styles.quickPillBtn,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.14)' : '#FFFFFF',
-                          borderColor: isDark ? 'rgba(186,230,253,0.35)' : '#7DD3FC',
+                          backgroundColor: colors.card,
+                          borderColor: isDark ? 'rgba(11, 99, 246, 0.35)' : '#DCE9FF',
+                          borderRadius: 20,
                         },
                       ]}
                       onPress={() => router.push('/(tabs)/opportunities' as any)}
                       activeOpacity={0.75}
                     >
-                      <Briefcase size={13} color={isDark ? '#7DD3FC' : '#0284C7'} strokeWidth={2} />
-                      <Text style={[styles.quickPillText, { color: isDark ? '#FFFFFF' : '#0F172A' }]}>Placements</Text>
+                      <Text style={[styles.quickPillText, { color: colors.primary, fontFamily: FONT_FAMILY.bodyMedium }]}>Placements</Text>
                     </TouchableOpacity>
                   </View>
-                </LinearGradient>
+                </View>
               </View>
             );
           }

@@ -24,12 +24,7 @@ export function FeedxBrandMark({
   width,
   height,
 }: FeedxBrandMarkProps) {
-  let isDark = false;
-  try {
-    isDark = useTheme().isDark;
-  } catch {
-    isDark = false;
-  }
+  const { isDark } = useTheme();
 
   const resolvedTone =
     tone === 'auto' ? (isDark ? 'dark' : 'primary') : tone;

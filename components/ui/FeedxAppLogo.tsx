@@ -31,15 +31,8 @@ export function FeedxAppLogo({
   variant = 'fx',
   tone = 'auto',
 }: FeedxAppLogoProps) {
-  let isDark = false;
-  let primaryColor = '#0B63F6';
-  try {
-    const theme = useTheme();
-    if (theme) {
-      isDark = theme.isDark;
-      primaryColor = theme.colors.primary;
-    }
-  } catch (_) {}
+  const { isDark, colors } = useTheme();
+  const primaryColor = colors.primary;
 
   const radius =
     customRadius !== undefined

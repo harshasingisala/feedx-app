@@ -112,7 +112,7 @@ export default function SuperAdminLayout() {
         options={{
           title: 'Colleges',
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon icon="domain" label="Institutes" color={color} focused={focused} family="MaterialCommunityIcons" />
+            <TabIcon icon="domain" label="Colleges" color={color} focused={focused} family="MaterialCommunityIcons" />
           ),
         }}
       />
@@ -132,7 +132,7 @@ export default function SuperAdminLayout() {
         options={{
           title: 'Community',
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon icon="account-group-outline" label="Community" color={color} focused={focused} family="MaterialCommunityIcons" />
+            <TabIcon icon="account-group-outline" label="Feed" color={color} focused={focused} family="MaterialCommunityIcons" />
           ),
         }}
       />
@@ -230,9 +230,9 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   tabLabel: {
-    fontSize: 10.5,
-    lineHeight: 13,
-    letterSpacing: 0,
+    fontSize: 9.5,
+    lineHeight: 12,
+    letterSpacing: -0.1,
     textAlign: 'center',
     includeFontPadding: false,
     textAlignVertical: 'center',

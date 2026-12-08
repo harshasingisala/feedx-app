@@ -13,6 +13,7 @@ import { roadmapService } from '@/services/roadmapService';
 import { getCalendarDateString, normalizeCalendarDate } from '@/services/gamificationService';
 import { supabase } from '@/lib/supabase';
 import { rf, rs } from '@/constants/responsive';
+import { FONT_FAMILY } from '@/constants/theme';
 
 export interface DailyChallengesCardProps {
   showSummaryProgress?: boolean;
@@ -218,7 +219,7 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
         id: 'daily_login',
         categoryTag: 'DAILY STREAK',
         reward: '+10 Tokens',
-        tagColor: '#F59E0B',
+        tagColor: isDark ? colors.orange : colors.orangeDark,
         title: 'Daily Streak Check-in',
         subtitle: 'Check in today to maintain your daily streak.',
         tokens: 10,
@@ -233,15 +234,16 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
           normalizeCalendarDate(streak?.last_active_date) === currentDateStr
         ),
         actionText: 'Check In',
-        iconBoxBg: '#064E3B',
-        btnBg: '#059669',
-        icon: <Ionicons name="checkmark-circle" size={rs(20)} color="#10B981" />,
+        iconBoxBg: colors.orangeTint,
+        btnBg: colors.orangeTint,
+        btnTextColor: isDark ? colors.orange : colors.orangeDark,
+        icon: <Ionicons name="checkmark-circle-outline" size={rs(20)} color={isDark ? colors.orange : colors.orangeDark} />,
       },
       {
         id: 'resource_read',
         categoryTag: 'QUICK LEARN',
         reward: '+50 Tokens',
-        tagColor: '#10B981',
+        tagColor: colors.primary,
         title: selectedLesson ? selectedLesson.title : 'Mobile App Development',
         subtitle: 'Read 1 core technical concept and expand skills.',
         tokens: 50,
@@ -261,16 +263,21 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
           localCompleted['daily_mission_quick_learn']
         ),
         actionText: 'Start (2m)',
-        iconBoxBg: '#064E3B',
-        btnBg: '#059669',
-        icon: <Ionicons name="book-outline" size={rs(19)} color="#FFFFFF" />,
+        iconBoxBg: colors.blueTint,
+        btnBg: colors.primary,
+        btnTextColor: '#FFFFFF',
+        icon: <Ionicons name="book-outline" size={rs(19)} color={colors.primary} />,
       },
       {
         id: 'quiz_completed',
         categoryTag: 'DAILY QUIZ',
         reward: '+50 Tokens',
-        tagColor: '#A855F7',
-        title: selectedQuiz ? `${selectedQuiz.title} Quiz` : 'Mobile App Development Challenge Quiz',
+        tagColor: colors.primary,
+        title: selectedQuiz
+          ? /quiz$/i.test(selectedQuiz.title.trim())
+            ? selectedQuiz.title
+            : `${selectedQuiz.title} Quiz`
+          : 'Mobile App Development Challenge Quiz',
         subtitle: 'Test your understanding with a quick 10-question quiz.',
         tokens: 50,
         completed: Boolean(
@@ -288,15 +295,16 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
           localCompleted['daily_task_quiz']
         ),
         actionText: 'Take Quiz',
-        iconBoxBg: '#581C87',
-        btnBg: '#7C3AED',
-        icon: <MaterialCommunityIcons name="help-circle-outline" size={rs(20)} color="#FFFFFF" />,
+        iconBoxBg: colors.blueTint,
+        btnBg: colors.primary,
+        btnTextColor: '#FFFFFF',
+        icon: <MaterialCommunityIcons name="help-circle-outline" size={rs(20)} color={colors.primary} />,
       },
       {
         id: 'roadmap_completed',
         categoryTag: 'CAREER PATH',
         reward: '+40 Tokens',
-        tagColor: '#38BDF8',
+        tagColor: colors.primary,
         title: 'Advance Career Roadmap',
         subtitle: 'Complete 1 roadmap milestone for your track.',
         tokens: 40,
@@ -311,9 +319,10 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
           localCompleted['home_daily_roadmap']
         ),
         actionText: 'Continue',
-        iconBoxBg: '#0369A1',
-        btnBg: '#0284C7',
-        icon: <Ionicons name="map-outline" size={rs(19)} color="#FFFFFF" />,
+        iconBoxBg: colors.blueTint,
+        btnBg: colors.primary,
+        btnTextColor: '#FFFFFF',
+        icon: <Ionicons name="map-outline" size={rs(19)} color={colors.primary} />,
       },
     ];
   }, [transactions, localCompleted, selectedLesson, selectedQuiz, currentDateStr, streak?.last_active_date]);
@@ -380,30 +389,25 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: isDark ? '#0C101D' : '#FFFFFF', borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)' }]}>
-      {/* Header Matching Reference Screenshot #2 */}
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+      {/* Header Matching Exact Home UI */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <View style={styles.orangeTargetBox}>
-            <MaterialCommunityIcons name="target" size={rs(20)} color="#FFFFFF" />
-          </View>
           <View style={{ flex: 1 }}>
             <View style={styles.headerTitleRow}>
-              <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
+              <Text style={[styles.headerTitle, { color: colors.textPrimary, fontFamily: FONT_FAMILY.heading }]}>
                 Today's Missions
               </Text>
-              <View style={styles.liveGreenDot} />
             </View>
-            <Text style={[styles.resetCountdownText, { color: colors.textMuted }]}>
+            <Text style={[styles.resetCountdownText, { color: colors.textMuted, fontFamily: FONT_FAMILY.body }]}>
               {resetCountdown}
             </Text>
           </View>
         </View>
 
-        {/* Tokens Pill Badge (e.g. ✦ 10/150 Tokens) */}
-        <View style={styles.xpPill}>
-          <MaterialCommunityIcons name="star-four-points" size={rs(11)} color="#FBBF24" style={{ marginRight: 4 }} />
-          <Text style={styles.xpPillText}>
+        {/* Soft-orange Tokens Pill Badge (0/150 Tokens) */}
+        <View style={[styles.xpPill, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255,150,61,0.3)' : '#FFDDC1' }]}>
+          <Text style={[styles.xpPillText, { color: isDark ? colors.orange : colors.orangeDark, fontFamily: FONT_FAMILY.bodySemiBold }]}>
             {earnedTokens}/150 Tokens
           </Text>
         </View>
@@ -413,16 +417,16 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
       {showSummaryProgress && (
         <View style={styles.progressContainer}>
           <View style={styles.progressMetaRow}>
-            <Text style={[styles.progressMetaText, { color: colors.textPrimary }]}>
+            <Text style={[styles.progressMetaText, { color: colors.textPrimary, fontFamily: FONT_FAMILY.bodyMedium }]}>
               {completedCount} of {challenges.length} Tasks Completed
             </Text>
-            <Text style={styles.progressPercentText}>
+            <Text style={[styles.progressPercentText, { color: isDark ? colors.orange : colors.orangeDark, fontFamily: FONT_FAMILY.bodySemiBold }]}>
               {progressPercent}%
             </Text>
           </View>
-          <View style={[styles.progressTrack, { backgroundColor: isDark ? '#1E293B' : '#E2E8F0' }]}>
+          <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E8F0' }]}>
             <LinearGradient
-              colors={['#F59E0B', '#38BDF8']}
+              colors={[colors.orange, colors.primary]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={[styles.fill, { width: `${progressPercent}%` }]}
@@ -503,8 +507,8 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
                   ? [
                       styles.doneBtn,
                       {
-                        backgroundColor: isDark ? 'rgba(6, 78, 59, 0.55)' : '#DCFCE7',
-                        borderColor: isDark ? '#10B981' : '#16A34A',
+                        backgroundColor: colors.blueTint,
+                        borderColor: colors.activeBlueLens,
                       },
                     ]
                   : [styles.pendingBtn, { backgroundColor: c.btnBg }],
@@ -521,7 +525,7 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
                   <Text
                     style={[
                       styles.doneBtnText,
-                      { color: isDark ? '#6EE7B7' : '#15803D' },
+                      { color: colors.primary, fontFamily: FONT_FAMILY.bodyMedium },
                     ]}
                     numberOfLines={1}
                   >
@@ -529,7 +533,7 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
                   </Text>
                 </View>
               ) : (
-                <Text style={styles.pendingBtnText} numberOfLines={1}>{c.actionText}</Text>
+                <Text style={[styles.pendingBtnText, { color: c.btnTextColor || '#FFFFFF', fontFamily: FONT_FAMILY.bodyMedium }]} numberOfLines={1}>{c.actionText}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -681,14 +685,14 @@ const styles = StyleSheet.create({
   missionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: rs(12),
-    borderRadius: rs(14),
+    padding: rs(14),
+    borderRadius: 22,
     borderWidth: 1,
   },
   missionIconBox: {
-    width: rs(38),
-    height: rs(38),
-    borderRadius: rs(10),
+    width: rs(40),
+    height: rs(40),
+    borderRadius: rs(14),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -697,28 +701,29 @@ const styles = StyleSheet.create({
     marginHorizontal: rs(10),
   },
   categoryTagText: {
-    fontSize: rf(9.5),
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontFamily: FONT_FAMILY.bodySemiBold,
+    fontSize: rf(10),
+    letterSpacing: 0.4,
     marginBottom: rs(2),
   },
   missionTitleText: {
-    fontSize: rf(13.5),
-    fontWeight: '700',
-    lineHeight: rf(17),
+    fontFamily: FONT_FAMILY.subheading,
+    fontSize: rf(14),
+    lineHeight: rf(18),
   },
   missionSubtitleText: {
-    fontSize: rf(11),
-    fontWeight: '400',
+    fontFamily: FONT_FAMILY.body,
+    fontSize: rf(11.5),
     lineHeight: rf(15),
     marginTop: rs(2),
   },
   actionBtn: {
-    minWidth: rs(78),
+    minWidth: rs(86),
+    minHeight: 36,
     flexShrink: 0,
-    paddingHorizontal: rs(10),
-    paddingVertical: rs(7),
-    borderRadius: rs(8),
+    paddingHorizontal: rs(14),
+    paddingVertical: rs(8),
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },

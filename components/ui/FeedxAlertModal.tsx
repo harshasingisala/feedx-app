@@ -10,7 +10,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
-import { SPACING, RADIUS, SHADOWS } from '@/constants/theme';
+import { FONT_FAMILY } from '@/constants/theme';
 
 export type AlertType = 'success' | 'info' | 'warning' | 'error';
 
@@ -32,31 +32,31 @@ export interface FeedxAlertModalProps {
 const TYPE_CONFIG = {
   success: {
     icon: 'check-circle',
-    iconColor: '#10B981',
-    badgeBg: 'rgba(16, 185, 129, 0.15)',
-    borderGlow: 'rgba(16, 185, 129, 0.3)',
-    gradient: ['#10B981', '#059669'],
+    iconColor: '#0B63F6',
+    badgeBg: '#F0F5FF',
+    borderGlow: '#DCE9FF',
+    gradient: ['#0B63F6', '#064CC4'],
   },
   info: {
     icon: 'info',
-    iconColor: '#3B82F6',
-    badgeBg: 'rgba(59, 130, 246, 0.15)',
-    borderGlow: 'rgba(59, 130, 246, 0.3)',
-    gradient: ['#3B82F6', '#1D4ED8'],
+    iconColor: '#0B63F6',
+    badgeBg: '#F0F5FF',
+    borderGlow: '#DCE9FF',
+    gradient: ['#0B63F6', '#064CC4'],
   },
   warning: {
     icon: 'alert-triangle',
-    iconColor: '#F59E0B',
-    badgeBg: 'rgba(245, 158, 11, 0.15)',
-    borderGlow: 'rgba(245, 158, 11, 0.3)',
-    gradient: ['#F59E0B', '#D97706'],
+    iconColor: '#A94300',
+    badgeBg: '#FFF1E5',
+    borderGlow: '#FFDDC1',
+    gradient: ['#FF963D', '#A94300'],
   },
   error: {
     icon: 'alert-octagon',
-    iconColor: '#EF4444',
-    badgeBg: 'rgba(239, 68, 68, 0.15)',
-    borderGlow: 'rgba(239, 68, 68, 0.3)',
-    gradient: ['#EF4444', '#DC2626'],
+    iconColor: '#DC2626',
+    badgeBg: '#FEF2F2',
+    borderGlow: '#FECACA',
+    gradient: ['#DC2626', '#B91C1C'],
   },
 };
 
@@ -135,7 +135,7 @@ export function FeedxAlertModal({
                             },
                           ]
                           : isDestructive
-                            ? [styles.btnPrimary, { backgroundColor: '#EF4444' }]
+                            ? [styles.btnPrimary, { backgroundColor: colors.danger }]
                             : [styles.btnPrimary, { backgroundColor: colors.primary }],
                       ]}
                     >
@@ -144,7 +144,7 @@ export function FeedxAlertModal({
                           styles.btnText,
                           isCancel
                             ? { color: colors.textPrimary }
-                            : { color: '#FFFFFF', fontWeight: '800' },
+                            : { color: '#FFFFFF', fontFamily: FONT_FAMILY.bodySemiBold },
                         ]}
                       >
                         {btn.text}
@@ -164,23 +164,22 @@ export function FeedxAlertModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    backgroundColor: 'rgba(16, 22, 38, 0.56)',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: 20,
   },
   modalCard: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: 400,
     maxHeight: '88%',
-    borderRadius: RADIUS.xl,
+    borderRadius: 24,
     paddingHorizontal: 24,
     paddingTop: 28,
     paddingBottom: 22,
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 1,
     overflow: 'hidden',
-    ...SHADOWS.medium,
   },
   topAccentBar: {
     position: 'absolute',
@@ -198,14 +197,16 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   titleText: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontFamily: FONT_FAMILY.heading,
+    fontSize: 19,
+    lineHeight: 25,
     textAlign: 'center',
     marginBottom: 8,
   },
   messageText: {
-    fontSize: 13.5,
-    lineHeight: 20,
+    fontFamily: FONT_FAMILY.body,
+    fontSize: 14,
+    lineHeight: 21,
     textAlign: 'center',
     marginBottom: 22,
   },
@@ -216,19 +217,18 @@ const styles = StyleSheet.create({
   },
   btn: {
     flex: 1,
-    height: 44,
-    borderRadius: RADIUS.lg,
+    minHeight: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 14,
   },
   btnCancel: {
     borderWidth: 1,
   },
-  btnPrimary: {
-    ...SHADOWS.small,
-  },
+  btnPrimary: {},
   btnText: {
+    fontFamily: FONT_FAMILY.bodyMedium,
     fontSize: 14,
-    fontWeight: '700',
   },
 });

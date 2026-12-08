@@ -837,14 +837,14 @@ export default function SuperAdminDashboard() {
             {/* Platform Infrastructure Health */}
             <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Platform Performance Snapshot</Text>
             <View style={[styles.metricsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 }}>
-                <View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+                <View style={{ flex: 1 }}>
                   <Text style={[styles.analyticsProgressLabel, { color: colors.textMuted }]}>System Health</Text>
-                  <Text style={[styles.statValue, { color: colors.secondary, marginTop: 4 }]}>100% Operational</Text>
+                  <Text style={[styles.statValue, { color: colors.orangeDark, marginTop: 4, fontSize: 16 }]}>100% Operational</Text>
                 </View>
-                <View style={{ alignItems: 'flex-end' }}>
+                <View style={{ flex: 1, alignItems: 'flex-end' }}>
                   <Text style={[styles.analyticsProgressLabel, { color: colors.textMuted }]}>Support Resolution</Text>
-                  <Text style={[styles.statValue, { color: colors.primary, marginTop: 4 }]}>85% Resolved</Text>
+                  <Text style={[styles.statValue, { color: colors.primary, marginTop: 4, fontSize: 16 }]}>85% Resolved</Text>
                 </View>
               </View>
 

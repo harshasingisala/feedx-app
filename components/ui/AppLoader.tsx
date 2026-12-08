@@ -153,7 +153,7 @@ export default function AppLoader({
   }));
 
   // Exact 160px width matching native expo-splash-screen for seamless alignment
-  const logoDimension = Math.min(width * 0.42, 160);
+  const logoDimension = Math.min((width || 390) * 0.42, 160);
 
   return (
     <Animated.View
