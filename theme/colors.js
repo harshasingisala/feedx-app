@@ -1,9 +1,17 @@
 export const COLORS = {
-  primary: '#4F46E5',
-  background: '#F8FAFC',
+  primary: '#0B63F6',
+  pressedBlue: '#064CC4',
+  background: '#FFFFFF',
+  surface: '#F8FAFC',
   card: '#FFFFFF',
-  text: '#111827',
-  subtext: '#6B7280',
-  success: '#16A34A',
-  danger: '#DC2626'
+  text: '#101626',
+  subtext: '#525866',
+  border: '#E2E8F0',
+  blueTint: '#F0F5FF',
+  activeBlueLens: '#DCE9FF',
+  orange: '#FF963D',
+  orangeTint: '#FFF1E5',
+  orangeDark: '#A94300',
+  success: '#0B63F6',
+  danger: '#DC2626',
 };

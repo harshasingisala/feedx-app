@@ -9,6 +9,8 @@ import {
   TextStyle,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 
 export interface FormTextAreaProps extends TextInputProps {
   label?: string;
@@ -33,26 +35,28 @@ export const FormTextArea: React.FC<FormTextAreaProps> = ({
   containerStyle,
   inputStyle,
   labelStyle,
-  height = 100,
+  height = 112,
   value = '',
   onChangeText,
   ...props
 }) => {
+  const { colors } = useTheme();
   const currentLength = (value || '').length;
 
   return (
     <View style={[styles.container, containerStyle]}>
       {!!label && (
         <View style={styles.labelRow}>
-          <Text style={[styles.label, labelStyle]}>
-            {label} {required && <Text style={styles.asterisk}>*</Text>}
+          <Text style={[styles.label, { color: colors.textSecondary }, labelStyle]}>
+            {label} {required && <Text style={[styles.asterisk, { color: colors.danger }]}>*</Text>}
           </Text>
           {showCharCount && max ? (
             <Text
               style={[
                 styles.charCount,
-                min && currentLength < min ? styles.charCountWarning : null,
-                currentLength > max ? styles.charCountError : null,
+                { color: colors.textMuted },
+                min && currentLength < min ? { color: colors.orangeDark } : null,
+                currentLength > max ? { color: colors.danger } : null,
               ]}
             >
               {currentLength}/{max} {min ? `(min ${min})` : ''}
@@ -64,25 +68,28 @@ export const FormTextArea: React.FC<FormTextAreaProps> = ({
       <View
         style={[
           styles.inputWrapper,
-          { height },
-          !!error && styles.inputErrorBorder,
+          {
+            height,
+            backgroundColor: colors.inputBg,
+            borderColor: error ? colors.danger : colors.inputBorder,
+          },
         ]}
       >
         <TextInput
-          style={[styles.input, inputStyle]}
+          style={[styles.input, { color: colors.textPrimary }, inputStyle]}
           value={value}
           onChangeText={onChangeText}
           multiline
           textAlignVertical="top"
-          placeholderTextColor="rgba(255, 255, 255, 0.3)"
+          placeholderTextColor={colors.inputPlaceholder}
           {...props}
         />
       </View>
 
       {!!error && (
         <View style={styles.errorRow}>
-          <Feather name="alert-circle" size={12} color="#EF4444" style={styles.errorIcon} />
-          <Text style={styles.errorText}>{error}</Text>
+          <Feather name="alert-circle" size={12} color={colors.danger} style={styles.errorIcon} />
+          <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
         </View>
       )}
     </View>
@@ -91,7 +98,7 @@ export const FormTextArea: React.FC<FormTextAreaProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 14,
+    marginBottom: 16,
     width: '100%',
   },
   labelRow: {
@@ -101,55 +108,42 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   label: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.6)',
-    letterSpacing: 0.5,
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 13,
+    lineHeight: 18,
   },
   asterisk: {
-    color: '#EF4444',
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   charCount: {
-    fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.4)',
-    fontWeight: '600',
-  },
-  charCountWarning: {
-    color: '#F59E0B',
-  },
-  charCountError: {
-    color: '#EF4444',
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 11,
   },
   inputWrapper: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderRadius: 12,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    padding: 12,
-  },
-  inputErrorBorder: {
-    borderColor: '#EF4444',
-    backgroundColor: 'rgba(239, 68, 68, 0.05)',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
   input: {
     flex: 1,
-    color: '#FFFFFF',
-    fontSize: 13,
-    lineHeight: 18,
+    fontFamily: FONT_FAMILY.body,
+    fontSize: 15,
+    lineHeight: 22,
   },
   errorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-    paddingLeft: 2,
+    marginTop: 5,
+    paddingLeft: 6,
   },
   errorIcon: {
     marginRight: 4,
   },
   errorText: {
-    fontSize: 11,
-    color: '#EF4444',
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 12,
   },
 });
+
+export default FormTextArea;

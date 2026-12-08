@@ -13,6 +13,7 @@ import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { MOTION_DURATIONS, MOTION_EASINGS } from '@/constants/motion';
+import { FONT_FAMILY } from '@/constants/theme';
 
 export interface FormInputProps extends TextInputProps {
   label?: string;
@@ -107,7 +108,7 @@ export const FormInput: React.FC<FormInputProps> = ({
           onChangeText={onChangeText}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          placeholderTextColor={isDark ? "rgba(255, 255, 255, 0.35)" : "rgba(15, 23, 42, 0.4)"}
+          placeholderTextColor={colors.inputPlaceholder}
           {...props}
         />
         {rightIcon ? (
@@ -123,11 +124,11 @@ export const FormInput: React.FC<FormInputProps> = ({
 
       {!!error ? (
         <View style={styles.errorRow}>
-          <Feather name="alert-circle" size={12} color="#EF4444" style={styles.errorIcon} />
-          <Text style={styles.errorText}>{error}</Text>
+          <Feather name="alert-circle" size={12} color={colors.danger} style={styles.errorIcon} />
+          <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
         </View>
       ) : !!helperText ? (
-        <Text style={styles.helperText}>{helperText}</Text>
+        <Text style={[styles.helperText, { color: colors.textMuted }]}>{helperText}</Text>
       ) : null}
     </View>
   );
@@ -145,47 +146,40 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   label: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.5)',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 13,
+    lineHeight: 18,
   },
   asterisk: {
-    color: '#EF4444',
-    fontWeight: 'bold',
+    color: '#DC2626',
+    fontWeight: '700',
   },
   charCount: {
-    fontSize: 10.5,
-    color: 'rgba(255, 255, 255, 0.4)',
-    fontWeight: '600',
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 11,
   },
   charCountWarning: {
-    color: '#F59E0B',
+    color: '#A94300',
   },
   charCountError: {
-    color: '#EF4444',
+    color: '#DC2626',
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 14,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    paddingHorizontal: 16,
-    height: 52,
+    paddingHorizontal: 18,
+    height: 50,
   },
   inputErrorBorder: {
-    borderColor: '#EF4444',
-    backgroundColor: 'rgba(239, 68, 68, 0.05)',
+    borderColor: '#DC2626',
   },
   input: {
     flex: 1,
-    color: '#FFFFFF',
-    fontSize: 14.5,
+    fontFamily: FONT_FAMILY.body,
+    fontSize: 15,
     height: '100%',
-    fontWeight: '500',
   },
   iconBtn: {
     paddingLeft: 8,
@@ -197,21 +191,20 @@ const styles = StyleSheet.create({
   errorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-    paddingLeft: 2,
+    marginTop: 5,
+    paddingLeft: 6,
   },
   errorIcon: {
     marginRight: 4,
   },
   errorText: {
-    fontSize: 11.5,
-    color: '#EF4444',
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 12,
   },
   helperText: {
-    fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.45)',
-    marginTop: 4,
-    paddingLeft: 2,
+    fontFamily: FONT_FAMILY.body,
+    fontSize: 12,
+    marginTop: 5,
+    paddingLeft: 6,
   },
 });

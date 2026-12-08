@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Image, ImageSource } from 'expo-image';
 import { useTheme } from '@/context/ThemeContext';
+import { FeedxBrandMark, BrandMarkTone } from './FeedxBrandMark';
 
 export interface FeedxAppLogoProps {
   size?: number;
@@ -13,6 +14,8 @@ export interface FeedxAppLogoProps {
   source?: ImageSource | string | number;
   padding?: number;
   backgroundColor?: string;
+  variant?: 'fx' | 'horizontal';
+  tone?: BrandMarkTone;
 }
 
 export function FeedxAppLogo({
@@ -22,15 +25,19 @@ export function FeedxAppLogo({
   shape = 'circle',
   glow = false,
   style,
-  source = require('../../assets/images/icon.png'),
+  source,
   padding = 0,
-  backgroundColor = 'transparent',
+  backgroundColor,
+  variant = 'fx',
+  tone = 'auto',
 }: FeedxAppLogoProps) {
-  let isDark = true;
+  let isDark = false;
+  let primaryColor = '#0B63F6';
   try {
     const theme = useTheme();
-    if (theme && theme.isDark !== undefined) {
+    if (theme) {
       isDark = theme.isDark;
+      primaryColor = theme.colors.primary;
     }
   } catch (_) {}
 
@@ -40,42 +47,61 @@ export function FeedxAppLogo({
       : shape === 'circle'
       ? size / 2
       : shape === 'rounded'
-      ? Math.round(size * 0.22)
-      : Math.round(size * 0.16);
+      ? Math.round(size * 0.24)
+      : Math.round(size * 0.18);
 
-  const innerSize = Math.max(8, size - (borderWidth * 2) - (padding * 2));
+  const innerSize = Math.max(8, size - borderWidth * 2 - padding * 2);
+  const resolvedBg =
+    backgroundColor ??
+    (source ? 'transparent' : isDark ? '#162033' : '#FFFFFF');
 
   return (
     <View
       style={[
         styles.outerContainer,
         {
-          width: size,
+          width: variant === 'horizontal' ? undefined : size,
           height: size,
           borderRadius: radius,
-          backgroundColor,
-          padding,
+          backgroundColor: resolvedBg,
+          padding: padding || (source ? 0 : Math.round(size * 0.16)),
         },
         borderWidth > 0 && {
           borderWidth,
-          borderColor: isDark ? 'rgba(59, 130, 246, 0.45)' : 'rgba(59, 130, 246, 0.25)',
+          borderColor: isDark
+            ? 'rgba(11, 99, 246, 0.42)'
+            : 'rgba(11, 99, 246, 0.20)',
         },
-        glow && styles.glowShadow,
+        glow && {
+          shadowColor: primaryColor,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.22,
+          shadowRadius: 12,
+          elevation: 5,
+        },
         style,
       ]}
     >
-      <Image
-        source={source as ImageSource}
-        style={[
-          styles.logoImage,
-          {
-            width: innerSize,
-            height: innerSize,
-            borderRadius: Math.max(0, radius - borderWidth - padding),
-          },
-        ]}
-        contentFit="contain"
-      />
+      {source ? (
+        <Image
+          source={source as ImageSource}
+          style={[
+            styles.logoImage,
+            {
+              width: innerSize,
+              height: innerSize,
+              borderRadius: Math.max(0, radius - borderWidth - padding),
+            },
+          ]}
+          contentFit="contain"
+        />
+      ) : (
+        <FeedxBrandMark
+          variant={variant}
+          tone={tone}
+          height={Math.max(14, innerSize * (variant === 'horizontal' ? 0.85 : 0.78))}
+        />
+      )}
     </View>
   );
 }
@@ -86,17 +112,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  glowShadow: {
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
-    elevation: 8,
-  },
   logoImage: {
     overflow: 'hidden',
   },
 });
 
 export default FeedxAppLogo;
-

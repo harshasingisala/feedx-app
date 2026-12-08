@@ -1,7 +1,9 @@
 import { Tabs, Redirect, useRouter, usePathname, useFocusEffect, useNavigation } from 'expo-router';
 import React, { useEffect, useCallback } from 'react';
-import { StyleSheet, Platform, BackHandler, Alert } from 'react-native';
+import { StyleSheet, Platform, BackHandler, Alert, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FONT_FAMILY } from '@/constants/theme';
 import {
   Home,
   GraduationCap,
@@ -42,20 +44,18 @@ const TabIcon = React.memo(function TabIcon({ icon, focused }: TabIconProps) {
   const animatedBoxStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scaleProgress.value }],
     backgroundColor: focused
-      ? isDark
-        ? 'rgba(61, 131, 246, 0.20)'
-        : colors.blueTint
+      ? colors.activeBlueLens
       : 'transparent',
     borderColor: focused
       ? isDark
-        ? 'rgba(61, 131, 246, 0.36)'
-        : 'rgba(61, 131, 246, 0.25)'
+        ? 'rgba(11, 99, 246, 0.36)'
+        : 'rgba(11, 99, 246, 0.16)'
       : 'transparent',
   }));
 
   const iconColor = focused ? colors.primary : colors.tabInactive;
   const strokeWidth = focused ? 2.2 : 1.85;
-  const size = 20;
+  const size = 22;
 
   const renderLucide = () => {
     switch (icon) {
@@ -221,12 +221,10 @@ export default function TabLayout() {
     return <Redirect href="/change-password" />;
   }
 
-  // Docked full-width opaque bottom tab bar covering the bottom safe area inset cleanly
+  // Floating navigation capsule: height 66dp, radius 33dp, inset 12dp, bottom safe-area + 8dp
   const safeBottom = Math.max(insets.bottom, Platform.OS === 'ios' ? 16 : 8);
-  const tabHeight = isSmallPhone ? 60 : 64;
-  const totalTabHeight = tabHeight + safeBottom;
-  const tabBarSolidBg = isDark ? '#0F172A' : '#FFFFFF';
-  const tabletSidePadding = isTabletOrLarger ? Math.max((width - 640) / 2, 16) : 4;
+  const tabHeight = 66;
+  const sideInset = isTabletOrLarger ? Math.max((width - 560) / 2, 16) : 12;
 
   // Expo Router 58 redirects focused tabs with `href: null` back to `index`;
   // hiding via tabBarButton + display:'none' keeps deep-linked tab routes reachable.
@@ -244,30 +242,53 @@ export default function TabLayout() {
         tabBarInactiveTintColor: colors.tabInactive,
         tabBarButton: (props: any) => <HapticTab {...props} />,
         tabBarShowLabel: true,
+        tabBarBackground: () => (
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                borderRadius: 33,
+                overflow: 'hidden',
+                backgroundColor: colors.navBg,
+                borderWidth: 1,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            {Platform.OS !== 'web' && (
+              <BlurView
+                intensity={55}
+                tint={isDark ? 'dark' : 'light'}
+                style={StyleSheet.absoluteFill}
+              />
+            )}
+          </View>
+        ),
         tabBarLabelStyle: {
-          fontSize: isSmallPhone ? 9.5 : 10.5,
-          fontWeight: '700',
+          fontFamily: FONT_FAMILY.bodyMedium,
+          fontSize: isSmallPhone ? 10 : 11,
+          lineHeight: 13,
           letterSpacing: 0,
-          marginBottom: 2,
+          marginBottom: 4,
           includeFontPadding: false,
         },
         tabBarIconStyle: {
-          marginTop: 2,
+          marginTop: 4,
           marginBottom: 1,
         },
         tabBarStyle: [
           styles.tabBar,
           {
-            backgroundColor: tabBarSolidBg,
-            borderTopColor: colors.border,
-            height: totalTabHeight,
-            paddingBottom: safeBottom,
+            backgroundColor: 'transparent',
+            borderTopWidth: 0,
+            height: tabHeight,
+            paddingBottom: 4,
             paddingTop: 4,
-            paddingHorizontal: tabletSidePadding,
-            bottom: 0,
-            left: 0,
-            right: 0,
-            shadowOpacity: isDark ? 0.25 : 0.08,
+            paddingHorizontal: 6,
+            bottom: safeBottom + 8,
+            left: sideInset,
+            right: sideInset,
+            shadowOpacity: isDark ? 0.30 : 0.10,
           },
         ],
         tabBarItemStyle: styles.tabBarItem,
@@ -358,26 +379,25 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   tabBar: {
     position: 'absolute',
-    borderTopWidth: 1,
     borderWidth: 0,
-    borderRadius: 0,
-    elevation: 12,
+    borderRadius: 33,
+    elevation: 10,
     shadowColor: '#101626',
-    shadowOffset: { width: 0, height: -2 },
-    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 18,
   },
   tabBarItem: {
     flex: 1,
     minWidth: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 4,
-    paddingBottom: 4,
+    paddingTop: 2,
+    paddingBottom: 2,
   },
   iconBox: {
-    width: 44,
-    height: 28,
-    borderRadius: 14,
+    width: 48,
+    height: 30,
+    borderRadius: 15,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

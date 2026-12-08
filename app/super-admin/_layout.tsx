@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import HapticTab from '@/components/haptic-tab';
 import { useUser } from '@/context/UserContext';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 
 interface TabIconProps {
   icon: any;
@@ -14,18 +16,23 @@ interface TabIconProps {
   family?: 'Feather' | 'Ionicons' | 'MaterialCommunityIcons';
 }
 
-function TabIcon({ icon, color, focused, label, family = 'Feather' }: TabIconProps) {
+function TabIcon({ icon, focused, label, family = 'Feather' }: TabIconProps) {
+  const { colors } = useTheme();
   const IconComponent = family === 'Feather' ? Feather : family === 'Ionicons' ? Ionicons : MaterialCommunityIcons;
 
   return (
     <View style={styles.iconContainer}>
-      <View style={styles.iconBox}>
+      <View
+        style={[
+          styles.iconBox,
+          focused && { backgroundColor: colors.activeBlueLens, borderRadius: 14 },
+        ]}
+      >
         <IconComponent
           name={icon}
-          size={22}
-          color={focused ? '#F59E0B' : 'rgba(255,255,255,0.4)'}
+          size={20}
+          color={focused ? colors.primary : colors.tabInactive}
         />
-        {focused && <View style={styles.activePill} />}
       </View>
       <Text
         numberOfLines={1}
@@ -34,7 +41,10 @@ function TabIcon({ icon, color, focused, label, family = 'Feather' }: TabIconPro
         maxFontSizeMultiplier={1.15}
         style={[
           styles.tabLabel,
-          { color: focused ? '#F59E0B' : 'rgba(255,255,255,0.4)', fontWeight: focused ? '800' : '600' }
+          {
+            color: focused ? colors.primary : colors.tabInactive,
+            fontFamily: focused ? FONT_FAMILY.bodySemiBold : FONT_FAMILY.bodyMedium,
+          }
         ]}
       >
         {label}
@@ -46,6 +56,7 @@ function TabIcon({ icon, color, focused, label, family = 'Feather' }: TabIconPro
 export default function SuperAdminLayout() {
   const insets = useSafeAreaInsets();
   const { user, booting, mustChangePassword } = useUser();
+  const { colors, isDark } = useTheme();
   const role = String(user?.role || '').trim().toLowerCase();
 
   if (booting) return null;
@@ -70,8 +81,8 @@ export default function SuperAdminLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#F59E0B',
-        tabBarInactiveTintColor: 'rgba(255,255,255,0.3)',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.tabInactive,
         tabBarButton: (props: any) => <HapticTab {...props} />,
         tabBarShowLabel: false,
         tabBarStyle: [
@@ -79,6 +90,8 @@ export default function SuperAdminLayout() {
           {
             height: tabHeight,
             paddingBottom: safeBottom,
+            backgroundColor: isDark ? colors.surface : colors.background,
+            borderTopColor: colors.border,
           }
         ],
         tabBarItemStyle: styles.tabBarItem,
@@ -209,31 +222,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   iconBox: {
-    width: 38,
+    width: 42,
     height: 28,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
     marginBottom: 3,
   },
-  activePill: {
-    position: 'absolute',
-    bottom: -3,
-    width: 20,
-    height: 2.5,
-    borderRadius: 2,
-    backgroundColor: '#F59E0B',
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 6,
-    elevation: 5,
-  },
   tabLabel: {
-    fontSize: 9.5,
-    lineHeight: 12,
-    letterSpacing: 0.2,
-    textTransform: 'uppercase',
+    fontSize: 10.5,
+    lineHeight: 13,
+    letterSpacing: 0,
     textAlign: 'center',
     includeFontPadding: false,
     textAlignVertical: 'center',

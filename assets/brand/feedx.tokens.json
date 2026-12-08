@@ -1,0 +1,29 @@
+{
+  "color": {
+    "black": "#000000",
+    "electricBlue": "#0055FF",
+    "white": "#FFFFFF",
+    "gray100": "#F5F6F8",
+    "gray200": "#E9EBEF",
+    "gray300": "#D5D8DE"
+  },
+  "typography": {
+    "display": "Sora",
+    "body": "Inter"
+  },
+  "logo": {
+    "viewBox": [
+      0,
+      0,
+      810,
+      588
+    ],
+    "clearSpaceHeightRatio": 0.25,
+    "recommendedMinimumWidthPx": 24
+  },
+  "radius": {
+    "buttonPx": 16,
+    "cardPx": 20,
+    "pill": "999px"
+  }
+}

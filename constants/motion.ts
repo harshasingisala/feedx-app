@@ -7,20 +7,26 @@ import { Easing } from 'react-native-reanimated';
  */
 
 export const MOTION_DURATIONS = {
-  // Micro-interactions (Button press, Card tap, Checkbox, Bookmark pop)
-  micro: 70,
-  // Fast state changes (Tab indicators, Tooltips, Badge reveals)
-  fast: 120,
-  // Standard transitions (Skeletons, Progress bars, Card expands)
-  normal: 200,
-  // Page / Modal transitions
-  page: 220,
+  // Micro-interactions (Button press: 120–180ms)
+  micro: 150,
+  // Input focus (120–150ms)
+  inputFocus: 140,
+  // Fast state changes (Filter transitions: 150–250ms)
+  fast: 180,
+  // Navigation selection (200–250ms)
+  nav: 220,
+  // Standard transitions (Screen entrance: 200–300ms)
+  normal: 240,
+  // Page / Bottom sheet transitions (250–300ms)
+  page: 280,
   // Complex multi-phase interactions (3D Card flip, QR verification step)
-  flip: 450,
-  // Progress bar filling duration (smooth, slow and cinematic fill)
-  progressBar: 2200,
-  // Progress count-up duration (smooth & noticeable count up from 0)
-  countUp: 2000,
+  flip: 420,
+  // Progress change (250–400ms)
+  progressChange: 320,
+  // Progress bar filling duration
+  progressBar: 1200,
+  // Progress count-up duration
+  countUp: 1000,
 } as const;
 
 export const MOTION_EASINGS = {

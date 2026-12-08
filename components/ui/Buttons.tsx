@@ -9,9 +9,25 @@ import {
   StyleProp,
   View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
-import { COLORS } from '@/constants/theme';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
+import { MOTION_DURATIONS, MOTION_EASINGS, MOTION_SCALE } from '@/constants/motion';
+import { FONT_FAMILY } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'orange'
+  | 'danger'
+  | 'destructive'
+  | 'ghost'
+  | 'text';
 
 interface ButtonProps {
   title: string;
@@ -20,21 +36,15 @@ interface ButtonProps {
   success?: boolean;
   successTitle?: string;
   disabled?: boolean;
+  selected?: boolean;
+  compact?: boolean;
   icon?: keyof typeof Feather.glyphMap;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: ButtonVariant;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   fullWidth?: boolean;
   accessibilityLabel?: string;
 }
-
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
-import { MOTION_DURATIONS, MOTION_EASINGS, MOTION_SCALE } from '@/constants/motion';
 
 export const PrimaryButton: React.FC<ButtonProps> = ({
   title,
@@ -43,6 +53,8 @@ export const PrimaryButton: React.FC<ButtonProps> = ({
   success = false,
   successTitle,
   disabled = false,
+  selected = false,
+  compact = false,
   icon,
   variant = 'primary',
   style,
@@ -50,11 +62,18 @@ export const PrimaryButton: React.FC<ButtonProps> = ({
   fullWidth = true,
   accessibilityLabel,
 }) => {
-  const isDanger = variant === 'danger';
-  const isGhost = variant === 'ghost';
-  const isSecondary = variant === 'secondary';
-
+  const { colors, isDark } = useTheme();
   const scale = useSharedValue(1);
+
+  const isDanger = variant === 'danger' || variant === 'destructive';
+  const isGhost = variant === 'ghost' || variant === 'text';
+  const isSecondary = variant === 'secondary';
+  const isTertiary = variant === 'tertiary';
+  const isOrange = variant === 'orange';
+
+  const height = compact ? 40 : 50;
+  const radius = height / 2;
+  const horizontalPad = compact ? 16 : 22;
 
   const handlePressIn = () => {
     if (disabled || loading || success) return;
@@ -76,50 +95,54 @@ export const PrimaryButton: React.FC<ButtonProps> = ({
     transform: [{ scale: scale.value }],
   }));
 
-  const gradientColors = success
-    ? ['#10B981', '#059669']
+  const bgColor = success
+    ? colors.primary
     : isDanger
-    ? ['#EF4444', '#DC2626']
+    ? colors.danger
+    : isOrange
+    ? colors.orange
     : isSecondary
-    ? ['rgba(255,255,255,0.06)', 'rgba(255,255,255,0.03)']
-    : [COLORS.primary, '#D97706'];
+    ? selected
+      ? colors.activeBlueLens
+      : colors.blueTint
+    : isTertiary
+    ? colors.surface
+    : isGhost
+    ? 'transparent'
+    : selected
+    ? colors.pressedBlue
+    : colors.primary;
 
-  const displayTitle = success ? (successTitle || `${title} ✓`) : title;
+  const borderColor = isSecondary
+    ? isDark
+      ? 'rgba(11, 99, 246, 0.35)'
+      : '#DCE9FF'
+    : isTertiary
+    ? colors.border
+    : 'transparent';
 
-  const content = (
-    <View style={styles.contentRow}>
-      {loading ? (
-        <ActivityIndicator color="#FFFFFF" size="small" style={styles.spinner} />
-      ) : success ? (
-        <>
-          <Feather name="check-circle" size={18} color="#FFFFFF" style={styles.icon} />
-          <Text
-            style={[styles.btnText, textStyle]}
-            numberOfLines={1}
-            allowFontScaling={true}
-          >
-            {displayTitle}
-          </Text>
-        </>
-      ) : (
-        <>
-          {icon && <Feather name={icon} size={18} color="#FFFFFF" style={styles.icon} />}
-          <Text
-            style={[styles.btnText, isGhost && styles.ghostText, textStyle]}
-            numberOfLines={1}
-            allowFontScaling={true}
-          >
-            {title}
-          </Text>
-        </>
-      )}
-    </View>
-  );
+  const fgColor = success
+    ? '#FFFFFF'
+    : isDanger
+    ? '#FFFFFF'
+    : isOrange
+    ? '#101626'
+    : isSecondary
+    ? colors.primary
+    : isTertiary
+    ? colors.textPrimary
+    : isGhost
+    ? colors.primary
+    : '#FFFFFF';
+
+  const displayTitle = success ? successTitle || `${title} ✓` : title;
+  const iconSize = compact ? 16 : 20;
 
   return (
     <Animated.View
       style={[
-        styles.touchable,
+        styles.wrapper,
+        { borderRadius: radius },
         fullWidth && styles.fullWidth,
         (disabled || loading) && !success && styles.disabled,
         animatedStyle,
@@ -131,61 +154,140 @@ export const PrimaryButton: React.FC<ButtonProps> = ({
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         disabled={disabled || loading || success}
-        activeOpacity={0.7}
+        activeOpacity={0.82}
         delayPressIn={0}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel || displayTitle}
-        accessibilityState={{ disabled: disabled || loading }}
-        style={styles.touchableInner}
+        accessibilityState={{ disabled: disabled || loading, selected }}
+        style={[
+          styles.buttonBase,
+          {
+            minHeight: height,
+            borderRadius: radius,
+            paddingHorizontal: horizontalPad,
+            backgroundColor: bgColor,
+            borderColor,
+            borderWidth: isSecondary || isTertiary ? 1 : 0,
+          },
+        ]}
       >
-        {isGhost || isSecondary ? (
-          <View style={[styles.gradientBtn, isGhost ? styles.ghostContainer : styles.secondaryContainer]}>
-            {content}
-          </View>
-        ) : (
-          <LinearGradient
-            colors={gradientColors as any}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.gradientBtn}
+        <View style={styles.contentRow}>
+          {loading ? (
+            <ActivityIndicator
+              color={fgColor}
+              size="small"
+              style={styles.icon}
+            />
+          ) : success ? (
+            <Feather
+              name="check-circle"
+              size={iconSize}
+              color={fgColor}
+              style={styles.icon}
+            />
+          ) : icon ? (
+            <Feather
+              name={icon}
+              size={iconSize}
+              color={fgColor}
+              style={styles.icon}
+            />
+          ) : null}
+          <Text
+            style={[
+              compact ? styles.compactText : styles.btnText,
+              { color: fgColor },
+              textStyle,
+            ]}
+            numberOfLines={1}
+            allowFontScaling={true}
           >
-            {content}
-          </LinearGradient>
-        )}
+            {displayTitle}
+          </Text>
+        </View>
       </TouchableOpacity>
     </Animated.View>
   );
 };
 
+export const Button = PrimaryButton;
+
+export interface IconButtonProps {
+  icon: keyof typeof Feather.glyphMap;
+  onPress: () => void;
+  size?: number;
+  iconSize?: number;
+  variant?: 'surface' | 'blue' | 'orange' | 'ghost';
+  accessibilityLabel: string;
+  style?: StyleProp<ViewStyle>;
+  disabled?: boolean;
+}
+
+export const IconButton: React.FC<IconButtonProps> = ({
+  icon,
+  onPress,
+  size = 44,
+  iconSize = 20,
+  variant = 'surface',
+  accessibilityLabel,
+  style,
+  disabled = false,
+}) => {
+  const { colors } = useTheme();
+  const bg =
+    variant === 'blue'
+      ? colors.blueTint
+      : variant === 'orange'
+      ? colors.orangeTint
+      : variant === 'ghost'
+      ? 'transparent'
+      : colors.surface;
+  const fg =
+    variant === 'blue'
+      ? colors.primary
+      : variant === 'orange'
+      ? colors.orangeDark
+      : colors.textPrimary;
+
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={disabled}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: bg,
+          borderWidth: variant === 'ghost' ? 0 : 1,
+          borderColor: colors.border,
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        disabled && styles.disabled,
+        style,
+      ]}
+    >
+      <Feather name={icon} size={iconSize} color={fg} />
+    </TouchableOpacity>
+  );
+};
+
 const styles = StyleSheet.create({
-  touchable: {
-    minHeight: 48,
-    borderRadius: 14,
-    overflow: 'hidden',
-  },
-  touchableInner: {
-    width: '100%',
-    borderRadius: 14,
+  wrapper: {
     overflow: 'hidden',
   },
   fullWidth: {
     width: '100%',
   },
-  gradientBtn: {
-    minHeight: 48,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+  buttonBase: {
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 14,
-  },
-  secondaryContainer: {
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  ghostContainer: {
-    backgroundColor: 'transparent',
+    paddingVertical: 10,
   },
   contentRow: {
     flexDirection: 'row',
@@ -195,18 +297,19 @@ const styles = StyleSheet.create({
   icon: {
     marginRight: 8,
   },
-  spinner: {
-    marginRight: 8,
-  },
   btnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 0.3,
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 15,
+    lineHeight: 20,
     textAlign: 'center',
+    includeFontPadding: false,
   },
-  ghostText: {
-    color: COLORS.primary,
+  compactText: {
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   disabled: {
     opacity: 0.5,

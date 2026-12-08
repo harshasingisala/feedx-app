@@ -9,6 +9,8 @@ import {
   ScrollView,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTheme } from '@/context/ThemeContext';
+import { FONT_FAMILY } from '@/constants/theme';
 
 export interface FormSelectProps {
   label?: string;
@@ -31,11 +33,13 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   containerStyle,
   labelStyle,
 }) => {
+  const { colors } = useTheme();
+
   return (
     <View style={[styles.container, containerStyle]}>
       {!!label && (
-        <Text style={[styles.label, labelStyle]}>
-          {label} {required && <Text style={styles.asterisk}>*</Text>}
+        <Text style={[styles.label, { color: colors.textSecondary }, labelStyle]}>
+          {label} {required && <Text style={[styles.asterisk, { color: colors.danger }]}>*</Text>}
         </Text>
       )}
 
@@ -49,17 +53,25 @@ export const FormSelect: React.FC<FormSelectProps> = ({
           return (
             <TouchableOpacity
               key={opt}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               style={[
                 styles.optionChip,
-                isSelected && styles.optionChipActive,
-                !!error && !selectedValue && styles.optionChipError,
+                {
+                  backgroundColor: isSelected ? colors.primary : colors.surface,
+                  borderColor: isSelected
+                    ? colors.primary
+                    : error && !selectedValue
+                    ? colors.danger
+                    : colors.border,
+                },
               ]}
               onPress={() => onSelect(opt)}
             >
               <Text
                 style={[
                   styles.optionText,
-                  isSelected && styles.optionTextActive,
+                  { color: isSelected ? '#FFFFFF' : colors.textPrimary },
                 ]}
               >
                 {opt}
@@ -71,8 +83,8 @@ export const FormSelect: React.FC<FormSelectProps> = ({
 
       {!!error && (
         <View style={styles.errorRow}>
-          <Feather name="alert-circle" size={12} color="#EF4444" style={styles.errorIcon} />
-          <Text style={styles.errorText}>{error}</Text>
+          <Feather name="alert-circle" size={12} color={colors.danger} style={styles.errorIcon} />
+          <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
         </View>
       )}
     </View>
@@ -81,61 +93,49 @@ export const FormSelect: React.FC<FormSelectProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 14,
+    marginBottom: 16,
     width: '100%',
   },
   label: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.6)',
-    letterSpacing: 0.5,
-    marginBottom: 6,
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: 8,
   },
   asterisk: {
-    color: '#EF4444',
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   optionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 2,
   },
   optionChip: {
-    paddingHorizontal: 14,
+    minHeight: 40,
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  optionChipActive: {
-    backgroundColor: '#8B5CF6',
-    borderColor: '#8B5CF6',
-  },
-  optionChipError: {
-    borderColor: '#EF4444',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   optionText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.6)',
-  },
-  optionTextActive: {
-    color: '#FFFFFF',
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 13.5,
   },
   errorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-    paddingLeft: 2,
+    marginTop: 5,
+    paddingLeft: 4,
   },
   errorIcon: {
     marginRight: 4,
   },
   errorText: {
-    fontSize: 11,
-    color: '#EF4444',
-    fontWeight: '700',
+    fontFamily: FONT_FAMILY.bodyMedium,
+    fontSize: 12,
   },
 });
+
+export default FormSelect;
