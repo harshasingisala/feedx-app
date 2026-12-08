@@ -1,0 +1,13 @@
+Gate_ID,Gate_Name,Benchmark_Or_Requirement,Status,Evidence_Summary,Blocking_Issues
+GATE-01,Backend Immutability,0 unauthorized backend modifications,PASS,"git diff main --stat -- supabase/ api/ lib/ services/ = 0 files modified",None
+GATE-02,Client Secret Exposure,0 privileged keys in client bundle,PASS,"app.json has only public anon key; SUPABASE_SERVICE_ROLE_KEY only in Deno Edge Functions",SQL seed/test scripts in supabase/ need pre-release cleanup
+GATE-03,Database RLS & Privilege Isolation,0 critical privilege escalation paths,FAIL,"VULN-001: users-own-update allows self-updating role/college_id; VULN-002: anon ALL on 10 wallet/streak tables",VULN-001; VULN-002; VULN-003; VULN-004
+GATE-04,Cross-College Data Isolation,0 unauthorized cross-college disclosures,FAIL,"VULN-009: fix_grievance_system.sql grants admin roles cross-college read on issues/timeline (UI-only scoping)",VULN-009
+GATE-05,Grievance Anonymity Integrity,Anonymous toggle strips PII as promised,FAIL,"VULN-010: SupportScreen.js sends user_id & admin-issues.tsx fetches submitter PII for is_anonymous=true",VULN-010
+GATE-06,Digital ID & QR Security,Tamper-resistant server-authoritative QR,FAIL,"VULN-011: Static unsigned ${feedxId}_${eventIdPrefix} QR payload",VULN-011
+GATE-07,Account Deletion (Google Play),In-app + web account deletion workflow,FAIL,"No self-service account deletion exists in institutional-settings.tsx or public web URL",Play Store Policy Blocker
+GATE-08,Privacy Policy & Consent Gate,Published Privacy Policy + explicit versioned consent,FAIL,"institutional-settings.tsx shows Alert.alert; welcome.tsx silently sets terms_accepted_v1 without showing terms",Play Store & DPDP Blocker
+GATE-09,Android Permissions Minimisation,No unnecessary sensitive permissions,FAIL,"AndroidManifest.xml declares RECORD_AUDIO, SYSTEM_ALERT_WINDOW, RECEIVE_BOOT_COMPLETED",Play Store Review Risk
+GATE-10,Software Supply Chain,SBOM + reachable vuln triage,CONDITIONAL,"SBOM.cdx.json (939 components); npm audit: 2 critical (CLI-only), 9 high (3 runtime-reachable)",Update reachable transitive deps
+GATE-11,Production Signed AAB & 16KB Check,Signed ARM64 AAB + 16KB verified,BLOCKED,"No production release keystore/AAB built; local Gradle paused for live UI verification",Production signing & ARM64 AAB build pending
+GATE-12,Staging Load & Native Profiling,p95 < 500ms / <1% errors / native FPS,BLOCKED,"No isolated staging URL or physical ARM64 device profiling executed",Staging load & device profiling pending
