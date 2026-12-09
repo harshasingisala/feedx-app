@@ -19,16 +19,22 @@
 
 ---
 
-## 2. Google Play Target Audience & Families Policy Implications
-- **If Play Console Target Audience includes ages under 18 (e.g., 13–15 or 16–17):**
-  - Selecting **13–15** triggers stricter Google Play Families/minor scrutiny (Play Console checks whether the app is "primarily directed to children" or has mixed audience, UGC moderation, and neutral age screen requirements).
+## 2. Confirmed Audience Architecture & Google Play Policy Implications
+- **Confirmed Mixed-Age Classification (Management Decision):**
+  - FEEDX is a **mixed-age platform with a predominantly minor (under-18) polytechnic student audience alongside adult (18+) students, authorised faculty, administrators, and Super Admins** (it is **NOT** an exclusively children's app and **NOT** an adults-only platform).
+  - Supports both under-18 and adult student accounts with **minor-first safeguarding** (`utils/ageSafeguarding.ts`, applying a fail-safe minor default whenever DOB is unverified).
+  - Preserves **account continuity** when a student turns 18 (retaining academic records, community contributions, wallet balances, rewards, and learning progress) while triggering a **guardian-to-adult consent review** (`consentReviewRequiredOnMajority`).
+  - Strictly separates **age classification** from **institutional roles and administrative permissions** (`utils/roles.ts` — turning 18 never grants admin privileges).
+  - Applies **age-appropriate peer/community PII visibility protections** without blocking legitimate educational participation.
+- **Google Play Mixed-Audience, Families & Child Safety Standards Applicability:**
+  - Because the confirmed audience includes under-18 students alongside 18+ users, Play Console must declare a **Mixed-Age** target audience (not "primarily directed to children" and not 18+-only), triggering Google Play **Child Safety Standards**, UGC moderation/reporting, and neutral age/safeguarding controls.
   - Under India's **Digital Personal Data Protection Act (DPDP Act, 2023)**, processing personal data of anyone **under 18** requires **verifiable parental/guardian consent** and prohibits tracking/behavioral monitoring.
 - **Official / Government Visuals (`app/about-feedx.tsx:205-263`):**
   - Displays photos, names, and quotes of Telangana Government officials (*Dr. Yogitha Rana, IAS* and *Smt. A. Sri Devasena, IAS*). This requires documented institutional/government authorization to avoid Google Play **Impersonation / Misleading Claims** rejection.
 
 ---
 
-## 3. Management Confirmations Required
-1. **Confirmed Target Age Bracket:** `[NOT VERIFIED — MANAGEMENT CONFIRMATION REQUIRED]` — Confirm exact Play Console Target Audience selection (e.g., `16-17 and 18+` vs `18+` only) and whether minor diploma students (<18) are onboarded.
-2. **Parental / Institutional Consent Mechanism:** `[NOT VERIFIED — MANAGEMENT CONFIRMATION REQUIRED]` — If students under 18 use the app, confirm how verifiable parental/guardian consent is obtained (via college admission records or in-app).
+## 3. Management Confirmations Status
+1. **Confirmed Target Audience Architecture:** `CONFIRMED BY MANAGEMENT` — Mixed-Age platform with a predominantly minor (<18) polytechnic student audience alongside 18+ students, authorised faculty, administrators, and Super Admins (`utils/ageSafeguarding.ts`, `utils/roles.ts`).
+2. **Parental / Institutional Consent Mechanism:** `[NOT VERIFIED — MANAGEMENT CONFIRMATION REQUIRED]` — Confirm operational method for verifiable parental/guardian consent (via college admission records or in-app OTP/token) and guardian-to-adult transition UX (`consentReviewRequiredOnMajority`).
 3. **Government / Institutional Authorization Letter:** `[NOT VERIFIED — MANAGEMENT CONFIRMATION REQUIRED]` — Confirm written authorization exists for using Government of Telangana / IAS officer names, photos, and "OFFICIAL INSTITUTIONAL PORTAL" branding.

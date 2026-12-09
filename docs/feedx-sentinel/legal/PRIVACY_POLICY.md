@@ -10,7 +10,7 @@
 ---
 
 ## 1. Introduction & Scope
-This Privacy Policy explains how FEEDX collects, uses, stores, shares, and protects personal data when students, faculty, and institutional administrators use the FEEDX mobile application and related services. It is drafted to align with India's **Digital Personal Data Protection Act, 2023 (DPDP Act)**, **DPDP Rules, 2025**, **IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011**, and **Google Play User Data Policy**.
+This Privacy Policy explains how FEEDX collects, uses, stores, shares, and protects personal data when students (both under-18 minors and 18+ adults), authorised faculty, administrators, and Super Admins use the FEEDX mobile application and related services. FEEDX is a **mixed-age platform with a predominantly minor (under-18) polytechnic student audience** (neither an exclusively children's app nor an adults-only platform). It is drafted to align with India's **Digital Personal Data Protection Act, 2023 (DPDP Act)**, **DPDP Rules, 2025**, **IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011**, and **Google Play User Data Policy**.
 
 ---
 
@@ -59,8 +59,11 @@ We do **not** sell personal data or share it with third-party advertising networ
 
 ---
 
-## 5. Children's & Minors' Data (Under 18)
-Polytechnic diploma students in India may be under 18 years of age. Under the DPDP Act, 2023, processing personal data of individuals under 18 requires **verifiable parental/guardian consent**, and FEEDX prohibits behavioral tracking or targeted advertising for minors. See our [Child Safety Policy](./CHILD_SAFETY_POLICY.md) and [Guardian Consent Framework](./GUARDIAN_CONSENT_FRAMEWORK.md).
+## 5. Children's & Minors' Data (Under 18) & 18+ Continuity
+FEEDX serves a predominantly minor (under-18) polytechnic student audience alongside adult (18+) students, faculty, and administrators. Under the DPDP Act, 2023, processing personal data of individuals under 18 requires **verifiable parental/guardian consent**, and FEEDX prohibits behavioral tracking or targeted advertising for minors.
+- **Minor-First Safeguarding (`utils/ageSafeguarding.ts`):** Accounts with unverified Date of Birth default to minor-safe protections, and age-appropriate peer/community PII visibility protections are applied without blocking legitimate educational participation.
+- **18+ Account Continuity & Consent Review:** When a student turns 18, FEEDX preserves full account continuity (academic records, community contributions, wallet balances, rewards, and learning progress) while triggering a **guardian-to-adult consent review** (`consentReviewRequiredOnMajority`). Turning 18 never grants administrative privileges (`utils/roles.ts` strictly separates age from institutional roles).
+- See our [Child Safety Policy](./CHILD_SAFETY_POLICY.md) and [Guardian Consent Framework](./GUARDIAN_CONSENT_FRAMEWORK.md).
 
 ---
 

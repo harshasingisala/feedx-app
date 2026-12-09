@@ -7,7 +7,7 @@
 ---
 
 ## 1. Executive Summary
-FEEDX is an institutional polytechnic student identity, academic utility, community, and campus grievance mobile application built with Expo / React Native and backed by Supabase (`https://ktontqbfcinzqvalxyqd.supabase.co`). The app processes personal identity data (name, email, phone, date of birth, roll/PIN number), academic metadata, user-uploaded photos/attachments, community interactions, and **high-sensitivity campus safety grievances** (Anti-Ragging, Harassment, Girls-Related Safety).
+FEEDX is a **mixed-age** institutional polytechnic student identity, academic utility, community, and campus grievance mobile application built with Expo / React Native and backed by Supabase (`https://ktontqbfcinzqvalxyqd.supabase.co`). Per Management's confirmed audience architecture, FEEDX serves a **predominantly minor (under-18) polytechnic student audience alongside adult (18+) students, authorised faculty, administrators, and Super Admins** (neither children-only nor adults-only). The app processes personal identity data (name, email, phone, date of birth, roll/PIN number), academic metadata, user-uploaded photos/attachments, community interactions, and **high-sensitivity campus safety grievances** (Anti-Ragging, Harassment, Girls-Related Safety).
 
 Static inspection identified **five critical privacy and compliance gaps** that require engineering remediation and management decisions prior to public Google Play release.
 
@@ -63,3 +63,7 @@ Static inspection identified **five critical privacy and compliance gaps** that 
 4. **Clarify / Enforce Grievance Anonymity:** Either strip `user_id` via server-side RPC/trigger when `is_anonymous = true` or update FAQ wording in `SupportScreen.js:54` to accurately state that `user_id` is retained internally for ticket tracking while hidden from campus-level reviewers.
 5. **Remove Unused Permissions:** Strip `RECORD_AUDIO` and `SYSTEM_ALERT_WINDOW` from `AndroidManifest.xml` before release build; verify `RECEIVE_BOOT_COMPLETED` necessity.
 6. **Audit / Remove Cloudinary Fallback:** Remove unsigned Cloudinary fallback in `services/uploadService.ts` if Supabase Storage is the sole intended processor, or disclose Cloudinary + execute a DPA.
+7. **Mixed-Age Safeguarding, 18+ Continuity & Role Separation:**
+   - Enforce **minor-first safeguarding** (`utils/ageSafeguarding.ts`), defaulting unverified DOB accounts to minor-safe protections and applying age-appropriate peer/community PII visibility controls without blocking legitimate educational participation.
+   - Preserve **account continuity** when a student turns 18 (retaining academic records, community contributions, wallet balances, rewards, and learning progress) while triggering a **guardian-to-adult consent review** (`consentReviewRequiredOnMajority`).
+   - Maintain strict separation between age classification and institutional roles/permissions (`utils/roles.ts` — turning 18 never grants admin privileges).

@@ -7,9 +7,10 @@
 
 ---
 
-## 1. Context & Minor Cohort Exposure
-FEEDX serves polytechnic/diploma students in Telangana State. Because students typically enter diploma programs after Class 10 (SSC), **first-year students may be 15–17 years old (children/minors under Indian law, which defines a child as anyone under 18)**.
-*(Technical Gap Note: `app/profile-edit.tsx:838` collects Date of Birth without an age gate or minor-flag workflow.)*
+## 1. Context & Confirmed Mixed-Age Cohort
+FEEDX is a **mixed-age platform** serving a **predominantly minor (under-18) polytechnic student audience alongside adult (18+) students, authorised faculty, administrators, and Super Admins** (it is neither an exclusively children's app nor an adults-only platform). Because students in Telangana State typically enter diploma programs after Class 10 (SSC), first-year students are commonly **15–17 years old (minors under Indian law)**.
+
+FEEDX applies **minor-first safeguarding** (`utils/ageSafeguarding.ts`, enforcing a fail-safe minor default whenever Date of Birth is unverified) and **age-appropriate peer/community PII visibility protections** without blocking legitimate educational participation. *(Technical Gap Note: `app/profile-edit.tsx:838` collects Date of Birth without an onboarding age gate or verifiable guardian consent workflow yet.)*
 
 ---
 
@@ -28,10 +29,11 @@ In compliance with Section 9 of the **Digital Personal Data Protection Act, 2023
 
 ---
 
-## 4. Google Play Target Audience & Child Safety Standards
-- `[MANAGEMENT CONFIRMATION REQUIRED — PLAY CONSOLE TARGET AUDIENCE]` Confirm exact age bracket selected in Google Play Console (e.g., `16–17 and 18+` vs `18+` only).
+## 4. Google Play Mixed-Audience & Child Safety Standards
+- **Confirmed Play Console Target Audience:** `CONFIRMED BY MANAGEMENT` — **Mixed-Age** (predominantly under-18 students alongside 18+ students, faculty, administrators, and Super Admins; not children-only and not 18+-only).
+- **18+ Continuity & Role Separation:** Turning 18 preserves account continuity (academic records, community contributions, wallet balances, rewards, and learning progress) while triggering a guardian-to-adult consent review (`consentReviewRequiredOnMajority`), and **never** grants administrative privileges (`utils/roles.ts` strictly separates age classification from institutional roles).
 - **Mandatory Technical Controls Pending:**
-  1. Implement neutral age-gate / DOB verification on onboarding/activation (`welcome.tsx`, `verify-identity`).
+  1. Complete neutral age-gate / DOB verification and verifiable guardian consent flow on onboarding/activation (`welcome.tsx`, `verify-identity`).
   2. Enforce user-to-user blocking/muting and rapid takedown SLAs in Community Feed (`PostOptionsSheet.tsx`).
   3. Publish a dedicated public Child Safety Standards URL if required by Google Play for social/UGC apps.
 

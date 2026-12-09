@@ -7,13 +7,21 @@
 ---
 
 ## 1. Preventive Controls (Onboarding & Operations)
-1. **Age Verification:** Verify student `date_of_birth` during pre-provisioning (`create-student`) and onboarding (`verify-identity`). Flag any user with `age < 18` as `is_minor = true`.
-2. **Guardian Consent Gate:** Do not activate `is_minor = true` accounts until verifiable guardian consent is logged per [Guardian Consent Framework](../legal/GUARDIAN_CONSENT_FRAMEWORK.md).
-3. **Minor-Safe Defaults:** Ensure no behavioral tracking, no ad SDKs, and strict moderation on community feeds accessible to minors.
+1. **Confirmed Mixed-Age Audience & Minor-First Safeguarding:** FEEDX operates as a mixed-age platform (predominantly under-18 polytechnic students alongside 18+ students, authorised faculty, administrators, and Super Admins). Age safeguarding (`utils/ageSafeguarding.ts`) applies a **fail-safe minor default** whenever `date_of_birth` is unverified or missing.
+2. **Guardian Consent Gate:** Do not activate `is_minor = true` accounts for unrestricted processing until verifiable guardian consent is logged per [Guardian Consent Framework](../legal/GUARDIAN_CONSENT_FRAMEWORK.md).
+3. **Peer / Community PII Visibility & Minor-Safe Defaults:** Apply age-appropriate peer/community PII visibility protections without blocking legitimate educational participation; ensure no behavioral tracking, no ad SDKs, and strict moderation on community feeds.
+4. **Role & Age Separation (`utils/roles.ts`):** Strictly separate age classification from institutional roles and administrative permissions—turning 18 **never** grants admin, faculty, or moderation privileges.
 
 ---
 
-## 2. Mandatory Escalation for CSAE / CSAM / POCSO Incidents
+## 2. 18+ Majority Transition & Synthetic Verification
+1. **Account Continuity on Turning 18:** When an existing minor student turns 18, preserve full account continuity (academic records, community contributions, wallet balances, rewards, and learning progress) without forced account reset.
+2. **Guardian-to-Adult Consent Review (`consentReviewRequiredOnMajority`):** Trigger a mandatory consent review prompt upon majority so the 18+ student can directly reaffirm the Terms of Service and Privacy Policy, transitioning from guardian-backed consent to adult direct consent.
+3. **Synthetic Verification Checks:** Validate safeguarding logic against synthetic test cases covering: (a) unverified/missing DOB defaulting to minor-safe protections, (b) under-18 peer PII masking without blocking educational access, (c) minor-to-18 transition triggering `consentReviewRequiredOnMajority` while preserving records/balances, and (d) turning 18 conferring zero administrative role escalation.
+
+---
+
+## 3. Mandatory Escalation for CSAE / CSAM / POCSO Incidents
 If any user, moderator, or admin encounters suspected **CSAM, CSAE, child grooming, or sexual abuse/harassment involving a minor**:
 1. **Immediate Containment (< 30 mins):**
    - Hide/quarantine the offending content from all public and campus views immediately.

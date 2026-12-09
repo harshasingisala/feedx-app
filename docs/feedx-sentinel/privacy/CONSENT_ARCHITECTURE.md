@@ -41,3 +41,7 @@
 2. **Host & Link Real Privacy Policy:** Publish a full Privacy Policy URL (`[NOT VERIFIED — MANAGEMENT CONFIRMATION REQUIRED]`) and link it from `welcome.tsx`, `terms-conditions.tsx`, and `institutional-settings.tsx`.
 3. **Server-Side Consent Audit Trail:** Record `terms_version`, `privacy_version`, and `accepted_at` timestamp in Supabase `users` table upon acceptance.
 4. **Separate Optional Consents:** Obtain explicit opt-in/disclosure for any third-party data sync (e.g., Google Sheets event sync) and clarify grievance `user_id` handling.
+5. **Mixed-Age Minor-First Consent & 18+ Majority Transition (`utils/ageSafeguarding.ts`, `utils/roles.ts`):**
+   - Support both under-18 (predominantly minor) and 18+ student accounts alongside authorised faculty, administrators, and Super Admins, applying a **fail-safe minor default** whenever DOB is unverified and enforcing age-appropriate peer/community PII visibility protections without blocking educational participation.
+   - Preserve **account continuity** when a student turns 18 (academic records, community contributions, wallet balances, rewards, and learning progress) while triggering a **guardian-to-adult consent review** (`consentReviewRequiredOnMajority`) to transition from guardian-backed consent to direct adult consent.
+   - Keep age classification strictly separate from institutional roles and permissions (`utils/roles.ts` — turning 18 never grants admin privileges).

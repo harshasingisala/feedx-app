@@ -19,11 +19,13 @@
 
 ---
 
-## Chapter B: Eligibility & Minors
-1. **Target Cohort:** FEEDX is designed for polytechnic/diploma students and institutional staff. In Telangana State and across India, first-year diploma students may be **15–17 years old (minors under 18)**.
-2. **Minors & Verifiable Guardian Consent:**
+## Chapter B: Eligibility, Mixed-Age Audience & Minors
+1. **Confirmed Mixed-Age Cohort:** FEEDX is a **mixed-age platform with a predominantly minor (under-18) polytechnic student audience alongside adult (18+) students, authorised faculty, administrators, and Super Admins** (it is neither an exclusively children's app nor an adults-only platform).
+2. **Minors, Minor-First Safeguarding & 18+ Continuity:**
    - Individuals under 18 years of age may use FEEDX **only** with verifiable parent/legal guardian consent (or verified institutional admission-linked guardian authorization where legally permitted) in accordance with the [Child Safety Policy](./CHILD_SAFETY_POLICY.md) and [Guardian Consent Framework](./GUARDIAN_CONSENT_FRAMEWORK.md).
-   - `[MANAGEMENT CONFIRMATION REQUIRED — TARGET AGE BRACKET]` (Confirm whether Play Console Target Audience is `16–17 and 18+` or `18+` only, and deploy an in-app age gate on `app/profile-edit.tsx` / onboarding).
+   - FEEDX enforces **minor-first safeguarding** (`utils/ageSafeguarding.ts`, applying a fail-safe minor default whenever Date of Birth is unverified) and **age-appropriate peer/community PII visibility protections** without blocking legitimate educational participation.
+   - **Account Continuity at 18+:** When a student turns 18, FEEDX preserves full account continuity (academic records, community contributions, wallet balances, rewards, and learning progress) while triggering a **guardian-to-adult consent review** (`consentReviewRequiredOnMajority`) to capture direct adult consent.
+   - **Strict Role & Age Separation:** Age classification is strictly separated from institutional roles and administrative permissions (`utils/roles.ts`); turning 18 **never** grants faculty, admin, or Super Admin privileges.
 3. **Prohibition on Misrepresentation:** Users must provide accurate Date of Birth (`app/profile-edit.tsx:838`), Roll/PIN Number, and institutional affiliation.
 
 ---

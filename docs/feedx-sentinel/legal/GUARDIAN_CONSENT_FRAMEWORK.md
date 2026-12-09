@@ -15,9 +15,9 @@ Under **Section 9(1) of India's Digital Personal Data Protection Act, 2023 (DPDP
 - **Current State (Gap):**
   - `app/profile-edit.tsx:838-874` collects `date_of_birth` with `minimumDate={1970-01-01}` and `maximumDate={today}`, without checking if `age < 18`.
   - No guardian email, phone, or consent token is collected during pre-provisioning (`create-student`) or student activation (`verify-identity` / `complete-activation`).
-- **Target Architecture (Required Before Onboarding Minors):**
-  1. **Age Determination:** Calculate age from verified institutional `date_of_birth` during pre-provisioning (`create-student`) and onboarding (`verify-identity`).
-  2. **Minor Flag (`is_minor = true`):** If `age < 18`, block full account activation (`complete-activation`) until verifiable guardian consent is recorded.
+- **Target Architecture (Mixed-Age, Minor-First Safeguarding):**
+  1. **Mixed-Age Audience & Fail-Safe Minor Default:** FEEDX supports both under-18 (predominantly minor) and 18+ student accounts alongside authorised faculty, administrators, and Super Admins. Age safeguarding (`utils/ageSafeguarding.ts`) calculates age from verified institutional `date_of_birth` and applies a **fail-safe minor default** whenever DOB is unverified.
+  2. **Minor Flag (`is_minor = true`) & Peer PII Protections:** If `age < 18` (or DOB is unverified), restrict full account activation (`complete-activation`) until verifiable guardian consent is recorded, and enforce age-appropriate peer/community PII visibility protections without blocking legitimate educational participation.
 
 ---
 
@@ -34,4 +34,4 @@ Under **Section 9(1) of India's Digital Personal Data Protection Act, 2023 (DPDP
 ## 4. Guardian Rights & Withdrawal
 - A parent/guardian may at any time review, correct, or withdraw consent for their minor ward's personal data by contacting `[MANAGEMENT CONFIRMATION REQUIRED — GRIEVANCE EMAIL]` or via the [Privacy Request SOP](../governance/PRIVACY_REQUEST_SOP.md).
 - Upon withdrawal of guardian consent, the minor's account must be deactivated and non-exempt personal data erased per the [Account Deletion Policy](./ACCOUNT_DELETION_POLICY.md).
-- Upon the student turning **18 years old**, the platform should prompt the student to reaffirm direct adult consent to the Master Terms and Privacy Policy.
+- Upon the student turning **18 years old**, FEEDX **preserves full account continuity** (retaining academic records, community contributions, wallet balances, rewards, and learning progress) while triggering a **guardian-to-adult consent review** (`consentReviewRequiredOnMajority`) so the adult student directly reaffirms the Terms and Privacy Policy. Turning 18 **never** grants administrative privileges (`utils/roles.ts` strictly separates age classification from institutional roles).
