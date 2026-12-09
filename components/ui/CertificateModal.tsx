@@ -1,16 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  ScrollView,
-  Dimensions,
-  Share,
-  Alert,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, Dimensions, Share, Platform } from 'react-native';
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { useUser } from '@/context/UserContext';
@@ -188,7 +178,7 @@ export default function CertificateModal({
                     <View style={[styles.certFooterRow, { marginTop: 40 }]}>
                       <View>
                         <Text style={styles.footerLabel}>AWARDED BY:</Text>
-                        <Text style={[styles.footerBold, { color: '#1E3A8A' }]}>FEEDX POLYTECHNIC COMMUNITY</Text>
+                        <Text style={[styles.footerBold, { color: '#064CC4' }]}>FEEDX POLYTECHNIC COMMUNITY</Text>
                       </View>
 
                       <View style={{ alignItems: 'flex-end' }}>
@@ -221,7 +211,7 @@ export default function CertificateModal({
 
               <TouchableOpacity
                 style={[styles.downloadBtn, { backgroundColor: colors.orange }]}
-                onPress={() => Alert.alert('Certificate Downloaded! 📜', `Official digital certificate ${certId} saved to your device profile.`)}
+                onPress={() => FeedxAlert.alert('Certificate Downloaded! 📜', `Official digital certificate ${certId} saved to your device profile.`)}
                 activeOpacity={0.8}
               >
                 <Ionicons name="download-outline" size={18} color="#FFF" />
@@ -250,7 +240,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.hero,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -258,12 +248,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 14,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F5F6F8',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#E2E5EB',
   },
   modalTitleText: {
-    color: '#101626',
+    color: '#111111',
     fontSize: 16,
     fontFamily: FONT_FAMILY.heading,
   },
@@ -312,7 +302,7 @@ const styles = StyleSheet.create({
     left: -40,
     right: -40,
     height: 40,
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#FF8000',
     transform: [{ rotate: '-2deg' }],
   },
   topNavySwoop: {
@@ -337,7 +327,7 @@ const styles = StyleSheet.create({
     left: -40,
     right: -40,
     height: 40,
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#FF8000',
     transform: [{ rotate: '2deg' }],
   },
   bottomNavySwoop: {
@@ -453,13 +443,13 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: 29,
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#FF8000',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: '#D97706',
+    borderColor: '#FF8000',
     zIndex: 3,
-    shadowColor: '#F59E0B',
+    shadowColor: '#FF8000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
@@ -468,9 +458,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FDE047',
+    backgroundColor: '#FF8000',
     borderWidth: 1.5,
-    borderColor: '#B45309',
+    borderColor: '#A94300',
   },
   blueRibbonsContainer: {
     flexDirection: 'row',
@@ -482,9 +472,9 @@ const styles = StyleSheet.create({
   ribbonTail: {
     width: 18,
     height: 42,
-    backgroundColor: '#1D4ED8',
+    backgroundColor: '#064CC4',
     borderWidth: 1,
-    borderColor: '#1E3A8A',
+    borderColor: '#064CC4',
     borderBottomLeftRadius: 4,
     borderBottomRightRadius: 4,
   },
@@ -525,7 +515,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderColor: '#FF8000',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
@@ -541,7 +531,7 @@ const styles = StyleSheet.create({
   certIdPillValue: {
     fontSize: 11,
     fontWeight: '900',
-    color: '#FDE047',
+    color: '#FF8000',
     letterSpacing: 0.8,
   },
   footerIdLabel: {
@@ -583,7 +573,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
   },
   verifiedMainContent: {
     flex: 1,
@@ -592,7 +582,7 @@ const styles = StyleSheet.create({
   verifiedTitleMain: {
     fontSize: 24,
     fontWeight: '900',
-    color: '#1D4ED8',
+    color: '#064CC4',
     marginTop: 10,
     marginBottom: 4,
   },
@@ -613,7 +603,7 @@ const styles = StyleSheet.create({
   },
   geometricRightBorder: {
     width: 48,
-    backgroundColor: '#1D4ED8',
+    backgroundColor: '#064CC4',
     justifyContent: 'space-around',
     alignItems: 'center',
     paddingVertical: 10,
@@ -637,7 +627,7 @@ const styles = StyleSheet.create({
   geoSquare2: {
     width: 8,
     height: 8,
-    backgroundColor: '#1D4ED8',
+    backgroundColor: '#064CC4',
     position: 'absolute',
     bottom: 2,
     right: 2,
@@ -652,7 +642,7 @@ const styles = StyleSheet.create({
   },
   shareBtn: {
     flex: 1,
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -663,7 +653,7 @@ const styles = StyleSheet.create({
   },
   downloadBtn: {
     flex: 1,
-    backgroundColor: '#FF963D',
+    backgroundColor: '#FF8000',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

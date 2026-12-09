@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { FeedxAlert } from '@/context/DialogContext';
 import { useRouter } from 'expo-router';
-import { Alert, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Modal, Platform } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Modal, Platform } from 'react-native';
 import { COLORS, FONT_FAMILY, SHADOWS } from '@/constants/theme';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
@@ -61,13 +62,15 @@ const AdminTasksScreen: React.FC = () => {
 
   useEffect(() => {
     if (user && !isSuperAdmin) {
-      Alert.alert('Permission Denied', 'Task Registry is reserved for Super Administrators.');
+      FeedxAlert.alert('Permission Denied', 'Task Registry is reserved for Super Administrators.');
       router.replace('/(tabs)/admin');
       return;
     }
 
     if (!user || !isSuperAdmin) return;
-    loadTasksAndStudents();
+    const timer = setTimeout(() => {
+      loadTasksAndStudents();
+    }, 0);
 
     // Subscribe to task updates in real time
     const channel = supabase.channel(`admin-tasks-rt-${Date.now()}`)
@@ -75,6 +78,7 @@ const AdminTasksScreen: React.FC = () => {
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [user, isSuperAdmin]);
@@ -101,7 +105,7 @@ const AdminTasksScreen: React.FC = () => {
 
   const handleSave = async () => {
     if (!form.user_id || !form.title.trim()) {
-      Alert.alert('Required Fields', 'Please select a student and enter a task title.');
+      FeedxAlert.alert('Required Fields', 'Please select a student and enter a task title.');
       return;
     }
 
@@ -117,14 +121,14 @@ const AdminTasksScreen: React.FC = () => {
       };
 
       await adminUpsertTask(payload);
-      Alert.alert('Success', 'Student task successfully allocated.');
+      FeedxAlert.alert('Success', 'Student task successfully allocated.');
 
       // Reset form
       setForm({ id: '', user_id: '', title: '', deadline: '', description: '' });
       setActiveStudent(null);
       loadTasksAndStudents();
     } catch (e: any) {
-      Alert.alert('Save Failed', e.message);
+      FeedxAlert.alert('Save Failed', e.message);
     } finally {
       setSyncing(false);
     }
@@ -143,7 +147,7 @@ const AdminTasksScreen: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    Alert.alert('Delete Task', 'Are you sure you want to remove this assigned task?', [
+    FeedxAlert.alert('Delete Task', 'Are you sure you want to remove this assigned task?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -151,10 +155,10 @@ const AdminTasksScreen: React.FC = () => {
         onPress: async () => {
           try {
             await adminDeleteTask(id);
-            Alert.alert('Deleted', 'Task removed.');
+            FeedxAlert.alert('Deleted', 'Task removed.');
             loadTasksAndStudents();
           } catch (e: any) {
-            Alert.alert('Delete Failed', e.message);
+            FeedxAlert.alert('Delete Failed', e.message);
           }
         }
       }
@@ -284,10 +288,10 @@ const AdminTasksScreen: React.FC = () => {
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.taskTabBtn, { backgroundColor: colors.surface, borderColor: colors.border }, taskTabFilter === 'completed' && { backgroundColor: 'rgba(16, 185, 129, 0.14)', borderColor: '#10B981' }]}
+                style={[styles.taskTabBtn, { backgroundColor: colors.surface, borderColor: colors.border }, taskTabFilter === 'completed' && { backgroundColor: 'rgba(0, 85, 255, 0.14)', borderColor: '#0055FF' }]}
                 onPress={() => setTaskTabFilter('completed')}
               >
-                <Text style={[styles.taskTabText, { color: '#10B981' }, taskTabFilter === 'completed' && { fontFamily: FONT_FAMILY.bodyBold }]}>
+                <Text style={[styles.taskTabText, { color: '#0055FF' }, taskTabFilter === 'completed' && { fontFamily: FONT_FAMILY.bodyBold }]}>
                   Completed ({tasks.filter(t => Boolean(t.completed)).length})
                 </Text>
               </TouchableOpacity>
@@ -311,8 +315,8 @@ const AdminTasksScreen: React.FC = () => {
                     <Feather name="calendar" size={11} color={colors.textMuted} />
                     <Text style={[styles.deadlineText, { color: colors.textSecondary }]}>Due: {item.deadline || 'No Deadline'}</Text>
                   </View>
-                  <View style={[styles.statusBadge, { backgroundColor: item.completed ? 'rgba(16, 185, 129, 0.15)' : colors.orangeTint }]}>
-                    <Text style={[styles.statusBadgeText, { color: item.completed ? '#10B981' : colors.orangeDark }]}>
+                  <View style={[styles.statusBadge, { backgroundColor: item.completed ? 'rgba(0, 85, 255, 0.15)' : colors.orangeTint }]}>
+                    <Text style={[styles.statusBadgeText, { color: item.completed ? '#0055FF' : colors.orangeDark }]}>
                       {item.completed ? 'COMPLETED' : 'PENDING'}
                     </Text>
                   </View>

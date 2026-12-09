@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(245, 158, 11, 0.1)', // primary color with 10% opacity
+    backgroundColor: 'rgba(255, 128, 0, 0.1)', // primary color with 10% opacity
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,

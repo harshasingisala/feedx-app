@@ -1,10 +1,11 @@
 import { useUser } from '@/context/UserContext';
+import { FeedxAlert } from '@/context/DialogContext';
 import { supabase } from '@/lib/supabase';
 import { getResourcesForStudent, toggleBookmark, getBookmarks, resolveResourceCategory } from '@/services/supabaseService';
 import { getOpenedResources, markResourceAsOpened, isItemNew } from '@/services/openedItemsService';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { FlatList, StyleSheet, Text, TouchableOpacity, View, Linking, Dimensions, Alert, TextInput, Share, RefreshControl } from 'react-native';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View, Linking, Dimensions, TextInput, Share, RefreshControl } from 'react-native';
 import { useDebounce } from '@/hooks/useDebounce';
 import { convertDriveUrlToPdfViewerUrl, sanitizeUrl } from '@/utils/googleDrive';
 import * as WebBrowser from 'expo-web-browser';
@@ -34,11 +35,11 @@ const ResourceCard = React.memo(function ResourceCard({ item, index, isBookmarke
   const category = resolveResourceCategory(item);
   const getIconAndColor = (cat) => {
     const t = String(cat || '').toLowerCase();
-    if (t.includes('note')) return { icon: 'notebook-outline', color: '#0B63F6', bg: '#F0F5FF' };
-    if (t.includes('paper') || t.includes('exam')) return { icon: 'file-clock-outline', color: '#FF963D', bg: '#FFF1E5' };
-    if (t.includes('lab') || t.includes('manual')) return { icon: 'flask-outline', color: '#0B63F6', bg: '#F0F5FF' };
-    if (t.includes('syllabus')) return { icon: 'format-list-bulleted', color: '#FF963D', bg: '#FFF1E5' };
-    return { icon: 'file-document-outline', color: '#0B63F6', bg: '#F0F5FF' };
+    if (t.includes('note')) return { icon: 'notebook-outline', color: '#0055FF', bg: '#EDF3FF' };
+    if (t.includes('paper') || t.includes('exam')) return { icon: 'file-clock-outline', color: '#FF8000', bg: '#FFF1E2' };
+    if (t.includes('lab') || t.includes('manual')) return { icon: 'flask-outline', color: '#0055FF', bg: '#EDF3FF' };
+    if (t.includes('syllabus')) return { icon: 'format-list-bulleted', color: '#FF8000', bg: '#FFF1E2' };
+    return { icon: 'file-document-outline', color: '#0055FF', bg: '#EDF3FF' };
   };
 
   const { colors, isDark } = useTheme();
@@ -71,8 +72,8 @@ const ResourceCard = React.memo(function ResourceCard({ item, index, isBookmarke
         {/* Badges row */}
         <View style={styles.badgesRow}>
           {isNew && (
-            <View style={[styles.badge, { backgroundColor: 'rgba(239, 68, 68, 0.15)', borderColor: '#EF4444', borderWidth: 1 }]}>
-              <Text style={[styles.badgeText, { color: '#EF4444', fontWeight: '900' }]}>NEW</Text>
+            <View style={[styles.badge, { backgroundColor: 'rgba(255, 128, 0, 0.15)', borderColor: '#FF8000', borderWidth: 1 }]}>
+              <Text style={[styles.badgeText, { color: '#FF8000', fontWeight: '900' }]}>NEW</Text>
             </View>
           )}
           <View style={[styles.badge, { backgroundColor: bg }]}>
@@ -173,7 +174,8 @@ export default function AcademicScreen() {
   useEffect(() => {
     if (bookmarksData && Array.isArray(bookmarksData)) {
       const resIds = bookmarksData.filter((b) => b && b.entity_type === 'resource').map((b) => b.entity_id);
-      setBookmarkIds(new Set(resIds));
+      const t = setTimeout(() => setBookmarkIds(new Set(resIds)), 0);
+      return () => clearTimeout(t);
     }
   }, [bookmarksData]);
 
@@ -238,7 +240,7 @@ export default function AcademicScreen() {
 
   const handleDownload = async (resource) => {
     if (!resource?.file_url) {
-      Alert.alert('Download Error', 'Resource file URL is not available.');
+      FeedxAlert.alert('Download Error', 'Resource file URL is not available.');
       return;
     }
 
@@ -293,7 +295,7 @@ export default function AcademicScreen() {
         const targetUrl = sanitizeUrl(resource.file_url);
         await Linking.openURL(targetUrl);
       } catch (linkErr) {
-        Alert.alert('Download Error', 'Could not open or download resource link.');
+        FeedxAlert.alert('Download Error', 'Could not open or download resource link.');
       }
     }
   };
@@ -328,7 +330,7 @@ export default function AcademicScreen() {
         });
       } catch (err) {
         Linking.openURL(sanitizeUrl(item.file_url)).catch(() => {
-          Alert.alert('Error', 'Unable to open document URL.');
+          FeedxAlert.alert('Error', 'Unable to open document URL.');
         });
       }
     }

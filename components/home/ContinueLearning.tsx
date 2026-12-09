@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    backgroundColor: 'rgba(0, 85, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   categoryBadge: {
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   categoryBadgeText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   timeBadge: {

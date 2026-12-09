@@ -72,40 +72,13 @@ export default function ForgotPasswordScreen() {
 
     try {
       const normalized = rawInput.toLowerCase();
-      let foundUser = null;
-
-      if (normalized.includes('@')) {
-        const [{ data: studentRecord }, { data: userRecord }] = await Promise.all([
-          supabase.from('students').select('*').ilike('email', normalized).maybeSingle(),
-          supabase.from('users').select('*').ilike('email', normalized).maybeSingle(),
-        ]);
-        foundUser = studentRecord || userRecord;
-      } else {
-        const upperId = sanitizeFilterString(rawInput.toUpperCase());
-        if (!upperId) {
-          setRecoverySubmitted(true);
-          return;
-        }
-        const [{ data: studentByRoll }, { data: userByPin }] = await Promise.all([
-          supabase.from('students').select('*').or(`roll_number.ilike.${upperId},pin_number.ilike.${upperId}`).maybeSingle(),
-          supabase.from('users').select('*').ilike('pin_number', upperId).maybeSingle(),
-        ]);
-        foundUser = studentByRoll || userByPin;
-      }
-
-      if (!foundUser || !foundUser.email) {
-        // Non-enumerating confirmation banner matching Reference #3 security specification
-        setRecoverySubmitted(true);
-        return;
-      }
-
-      const rollNo = foundUser.roll_number || foundUser.pin_number || foundUser.email.split('@')[0].toUpperCase();
-      await sendOtpToEmail(rollNo, foundUser.email, { skipEmailCheck: true });
+      const identifier = normalized.includes('@') ? normalized : rawInput.toUpperCase();
+      await sendOtpToEmail(identifier, normalized.includes('@') ? normalized : '', { purpose: 'recovery' });
 
       setStudent({
-        email: foundUser.email,
-        roll_number: rollNo,
-        full_name: foundUser.full_name || 'User',
+        email: normalized.includes('@') ? normalized : '',
+        roll_number: identifier,
+        full_name: 'User',
       });
       setRecoverySubmitted(true);
       setStep(2);
@@ -125,7 +98,7 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
     setError('');
     try {
-      await sendOtpToEmail(student.roll_number, student.email, { skipEmailCheck: true });
+      await sendOtpToEmail(student.roll_number, student.email, { purpose: 'recovery' });
       setCooldown(30);
       setOtpDigits(['', '', '', '', '', '']);
       setTimeout(() => inputRefs.current[0]?.focus(), 250);
@@ -196,25 +169,14 @@ export default function ForgotPasswordScreen() {
     setError('');
 
     try {
-      const result = await verifyOtpCode(student.roll_number, code);
-      if (result?.verified) {
+      const result = await verifyOtpCode(student.roll_number, code, student.email, 'recovery');
+      if (result?.verified && result?.activation_token) {
         setAttemptCount(0);
-        const { data: sessionData, error: sessionError } = await supabase.rpc(
-          'create_activation_session',
-          {
-            p_roll_number: student.roll_number.trim().toUpperCase(),
-            p_email: student.email.trim().toLowerCase(),
-          }
-        );
-
-        if (sessionError) throw new Error('Failed to create activation session: ' + sessionError.message);
-        if (!sessionData || !sessionData.activation_token) throw new Error('Failed to generate activation token.');
-
         router.push({
           pathname: '/create-password',
           params: {
-            token: sessionData.activation_token,
-            name: sessionData.name || student.full_name || '',
+            token: result.activation_token,
+            name: result.name || student.full_name || '',
           },
         });
       } else {
@@ -236,7 +198,7 @@ export default function ForgotPasswordScreen() {
     }
   };
 
-  const inputBg = isDark ? 'rgba(255, 255, 255, 0.05)' : '#F8FAFC';
+  const inputBg = isDark ? 'rgba(255, 255, 255, 0.05)' : '#F5F6F8';
   const inputBorder = isDark ? 'rgba(255, 255, 255, 0.14)' : '#CBD5E1';
 
   return (
@@ -397,7 +359,7 @@ export default function ForgotPasswordScreen() {
             </View>
 
             <TouchableOpacity style={styles.pasteBtn} onPress={handlePasteClipboard} activeOpacity={0.7}>
-              <Feather name="clipboard" size={13} color="#60A5FA" />
+              <Feather name="clipboard" size={13} color="#0055FF" />
               <Text style={styles.pasteText}>Paste from Clipboard</Text>
             </TouchableOpacity>
 
@@ -433,7 +395,7 @@ export default function ForgotPasswordScreen() {
                 disabled={cooldown > 0 || loading}
                 activeOpacity={0.7}
               >
-                <Feather name="rotate-cw" size={14} color={cooldown > 0 ? colors.textMuted : '#60A5FA'} />
+                <Feather name="rotate-cw" size={14} color={cooldown > 0 ? colors.textMuted : '#0055FF'} />
                 <Text style={[styles.resendText, cooldown > 0 && { color: colors.textMuted }]}>
                   {cooldown > 0 ? `Resend Code (${cooldown}s)` : 'Resend Code'}
                 </Text>
@@ -486,8 +448,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   inputWrapperFocused: {
-    borderColor: '#0B63F6',
-    backgroundColor: 'rgba(11, 99, 246, 0.08)',
+    borderColor: '#0055FF',
+    backgroundColor: 'rgba(0, 85, 255, 0.08)',
   },
   inputIcon: {
     marginRight: 10,
@@ -505,7 +467,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     borderRadius: RADIUS.tile,
     padding: 14,
     borderWidth: 1,
@@ -515,7 +477,7 @@ const styles = StyleSheet.create({
   },
   confirmBannerText: {
     flex: 1,
-    color: '#0B63F6',
+    color: '#0055FF',
     fontSize: 13,
     fontFamily: FONT_FAMILY.bodyBold,
     lineHeight: 18,
@@ -538,7 +500,7 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   otpBoxFilled: {
-    backgroundColor: 'rgba(11, 99, 246, 0.10)',
+    backgroundColor: 'rgba(0, 85, 255, 0.10)',
   },
   pasteBtn: {
     flexDirection: 'row',
@@ -549,12 +511,12 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 14,
     borderRadius: RADIUS.full,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     borderWidth: 1,
     borderColor: '#DCE9FF',
   },
   pasteText: {
-    color: '#0B63F6',
+    color: '#0055FF',
     fontSize: 12,
     fontFamily: FONT_FAMILY.bodyBold,
   },
@@ -622,7 +584,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   resendText: {
-    color: '#0B63F6',
+    color: '#0055FF',
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 13.5,
   },

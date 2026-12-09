@@ -1,16 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  FlatList,
-  Alert,
-  Share,
-  Modal,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView, TextInput, FlatList, Share, Modal } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -37,30 +27,41 @@ export default function OrganizerDashboardScreen() {
   const [scanCode, setScanCode] = useState('');
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
 
-  useEffect(() => {
-    if (id) {
-      loadData();
-    }
-  }, [id]);
-
   const loadData = async () => {
     setLoading(true);
     try {
-      const eventData = await getEventById(id);
       const userRole = String(user?.role || '').trim().toLowerCase();
       const isOrganizer = ['admin', 'super_admin', 'college_admin', 'campus_admin', 'inst_admin', 'faculty'].includes(userRole);
-      if (!isOrganizer) {
-        Alert.alert('Permission Denied', 'Administrative or organizer privileges are required.');
+      if (!isOrganizer || user?.is_active === false) {
+        FeedxAlert.alert('Permission Denied', 'Administrative or organizer privileges are required.');
         safeBack('/(tabs)');
         return;
       }
+
+      let targetEventId = Array.isArray(id) ? id[0] : id;
+      if (!targetEventId) {
+        let fallbackQuery = supabase.from('events').select('id').order('created_at', { ascending: false }).limit(1);
+        if (userRole !== 'super_admin' && user?.college_id) {
+          fallbackQuery = fallbackQuery.eq('college_id', user.college_id);
+        }
+        const { data: fallbackEvents } = await fallbackQuery;
+        targetEventId = fallbackEvents?.[0]?.id;
+      }
+
+      if (!targetEventId) {
+        setEvent(null);
+        setRegistrations([]);
+        return;
+      }
+
+      const eventData = await getEventById(targetEventId);
       if (userRole !== 'super_admin' && (!user?.college_id || (eventData?.college_id && eventData.college_id !== user.college_id))) {
-        Alert.alert('Permission Denied', 'You can only manage organizer desks for events hosted by your own college.');
+        FeedxAlert.alert('Permission Denied', 'You can only manage organizer desks for events hosted by your own college.');
         safeBack('/(tabs)');
         return;
       }
       setEvent(eventData);
-      const regs = await getEventRegistrations(id);
+      const regs = await getEventRegistrations(targetEventId);
       setRegistrations(regs);
     } catch (e) {
       console.warn(e);
@@ -69,18 +70,25 @@ export default function OrganizerDashboardScreen() {
     }
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [id, user?.id, user?.role]);
+
   const handleCheckIn = async (regId) => {
     try {
       await checkInStudent(regId);
-      Alert.alert('Checked In', 'Student has been checked in successfully.');
+      FeedxAlert.alert('Checked In', 'Student has been checked in successfully.');
       loadData();
     } catch (e) {
-      Alert.alert('Error', e.message || 'Unable to check in student.');
+      FeedxAlert.alert('Error', e.message || 'Unable to check in student.');
     }
   };
 
   const handleCloseRegistration = async () => {
-    Alert.alert('Close Registration', 'Are you sure you want to close registrations for this event?', [
+    FeedxAlert.alert('Close Registration', 'Are you sure you want to close registrations for this event?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Close',
@@ -88,10 +96,10 @@ export default function OrganizerDashboardScreen() {
         onPress: async () => {
           try {
             await closeEventRegistration(id);
-            Alert.alert('Success', 'Registrations are now closed.');
+            FeedxAlert.alert('Success', 'Registrations are now closed.');
             loadData();
           } catch (e) {
-            Alert.alert('Error', e.message);
+            FeedxAlert.alert('Error', e.message);
           }
         },
       },
@@ -100,7 +108,7 @@ export default function OrganizerDashboardScreen() {
 
   const handleExportCSV = async () => {
     if (registrations.length === 0) {
-      Alert.alert('Empty List', 'No students registered yet.');
+      FeedxAlert.alert('Empty List', 'No students registered yet.');
       return;
     }
     const headers = 'Name,Email,Roll Number,Branch,Status\n';
@@ -122,36 +130,36 @@ export default function OrganizerDashboardScreen() {
         title: `${event?.title || 'Event'} Registration List.csv`,
       });
     } catch (e) {
-      Alert.alert('Export Failed', e.message);
+      FeedxAlert.alert('Export Failed', e.message);
     }
   };
 
   const handleScanSimulate = async () => {
     if (!scanCode.trim()) {
-      Alert.alert('Required', 'Please enter a ticket QR code or FEEDX ID.');
+      FeedxAlert.alert('Required', 'Please enter a ticket QR code or FEEDX ID.');
       return;
     }
     try {
       const res = await verifyEventRegistrationQR(scanCode.trim(), user);
       if (res.status === 'ALREADY_CHECKED_IN') {
-        Alert.alert('Already Checked In', res.message);
+        FeedxAlert.alert('Already Checked In', res.message);
       } else {
-        Alert.alert('✅ Verified & Checked In', `${res.student?.full_name || 'Student'} checked in successfully!`);
+        FeedxAlert.alert('✅ Verified & Checked In', `${res.student?.full_name || 'Student'} checked in successfully!`);
       }
       setScannerVisible(false);
       setScanCode('');
       loadData();
     } catch (err) {
-      Alert.alert('Invalid QR Code', err.message || 'Ticket QR verification failed.');
+      FeedxAlert.alert('Invalid QR Code', err.message || 'Ticket QR verification failed.');
     }
   };
 
   const handleGenerateCertificates = async () => {
     if (checkedInCount === 0) {
-      Alert.alert('No Checked-In Students', 'At least one student must be checked in before issuing certificates.');
+      FeedxAlert.alert('No Checked-In Students', 'At least one student must be checked in before issuing certificates.');
       return;
     }
-    Alert.alert(
+    FeedxAlert.alert(
       'Generate Certificates',
       `Issue digital completion certificates to ${checkedInCount} checked-in student(s)?`,
       [
@@ -166,10 +174,10 @@ export default function OrganizerDashboardScreen() {
                 .eq('event_id', id)
                 .eq('checked_in', true);
               if (error) throw error;
-              Alert.alert('Certificates Issued', 'Completion certificates have been marked as Issued.');
+              FeedxAlert.alert('Certificates Issued', 'Completion certificates have been marked as Issued.');
               loadData();
             } catch (err) {
-              Alert.alert('Certificate Error', err.message || 'Unable to update certificate records.');
+              FeedxAlert.alert('Certificate Error', err.message || 'Unable to update certificate records.');
             }
           },
         },
@@ -178,7 +186,7 @@ export default function OrganizerDashboardScreen() {
   };
 
   const handleUploadPhotos = () => {
-    Alert.alert(
+    FeedxAlert.alert(
       'Event Gallery',
       'Upload event photos via the Community Manager tab to showcase snapshots in the student feed.'
     );
@@ -263,7 +271,7 @@ export default function OrganizerDashboardScreen() {
               <Text style={[styles.statLbl, { color: colors.textMuted }]}>Registered</Text>
             </GlassCard>
             <GlassCard style={[styles.statBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Feather name="check-circle" size={20} color="#10B981" />
+              <Feather name="check-circle" size={20} color="#0055FF" />
               <Text style={[styles.statVal, { color: colors.textPrimary }]}>{checkedInCount}</Text>
               <Text style={[styles.statLbl, { color: colors.textMuted }]}>Checked-in</Text>
             </GlassCard>
@@ -289,7 +297,7 @@ export default function OrganizerDashboardScreen() {
               <Text style={styles.actionBtnText}>QR Check-in</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#10B981' }]} onPress={handleExportCSV}>
+            <TouchableOpacity style={[styles.actionButton, { backgroundColor: '#0055FF' }]} onPress={handleExportCSV}>
               <Feather name="file-text" size={18} color="#FFF" />
               <Text style={styles.actionBtnText}>Export Excel</Text>
             </TouchableOpacity>
@@ -349,7 +357,7 @@ export default function OrganizerDashboardScreen() {
                 </View>
                 {item.checked_in ? (
                   <View style={styles.checkedInBadge}>
-                    <Feather name="check" size={14} color="#10B981" />
+                    <Feather name="check" size={14} color="#0055FF" />
                     <Text style={styles.checkedInText}>Here</Text>
                   </View>
                 ) : (
@@ -435,8 +443,8 @@ const styles = StyleSheet.create({
   studentInfo: { gap: 4, flex: 1 },
   studentName: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
   studentMeta: { fontSize: 11, fontFamily: FONT_FAMILY.body },
-  checkedInBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(16, 185, 129, 0.1)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  checkedInText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#10B981' },
+  checkedInBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0, 85, 255, 0.1)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  checkedInText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#0055FF' },
   checkInBtn: { borderWidth: 1, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 },
   checkInBtnText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold },
   emptyText: { fontSize: 13, fontFamily: FONT_FAMILY.body, textAlign: 'center', marginTop: 10 },

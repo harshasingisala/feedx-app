@@ -117,7 +117,8 @@ function CommunityPostCardComponent({
 
   React.useEffect(() => {
     if (userReactionProp !== undefined) {
-      setUserReaction(userReactionProp);
+      const timer = setTimeout(() => setUserReaction(userReactionProp), 0);
+      return () => clearTimeout(timer);
     }
   }, [userReactionProp]);
 
@@ -136,7 +137,8 @@ function CommunityPostCardComponent({
 
   React.useEffect(() => {
     if (post.reaction_counts) {
-      setReactionCounts(post.reaction_counts);
+      const timer = setTimeout(() => setReactionCounts(post.reaction_counts), 0);
+      return () => clearTimeout(timer);
     }
   }, [post.reaction_counts]);
 
@@ -148,7 +150,8 @@ function CommunityPostCardComponent({
 
   React.useEffect(() => {
     if (post.shares_count !== undefined) {
-      setSharesCount(post.shares_count);
+      const timer = setTimeout(() => setSharesCount(post.shares_count), 0);
+      return () => clearTimeout(timer);
     }
   }, [post.shares_count]);
 
@@ -219,10 +222,10 @@ function CommunityPostCardComponent({
     } catch (_) {}
 
     // Instant single micro-bounce (120ms, no long blinking)
-    heartScale.value = withSequence(
+    heartScale.set(withSequence(
       withTiming(1.22, { duration: 80 }),
       withTiming(1, { duration: 90 })
-    );
+    ));
 
     if (userReaction) {
       // User is UNLIKING / removing reaction
@@ -335,13 +338,13 @@ function CommunityPostCardComponent({
 
   const getCategoryBadgeStyle = (cat: string) => {
     const c = String(cat).toLowerCase();
-    if (c.includes('important') || c.includes('announcement')) return { bg: 'rgba(239, 68, 68, 0.12)', text: '#EF4444' };
-    if (c.includes('event')) return { bg: 'rgba(139, 92, 246, 0.12)', text: '#8B5CF6' };
+    if (c.includes('important') || c.includes('announcement')) return { bg: 'rgba(255, 128, 0, 0.12)', text: '#FF8000' };
+    if (c.includes('event')) return { bg: 'rgba(0, 85, 255, 0.12)', text: '#0055FF' };
     if (c.includes('opportunity') || c.includes('placement') || c.includes('internship'))
-      return { bg: 'rgba(16, 185, 129, 0.12)', text: '#10B981' };
-    if (c.includes('poll')) return { bg: 'rgba(59, 130, 246, 0.12)', text: '#3B82F6' };
-    if (c.includes('hackathon') || c.includes('workshop')) return { bg: 'rgba(245, 158, 11, 0.12)', text: '#F59E0B' };
-    return { bg: 'rgba(59, 130, 246, 0.12)', text: '#3B82F6' };
+      return { bg: 'rgba(0, 85, 255, 0.12)', text: '#0055FF' };
+    if (c.includes('poll')) return { bg: 'rgba(0, 85, 255, 0.12)', text: '#0055FF' };
+    if (c.includes('hackathon') || c.includes('workshop')) return { bg: 'rgba(255, 128, 0, 0.12)', text: '#FF8000' };
+    return { bg: 'rgba(0, 85, 255, 0.12)', text: '#0055FF' };
   };
 
   const badgeStyle = getCategoryBadgeStyle(category);
@@ -401,7 +404,7 @@ function CommunityPostCardComponent({
                   </View>
                 )}
                 {post.featured && (
-                  <View style={[styles.featuredBadge, { backgroundColor: colors.orangeTint, borderColor: 'rgba(250, 116, 22, 0.25)' }]}>
+                  <View style={[styles.featuredBadge, { backgroundColor: colors.orangeTint, borderColor: 'rgba(255, 128, 0, 0.25)' }]}>
                     <Star size={10} color={colors.orangeDark} strokeWidth={2} />
                     <Text style={[styles.featuredText, { color: colors.orangeDark }]}>Featured</Text>
                   </View>
@@ -525,7 +528,7 @@ function CommunityPostCardComponent({
             </View>
             <View style={styles.analyticsStatsGrid}>
               <View style={[styles.analyticsStatBox, { backgroundColor: colors.dangerTint }]}>
-                <Text style={[styles.analyticsStatVal, { color: '#EF4444' }]}>
+                <Text style={[styles.analyticsStatVal, { color: '#FF8000' }]}>
                   {totalLikesCount || 0}
                 </Text>
                 <Text style={[styles.analyticsStatLbl, { color: colors.textMuted }]}>Likes</Text>
@@ -542,8 +545,8 @@ function CommunityPostCardComponent({
                 </Text>
                 <Text style={[styles.analyticsStatLbl, { color: colors.textMuted }]}>Shares</Text>
               </View>
-              <View style={[styles.analyticsStatBox, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5' }]}>
-                <Text style={[styles.analyticsStatVal, { color: '#10B981' }]}>
+              <View style={[styles.analyticsStatBox, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.12)' : '#EDF3FF' }]}>
+                <Text style={[styles.analyticsStatVal, { color: '#0055FF' }]}>
                   {Math.max((totalReactionsCount + (post.comments_count || 0)) * 5 + 24, post.views_count || 28)}
                 </Text>
                 <Text style={[styles.analyticsStatLbl, { color: colors.textMuted }]}>Views</Text>
@@ -593,7 +596,7 @@ function CommunityPostCardComponent({
                 styles.actionPillBtn,
                 {
                   backgroundColor: isPostLiked ? colors.dangerTint : colors.surface,
-                  borderColor: isPostLiked ? 'rgba(239, 68, 68, 0.3)' : colors.cardBorder,
+                  borderColor: isPostLiked ? 'rgba(255, 128, 0, 0.3)' : colors.cardBorder,
                 },
               ]}
               onPress={handleLike}
@@ -603,12 +606,12 @@ function CommunityPostCardComponent({
               <Animated.View style={animatedHeartStyle}>
                 <Heart
                   size={15}
-                  color={isPostLiked ? '#EF4444' : colors.textSecondary}
-                  fill={isPostLiked ? '#EF4444' : 'none'}
+                  color={isPostLiked ? '#FF8000' : colors.textSecondary}
+                  fill={isPostLiked ? '#FF8000' : 'none'}
                   strokeWidth={2}
                 />
               </Animated.View>
-              <Text style={[styles.actionPillText, { color: isPostLiked ? '#EF4444' : colors.textPrimary }]}>
+              <Text style={[styles.actionPillText, { color: isPostLiked ? '#FF8000' : colors.textPrimary }]}>
                 {totalLikesCount > 0 ? totalLikesCount : 'Like'}
               </Text>
             </TouchableOpacity>
@@ -750,7 +753,7 @@ const styles = StyleSheet.create({
   pinnedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF1E2',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -761,14 +764,14 @@ const styles = StyleSheet.create({
   pinnedText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#D97706',
+    color: '#FF8000',
   },
   featuredBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: 'rgba(255, 128, 0, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.4)',
+    borderColor: 'rgba(255, 128, 0, 0.4)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -779,7 +782,7 @@ const styles = StyleSheet.create({
   featuredText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#F59E0B',
+    color: '#FF8000',
   },
   subMetaRow: {
     flexDirection: 'row',
@@ -873,7 +876,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   emojiTrayBtnActive: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+    backgroundColor: 'rgba(0, 85, 255, 0.2)',
     transform: [{ scale: 1.15 }],
   },
   emojiTrayChar: {
@@ -1018,7 +1021,7 @@ const styles = StyleSheet.create({
   pollAnalyticsOptionPct: {
     fontSize: 11.5,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   pollAnalyticsVoters: {
     fontSize: 10.5,

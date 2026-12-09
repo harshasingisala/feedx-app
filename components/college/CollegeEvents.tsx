@@ -30,7 +30,7 @@ export function CollegeEvents() {
           styles.emptyCard,
           {
             backgroundColor: colors.card,
-            borderColor: isDark ? 'rgba(245, 158, 11, 0.3)' : '#FDE68A',
+            borderColor: isDark ? 'rgba(255, 128, 0, 0.3)' : '#FFF1E2',
           },
         ]}
       >
@@ -42,11 +42,11 @@ export function CollegeEvents() {
             paddingHorizontal: 10,
             paddingVertical: 4,
             borderRadius: 999,
-            backgroundColor: 'rgba(245, 158, 11, 0.14)',
+            backgroundColor: 'rgba(255, 128, 0, 0.14)',
           }}
         >
-          <Feather name="clock" size={12} color="#F59E0B" />
-          <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#F59E0B', letterSpacing: 0.6 }}>
+          <Feather name="clock" size={12} color="#FF8000" />
+          <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#FF8000', letterSpacing: 0.6 }}>
             COMING SOON
           </Text>
         </View>

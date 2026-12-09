@@ -13,7 +13,7 @@ import { useUser } from '@/context/UserContext';
 import { useGamification } from '@/context/GamificationContext';
 import StreakModal from '@/components/gamification/StreakModal';
 
-import FeedxAppLogo from '@/components/ui/FeedxAppLogo';
+import { FeedxBrandMark } from '@/components/ui/FeedxBrandMark';
 
 interface HomeHeaderProps {
   user: any;
@@ -77,11 +77,11 @@ export function HomeHeader({ user: propUser, dashboard, onNotificationPress }: H
     <Animated.View entering={FadeInDown.duration(400).springify()} style={[styles.container, { paddingTop: getSafeTopPadding(insets.top, 8) }]}>
       <View style={styles.leftGroup}>
         <TouchableOpacity 
-          style={[styles.logoWrap, { backgroundColor: 'transparent', borderColor: isDark ? 'rgba(59, 130, 246, 0.45)' : 'rgba(59, 130, 246, 0.25)' }]} 
+          style={[styles.logoWrap, { backgroundColor: 'transparent', borderColor: 'transparent' }]} 
           onPress={() => router.push('/about-feedx')}
           activeOpacity={0.8}
         >
-          <Image source={require('../../assets/images/icon.png')} style={styles.logoImage} contentFit="contain" />
+          <FeedxBrandMark variant="fx" tone="auto" size={26} />
         </TouchableOpacity>
         <View style={styles.textWrap}>
           <Text style={[styles.greetingSubtitle, { color: colors.primary }]}>
@@ -108,7 +108,7 @@ export function HomeHeader({ user: propUser, dashboard, onNotificationPress }: H
       <View style={styles.rightGroup}>
         {/* Streak indicator */}
         <TouchableOpacity 
-          style={[styles.badgePill, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(250, 116, 22, 0.28)' : 'rgba(250, 116, 22, 0.18)', borderWidth: 1 }]}
+          style={[styles.badgePill, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255, 128, 0, 0.28)' : 'rgba(255, 128, 0, 0.18)', borderWidth: 1 }]}
           onPress={() => setStreakModalVisible(true)}
           activeOpacity={0.8}
         >
@@ -118,12 +118,12 @@ export function HomeHeader({ user: propUser, dashboard, onNotificationPress }: H
 
         {/* Spendable Points indicator */}
         <TouchableOpacity 
-          style={[styles.badgePill, { backgroundColor: colors.blueTint, borderColor: isDark ? 'rgba(61, 131, 246, 0.28)' : 'rgba(61, 131, 246, 0.18)', borderWidth: 1 }]}
+          style={[styles.badgePill, { backgroundColor: colors.blueTint, borderColor: isDark ? 'rgba(0, 85, 255, 0.28)' : 'rgba(0, 85, 255, 0.18)', borderWidth: 1 }]}
           onPress={() => router.push('/rewards')}
           activeOpacity={0.8}
         >
-          <Star size={13} color={colors.primary} strokeWidth={2} />
-          <Text style={[styles.badgeText, { color: colors.primary }]}>{xpPoints}</Text>
+          <Star size={13} color={colors.primaryText} strokeWidth={2} />
+          <Text style={[styles.badgeText, { color: colors.primaryText }]}>{xpPoints}</Text>
         </TouchableOpacity>
 
         {/* Notifications */}
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#FF8000',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,

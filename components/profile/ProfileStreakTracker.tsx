@@ -76,12 +76,12 @@ export function ProfileStreakTracker({
   const isCompletedToday = propCompletedToday !== undefined ? propCompletedToday : !!weekActiveMap[todayDayIndex];
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}>
       {/* Header Row */}
       <View style={styles.headerRow}>
         <View style={styles.streakInfoGroup}>
           <View style={styles.fireIconWrapper}>
-            <Ionicons name="flame" size={20} color="#F59E0B" />
+            <Ionicons name="flame" size={20} color="#FF8000" />
           </View>
           <View>
             <Text style={[styles.streakTitle, { color: colors.textPrimary }]}>{realStreak} Day Streak</Text>
@@ -89,7 +89,7 @@ export function ProfileStreakTracker({
           </View>
         </View>
 
-        <View style={[styles.bestStreakPill, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.12)' : '#FEF3C7' }]}>
+        <View style={[styles.bestStreakPill, { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.12)' : '#FFF1E2' }]}>
           <Text style={styles.bestStreakPillText}>Best: {realLongest} Days</Text>
         </View>
       </View>
@@ -113,12 +113,12 @@ export function ProfileStreakTracker({
                 {isActive ? (
                   <Feather name="check" size={13} color="#FFFFFF" />
                 ) : isToday ? (
-                  <Ionicons name="flame" size={14} color="#F59E0B" />
+                  <Ionicons name="flame" size={14} color="#FF8000" />
                 ) : (
                   <View style={[styles.emptyDot, { backgroundColor: isDark ? 'rgba(255,255,255,0.2)' : '#CBD5E1' }]} />
                 )}
               </View>
-              <Text style={[styles.dayLabel, isToday && { color: '#2563EB', fontWeight: '800' }, { color: colors.textMuted }]}>
+              <Text style={[styles.dayLabel, isToday && { color: '#0055FF', fontWeight: '800' }, { color: colors.textMuted }]}>
                 {dayLabel}
               </Text>
             </View>
@@ -128,7 +128,7 @@ export function ProfileStreakTracker({
 
       {/* Footer Activity Status Indicator */}
       <View style={[styles.footerStatusRow, { borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9' }]}>
-        <Feather name="check-circle" size={13} color={isCompletedToday ? "#10B981" : colors.textMuted} />
+        <Feather name="check-circle" size={13} color={isCompletedToday ? "#0055FF" : colors.textMuted} />
         <Text style={[styles.footerStatusText, { color: colors.textMuted }]}>
           {isCompletedToday ? 'Daily learning activity completed today' : 'Complete today\'s task to maintain your streak'}
         </Text>
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: 'rgba(255, 128, 0, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   bestStreakPillText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#D97706',
+    color: '#FF8000',
   },
   weekGridRow: {
     flexDirection: 'row',
@@ -203,11 +203,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayCircleCompleted: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#0055FF',
   },
   dayCircleToday: {
-    backgroundColor: '#2563EB',
-    shadowColor: '#2563EB',
+    backgroundColor: '#0055FF',
+    shadowColor: '#0055FF',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,

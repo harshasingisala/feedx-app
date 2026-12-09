@@ -19,7 +19,7 @@ export function NetworkStatusBanner() {
       exiting={FadeOutUp.duration(300)}
       style={[
         styles.bannerContainer,
-        { backgroundColor: isOffline ? '#EF4444' : '#F59E0B' },
+        { backgroundColor: isOffline ? '#FF8000' : '#FF8000' },
       ]}
     >
       <Feather

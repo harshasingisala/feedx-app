@@ -11,10 +11,9 @@ import {
 } from 'react-native';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import ProposalTimeline from './ProposalTimeline';
 import JoinProjectBottomSheet from './JoinProjectBottomSheet';
-import { COLORS } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 
 const { width } = Dimensions.get('window');
 
@@ -39,6 +38,7 @@ export default function ProjectDetailModal({
   isLiked = false,
   isBookmarked = false,
 }: Props) {
+  const { colors } = useTheme();
   const [joinSheetVisible, setJoinSheetVisible] = useState(false);
 
   if (!project) return null;
@@ -67,21 +67,19 @@ export default function ProjectDetailModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
-      <View style={styles.container}>
-        <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />
-
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
         {/* Top Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} style={styles.headerBackBtn}>
-            <Feather name="arrow-left" size={20} color="#FFF" />
+        <View style={[styles.header, { borderBottomColor: colors.border }]}>
+          <TouchableOpacity onPress={onClose} style={[styles.headerBackBtn, { backgroundColor: colors.surface }]}>
+            <Feather name="arrow-left" size={20} color={colors.textPrimary} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle} numberOfLines={1}>{project.title}</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]} numberOfLines={1}>{project.title}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TouchableOpacity onPress={() => onBookmark && onBookmark(project.id)} style={styles.headerActionBtn}>
-              <Feather name="bookmark" size={18} color={isBookmarked ? '#F59E0B' : '#FFF'} />
+            <TouchableOpacity onPress={() => onBookmark && onBookmark(project.id)} style={[styles.headerActionBtn, { backgroundColor: colors.surface }]}>
+              <Feather name="bookmark" size={18} color={isBookmarked ? colors.orange : colors.textPrimary} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => onLike && onLike(project.id)} style={styles.headerActionBtn}>
-              <Ionicons name={isLiked ? "heart" : "heart-outline"} size={20} color={isLiked ? "#EF4444" : "#FFF"} />
+            <TouchableOpacity onPress={() => onLike && onLike(project.id)} style={[styles.headerActionBtn, { backgroundColor: colors.surface }]}>
+              <Ionicons name={isLiked ? "heart" : "heart-outline"} size={20} color={isLiked ? colors.orange : colors.textPrimary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -96,48 +94,48 @@ export default function ProjectDetailModal({
             const isValidImg = project.project_image || doc.match(/\.(png|jpg|jpeg|webp|gif|svg)(\?.*)?$/) || doc.includes('cloudinary') || doc.includes('unsplash') || doc.includes('image');
             if (!isValidImg) return null;
             return (
-              <View style={styles.imageBannerContainer}>
+              <View style={[styles.imageBannerContainer, { backgroundColor: colors.surface }]}>
                 <ExpoImage
                   source={{ uri: rawImg }}
                   style={StyleSheet.absoluteFill}
                   contentFit="cover"
                 />
-                <LinearGradient colors={['transparent', 'rgba(15, 23, 42, 0.95)']} style={styles.bannerOverlay} />
+                <View style={[styles.bannerOverlay, { backgroundColor: 'transparent' }]} />
               </View>
             );
           })()}
 
           {/* Badges & Meta */}
           <View style={styles.metaRow}>
-            <View style={styles.categoryBadge}>
-              <Text style={styles.categoryText}>{project.category}</Text>
+            <View style={[styles.categoryBadge, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+              <Text style={[styles.categoryText, { color: colors.primaryText }]}>{project.category}</Text>
             </View>
-            <View style={styles.stageBadge}>
-              <Text style={styles.stageText}>Stage: {project.stage || 'Idea'}</Text>
+            <View style={[styles.stageBadge, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+              <Text style={[styles.stageText, { color: colors.primaryText }]}>Stage: {project.stage || 'Idea'}</Text>
             </View>
           </View>
 
           {/* Title & Author Info */}
-          <Text style={styles.projectTitle}>{project.title}</Text>
+          <Text style={[styles.projectTitle, { color: colors.textPrimary }]}>{project.title}</Text>
 
-          <View style={styles.authorCard}>
-            <View style={styles.authorAvatar}>
+          <View style={[styles.authorCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.authorAvatar, { backgroundColor: colors.primary }]}>
               <Text style={styles.avatarLetter}>
                 {(project.author_name || 'Innovator').charAt(0).toUpperCase()}
               </Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.authorName}>{project.author_name || 'Polytechnic Student'}</Text>
-              <Text style={styles.authorSub}>
+              <Text style={[styles.authorName, { color: colors.textPrimary }]}>{project.author_name || 'Polytechnic Student'}</Text>
+              <Text style={[styles.authorSub, { color: colors.textMuted }]}>
                 {project.college_name || 'FEEDX Polytechnic'} {project.branch ? `• ${project.branch}` : ''}
               </Text>
               {project.author_email ? (
-                <Text style={styles.authorEmailText}>{project.author_email}</Text>
+                <Text style={[styles.authorEmailText, { color: colors.primaryText }]}>{project.author_email}</Text>
               ) : null}
             </View>
             {project.author_email ? (
               <TouchableOpacity 
-                style={styles.emailAuthorBtn} 
+                style={[styles.emailAuthorBtn, { backgroundColor: colors.primary }]} 
                 onPress={() => Linking.openURL(`mailto:${project.author_email}?subject=Interested in your Innovation: ${encodeURIComponent(project.title || '')}`)}
                 activeOpacity={0.8}
               >
@@ -145,7 +143,9 @@ export default function ProjectDetailModal({
                 <Text style={styles.emailAuthorBtnText}>Email</Text>
               </TouchableOpacity>
             ) : (
-              <Text style={styles.postedDate}>{new Date(project.created_at || Date.now()).toLocaleDateString()}</Text>
+              <Text style={[styles.postedDate, { color: colors.textMuted }]}>
+                {project.created_at ? new Date(project.created_at).toLocaleDateString() : 'Recent'}
+              </Text>
             )}
           </View>
 
@@ -153,41 +153,41 @@ export default function ProjectDetailModal({
           <ProposalTimeline status={project.status || 'Submitted'} />
 
           {/* Summary / Problem / Solution */}
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionHeader}>📋 Problem Statement</Text>
-            <Text style={styles.bodyText}>{project.problem_statement || project.description || 'No detailed problem statement provided.'}</Text>
+          <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>📋 Problem Statement</Text>
+            <Text style={[styles.bodyText, { color: colors.textSecondary }]}>{project.problem_statement || project.description || 'No detailed problem statement provided.'}</Text>
 
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <Feather name="zap" size={14} color="#8B5CF6" />
-              <Text style={[styles.sectionHeader, { marginBottom: 0 }]}>Proposed Solution</Text>
+              <Feather name="zap" size={14} color={colors.primary} />
+              <Text style={[styles.sectionHeader, { color: colors.textPrimary, marginBottom: 0 }]}>Proposed Solution</Text>
             </View>
-            <Text style={styles.bodyText}>{project.proposed_solution || project.description || 'No detailed proposed solution provided.'}</Text>
+            <Text style={[styles.bodyText, { color: colors.textSecondary }]}>{project.proposed_solution || project.description || 'No detailed proposed solution provided.'}</Text>
 
             {project.expected_impact ? (
               <>
-                <View style={styles.divider} />
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                  <Feather name="trending-up" size={14} color="#10B981" />
-                  <Text style={[styles.sectionHeader, { marginBottom: 0 }]}>Expected Impact</Text>
+                  <Feather name="trending-up" size={14} color={colors.primary} />
+                  <Text style={[styles.sectionHeader, { color: colors.textPrimary, marginBottom: 0 }]}>Expected Impact</Text>
                 </View>
-                <Text style={styles.bodyText}>{project.expected_impact}</Text>
+                <Text style={[styles.bodyText, { color: colors.textSecondary }]}>{project.expected_impact}</Text>
               </>
             ) : null}
           </View>
 
           {/* Technology Stack */}
           {techStackList.length > 0 && (
-            <View style={styles.sectionCard}>
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <Feather name="code" size={14} color="#3B82F6" />
-                <Text style={[styles.sectionHeader, { marginBottom: 0 }]}>Technology Stack</Text>
+                <Feather name="code" size={14} color={colors.primary} />
+                <Text style={[styles.sectionHeader, { color: colors.textPrimary, marginBottom: 0 }]}>Technology Stack</Text>
               </View>
               <View style={styles.pillsContainer}>
                 {techStackList.map((tech: string, idx: number) => (
-                  <View key={idx} style={styles.techPill}>
-                    <Text style={styles.techPillText}>{tech}</Text>
+                  <View key={idx} style={[styles.techPill, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                    <Text style={[styles.techPillText, { color: colors.primaryText }]}>{tech}</Text>
                   </View>
                 ))}
               </View>
@@ -196,16 +196,16 @@ export default function ProjectDetailModal({
 
           {/* Support Needed */}
           {supportList.length > 0 && (
-            <View style={styles.sectionCard}>
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <Feather name="users" size={14} color="#F59E0B" />
-                <Text style={[styles.sectionHeader, { marginBottom: 0 }]}>Support Needed from FEEDX</Text>
+                <Feather name="users" size={14} color={colors.orange} />
+                <Text style={[styles.sectionHeader, { color: colors.textPrimary, marginBottom: 0 }]}>Support Needed from FEEDX</Text>
               </View>
               <View style={styles.pillsContainer}>
                 {supportList.map((sup: string, idx: number) => (
-                  <View key={idx} style={styles.supportPill}>
-                    <Feather name="help-circle" size={12} color="#93C5FD" style={{ marginRight: 4 }} />
-                    <Text style={styles.supportPillText}>{sup}</Text>
+                  <View key={idx} style={[styles.supportPill, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                    <Feather name="help-circle" size={12} color={colors.primaryText} style={{ marginRight: 4 }} />
+                    <Text style={[styles.supportPillText, { color: colors.primaryText }]}>{sup}</Text>
                   </View>
                 ))}
               </View>
@@ -213,28 +213,28 @@ export default function ProjectDetailModal({
           )}
 
           {/* Links & Attachments */}
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionHeader}>🔗 Project Links & Attachments</Text>
+          <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>🔗 Project Links & Attachments</Text>
 
             <View style={styles.linksRow}>
               {project.demo_link ? (
-                <TouchableOpacity style={styles.linkCard} onPress={() => openExternalUrl(project.demo_link)}>
-                  <Feather name="external-link" size={16} color="#3B82F6" />
-                  <Text style={styles.linkText} numberOfLines={1}>Demo / Prototype</Text>
+                <TouchableOpacity style={[styles.linkCard, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => openExternalUrl(project.demo_link)}>
+                  <Feather name="external-link" size={16} color={colors.primary} />
+                  <Text style={[styles.linkText, { color: colors.textPrimary }]} numberOfLines={1}>Demo / Prototype</Text>
                 </TouchableOpacity>
               ) : null}
 
               {project.github_link ? (
-                <TouchableOpacity style={styles.linkCard} onPress={() => openExternalUrl(project.github_link)}>
-                  <Feather name="github" size={16} color="#FFF" />
-                  <Text style={styles.linkText} numberOfLines={1}>GitHub Repo</Text>
+                <TouchableOpacity style={[styles.linkCard, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => openExternalUrl(project.github_link)}>
+                  <Feather name="github" size={16} color={colors.textPrimary} />
+                  <Text style={[styles.linkText, { color: colors.textPrimary }]} numberOfLines={1}>GitHub Repo</Text>
                 </TouchableOpacity>
               ) : null}
 
               {project.drive_link || project.supporting_docs ? (
-                <TouchableOpacity style={styles.linkCard} onPress={() => openExternalUrl(project.drive_link || project.supporting_docs)}>
-                  <Feather name="folder" size={16} color="#F59E0B" />
-                  <Text style={styles.linkText} numberOfLines={1}>Google Drive / Docs</Text>
+                <TouchableOpacity style={[styles.linkCard, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => openExternalUrl(project.drive_link || project.supporting_docs)}>
+                  <Feather name="folder" size={16} color={colors.orange} />
+                  <Text style={[styles.linkText, { color: colors.textPrimary }]} numberOfLines={1}>Google Drive / Docs</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -242,28 +242,28 @@ export default function ProjectDetailModal({
 
           {/* Team Details */}
           {project.team_members || project.faculty_guide ? (
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionHeader}>👥 Team & Faculty Guide</Text>
-              {project.team_members && <Text style={styles.bodyText}>Team Members: {project.team_members}</Text>}
-              {project.faculty_guide && <Text style={[styles.bodyText, { marginTop: 6 }]}>Faculty Guide: {project.faculty_guide}</Text>}
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>👥 Team & Faculty Guide</Text>
+              {project.team_members && <Text style={[styles.bodyText, { color: colors.textSecondary }]}>Team Members: {project.team_members}</Text>}
+              {project.faculty_guide && <Text style={[styles.bodyText, { color: colors.textSecondary, marginTop: 6 }]}>Faculty Guide: {project.faculty_guide}</Text>}
             </View>
           ) : null}
 
         </ScrollView>
 
         {/* Interested to Join Action Bar */}
-        <View style={styles.bottomBar}>
+        <View style={[styles.bottomBar, { backgroundColor: colors.glassBg, borderTopColor: colors.border }]}>
           {currentUser?.id && (project.user_id === currentUser.id || project.author_email === currentUser.email) ? (
-            <View style={[styles.joinCtaBtn, { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.3)', borderWidth: 1, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }]}>
-              <Feather name="check-circle" size={18} color="#10B981" style={{ marginRight: 8 }} />
-              <Text style={{ color: '#10B981', fontWeight: '800', fontSize: 14 }}>Your Posted Innovation</Text>
+            <View style={[styles.joinCtaBtn, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens, borderWidth: 1, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }]}>
+              <Feather name="check-circle" size={18} color={colors.primary} style={{ marginRight: 8 }} />
+              <Text style={{ color: colors.primaryText, fontWeight: '800', fontSize: 14 }}>Your Posted Innovation</Text>
             </View>
           ) : (
             <TouchableOpacity style={styles.joinCtaBtn} onPress={() => setJoinSheetVisible(true)} activeOpacity={0.85}>
-              <LinearGradient colors={COLORS.gradientPrimary} style={styles.joinGradient}>
+              <View style={[styles.joinGradient, { backgroundColor: colors.primary }]}>
                 <Feather name="users" size={18} color="#FFF" style={{ marginRight: 8 }} />
                 <Text style={styles.joinCtaText}>🤝 Interested to Collaborate</Text>
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
           )}
         </View>
@@ -283,7 +283,6 @@ export default function ProjectDetailModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F172A',
   },
   header: {
     height: 60,
@@ -292,18 +291,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   headerBackBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
-    color: '#FFF',
     fontSize: 16,
     fontWeight: '800',
     flex: 1,
@@ -313,7 +309,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -327,7 +322,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: 'hidden',
     marginBottom: 16,
-    backgroundColor: '#1E293B',
     position: 'relative',
   },
   bannerOverlay: {
@@ -343,28 +337,28 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   categoryBadge: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
   },
   categoryText: {
-    color: '#60A5FA',
+    color: '#0055FF',
     fontSize: 12,
     fontWeight: '700',
   },
   stageBadge: {
-    backgroundColor: 'rgba(139, 92, 246, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(139, 92, 246, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
   },
   stageText: {
-    color: '#C084FC',
+    color: '#0055FF',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -390,7 +384,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -413,7 +406,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   authorEmailText: {
-    color: '#60A5FA',
+    color: '#0055FF',
     fontSize: 11,
     fontWeight: '600',
     marginTop: 2,
@@ -422,7 +415,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0055FF',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 10,
@@ -463,12 +456,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   techPill: {
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
+    borderColor: 'rgba(0, 85, 255, 0.25)',
   },
   techPillText: {
     color: '#93C5FD',
@@ -478,15 +471,15 @@ const styles = StyleSheet.create({
   supportPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
+    borderColor: 'rgba(0, 85, 255, 0.25)',
   },
   supportPillText: {
-    color: '#34D399',
+    color: '#0055FF',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -516,9 +509,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     padding: 16,
-    backgroundColor: 'rgba(15, 23, 42, 0.95)',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
   },
   joinCtaBtn: {
     height: 54,

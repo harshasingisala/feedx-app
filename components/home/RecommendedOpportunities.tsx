@@ -104,10 +104,10 @@ export function RecommendedOpportunities({ opportunities = [] }: RecommendedOppo
                 </View>
 
                 <View
-                  style={[styles.viewBtn, { backgroundColor: 'rgba(59, 130, 246, 0.1)', borderColor: 'rgba(59, 130, 246, 0.2)' }]}
+                  style={[styles.viewBtn, { backgroundColor: 'rgba(0, 85, 255, 0.1)', borderColor: 'rgba(0, 85, 255, 0.2)' }]}
                 >
                   <Text style={styles.viewBtnText}>View Opportunity</Text>
-                  <Feather name="arrow-right" size={12} color="#3B82F6" />
+                  <Feather name="arrow-right" size={12} color="#0055FF" />
                 </View>
               </View>
             </PressableCard>
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   typeTag: {
-    backgroundColor: 'rgba(139, 92, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   typeTagText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#8B5CF6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   oppTitle: {
@@ -226,6 +226,6 @@ const styles = StyleSheet.create({
   viewBtnText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
 });

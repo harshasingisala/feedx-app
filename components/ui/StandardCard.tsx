@@ -25,12 +25,12 @@ export function StandardCard({
     variant === 'blue'
       ? {
           backgroundColor: colors.blueTint,
-          borderColor: isDark ? 'rgba(11, 99, 246, 0.30)' : '#DCE9FF',
+          borderColor: isDark ? 'rgba(0, 85, 255, 0.30)' : '#DCE9FF',
         }
       : variant === 'orange'
       ? {
           backgroundColor: colors.orangeTint,
-          borderColor: isDark ? 'rgba(255, 150, 61, 0.30)' : '#FFDDC1',
+          borderColor: isDark ? 'rgba(255, 128, 0, 0.30)' : '#FFDDC1',
         }
       : variant === 'surface'
       ? {

@@ -300,45 +300,13 @@ class ExploreService {
 
     try {
       if (userId) {
-        // 1. Direct upsert with lessonId
-        const { error: err1 } = await supabase.from('student_lesson_progress').upsert({
-          user_id: userId,
-          lesson_id: lessonId,
-          completed: true,
-          fx_awarded: fxReward,
-          completed_at: new Date().toISOString(),
-        }, { onConflict: 'user_id,lesson_id' });
-
-        if (err1) {
-          let fallbackSucceeded = false;
-          // 2. If UUID syntax error (22P02), try with deterministic UUID
-          const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-          if (!uuidRegex.test(lessonId)) {
-            const numMatch = lessonId.match(/\d+/);
-            const num = numMatch ? parseInt(numMatch[0], 10) : 1;
-            const hex = num.toString(16).padStart(12, '0');
-            const fallbackUuid = `00000000-0000-4000-a000-${hex}`;
-
-            const { error: err2 } = await supabase.from('student_lesson_progress').upsert({
-              user_id: userId,
-              lesson_id: fallbackUuid,
-              completed: true,
-              fx_awarded: fxReward,
-              completed_at: new Date().toISOString(),
-            }, { onConflict: 'user_id,lesson_id' });
-            if (!err2) fallbackSucceeded = true;
-          }
-
-          if (!fallbackSucceeded) {
-            // 3. Resilient SECURITY DEFINER RPC fallback
-            const { error: rpcErr } = await supabase.rpc('complete_student_lesson', {
-              p_user_id: userId,
-              p_lesson_id: lessonId,
-              p_fx_reward: fxReward,
-            });
-            if (rpcErr) throw rpcErr;
-          }
-        }
+        // Call authoritative SECURITY DEFINER RPC directly instead of client-side table upserts.
+        const { error: rpcErr } = await supabase.rpc('complete_student_lesson', {
+          p_user_id: userId,
+          p_lesson_id: lessonId,
+          p_fx_reward: fxReward,
+        });
+        if (rpcErr) throw rpcErr;
       }
       storage.set(key, true);
       storage.set(`lesson_completed_${lessonId}`, true);

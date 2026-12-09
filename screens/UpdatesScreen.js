@@ -41,11 +41,11 @@ const sanitizeUrl = (url) => {
 
 const getGradient = (type) => {
   const t = String(type || '').toLowerCase();
-  if (t.includes('exam')) return ['#DC2626', '#B91C1C'];
-  if (t.includes('event')) return ['#0B63F6', '#064CC4'];
-  if (t.includes('job') || t.includes('opportunity') || t.includes('placement')) return ['#0B63F6', '#064CC4'];
-  if (t.includes('admin') || t.includes('announcement')) return ['#FF963D', '#FFB36B'];
-  return ['#0B63F6', '#064CC4'];
+  if (t.includes('exam')) return ['#A94300', '#A94300'];
+  if (t.includes('event')) return ['#0055FF', '#064CC4'];
+  if (t.includes('job') || t.includes('opportunity') || t.includes('placement')) return ['#0055FF', '#064CC4'];
+  if (t.includes('admin') || t.includes('announcement')) return ['#FF8000', '#FFB36B'];
+  return ['#0055FF', '#064CC4'];
 };
 
 const getIcon = (type) => {
@@ -107,7 +107,7 @@ const NotificationCard = React.memo(function NotificationCard({ item, index, onO
           <View style={styles.content}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4, flexWrap: 'wrap' }}>
               {isCampus ? (
-                <View style={[styles.campusBadge, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(250,116,22,0.3)' : 'rgba(250,116,22,0.2)' }]}>
+                <View style={[styles.campusBadge, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255, 128, 0,0.3)' : 'rgba(255, 128, 0,0.2)' }]}>
                   <Building2 size={10} color={colors.orangeDark} strokeWidth={2} />
                   <Text style={[styles.campusBadgeText, { color: colors.orangeDark }]}>Campus</Text>
                 </View>
@@ -203,6 +203,9 @@ export default function UpdatesScreen() {
   const inFlightRef = React.useRef(false);
   const deepLinkHandledRef = React.useRef(null);
 
+  const userId = user?.id;
+  const userCollegeId = user?.college_id || user?.institution_id || user?.user_metadata?.college_id;
+
   const loadUpdates = React.useCallback(async (pageNum = 1, shouldAppend = false) => {
     if (inFlightRef.current && !shouldAppend && pageNum === 1) return;
     inFlightRef.current = true;
@@ -213,10 +216,8 @@ export default function UpdatesScreen() {
         setLoadingMore(true);
       }
 
-      const collegeId = user?.college_id || user?.institution_id || user?.user_metadata?.college_id;
-
       // Fetch fresh notifications from database or fallback
-      const data = await getNotifications(user?.id, collegeId, true, pageNum, 20);
+      const data = await getNotifications(userId, userCollegeId, true, pageNum, 20);
 
       const newList = data || [];
       if (newList.length < 20) {
@@ -244,12 +245,15 @@ export default function UpdatesScreen() {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [user?.id, user?.college_id, user?.institution_id, user?.user_metadata?.college_id, setCtxNotifications]);
+  }, [userId, userCollegeId, setCtxNotifications]);
 
   // Initial authoritative single load on mount / user change
   useEffect(() => {
-    loadUpdates(1, false);
-  }, [user?.id, loadUpdates]);
+    const timer = setTimeout(() => {
+      loadUpdates(1, false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [userId, loadUpdates]);
 
   // Deep-link auto-open specific notification (guarded to run only once per targetNotifId)
   useEffect(() => {
@@ -257,14 +261,17 @@ export default function UpdatesScreen() {
       const match = notifications.find(n => String(n.id) === String(targetNotifId));
       if (match) {
         deepLinkHandledRef.current = targetNotifId;
-        setSelected(match);
-        if (!match.is_read) {
-          setNotifications((prev) =>
-            prev.map((n) => (String(n.id) === String(match.id) ? { ...n, is_read: true } : n))
-          );
-          markNotificationRead(user?.id || 'anonymous', match).catch(() => { });
-          if (markNotificationAsRead) markNotificationAsRead(match.id);
-        }
+        const t = setTimeout(() => {
+          setSelected(match);
+          if (!match.is_read) {
+            setNotifications((prev) =>
+              prev.map((n) => (String(n.id) === String(match.id) ? { ...n, is_read: true } : n))
+            );
+            markNotificationRead(user?.id || 'anonymous', match).catch(() => { });
+            if (markNotificationAsRead) markNotificationAsRead(match.id);
+          }
+        }, 0);
+        return () => clearTimeout(t);
       }
     }
   }, [targetNotifId, notifications, user?.id, markNotificationAsRead]);
@@ -754,7 +761,7 @@ const styles = StyleSheet.create({
     height: 38,
     paddingHorizontal: 14,
     borderRadius: RADIUS.full,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     borderWidth: 1,
     borderColor: '#DCE9FF',
     gap: 6,
@@ -776,8 +783,8 @@ const styles = StyleSheet.create({
     ...SHADOWS.small,
   },
   cardUnread: {
-    backgroundColor: 'rgba(11, 99, 246, 0.08)',
-    borderColor: 'rgba(11, 99, 246, 0.35)',
+    backgroundColor: 'rgba(0, 85, 255, 0.08)',
+    borderColor: 'rgba(0, 85, 255, 0.35)',
   },
   iconBox: {
     width: 44,
@@ -793,7 +800,7 @@ const styles = StyleSheet.create({
   notifMessage: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: COLORS.textSecondary, lineHeight: 18 },
   cardFooterRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
   notifTime: { fontSize: 10, color: COLORS.textMuted, fontFamily: FONT_FAMILY.bodySemiBold },
-  viewBadgeBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF' },
+  viewBadgeBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EDF3FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF' },
   viewBadgeText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary },
   campusBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, paddingHorizontal: 7, paddingVertical: 2, borderRadius: RADIUS.full },
   campusBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
@@ -810,7 +817,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading, color: COLORS.textSecondary },
   emptyHint: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: COLORS.textMuted },
   modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(16,22,38,0.65)', paddingHorizontal: 16 },
-  modalContent: { width: '100%', maxHeight: '82%', borderRadius: RADIUS.hero, padding: 20, borderWidth: 1.5, shadowColor: '#101626', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.25, shadowRadius: 20, elevation: 10 },
+  modalContent: { width: '100%', maxHeight: '82%', borderRadius: RADIUS.hero, padding: 20, borderWidth: 1.5, shadowColor: '#111111', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.25, shadowRadius: 20, elevation: 10 },
   modalHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   modalBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1 },
   modalBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.5 },

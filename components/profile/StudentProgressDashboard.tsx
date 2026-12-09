@@ -56,15 +56,15 @@ export function StudentProgressDashboard({
       <View style={styles.metricsGrid}>
         {/* Card 1: FEEDX Points */}
         <TouchableOpacity
-          style={[styles.metricCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+          style={[styles.metricCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
           onPress={() => {
             try { Haptics.selectionAsync(); } catch (_) {}
             router.push('/rewards');
           }}
           activeOpacity={0.85}
         >
-          <View style={[styles.iconPill, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF' }]}>
-            <Feather name="zap" size={17} color="#2563EB" />
+          <View style={[styles.iconPill, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF' }]}>
+            <Feather name="zap" size={17} color="#0055FF" />
           </View>
           <Text style={[styles.metricValue, { color: colors.textPrimary }]}>{totalPoints.toLocaleString()}</Text>
           <Text style={[styles.metricLabel, { color: colors.textMuted }]}>FEEDX Points</Text>
@@ -72,31 +72,31 @@ export function StudentProgressDashboard({
 
         {/* Card 2: FEEDX Coins */}
         <TouchableOpacity
-          style={[styles.metricCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+          style={[styles.metricCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
           onPress={() => {
             try { Haptics.selectionAsync(); } catch (_) {}
             router.push('/rewards');
           }}
           activeOpacity={0.85}
         >
-          <View style={[styles.iconPill, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7' }]}>
-            <MaterialCommunityIcons name="bitcoin" size={19} color="#F59E0B" />
+          <View style={[styles.iconPill, { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.15)' : '#FFF1E2' }]}>
+            <MaterialCommunityIcons name="bitcoin" size={19} color="#FF8000" />
           </View>
-          <Text style={[styles.metricValue, { color: '#F59E0B' }]}>{totalCoins}</Text>
+          <Text style={[styles.metricValue, { color: '#FF8000' }]}>{totalCoins}</Text>
           <Text style={[styles.metricLabel, { color: colors.textMuted }]}>FEEDX Coins</Text>
         </TouchableOpacity>
 
         {/* Card 3: Learning Progress */}
         <TouchableOpacity
-          style={[styles.metricCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+          style={[styles.metricCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
           onPress={() => {
             try { Haptics.selectionAsync(); } catch (_) {}
             router.push('/roadmap');
           }}
           activeOpacity={0.85}
         >
-          <View style={[styles.iconPill, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5' }]}>
-            <Feather name="trending-up" size={17} color="#10B981" />
+          <View style={[styles.iconPill, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.15)' : '#EDF3FF' }]}>
+            <Feather name="trending-up" size={17} color="#0055FF" />
           </View>
           <Text style={[styles.metricValue, { color: colors.textPrimary }]}>{learningProgressPct}%</Text>
           <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Roadmap Progress</Text>
@@ -104,15 +104,15 @@ export function StudentProgressDashboard({
 
         {/* Card 4: Quiz Activity */}
         <TouchableOpacity
-          style={[styles.metricCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+          style={[styles.metricCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
           onPress={() => {
             try { Haptics.selectionAsync(); } catch (_) {}
             router.push('/daily-quiz');
           }}
           activeOpacity={0.85}
         >
-          <View style={[styles.iconPill, { backgroundColor: isDark ? 'rgba(139, 92, 246, 0.15)' : '#F5F3FF' }]}>
-            <Feather name="check-square" size={17} color="#8B5CF6" />
+          <View style={[styles.iconPill, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.15)' : '#EDF3FF' }]}>
+            <Feather name="check-square" size={17} color="#0055FF" />
           </View>
           <Text style={[styles.metricValue, { color: colors.textPrimary }]}>{quizzesCompleted}</Text>
           <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Quizzes Done</Text>
@@ -120,20 +120,20 @@ export function StudentProgressDashboard({
       </View>
 
       {/* Daily Progress Goal Bar */}
-      <View style={[styles.dailyGoalCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}>
+      <View style={[styles.dailyGoalCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}>
         <View style={styles.dailyGoalHeader}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Feather name="target" size={15} color="#2563EB" />
+            <Feather name="target" size={15} color="#0055FF" />
             <Text style={[styles.dailyGoalTitle, { color: colors.textPrimary }]}>Today&apos;s Target</Text>
           </View>
           <Text style={[styles.dailyGoalCount, { color: colors.textPrimary }]}>
-            <Text style={{ fontWeight: '900', color: '#2563EB' }}>{todayPoints}</Text> / {dailyTarget} Points
+            <Text style={{ fontWeight: '900', color: '#0055FF' }}>{todayPoints}</Text> / {dailyTarget} Points
           </Text>
         </View>
 
         {/* Progress Track */}
         <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9' }]}>
-          <Animated.View style={[styles.progressFill, { backgroundColor: '#2563EB' }, animatedFillStyle]} />
+          <Animated.View style={[styles.progressFill, { backgroundColor: '#0055FF' }, animatedFillStyle]} />
         </View>
 
         <Text style={[styles.dailyGoalSub, { color: colors.textMuted }]}>

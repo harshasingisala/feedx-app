@@ -24,10 +24,6 @@ export default function CollegeDetailScreen() {
   const [gallery, setGallery] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (id) fetchCollegeDetails();
-  }, [id]);
-
   const fetchCollegeDetails = async () => {
     try {
       // Fetch core college info and all related tabs concurrently in one round-trip
@@ -57,6 +53,14 @@ export default function CollegeDetailScreen() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!id) return;
+    const t = setTimeout(() => {
+      void fetchCollegeDetails();
+    }, 0);
+    return () => clearTimeout(t);
+  }, [id]);
 
   if (loading) {
     return (
@@ -296,7 +300,7 @@ const styles = StyleSheet.create({
   placementIconBox: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: COLORS.successLight, alignItems: 'center', justifyContent: 'center', marginRight: SPACING.md },
   companyName: { fontSize: FONT.size.md, fontWeight: FONT.weight.bold, color: COLORS.textPrimary, marginBottom: 4 },
   placementYear: { fontSize: FONT.size.xs, color: COLORS.textMuted, fontWeight: FONT.weight.semibold },
-  packageBadge: { backgroundColor: COLORS.successLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.md, borderWidth: 1, borderColor: 'rgba(34,197,94,0.3)' },
+  packageBadge: { backgroundColor: COLORS.successLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.md, borderWidth: 1, borderColor: 'rgba(0, 85, 255,0.3)' },
   packageText: { color: COLORS.success, fontWeight: FONT.weight.bold, fontSize: FONT.size.sm },
   facilitiesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   facilityBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.card, paddingHorizontal: SPACING.md, paddingVertical: 10, borderRadius: RADIUS.full, borderWidth: 1, borderColor: COLORS.border, gap: 8 },

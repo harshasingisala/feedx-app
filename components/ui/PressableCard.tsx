@@ -46,29 +46,29 @@ export const PressableCard: React.FC<PressableCardProps> = ({
 
   const handlePressIn = useCallback(() => {
     if (disabled) return;
-    scale.value = withTiming(scaleTo, {
+    scale.set(withTiming(scaleTo, {
       duration: MOTION_DURATIONS.micro,
       easing: MOTION_EASINGS.press,
-    });
+    }));
     if (activeOpacity < 1) {
-      opacity.value = withTiming(activeOpacity, {
+      opacity.set(withTiming(activeOpacity, {
         duration: MOTION_DURATIONS.micro,
-      });
+      }));
     }
-  }, [disabled, scaleTo, activeOpacity]);
+  }, [disabled, scaleTo, activeOpacity, scale, opacity]);
 
   const handlePressOut = useCallback(() => {
     if (disabled) return;
-    scale.value = withTiming(1, {
+    scale.set(withTiming(1, {
       duration: MOTION_DURATIONS.micro,
       easing: MOTION_EASINGS.standard,
-    });
+    }));
     if (activeOpacity < 1) {
-      opacity.value = withTiming(1, {
+      opacity.set(withTiming(1, {
         duration: MOTION_DURATIONS.micro,
-      });
+      }));
     }
-  }, [disabled, activeOpacity]);
+  }, [disabled, activeOpacity, scale, opacity]);
 
   const handlePress = useCallback(
     (e: GestureResponderEvent) => {

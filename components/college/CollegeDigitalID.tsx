@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { CreditCard, CheckCircle2, Clock, QrCode, ChevronRight } from 'lucide-react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/context/ThemeContext';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { SPACING, FONT, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
@@ -37,11 +36,8 @@ export function CollegeDigitalID({ user, profile }: CollegeDigitalIDProps) {
         onPress={() => router.push('/tools/id-generator')}
         activeOpacity={0.88}
       >
-        <LinearGradient
-          colors={[colors.primary, colors.pressedBlue]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.cardInner, { borderColor: 'rgba(255, 255, 255, 0.25)', borderWidth: 1 }]}
+        <View
+          style={[styles.cardInner, { backgroundColor: '#0055FF', borderColor: 'rgba(255, 255, 255, 0.20)', borderWidth: 1 }]}
         >
           <View style={styles.topRow}>
             <View style={styles.headerTitleGroup}>
@@ -52,13 +48,13 @@ export function CollegeDigitalID({ user, profile }: CollegeDigitalIDProps) {
               </View>
             </View>
 
-            <View style={[styles.verifiedBadge, { backgroundColor: isVerified ? 'rgba(16, 185, 129, 0.22)' : 'rgba(250, 189, 34, 0.22)' }]}>
+            <View style={[styles.verifiedBadge, { backgroundColor: isVerified ? 'rgba(22, 163, 74, 0.24)' : 'rgba(255, 128, 0, 0.24)' }]}>
               {isVerified ? (
-                <CheckCircle2 size={12} color="#A7F3D0" strokeWidth={2.2} />
+                <CheckCircle2 size={12} color="#E8F8ED" strokeWidth={2.2} />
               ) : (
-                <Clock size={12} color="#FDE68A" strokeWidth={2.2} />
+                <Clock size={12} color="#FFF1E2" strokeWidth={2.2} />
               )}
-              <Text style={[styles.verifiedBadgeText, { color: isVerified ? '#ECFDF5' : '#FEF3C7' }]}>
+              <Text style={[styles.verifiedBadgeText, { color: isVerified ? '#E8F8ED' : '#FFF1E2' }]}>
                 {isVerified ? 'Verified' : 'Pending'}
               </Text>
             </View>
@@ -93,7 +89,7 @@ export function CollegeDigitalID({ user, profile }: CollegeDigitalIDProps) {
               <ChevronRight size={14} color="#FFF" strokeWidth={2.2} />
             </View>
           </View>
-        </LinearGradient>
+        </View>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -137,7 +133,7 @@ const styles = StyleSheet.create({
   cardBrandSub: {
     fontFamily: FONT_FAMILY.bodyMedium,
     fontSize: 8,
-    color: '#E0F2FE',
+    color: '#EDF3FF',
     letterSpacing: 0.8,
   },
   verifiedBadge: {
@@ -181,7 +177,7 @@ const styles = StyleSheet.create({
   metaSubText: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: '#E0F2FE',
+    color: '#EDF3FF',
     marginTop: 2,
   },
   collegeNameText: {

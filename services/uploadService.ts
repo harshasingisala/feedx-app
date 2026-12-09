@@ -4,172 +4,163 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { decode } from 'base64-arraybuffer';
 import { Platform } from 'react-native';
 
-const CLOUDINARY_CLOUD_NAME = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME || 'kctzl9wq';
-const CLOUDINARY_UPLOAD_PRESET = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'community_uploads';
+const ALLOWED_IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'webp'] as const;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB strict cap
 
-async function uploadImageToCloudinaryFallback(
-  base64Data: string,
-  mimeType: string,
-  folder: string
-): Promise<string> {
-  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET || !base64Data) return '';
-  try {
-    const formData = new FormData();
-    formData.append('file', `data:${mimeType};base64,${base64Data}`);
-    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-    formData.append('folder', `feedx/${folder}`);
-
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
-      method: 'POST',
-      body: formData,
-    });
-    const result = await response.json();
-    if (response.ok && result?.secure_url) {
-      return result.secure_url;
-    }
-    console.warn('[UploadService] Cloudinary fallback response error:', result?.error?.message || response.status);
-    return '';
-  } catch (cloudErr: any) {
-    console.warn('[UploadService] Cloudinary fallback network error:', cloudErr?.message || cloudErr);
-    return '';
+function detectImageTypeFromBytes(bytes: Uint8Array): { ext: 'jpg' | 'png' | 'webp'; mime: string } | null {
+  if (bytes.length < 12) return null;
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { ext: 'jpg', mime: 'image/jpeg' };
   }
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a
+  ) {
+    return { ext: 'png', mime: 'image/png' };
+  }
+  // WebP: RIFF....WEBP
+  if (
+    bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+    bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+  ) {
+    return { ext: 'webp', mime: 'image/webp' };
+  }
+  return null;
+}
+
+function generateSafeFilename(ext: string): string {
+  const rand = typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  return `${rand}.${ext}`;
 }
 
 /**
- * Resilient Image Uploader.
- * Tries Supabase Storage candidate buckets first, then falls back to Cloudinary unsigned upload.
+ * Hardened Image Uploader (SEC-13, SEC-16).
+ * - Strict extension allowlist + magic-byte inspection (no Cloudinary fallback).
+ * - Enforces <= 5 MB size before reading/uploading.
+ * - Routes via `secure-upload` Edge Function first, then strict user-scoped Supabase Storage bucket.
+ * - Rejects unsafe HTTP URLs and throws descriptive errors on validation failure.
  */
 export async function uploadImageToSupabaseStorage(
   fileUri: string,
-  userId: string = 'guest',
+  userId: string = '',
   folder: string = 'uploads',
   onProgress?: (progress: number) => void
 ): Promise<string> {
   if (!fileUri) return '';
 
-  // If already a remote URL (http/https), return as is
-  if (fileUri.startsWith('http://') || fileUri.startsWith('https://')) {
-    return fileUri;
+  const cleanUri = String(fileUri).trim();
+  if (cleanUri.startsWith('https://')) {
+    return cleanUri;
+  }
+  if (cleanUri.startsWith('http://')) {
+    throw new Error('Insecure HTTP image URLs are not permitted in production.');
   }
 
-  try {
-    if (onProgress) onProgress(15);
+  if (onProgress) onProgress(15);
 
-    const rawExt = (fileUri.split('.').pop() || '').split('?')[0].toLowerCase();
-    const BLOCKED_EXTS = ['pdf', 'doc', 'docx', 'txt', 'zip', 'exe', 'apk', 'sh', 'js'];
-    if (rawExt && BLOCKED_EXTS.includes(rawExt)) {
-      throw new Error(`Unsupported image extension: .${rawExt}`);
-    }
-
-    let uploadUri = fileUri;
-    let ext = ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(rawExt) ? rawExt : 'jpg';
-    const isContentOrHeic = fileUri.startsWith('content://') || !rawExt || rawExt === 'heic' || rawExt === 'heif';
-    if (isContentOrHeic) {
-      try {
-        const manipulated = await ImageManipulator.manipulateAsync(
-          fileUri,
-          [{ resize: { width: 1200 } }],
-          { compress: 0.85, format: ImageManipulator.SaveFormat.JPEG }
-        );
-        if (manipulated?.uri) {
-          uploadUri = manipulated.uri;
-          ext = 'jpg';
-        }
-      } catch (manipErr) {
-        console.warn('[UploadService] Image normalization fallback to original URI:', manipErr);
-      }
-    }
-
-    const mimeType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : 'image/jpeg';
-    const timestamp = Date.now();
-    const randomStr = Math.random().toString(36).substring(2, 8);
-    const fileName = `${userId}_${timestamp}_${randomStr}.${ext}`;
-    const filePath = `${folder}/${fileName}`;
-
-    let base64Data = '';
-    if (Platform.OS === 'web') {
-      const response = await fetch(uploadUri);
-      const blob = await response.blob();
-      const reader = new FileReader();
-      base64Data = await new Promise<string>((resolve) => {
-        reader.onloadend = () => {
-          const res = reader.result as string;
-          resolve(res.split(',')[1] || '');
-        };
-        reader.readAsDataURL(blob);
-      });
-    } else {
-      try {
-        base64Data = await FileSystem.readAsStringAsync(uploadUri, {
-          encoding: 'base64' as any,
-        });
-      } catch (fsErr) {
-        console.warn('[UploadService] FileSystem read error, falling back to fetch blob:', fsErr);
-        const response = await fetch(uploadUri);
-        const blob = await response.blob();
-        const reader = new FileReader();
-        base64Data = await new Promise<string>((resolve) => {
-          reader.onloadend = () => {
-            const res = reader.result as string;
-            resolve(res.split(',')[1] || '');
-          };
-          reader.readAsDataURL(blob);
-        });
-      }
-    }
-
-    if (!base64Data) {
-      throw new Error('Failed to read image content from device storage.');
-    }
-
-    if (onProgress) onProgress(40);
-    const arrayBuffer = decode(base64Data);
-    const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-    if (arrayBuffer.byteLength > MAX_IMAGE_BYTES) {
-      throw new Error('Image exceeds the 10 MB upload limit.');
-    }
-
-    const isProfileUpload = folder.includes('profile') || folder.includes('avatar');
-    const candidateBuckets = Array.from(new Set([
-      isProfileUpload ? 'profile-photos' : folder.includes('community') ? 'community-images1' : 'uploads',
-      'uploads',
-      'profile-photos',
-      'support-attachments',
-      'community-images1',
-      'public',
-    ]));
-
-    for (const bucket of candidateBuckets) {
-      try {
-        const { error } = await supabase.storage
-          .from(bucket)
-          .upload(filePath, arrayBuffer, {
-            contentType: mimeType,
-            upsert: true,
-          });
-
-        if (!error) {
-          if (onProgress) onProgress(100);
-          const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
-          if (data?.publicUrl) {
-            return data.publicUrl;
-          }
-        }
-      } catch (bucketErr) {
-        // Try next candidate bucket
-      }
-    }
-
-    const cloudinaryUrl = await uploadImageToCloudinaryFallback(base64Data, mimeType, folder);
-    if (cloudinaryUrl) {
-      if (onProgress) onProgress(100);
-      return cloudinaryUrl;
-    }
-
-    console.warn('[UploadToSupabase] All Supabase buckets and Cloudinary fallback failed; returning empty URL.');
-    return '';
-  } catch (error: any) {
-    console.warn('[UploadToSupabase] Non-fatal image upload notice:', error.message || error);
-    return '';
+  const rawExt = (cleanUri.split('.').pop() || '').split('?')[0].toLowerCase();
+  if (rawExt && !['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'].includes(rawExt)) {
+    throw new Error(`Unsupported image format (.${rawExt}). Allowed: JPG, PNG, WebP.`);
   }
+
+  let uploadUri = cleanUri;
+  const isContentOrHeic = cleanUri.startsWith('content://') || !rawExt || rawExt === 'heic' || rawExt === 'heif';
+  if (isContentOrHeic) {
+    const manipulated = await ImageManipulator.manipulateAsync(
+      cleanUri,
+      [{ resize: { width: 1200 } }],
+      { compress: 0.85, format: ImageManipulator.SaveFormat.JPEG }
+    );
+    if (!manipulated?.uri) {
+      throw new Error('Unable to normalize selected image.');
+    }
+    uploadUri = manipulated.uri;
+  }
+
+  // Pre-read size guard on native
+  if (Platform.OS !== 'web') {
+    try {
+      const info = await FileSystem.getInfoAsync(uploadUri);
+      if (info.exists && typeof (info as any).size === 'number' && (info as any).size > MAX_IMAGE_BYTES) {
+        throw new Error('Image exceeds the 5 MB upload limit.');
+      }
+    } catch (sizeErr: any) {
+      if (sizeErr?.message?.includes('5 MB')) throw sizeErr;
+    }
+  }
+
+  let base64Data = '';
+  if (Platform.OS === 'web') {
+    const response = await fetch(uploadUri);
+    const blob = await response.blob();
+    if (blob.size > MAX_IMAGE_BYTES) {
+      throw new Error('Image exceeds the 5 MB upload limit.');
+    }
+    const reader = new FileReader();
+    base64Data = await new Promise<string>((resolve, reject) => {
+      reader.onerror = () => reject(new Error('Failed to read selected image.'));
+      reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+      reader.readAsDataURL(blob);
+    });
+  } else {
+    base64Data = await FileSystem.readAsStringAsync(uploadUri, {
+      encoding: 'base64' as any,
+    });
+  }
+
+  if (!base64Data) {
+    throw new Error('Failed to read image content from device storage.');
+  }
+
+  if (onProgress) onProgress(45);
+  const arrayBuffer = decode(base64Data);
+  if (arrayBuffer.byteLength === 0 || arrayBuffer.byteLength > MAX_IMAGE_BYTES) {
+    throw new Error('Image exceeds the 5 MB upload limit.');
+  }
+
+  const detected = detectImageTypeFromBytes(new Uint8Array(arrayBuffer));
+  if (!detected || !(ALLOWED_IMAGE_EXTS as readonly string[]).includes(detected.ext)) {
+    throw new Error('Invalid image file signature. Only genuine JPG, PNG, or WebP images are allowed.');
+  }
+
+  const { data: authData } = await supabase.auth.getUser();
+  const activeUid = authData?.user?.id || userId;
+  if (!activeUid) {
+    throw new Error('Authentication required to upload files.');
+  }
+
+  const normalizedFolder = String(folder || 'uploads').toLowerCase();
+  const targetBucket =
+    normalizedFolder.includes('profile') || normalizedFolder.includes('avatar')
+      ? 'profile-photos'
+      : normalizedFolder.includes('support')
+        ? 'support-attachments'
+        : normalizedFolder.includes('community')
+          ? 'community-images1'
+          : 'uploads';
+
+  const safeName = generateSafeFilename(detected.ext);
+  // Strictly route all uploads through server-authoritative secure-upload Edge Function (magic-byte verified)
+  const { data: fnData, error: fnErr } = await supabase.functions.invoke('secure-upload', {
+    body: {
+      bucket: targetBucket,
+      file_name: safeName,
+      mime_type: detected.mime,
+      base64_data: base64Data,
+    },
+  });
+  if (fnErr || !fnData?.success) {
+    throw new Error(fnErr?.message || fnData?.error || 'Secure file upload validation failed.');
+  }
+
+  if (onProgress) onProgress(100);
+  const uploadedLocation = fnData.public_url || fnData.signed_url || fnData.path;
+  if (!uploadedLocation) {
+    throw new Error('Upload succeeded but URL generation failed.');
+  }
+  return uploadedLocation;
 }

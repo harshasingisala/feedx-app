@@ -86,7 +86,7 @@ export default function CreatePasswordScreen() {
     return null;
   }
 
-  const inputBg = isDark ? 'rgba(255, 255, 255, 0.05)' : '#F8FAFC';
+  const inputBg = isDark ? 'rgba(255, 255, 255, 0.05)' : '#F5F6F8';
   const inputBorder = isDark ? 'rgba(255, 255, 255, 0.14)' : '#CBD5E1';
   const strengthColor = STRENGTH_COLORS[validation.strength] || COLORS.warning;
 
@@ -149,7 +149,7 @@ export default function CreatePasswordScreen() {
           <View
             style={[
               styles.strengthBarBg,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E8F0' },
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E5EB' },
             ]}
           >
             <View
@@ -300,8 +300,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   inputWrapFocused: {
-    borderColor: '#0B63F6',
-    backgroundColor: 'rgba(11, 99, 246, 0.08)',
+    borderColor: '#0055FF',
+    backgroundColor: 'rgba(0, 85, 255, 0.08)',
   },
   inputIcon: {
     marginRight: 10,
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ruleCircleMet: {
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
   },
   ruleText: {
     fontSize: 13.5,

@@ -115,7 +115,7 @@ export const PrimaryButton: React.FC<ButtonProps> = ({
 
   const borderColor = isSecondary
     ? isDark
-      ? 'rgba(11, 99, 246, 0.35)'
+      ? 'rgba(0, 85, 255, 0.35)'
       : '#DCE9FF'
     : isTertiary
     ? colors.border
@@ -126,7 +126,7 @@ export const PrimaryButton: React.FC<ButtonProps> = ({
     : isDanger
     ? '#FFFFFF'
     : isOrange
-    ? '#101626'
+    ? '#111111'
     : isSecondary
     ? colors.primary
     : isTertiary

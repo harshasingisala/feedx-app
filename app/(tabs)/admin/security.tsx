@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { FeedxAlert } from '@/context/DialogContext';
 import { useRouter } from 'expo-router';
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View, Platform } from 'react-native';
+import { StyleSheet, Text, TextInput, TouchableOpacity, View, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -33,7 +34,7 @@ export default function SecurityConsole() {
   useEffect(() => {
     if (booting) return;
     if (!user || !isSuperAdmin) {
-      Alert.alert('Access Denied', 'Super Admin privileges are required for Security Console.');
+      FeedxAlert.alert('Access Denied', 'Super Admin privileges are required for Security Console.');
       router.replace('/(tabs)/admin');
     }
   }, [booting, user, isSuperAdmin, router]);
@@ -59,13 +60,18 @@ export default function SecurityConsole() {
 
   useEffect(() => {
     if (booting || !isSuperAdmin) return;
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
     // Real-time Identity Matrix Sync
     const channel = supabase.channel(`security-matrix-rt-${Date.now()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, loadData)
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
   }, [booting, isSuperAdmin]);
 
   if (booting || !user || !isSuperAdmin) {
@@ -81,10 +87,10 @@ export default function SecurityConsole() {
         .eq('id', userId);
 
       if (error) throw error;
-      Alert.alert('Privilege Escalation', `User role successfully migrated to ${newRole.toUpperCase()}.`);
+      FeedxAlert.alert('Privilege Escalation', `User role successfully migrated to ${newRole.toUpperCase()}.`);
       loadData();
     } catch (e: any) {
-      Alert.alert('Security Violation', e.message);
+      FeedxAlert.alert('Security Violation', e.message);
     } finally {
       setLoading(false);
     }
@@ -167,11 +173,11 @@ export default function SecurityConsole() {
                        style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]} 
                        onPress={() => {
                          if (isSuperAdminRole(item.role)) {
-                           Alert.alert('Protected Account', 'Super Admin roles must be modified in the Super Admin Console.');
+                           FeedxAlert.alert('Protected Account', 'Super Admin roles must be modified in the Super Admin Console.');
                            return;
                          }
                          const nextRole = isAdminRole(item.role) ? 'student' : 'admin';
-                         Alert.alert('Confirm Authority', `Modify access level to ${nextRole.toUpperCase()}?`, [
+                         FeedxAlert.alert('Confirm Authority', `Modify access level to ${nextRole.toUpperCase()}?`, [
                            { text: 'Cancel', style: 'cancel' },
                            { text: 'Authorize', onPress: () => handleUpdateRole(item.id, nextRole) }
                          ]);
@@ -198,7 +204,7 @@ const styles = StyleSheet.create({
   headerInfo: { flex: 1 },
   headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#0055FF' },
   statusText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 1 },
   logoBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   formSection: { paddingHorizontal: 20, paddingTop: 8 },

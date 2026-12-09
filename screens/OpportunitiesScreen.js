@@ -109,8 +109,8 @@ const OpportunityCard = React.memo(function OpportunityCard({ item, index, isBoo
         {/* Badges section */}
         <View style={styles.badgesRow}>
           {isNew && (
-            <View style={[styles.badge, { backgroundColor: 'rgba(239, 68, 68, 0.15)', borderColor: '#EF4444', borderWidth: 1 }]}>
-              <Text style={[styles.badgeText, { color: '#EF4444', fontWeight: '900' }]}>NEW</Text>
+            <View style={[styles.badge, { backgroundColor: 'rgba(255, 128, 0, 0.15)', borderColor: '#FF8000', borderWidth: 1 }]}>
+              <Text style={[styles.badgeText, { color: '#FF8000', fontWeight: '900' }]}>NEW</Text>
             </View>
           )}
           {item.location && (
@@ -235,7 +235,9 @@ export default function OpportunitiesScreen() {
 
   useEffect(() => {
     if (userBookmarks && Array.isArray(userBookmarks)) {
-      setBookmarkIds(new Set(userBookmarks.filter((b) => b && b.entity_type === 'opportunity').map((b) => b.entity_id)));
+      const next = new Set(userBookmarks.filter((b) => b && b.entity_type === 'opportunity').map((b) => b.entity_id));
+      const t = setTimeout(() => setBookmarkIds(next), 0);
+      return () => clearTimeout(t);
     }
   }, [userBookmarks]);
 
@@ -274,8 +276,11 @@ export default function OpportunitiesScreen() {
         }
         return true;
       });
-      setOpportunities(filtered.length > 0 ? filtered : items);
-      setLoading(false);
+      const t = setTimeout(() => {
+        setOpportunities(filtered.length > 0 ? filtered : items);
+        setLoading(false);
+      }, 0);
+      return () => clearTimeout(t);
     }
   }, [rawOpportunities, user?.branch, appliedIds]);
 
@@ -576,7 +581,7 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   headerTitleBox: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconCircle: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(34, 197, 94, 0.12)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+  iconCircle: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(0, 85, 255, 0.12)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   title: { fontSize: 24, fontWeight: '900', color: COLORS.textPrimary },
   subtitle: { fontSize: 12, color: COLORS.textMuted, marginTop: 1, fontWeight: '600' },
   clearBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.04)', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10 },

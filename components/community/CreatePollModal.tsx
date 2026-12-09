@@ -1,15 +1,6 @@
 import React, { useState } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { Modal, View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, ActivityIndicator } from 'react-native';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -61,7 +52,7 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
 
   const handleAddOption = () => {
     if (pollOptions.length >= 8) {
-      Alert.alert('Limit Reached', 'Maximum 8 options allowed per poll.');
+      FeedxAlert.alert('Limit Reached', 'Maximum 8 options allowed per poll.');
       return;
     }
     setPollOptions([...pollOptions, '']);
@@ -69,7 +60,7 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
 
   const handleRemoveOption = (index: number) => {
     if (pollOptions.length <= 2) {
-      Alert.alert('Minimum Options', 'A poll must have at least 2 options.');
+      FeedxAlert.alert('Minimum Options', 'A poll must have at least 2 options.');
       return;
     }
     setPollOptions(pollOptions.filter((_, idx) => idx !== index));
@@ -105,7 +96,7 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
         setUploadedImages([...uploadedImages, ...newUrls]);
       }
     } catch (err: any) {
-      Alert.alert('Image Upload Error', err?.message || 'Failed to select image.');
+      FeedxAlert.alert('Image Upload Error', err?.message || 'Failed to select image.');
     } finally {
       setUploadingImage(false);
     }
@@ -134,7 +125,7 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
         }
       }
     } catch (err: any) {
-      Alert.alert('Video Selection Error', err?.message || 'Failed to select video.');
+      FeedxAlert.alert('Video Selection Error', err?.message || 'Failed to select video.');
     } finally {
       setUploadingImage(false);
     }
@@ -147,20 +138,20 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
   const handleSubmit = async () => {
     if (postType === 'poll') {
       if (!question.trim()) {
-        Alert.alert('Validation Error', 'Please enter a poll question.');
+        FeedxAlert.alert('Validation Error', 'Please enter a poll question.');
         return;
       }
 
       const validOptions = pollOptions.map((o) => o.trim()).filter((o) => o.length > 0);
       if (validOptions.length < 2) {
-        Alert.alert('Validation Error', 'Please provide at least 2 valid poll options.');
+        FeedxAlert.alert('Validation Error', 'Please provide at least 2 valid poll options.');
         return;
       }
 
       // Check duplicate options
       const uniqueOptions = new Set(validOptions.map((o) => o.toLowerCase()));
       if (uniqueOptions.size < validOptions.length) {
-        Alert.alert('Validation Error', 'Duplicate poll options are not allowed.');
+        FeedxAlert.alert('Validation Error', 'Duplicate poll options are not allowed.');
         return;
       }
 
@@ -186,18 +177,18 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
           images: uploadedImages,
         });
 
-        Alert.alert('Success', 'Community Poll published successfully!');
+        FeedxAlert.alert('Success', 'Community Poll published successfully!');
         resetForm();
         onClose();
         if (onPostCreated) onPostCreated();
       } catch (err: any) {
-        Alert.alert('Publish Failed', err?.message || 'Unable to publish poll.');
+        FeedxAlert.alert('Publish Failed', err?.message || 'Unable to publish poll.');
       } finally {
         setSubmitting(false);
       }
     } else {
       if (!description.trim() && !title.trim() && !videoUrl.trim()) {
-        Alert.alert('Validation Error', 'Please enter post title, description or video link.');
+        FeedxAlert.alert('Validation Error', 'Please enter post title, description or video link.');
         return;
       }
 
@@ -221,12 +212,12 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
 
         await createCommunityPostAdmin(payload);
 
-        Alert.alert('Success', 'Community Post published successfully!');
+        FeedxAlert.alert('Success', 'Community Post published successfully!');
         resetForm();
         onClose();
         if (onPostCreated) onPostCreated();
       } catch (err: any) {
-        Alert.alert('Publish Failed', err?.message || 'Unable to publish post.');
+        FeedxAlert.alert('Publish Failed', err?.message || 'Unable to publish post.');
       } finally {
         setSubmitting(false);
       }
@@ -341,7 +332,7 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
                         onPress={() => handleRemoveOption(idx)}
                         style={styles.removeOptionBtn}
                       >
-                        <Feather name="trash-2" size={16} color="#EF4444" />
+                        <Feather name="trash-2" size={16} color="#FF8000" />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -378,7 +369,7 @@ export function CreatePollModal({ visible, onClose, userId, onPostCreated }: Cre
                 />
 
                 <TouchableOpacity style={styles.uploadVideoBtn} onPress={handlePickVideo}>
-                  <Ionicons name="cloud-upload-outline" size={18} color="#3B82F6" />
+                  <Ionicons name="cloud-upload-outline" size={18} color="#0055FF" />
                   <Text style={styles.uploadVideoBtnText}>Select Video From Phone Gallery</Text>
                 </TouchableOpacity>
 
@@ -550,15 +541,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    backgroundColor: 'rgba(0, 85, 255, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
     borderRadius: RADIUS.md,
     paddingVertical: 10,
     marginBottom: SPACING.sm,
   },
   uploadVideoBtnText: {
-    color: '#3B82F6',
+    color: '#0055FF',
     fontSize: 12,
     fontWeight: '700',
   },

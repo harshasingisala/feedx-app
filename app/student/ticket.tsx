@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, Platform, ScrollView } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 import { getUserEventRegistration, getEventById } from '@/services/supabaseService';
+import { issueSignedQrToken } from '@/services/idService';
 import { useUser } from '@/context/UserContext';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { safeBack } from '@/utils/navigation';
@@ -18,49 +19,65 @@ export default function TicketScreen() {
   const { safeTop, horizontalPadding, isTabletOrLarger } = useResponsive();
   const [event, setEvent] = useState<any>(null);
   const [registration, setRegistration] = useState<any>(null);
+  const [signedTicketToken, setSignedTicketToken] = useState<string>('');
   const [loading, setLoading] = useState(true);
 
-  const loadTicket = React.useCallback(async () => {
+  const userId = user?.id;
+
+  const loadTicket = React.useCallback(async (showSpinner = false) => {
     const cleanEventId = Array.isArray(eventId) ? eventId[0] : eventId;
-    if (!cleanEventId || !user?.id) {
+    if (!cleanEventId || !userId) {
       setLoading(false);
       return;
     }
     try {
-      setLoading(true);
+      if (showSpinner) setLoading(true);
       const ev = await getEventById(cleanEventId);
-      const reg = await getUserEventRegistration(cleanEventId, user.id);
+      const reg = await getUserEventRegistration(cleanEventId, userId);
       
       if (!reg) {
-        Alert.alert('Not Found', 'You are not registered for this event.');
+        FeedxAlert.alert('Not Found', 'You are not registered for this event.');
         safeBack('/(tabs)/events');
         return;
       }
       
       setEvent(ev);
       setRegistration(reg);
+      try {
+        const signed = await issueSignedQrToken('event_ticket', cleanEventId, 300);
+        if (signed?.token) setSignedTicketToken(signed.token);
+      } catch (_) {}
     } catch (err) {
       if (__DEV__) console.error(err);
-      Alert.alert('Error', 'Failed to load ticket.');
+      FeedxAlert.alert('Error', 'Failed to load ticket.');
     } finally {
       setLoading(false);
     }
-  }, [eventId, user?.id]);
+  }, [eventId, userId]);
 
   useEffect(() => {
-    loadTicket();
+    const timer = setTimeout(() => {
+      loadTicket(false);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadTicket]);
 
   if (loading) {
-    return (
+    const verifiedAt = registration?.verified_at || registration?.updated_at;
+  const verifiedTimeStr = verifiedAt ? new Date(verifiedAt).toLocaleTimeString() : 'Verified';
+
+  return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" color="#8B5CF6" />
+        <ActivityIndicator size="large" color="#0055FF" />
       </View>
     );
   }
 
   if (!registration) {
-    return (
+    const verifiedAt = registration?.verified_at || registration?.updated_at;
+  const verifiedTimeStr = verifiedAt ? new Date(verifiedAt).toLocaleTimeString() : 'Verified';
+
+  return (
       <View style={[styles.container, { paddingHorizontal: horizontalPadding, alignItems: 'center' }]}>
         <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '700', marginBottom: 14 }}>Ticket not found.</Text>
         <TouchableOpacity style={styles.refreshBtn} onPress={() => safeBack('/(tabs)/events')}>
@@ -72,11 +89,14 @@ export default function TicketScreen() {
 
   const isVerified = registration?.verified || registration?.checked_in || registration?.attendance === 'Present' || registration?.attendance_status === 'present';
   const eventDateStr = event?.event_date || event?.date ? new Date(event?.event_date || event?.date).toDateString() : 'TBA';
-  const qrCodeValue = registration?.feedx_id || registration?.event_qr || registration?.qr_token || `FEEDX-TG-26-${user?.id?.substring(0,6).toUpperCase() || 'STUDENT'}`;
+  const qrCodeValue = signedTicketToken || registration?.qr_token || registration?.event_qr || '';
+
+  const verifiedAt = registration?.verified_at || registration?.updated_at;
+  const verifiedTimeStr = verifiedAt ? new Date(verifiedAt).toLocaleTimeString() : 'Verified';
 
   return (
     <View style={[styles.container, { justifyContent: 'flex-start' }]}>
-      <LinearGradient colors={['#0B0F19', '#000000']} style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0B0F19' }]}  />
       
       <View style={[styles.header, { position: 'relative', paddingTop: safeTop, paddingHorizontal: horizontalPadding, paddingBottom: 12 }]}>
         <TouchableOpacity onPress={() => safeBack('/(tabs)/events')} style={styles.backBtn}>
@@ -113,9 +133,9 @@ export default function TicketScreen() {
           <View style={styles.qrContainer}>
             {isVerified ? (
               <View style={styles.verifiedBox}>
-                <Feather name="check-circle" size={64} color="#10B981" />
+                <Feather name="check-circle" size={64} color="#0055FF" />
                 <Text style={styles.verifiedText}>Checked In</Text>
-                <Text style={styles.verifiedTime}>{new Date(registration?.verified_at || registration?.updated_at || Date.now()).toLocaleTimeString()}</Text>
+                <Text style={styles.verifiedTime}>{verifiedTimeStr}</Text>
               </View>
             ) : (
               <View style={styles.qrWrapper}>
@@ -142,14 +162,14 @@ export default function TicketScreen() {
             </View>
             <View style={styles.statusItem}>
               <Text style={styles.statusLabel}>Certificate</Text>
-              <Text style={[styles.statusValue, { color: '#F59E0B' }]}>{registration?.certificate_status || 'Pending'}</Text>
+              <Text style={[styles.statusValue, { color: '#FF8000' }]}>{registration?.certificate_status || 'Pending'}</Text>
             </View>
           </View>
         </BlurView>
       </Animated.View>
 
       {!isVerified && (
-        <TouchableOpacity style={styles.refreshBtn} onPress={loadTicket}>
+        <TouchableOpacity style={styles.refreshBtn} onPress={() => void loadTicket()}>
           <Feather name="refresh-cw" size={16} color="#FFF" />
           <Text style={styles.refreshText}>Refresh Status</Text>
         </TouchableOpacity>
@@ -177,10 +197,10 @@ const styles = StyleSheet.create({
   
   qrContainer: { padding: 24, alignItems: 'center' },
   qrWrapper: { padding: 16, backgroundColor: '#FFF', borderRadius: 16, marginBottom: 16 },
-  verifiedBox: { width: 200, height: 200, borderRadius: 16, backgroundColor: 'rgba(16, 185, 129, 0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 16, borderWidth: 2, borderColor: 'rgba(16, 185, 129, 0.3)' },
-  verifiedText: { fontSize: 20, fontWeight: '900', color: '#10B981', marginTop: 12 },
-  verifiedTime: { fontSize: 13, color: 'rgba(16, 185, 129, 0.7)', fontWeight: '600', marginTop: 4 },
-  regNumber: { fontSize: 24, fontWeight: '900', color: '#8B5CF6', letterSpacing: 2 },
+  verifiedBox: { width: 200, height: 200, borderRadius: 16, backgroundColor: 'rgba(0, 85, 255, 0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 16, borderWidth: 2, borderColor: 'rgba(0, 85, 255, 0.3)' },
+  verifiedText: { fontSize: 20, fontWeight: '900', color: '#0055FF', marginTop: 12 },
+  verifiedTime: { fontSize: 13, color: 'rgba(0, 85, 255, 0.7)', fontWeight: '600', marginTop: 4 },
+  regNumber: { fontSize: 24, fontWeight: '900', color: '#0055FF', letterSpacing: 2 },
   hint: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 8, textAlign: 'center' },
   
   statusRow: { flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.3)', padding: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },

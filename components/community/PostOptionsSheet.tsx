@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
@@ -49,7 +43,7 @@ export function PostOptionsSheet({
   const handleDownloadImage = async () => {
     onClose();
     if (!mediaUrl) {
-      Alert.alert('Notice', 'No image available to download on this post.');
+      FeedxAlert.alert('Notice', 'No image available to download on this post.');
       return;
     }
     try {
@@ -61,7 +55,7 @@ export function PostOptionsSheet({
       await downloadOrOpenFile(mediaUrl, filename, 'Image (PNG)');
     } catch (e: any) {
       console.warn('Download error:', e);
-      Alert.alert('Download Error', e?.message || 'Could not download image.');
+      FeedxAlert.alert('Download Error', e?.message || 'Could not download image.');
     }
   };
 
@@ -78,7 +72,7 @@ export function PostOptionsSheet({
   };
 
   const handleReport = () => {
-    Alert.alert('Report Post', 'Why are you reporting this post?', [
+    FeedxAlert.alert('Report Post', 'Why are you reporting this post?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Inappropriate Content',
@@ -90,10 +84,10 @@ export function PostOptionsSheet({
               userId: currentUserId,
               reason: 'Inappropriate Content',
             });
-            Alert.alert('Report Submitted', 'Thank you for keeping the FEEDX Community safe.');
+            FeedxAlert.alert('Report Submitted', 'Thank you for keeping the FEEDX Community safe.');
             onClose();
           } catch (e: any) {
-            Alert.alert('Report Failed', e?.message || 'Unable to submit report right now.');
+            FeedxAlert.alert('Report Failed', e?.message || 'Unable to submit report right now.');
           }
         },
       },
@@ -107,10 +101,10 @@ export function PostOptionsSheet({
               userId: currentUserId,
               reason: 'Misleading Info',
             });
-            Alert.alert('Report Submitted', 'Thank you for keeping the FEEDX Community safe.');
+            FeedxAlert.alert('Report Submitted', 'Thank you for keeping the FEEDX Community safe.');
             onClose();
           } catch (e: any) {
-            Alert.alert('Report Failed', e?.message || 'Unable to submit report right now.');
+            FeedxAlert.alert('Report Failed', e?.message || 'Unable to submit report right now.');
           }
         },
       },
@@ -124,7 +118,7 @@ export function PostOptionsSheet({
 
         <View style={[styles.sheet, { backgroundColor: isDark ? '#0F172A' : '#FFFFFF' }]}>
           <View style={styles.grabHandleWrap}>
-            <View style={[styles.grabHandle, { backgroundColor: isDark ? '#334155' : '#E2E8F0' }]} />
+            <View style={[styles.grabHandle, { backgroundColor: isDark ? '#334155' : '#E2E5EB' }]} />
           </View>
 
           {/* Superadmin Actions */}
@@ -154,8 +148,8 @@ export function PostOptionsSheet({
 
               {onDeletePress && (
                 <TouchableOpacity style={styles.optionRow} onPress={() => { onClose(); onDeletePress(); }}>
-                  <Feather name="trash-2" size={20} color="#EF4444" />
-                  <Text style={[styles.optionText, { color: '#EF4444' }]}>Delete Post</Text>
+                  <Feather name="trash-2" size={20} color="#FF8000" />
+                  <Text style={[styles.optionText, { color: '#FF8000' }]}>Delete Post</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -176,8 +170,8 @@ export function PostOptionsSheet({
             ) : null}
 
             <TouchableOpacity style={styles.optionRow} onPress={handleReport}>
-              <Feather name="flag" size={20} color="#EF4444" />
-              <Text style={[styles.optionText, { color: '#EF4444' }]}>Report Post</Text>
+              <Feather name="flag" size={20} color="#FF8000" />
+              <Text style={[styles.optionText, { color: '#FF8000' }]}>Report Post</Text>
             </TouchableOpacity>
           </View>
 

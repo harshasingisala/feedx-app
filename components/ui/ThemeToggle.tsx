@@ -27,7 +27,7 @@ export default function ThemeToggle({ compact = false }: Props) {
         <Feather
           name={isDark ? 'sun' : 'moon'}
           size={18}
-          color={isDark ? '#F59E0B' : '#2563EB'}
+          color={isDark ? '#FF8000' : '#0055FF'}
         />
       </TouchableOpacity>
     );
@@ -47,7 +47,7 @@ export default function ThemeToggle({ compact = false }: Props) {
             <Feather
               name={isDark ? 'moon' : 'sun'}
               size={18}
-              color={isDark ? '#A855F7' : '#F59E0B'}
+              color={isDark ? '#0055FF' : '#FF8000'}
               style={{ marginRight: 8 }}
             />
             <Text style={[styles.titleText, { color: colors.textPrimary }]}>Appearance</Text>

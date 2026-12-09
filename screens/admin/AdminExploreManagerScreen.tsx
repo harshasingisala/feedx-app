@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  Alert,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import GlassCard from '@/components/ui/GlassCard';
@@ -45,7 +38,7 @@ export default function AdminExploreManagerScreen() {
       return;
     }
     if (!isSuperAdmin) {
-      Alert.alert('Access Denied', 'Super admin privileges required.');
+      FeedxAlert.alert('Access Denied', 'Super admin privileges required.');
       router.replace(isAdminRole(user) ? '/(tabs)/admin' : '/(tabs)');
     }
   }, [booting, user, isSuperAdmin, router]);
@@ -56,7 +49,7 @@ export default function AdminExploreManagerScreen() {
 
   const handlePublishLesson = async () => {
     if (!title || !description || !contentMarkdown) {
-      Alert.alert('Validation Error', 'Title, description, and content markdown are required.');
+      FeedxAlert.alert('Validation Error', 'Title, description, and content markdown are required.');
       return;
     }
 
@@ -76,15 +69,15 @@ export default function AdminExploreManagerScreen() {
       });
 
       if (error) {
-        Alert.alert('Error', error.message);
+        FeedxAlert.alert('Error', error.message);
       } else {
-        Alert.alert('Success 🎉', 'Quick Learn Micro-Lesson published in real time!');
+        FeedxAlert.alert('Success 🎉', 'Quick Learn Micro-Lesson published in real time!');
         setTitle('');
         setDescription('');
         setContentMarkdown('');
       }
     } catch (e) {
-      Alert.alert('Error', 'Failed to publish lesson.');
+      FeedxAlert.alert('Error', 'Failed to publish lesson.');
     } finally {
       setSaving(false);
     }

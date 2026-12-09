@@ -2,7 +2,6 @@ import { DarkTheme, DefaultTheme, ThemeProvider, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -33,6 +32,8 @@ if (!__DEV__) {
 }
 
 import { ThemeProvider as CustomThemeProvider, useTheme } from '@/context/ThemeContext';
+import { FeedxDialogProvider } from '@/context/DialogContext';
+import { FONT_FAMILY } from '@/constants/theme';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -81,20 +82,19 @@ function AppContent() {
 
   if (isBlocked) {
     return (
-      <View style={styles.blockContainer}>
-        <LinearGradient colors={['#090D16', '#020408']} style={StyleSheet.absoluteFill} />
-        <View style={styles.iconRing}>
-          <MaterialCommunityIcons name="cog-sync" size={64} color="#F59E0B" />
+      <View style={[styles.blockContainer, { backgroundColor: colors.background }]}>
+        <View style={[styles.iconRing, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
+          <MaterialCommunityIcons name="cog-sync" size={56} color="#FF8000" />
         </View>
-        <Text style={styles.blockTitle}>
+        <Text style={[styles.blockTitle, { color: colors.textPrimary }]}>
           {globalSettings?.maintenance_title || 'System Maintenance'}
         </Text>
-        <Text style={styles.blockDesc}>
+        <Text style={[styles.blockDesc, { color: colors.textSecondary }]}>
           {globalSettings?.maintenance_description || 'We are optimizing database indexes and syncing services. Please try again later.'}
         </Text>
-        <View style={styles.etaBadge}>
-          <Feather name="clock" size={14} color="#F59E0B" />
-          <Text style={styles.etaText}>
+        <View style={[styles.etaBadge, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
+          <Feather name="clock" size={14} color={colors.orangeDark} />
+          <Text style={[styles.etaText, { color: colors.orangeDark }]}>
             Expected offline duration: {globalSettings?.maintenance_expected_time || '2 Hours'}
           </Text>
         </View>
@@ -137,6 +137,7 @@ function AppContent() {
         <Stack.Screen name="community" options={{ presentation: 'card' }} />
         <Stack.Screen name="innovation" options={{ presentation: 'card' }} />
         <Stack.Screen name="institutional-settings" options={{ presentation: 'card' }} />
+        <Stack.Screen name="account-deletion" options={{ presentation: 'card' }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal', animation: 'slide_from_bottom', animationDuration: 220 }} />
         <Stack.Screen name="stay-in-loop" options={{ presentation: 'modal', animation: 'slide_from_bottom', animationDuration: 220 }} />
         <Stack.Screen name="support" options={{ presentation: 'card' }} />
@@ -193,12 +194,14 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <CustomThemeProvider>
-            <UserProvider>
-              <GamificationProvider>
-                <OfflineBanner />
-                <AppContent />
-              </GamificationProvider>
-            </UserProvider>
+            <FeedxDialogProvider>
+              <UserProvider>
+                <GamificationProvider>
+                  <OfflineBanner />
+                  <AppContent />
+                </GamificationProvider>
+              </UserProvider>
+            </FeedxDialogProvider>
           </CustomThemeProvider>
         </QueryClientProvider>
       </ErrorBoundary>
@@ -207,10 +210,10 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  blockContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30, backgroundColor: '#020408' },
-  iconRing: { width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(245, 158, 11, 0.05)', borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.15)', alignItems: 'center', justifyContent: 'center', marginBottom: 25 },
-  blockTitle: { fontSize: 24, fontWeight: '900', color: '#FFF', textAlign: 'center', marginBottom: 12, letterSpacing: -0.5 },
-  blockDesc: { fontSize: 14, color: 'rgba(255,255,255,0.5)', textAlign: 'center', lineHeight: 22, paddingHorizontal: 15, marginBottom: 30, fontWeight: '500' },
-  etaBadge: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, backgroundColor: 'rgba(245, 158, 11, 0.06)', borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.15)' },
-  etaText: { color: '#F59E0B', fontSize: 12, fontWeight: '700' }
+  blockContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30 },
+  iconRing: { width: 104, height: 104, borderRadius: 52, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  blockTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 24, textAlign: 'center', marginBottom: 12 },
+  blockDesc: { fontFamily: FONT_FAMILY.body, fontSize: 14, textAlign: 'center', lineHeight: 22, paddingHorizontal: 12, marginBottom: 28 },
+  etaBadge: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, borderWidth: 1 },
+  etaText: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 12 }
 });

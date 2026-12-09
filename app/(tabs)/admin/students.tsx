@@ -1,18 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { FeedxAlert } from '@/context/DialogContext';
 import { useRouter } from 'expo-router';
-import {
-  Alert,
-  FlatList,
-  Modal,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import { FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, ScrollView, Platform } from 'react-native';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { supabase } from '@/lib/supabase';
@@ -218,7 +207,9 @@ export default function StudentRegistry() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
 
     // Real-time Identity Sync for college
     const channelName = `student-registry-rt-${effectiveCollegeId || 'all'}`;
@@ -264,7 +255,7 @@ export default function StudentRegistry() {
   const handleSaveStudentDetails = async () => {
     if (!selectedStudent) return;
     if (!editForm.full_name.trim()) {
-      return Alert.alert('Validation Error', 'Student full name is required.');
+      return FeedxAlert.alert('Validation Error', 'Student full name is required.');
     }
 
     setSavingStudent(true);
@@ -316,13 +307,13 @@ export default function StudentRegistry() {
         console.warn('Update students error:', sErr);
       }
 
-      Alert.alert('Success 🎉', 'Student record updated in real time.');
+      FeedxAlert.alert('Success 🎉', 'Student record updated in real time.');
       setEditModalVisible(false);
 
       setSelectedStudent((prev) => (prev ? { ...prev, ...userPayload, ...studentPayload } : null));
       loadData();
     } catch (e: any) {
-      Alert.alert('Update Failed', e.message || String(e));
+      FeedxAlert.alert('Update Failed', e.message || String(e));
     } finally {
       setSavingStudent(false);
     }
@@ -422,7 +413,7 @@ export default function StudentRegistry() {
         </View>
         <View style={[styles.kpiDivider, { backgroundColor: colors.border }]} />
         <View style={styles.kpiBox}>
-          <Text style={[styles.kpiNum, { color: '#10B981' }]}>
+          <Text style={[styles.kpiNum, { color: '#0055FF' }]}>
             {branchCount}
           </Text>
           <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>BRANCHES</Text>
@@ -637,7 +628,7 @@ export default function StudentRegistry() {
                         {selectedStudent.roll_number || selectedStudent.pin_number || 'No Roll Number'}
                       </Text>
                       <View style={styles.dossierRoleBadge}>
-                        <Feather name="shield" size={10} color="#10B981" />
+                        <Feather name="shield" size={10} color="#0055FF" />
                         <Text style={styles.dossierRoleText}>VERIFIED STUDENT</Text>
                       </View>
                     </View>
@@ -678,7 +669,7 @@ export default function StudentRegistry() {
                       </View>
                       <View style={styles.dossierGridItem}>
                         <Text style={[styles.gridLabel, { color: colors.textMuted }]}>CGPA / Score</Text>
-                        <Text style={[styles.gridValue, { color: '#10B981' }]}>{selectedStudent.cgpa || '8.2'}</Text>
+                        <Text style={[styles.gridValue, { color: '#0055FF' }]}>{selectedStudent.cgpa || '8.2'}</Text>
                       </View>
                     </View>
                   </View>
@@ -922,7 +913,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, marginLeft: 14 },
   headerTitle: { fontSize: 20, fontFamily: FONT_FAMILY.heading, letterSpacing: -0.3 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#0055FF' },
   statusText: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.8 },
   refreshBtn: {
     width: 40,
@@ -1010,12 +1001,12 @@ const styles = StyleSheet.create({
   },
   yearPillText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
   sectionPill: {
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderRadius: 999,
   },
-  sectionPillText: { color: '#10B981', fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
+  sectionPillText: { color: '#0055FF', fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
   emailText: { fontSize: 11, fontFamily: FONT_FAMILY.body, letterSpacing: 0.2 },
   actionColumn: { justifyContent: 'center' },
   dossierBtn: {
@@ -1063,13 +1054,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     marginTop: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 999,
     alignSelf: 'flex-start',
   },
-  dossierRoleText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: '#10B981', letterSpacing: 0.5 },
+  dossierRoleText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: '#0055FF', letterSpacing: 0.5 },
   closeBtn: {
     width: 36,
     height: 36,

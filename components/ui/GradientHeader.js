@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, FONT_FAMILY } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { useRouter } from 'expo-router';
@@ -13,9 +12,11 @@ const GradientHeader = ({ title, subtitle }) => {
   const { safeTop, horizontalPadding, rf } = useResponsive();
 
   return (
-    <LinearGradient
-      colors={[colors.primary, colors.pressedBlue]}
-      style={[styles.header, { paddingTop: safeTop, paddingHorizontal: horizontalPadding }]}
+    <View
+      style={[
+        styles.header,
+        { backgroundColor: colors.primary, paddingTop: safeTop, paddingHorizontal: horizontalPadding },
+      ]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <TouchableOpacity 
@@ -30,7 +31,7 @@ const GradientHeader = ({ title, subtitle }) => {
           {subtitle ? <Text style={[styles.subtitle, { fontSize: rf(14) }]} numberOfLines={2}>{subtitle}</Text> : null}
         </View>
       </View>
-    </LinearGradient>
+    </View>
   );
 };
 

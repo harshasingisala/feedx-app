@@ -1,4 +1,5 @@
 import { useUser } from '@/context/UserContext';
+import { FeedxAlert } from '@/context/DialogContext';
 import { supabase } from '@/lib/supabase';
 import {
     createInnovation,
@@ -28,21 +29,7 @@ import InnovationSubmissionWizard from '@/components/innovation/InnovationSubmis
 import CommunityProjectsView from '@/components/innovation/CommunityProjectsView';
 import ProjectDetailModal from '@/components/innovation/ProjectDetailModal';
 
-import {
-    ActivityIndicator,
-    Alert,
-    BackHandler,
-    Dimensions,
-    Linking,
-    Modal,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { ActivityIndicator, BackHandler, Dimensions, Linking, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/context/ThemeContext';
 import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useResponsive } from '@/constants/responsive';
@@ -110,7 +97,8 @@ export default function InnovationScreen() {
 
   useEffect(() => {
     const newDefault = isSuperAdmin ? 'admin-dashboard' : isCollegeAdmin ? 'review-queue' : 'landing';
-    setActiveTab(newDefault);
+    const timer = setTimeout(() => setActiveTab(newDefault), 0);
+    return () => clearTimeout(timer);
   }, [isCollegeAdmin, isSuperAdmin]);
 
   const [ideas, setIdeas] = useState<InnovationItem[]>([]);
@@ -225,8 +213,23 @@ export default function InnovationScreen() {
     return () => subscription.remove();
   }, [activeTab, defaultTab]);
 
+  const loadIdeas = async () => {
+    try {
+      const data = await getInnovations();
+      setIdeas(data || []);
+    } catch (err) {
+      console.warn("Failed to load innovations:", err);
+      setIdeas([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
   useEffect(() => {
-    loadIdeas();
+    const t = setTimeout(() => {
+      void loadIdeas();
+    }, 0);
 
     if (!user?.id) return;
 
@@ -249,19 +252,6 @@ export default function InnovationScreen() {
       } catch (e) {}
     };
   }, [user?.id]);
-
-  const loadIdeas = async () => {
-    try {
-      const data = await getInnovations();
-      setIdeas(data || []);
-    } catch (err) {
-      console.warn("Failed to load innovations:", err);
-      setIdeas([]);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
 
   const handleRefresh = () => {
     setRefreshing(true);
@@ -340,7 +330,7 @@ export default function InnovationScreen() {
 
     const firstError = Object.values(errors).find(Boolean);
     if (firstError) {
-      Alert.alert('Validation Error', firstError);
+      FeedxAlert.alert('Validation Error', firstError);
       return;
     }
 
@@ -387,7 +377,7 @@ export default function InnovationScreen() {
       setIdeaModalVisible(false);
       setShowInnovationSuccessModal(true);
     } catch (err: any) {
-      Alert.alert('Save failed', err?.message || 'Unable to save the innovation proposal.');
+      FeedxAlert.alert('Save failed', err?.message || 'Unable to save the innovation proposal.');
     } finally {
       setSubmitting(false);
     }
@@ -413,7 +403,7 @@ export default function InnovationScreen() {
       await loadIdeas();
     } catch (err: any) {
       console.error('Wizard submit failed:', err);
-      Alert.alert('Submission Error', err?.message || 'Failed to submit proposal.');
+      FeedxAlert.alert('Submission Error', err?.message || 'Failed to submit proposal.');
     }
   };
 
@@ -428,16 +418,16 @@ export default function InnovationScreen() {
 
 
   const handleWithdrawIdea = async (id: string) => {
-    Alert.alert('Withdraw Proposal', 'Are you sure you want to withdraw this innovation proposal?', [
+    FeedxAlert.alert('Withdraw Proposal', 'Are you sure you want to withdraw this innovation proposal?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Withdraw', style: 'destructive', onPress: async () => {
           try {
             await deleteInnovation(id);
-            Alert.alert('Withdrawn', 'Proposal has been deleted.');
+            FeedxAlert.alert('Withdrawn', 'Proposal has been deleted.');
             loadIdeas();
           } catch {
             setIdeas(ideas.filter(i => i.id !== id));
-            Alert.alert('Withdrawn locally', 'Removed proposal draft.');
+            FeedxAlert.alert('Withdrawn locally', 'Removed proposal draft.');
           }
       }}
     ]);
@@ -456,12 +446,12 @@ export default function InnovationScreen() {
       else if (feedbackActionType === 'Review') nextStatus = 'Under Review';
 
       await updateInnovationStatus(selectedIdea.id, nextStatus, feedbackField, feedbackComment);
-      Alert.alert('Success', `Proposal marked as ${nextStatus}.`);
+      FeedxAlert.alert('Success', `Proposal marked as ${nextStatus}.`);
       setFeedbackModalVisible(false);
       setViewDetailsVisible(false);
       loadIdeas();
     } catch (err: any) {
-      Alert.alert('Review failed', err?.message || 'Unable to submit the review decision.');
+      FeedxAlert.alert('Review failed', err?.message || 'Unable to submit the review decision.');
     }
   };
 
@@ -476,7 +466,7 @@ export default function InnovationScreen() {
       }
       setIdeas((current) => current.map((entry) => (entry.id === item.id ? { ...entry, upvotes: nextCount } : entry)));
     } catch (err: any) {
-      Alert.alert('Upvote failed', err?.message || 'Unable to record your vote right now.');
+      FeedxAlert.alert('Upvote failed', err?.message || 'Unable to record your vote right now.');
     }
   };
 
@@ -590,8 +580,8 @@ export default function InnovationScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
-      {isDark && <View style={[styles.glowBlob, { top: -100, left: -50, backgroundColor: 'rgba(59, 130, 246, 0.15)' }]} />}
-      {isDark && <View style={[styles.glowBlob, { bottom: 100, right: -100, backgroundColor: 'rgba(139, 92, 246, 0.12)' }]} />}
+      {isDark && <View style={[styles.glowBlob, { top: -100, left: -50, backgroundColor: 'rgba(0, 85, 255, 0.15)' }]} />}
+      {isDark && <View style={[styles.glowBlob, { bottom: 100, right: -100, backgroundColor: 'rgba(0, 85, 255, 0.12)' }]} />}
 
       <View
         style={[
@@ -772,7 +762,7 @@ export default function InnovationScreen() {
                       <Text style={[styles.actionBtnText, { color: colors.textPrimary }]}>Details</Text>
                     </TouchableOpacity>
                     {item.status === 'Pending Review' && (
-                      <TouchableOpacity style={[styles.actionBtnPrimary, { backgroundColor: '#EF4444' }]} onPress={() => handleWithdrawIdea(item.id)}>
+                      <TouchableOpacity style={[styles.actionBtnPrimary, { backgroundColor: '#FF8000' }]} onPress={() => handleWithdrawIdea(item.id)}>
                         <Feather name="trash-2" size={12} color="#FFF" style={{ marginRight: 4 }} />
                         <Text style={styles.actionBtnText}>Withdraw</Text>
                       </TouchableOpacity>
@@ -1362,7 +1352,7 @@ const styles = StyleSheet.create({
   glassCard: { padding: 18, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginBottom: 12 },
   cardTitle: { fontSize: 14, fontFamily: FONT_FAMILY.heading, color: '#FFF', marginBottom: 6 },
   cardDetail: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.5)', marginVertical: 2 },
-  applyBtnMini: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.button, backgroundColor: '#F0F5FF', borderWidth: 1, borderColor: '#DCE9FF', marginTop: 8 },
+  applyBtnMini: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.button, backgroundColor: '#EDF3FF', borderWidth: 1, borderColor: '#DCE9FF', marginTop: 8 },
   applyBtnMiniText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary },
 
   // Filters
@@ -1389,11 +1379,11 @@ const styles = StyleSheet.create({
   // Action buttons
   cardActionsRow: { flexDirection: 'row', gap: 8, marginTop: 10, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.03)', paddingTop: 10, justifyContent: 'flex-end', alignItems:'center' },
   actionBtnSecondary: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.button, backgroundColor: 'rgba(255,255,255,0.04)' },
-  actionBtnPrimary: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.button, backgroundColor: 'rgba(11,99,246,0.16)' },
+  actionBtnPrimary: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.button, backgroundColor: 'rgba(0, 85, 255,0.16)' },
   actionBtnText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 
   // Feedback section
-  feedbackSection: { padding: 14, backgroundColor: '#FFF1E5', borderRadius: RADIUS.tile, borderWidth: 1, borderColor: '#FFB36B', marginVertical: 10 },
+  feedbackSection: { padding: 14, backgroundColor: '#FFF1E2', borderRadius: RADIUS.tile, borderWidth: 1, borderColor: '#FFB36B', marginVertical: 10 },
   feedbackTitle: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#A94300', marginBottom: 4 },
   feedbackComment: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: '#525866', lineHeight: 16 },
 
@@ -1427,7 +1417,7 @@ const styles = StyleSheet.create({
   adminBtnText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
 
   // Feedback action modal details
-  commentModalContent: { width: '88%', backgroundColor: '#162033', borderRadius: RADIUS.hero, padding: 24, alignSelf: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  commentModalContent: { width: '88%', backgroundColor: '#242424', borderRadius: RADIUS.hero, padding: 24, alignSelf: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   commentModalTitle: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
   commentModalDesc: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.4)', marginVertical: 6 },
   commentInput: { height: 80, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.input, padding: 12, color: '#FFF', fontSize: 12, fontFamily: FONT_FAMILY.body, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },

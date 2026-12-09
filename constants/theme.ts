@@ -1,6 +1,7 @@
 /**
- * FeedX Polytechnic — Global Design System (Project Renaissance)
- * 4dp base grid, three-colour brand architecture (#0B63F6, #FFFFFF, #FF963D),
+ * FeedX Polytechnic — Global Design System (Project Final Form)
+ * 4dp base grid, three-colour brand architecture (#0055FF, #FF8000, #FFFFFF),
+ * functional semantic colours (#16A34A success, #DC2626 error),
  * Bricolage Grotesque (Display/Headings) + Golos Text (Body/UI), and rounded geometry.
  */
 
@@ -12,29 +13,31 @@ export function normalize(size: number) {
 
 export const RENAISSANCE = {
   // Primary three-colour brand architecture
-  blue: '#0B63F6',
-  pressedBlue: '#064CC4',
+  blue: '#0055FF',
+  pressedBlue: '#0044CC',
   white: '#FFFFFF',
-  orange: '#FF963D',
-  orangeSecondary: '#FFB36B',
+  orange: '#FF8000',
+  orangeSecondary: '#FFA347',
 
   // Derived & neutral tokens
-  blueSurface: '#F0F5FF',
+  blueSurface: '#EDF3FF',
   activeBlueLens: '#DCE9FF',
-  orangeSurface: '#FFF1E5',
-  orangeDark: '#A94300',
-  ink: '#101626',
+  orangeSurface: '#FFF1E2',
+  orangeDark: '#B45309',
+  ink: '#111111',
   graphite: '#525866',
   muted: '#6B7280',
-  border: '#E2E8F0',
+  border: '#E2E5EB',
   borderStrong: '#CBD5E1',
-  surface: '#F8FAFC',
+  surface: '#F5F6F8',
 
-  // Semantic exception
+  // Functional semantic colours (strictly for confirmed success & genuine error)
   red: '#DC2626',
-  redTint: '#FEF2F2',
-  green: '#10B981',
-  greenTint: '#ECFDF5',
+  redTint: '#FEECEC',
+  redText: '#B91C1C',
+  green: '#16A34A',
+  greenTint: '#E8F8ED',
+  greenText: '#166534',
 } as const;
 
 // Legacy alias kept for backward compatibility
@@ -59,63 +62,65 @@ export const V25 = {
 export const COLORS = {
   // Backgrounds
   background: '#FFFFFF',
-  surface: '#F8FAFC',
+  surface: '#F5F6F8',
   card: '#FFFFFF',
   cardElevated: '#FFFFFF',
-  backgroundDark: '#0B1120',
+  backgroundDark: '#171717',
   white: '#FFFFFF',
   gray: '#525866',
-  accent: '#0B63F6',
+  accent: '#0055FF',
 
   // Accents
-  primary: '#0B63F6',
-  pressedBlue: '#064CC4',
-  primaryLight: '#F0F5FF',
-  primaryGlow: 'rgba(11, 99, 246, 0.24)',
-  secondary: '#FF963D',
-  secondaryLight: '#FFF1E5',
+  primary: '#0055FF',
+  pressedBlue: '#0044CC',
+  primaryLight: '#EDF3FF',
+  primaryGlow: 'rgba(0, 85, 255, 0.18)',
+  secondary: '#FF8000',
+  secondaryLight: '#FFF1E2',
 
   // Semantic
-  success: '#0B63F6',
-  successLight: '#F0F5FF',
-  warning: '#FF963D',
-  warningLight: '#FFF1E5',
+  success: '#16A34A',
+  successLight: '#E8F8ED',
+  successText: '#166534',
+  warning: '#FF8000',
+  warningLight: '#FFF1E2',
   danger: '#DC2626',
-  dangerLight: '#FEF2F2',
-  info: '#0B63F6',
-  infoLight: '#F0F5FF',
+  dangerLight: '#FEECEC',
+  dangerText: '#B91C1C',
+  info: '#0055FF',
+  infoLight: '#EDF3FF',
 
-  // Category colours (harmonized to three-colour architecture)
-  purple: '#0B63F6',
-  purpleLight: '#F0F5FF',
-  pink: '#FF963D',
-  pinkLight: '#FFF1E5',
-  orange: '#FF963D',
-  orangeLight: '#FFF1E5',
-  teal: '#0B63F6',
-  tealLight: '#F0F5FF',
+  // Category aliases (harmonized to three-colour architecture, zero decorative palettes)
+  purple: '#0055FF',
+  purpleLight: '#EDF3FF',
+  pink: '#FF8000',
+  pinkLight: '#FFF1E2',
+  orange: '#FF8000',
+  orangeLight: '#FFF1E2',
+  teal: '#0055FF',
+  tealLight: '#EDF3FF',
 
   // Text
-  textPrimary: '#101626',
+  textPrimary: '#111111',
   textSecondary: '#525866',
   textMuted: '#6B7280',
-  textDisabled: '#94A3B8',
+  textDisabled: '#9CA3AF',
 
   // Border / Dividers
-  border: '#E2E8F0',
+  border: '#E2E5EB',
   borderStrong: '#CBD5E1',
 
-  // Gradients (tuple arrays for LinearGradient)
-  gradientHome: ['#0B63F6', '#064CC4'] as const,
-  gradientCard: ['#FFFFFF', '#F8FAFC'] as const,
-  gradientPrimary: ['#0B63F6', '#064CC4'] as const,
-  gradientSecondary: ['#FF963D', '#FFB36B'] as const,
-  gradientSuccess: ['#0B63F6', '#064CC4'] as const,
-  gradientWarning: ['#FF963D', '#A94300'] as const,
-  gradientDanger: ['#DC2626', '#B91C1C'] as const,
-  gradientPurple: ['#0B63F6', '#064CC4'] as const,
-  gradientPink: ['#FF963D', '#FFB36B'] as const,
-  gradientTeal: ['#0B63F6', '#064CC4'] as const,
+  // Flat solid fallbacks for legacy gradient callers (Zero decorative gradient policy)
+  gradientHome: ['#0055FF', '#0055FF'] as const,
+  gradientCard: ['#FFFFFF', '#FFFFFF'] as const,
+  gradientPrimary: ['#0055FF', '#0055FF'] as const,
+  gradientSecondary: ['#FF8000', '#FF8000'] as const,
+  gradientSuccess: ['#16A34A', '#16A34A'] as const,
+  gradientWarning: ['#FF8000', '#FF8000'] as const,
+  gradientDanger: ['#DC2626', '#DC2626'] as const,
+  gradientPurple: ['#0055FF', '#0055FF'] as const,
+  gradientPink: ['#FF8000', '#FF8000'] as const,
+  gradientTeal: ['#0055FF', '#0055FF'] as const,
 };
 
 // 4dp base grid spacing
@@ -185,21 +190,21 @@ export const FONT = {
 
 export const SHADOWS = {
   small: {
-    shadowColor: '#101626',
+    shadowColor: '#111111',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
     elevation: 1,
   },
   medium: {
-    shadowColor: '#101626',
+    shadowColor: '#111111',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.06,
     shadowRadius: 12,
     elevation: 3,
   },
   large: {
-    shadowColor: '#101626',
+    shadowColor: '#111111',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.08,
     shadowRadius: 20,
@@ -216,19 +221,19 @@ export const SHADOWS = {
 
 export const Colors = {
   light: {
-    text: '#101626',
+    text: '#111111',
     background: '#FFFFFF',
-    tint: '#0B63F6',
+    tint: '#0055FF',
     icon: '#525866',
     tabIconDefault: '#525866',
-    tabIconSelected: '#0B63F6',
+    tabIconSelected: '#0055FF',
   },
   dark: {
     text: '#FFFFFF',
-    background: '#0B1120',
-    tint: '#0B63F6',
+    background: '#171717',
+    tint: '#0055FF',
     icon: '#94A3B8',
     tabIconDefault: '#94A3B8',
-    tabIconSelected: '#0B63F6',
+    tabIconSelected: '#0055FF',
   },
 };

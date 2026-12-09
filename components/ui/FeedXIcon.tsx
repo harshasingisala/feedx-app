@@ -177,8 +177,8 @@ export function FeedXIcon({
         return (
           <Heart
             size={size}
-            color={variant === 'filled' ? '#EF4444' : iconColor}
-            fill={variant === 'filled' ? '#EF4444' : 'none'}
+            color={variant === 'filled' ? '#FF8000' : iconColor}
+            fill={variant === 'filled' ? '#FF8000' : 'none'}
             strokeWidth={strokeWidth}
             style={style}
           />
@@ -188,7 +188,7 @@ export function FeedXIcon({
       case 'clock':
         return <Clock size={size} color={iconColor} strokeWidth={strokeWidth} style={style} />;
       case 'check':
-        return <CheckCircle2 size={size} color={color || '#10B981'} strokeWidth={strokeWidth} style={style} />;
+        return <CheckCircle2 size={size} color={color || '#0055FF'} strokeWidth={strokeWidth} style={style} />;
       case 'alert':
         return <AlertTriangle size={size} color={color || colors.orange} strokeWidth={strokeWidth} style={style} />;
       case 'info':

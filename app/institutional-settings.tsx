@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Switch, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, Switch, TouchableOpacity, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -11,6 +12,7 @@ import ThemeToggle from '@/components/ui/ThemeToggle';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
+import { LEGAL_URLS, openLegalUrl } from '@/components/legal/legalLinks';
 
 export default function InstitutionalSettingsScreen() {
   const router = useRouter();
@@ -96,7 +98,7 @@ export default function InstitutionalSettingsScreen() {
             <Switch value={examAlerts} onValueChange={handleToggleExamAlerts} trackColor={{ false: colors.borderStrong, true: colors.primary }} thumbColor="#FFFFFF" />
           </View>
 
-          <TouchableOpacity style={[styles.actionBtn, { borderTopColor: colors.border, backgroundColor: colors.orangeTint, borderRadius: RADIUS.tile, paddingHorizontal: 14, paddingBottom: 14 }]} onPress={() => Alert.alert('Switch College', 'Contact administration to migrate your account to a different institution.')}>
+          <TouchableOpacity style={[styles.actionBtn, { borderTopColor: colors.border, backgroundColor: colors.orangeTint, borderRadius: RADIUS.tile, paddingHorizontal: 14, paddingBottom: 14 }]} onPress={() => FeedxAlert.alert('Switch College', 'Contact administration to migrate your account to a different institution.')}>
              <Feather name="repeat" size={18} color={colors.orangeDark} />
              <Text style={[styles.actionText, { color: colors.orangeDark }]}>Switch College Identity</Text>
           </TouchableOpacity>
@@ -125,15 +127,39 @@ export default function InstitutionalSettingsScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => router.push({ pathname: '/terms-conditions', params: { viewOnly: 'true' } })} activeOpacity={0.7}>
-            <Feather name="file-text" size={17} color={colors.textSecondary} />
-            <Text style={[styles.actionRowText, { color: colors.textPrimary }]}>Terms & Conditions</Text>
+            <Feather name="check-square" size={17} color={colors.textSecondary} />
+            <Text style={[styles.actionRowText, { color: colors.textPrimary }]}>Consent & Legal Status</Text>
             <Feather name="chevron-right" size={16} color={colors.textMuted} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => Alert.alert('Privacy Policy', 'Your student details are encrypted and stored securely within Supabase.')} activeOpacity={0.7}>
+          <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => openLegalUrl(LEGAL_URLS.termsAndConditions)} activeOpacity={0.7}>
+            <Feather name="file-text" size={17} color={colors.textSecondary} />
+            <Text style={[styles.actionRowText, { color: colors.textPrimary }]}>Terms & Conditions</Text>
+            <Feather name="external-link" size={15} color={colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => openLegalUrl(LEGAL_URLS.privacyPolicy)} activeOpacity={0.7}>
             <Feather name="lock" size={17} color={colors.textSecondary} />
             <Text style={[styles.actionRowText, { color: colors.textPrimary }]}>Privacy Policy</Text>
-            <Feather name="chevron-right" size={16} color={colors.textMuted} />
+            <Feather name="external-link" size={15} color={colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => openLegalUrl(LEGAL_URLS.communityGuidelines)} activeOpacity={0.7}>
+            <Feather name="users" size={17} color={colors.textSecondary} />
+            <Text style={[styles.actionRowText, { color: colors.textPrimary }]}>Community Guidelines</Text>
+            <Feather name="external-link" size={15} color={colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => openLegalUrl(LEGAL_URLS.childSafety)} activeOpacity={0.7}>
+            <Feather name="shield" size={17} color={colors.textSecondary} />
+            <Text style={[styles.actionRowText, { color: colors.textPrimary }]}>Child Safety Standards</Text>
+            <Feather name="external-link" size={15} color={colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => router.push('/account-deletion' as any)} activeOpacity={0.7}>
+            <Feather name="trash-2" size={17} color={colors.danger} />
+            <Text style={[styles.actionRowText, { color: colors.danger }]}>Account & Data Deletion</Text>
+            <Feather name="chevron-right" size={16} color={colors.danger} />
           </TouchableOpacity>
 
           <TouchableOpacity style={[styles.actionRow, { borderBottomColor: colors.border }]} onPress={() => router.push('/about-feedx')} activeOpacity={0.7}>
@@ -145,7 +171,7 @@ export default function InstitutionalSettingsScreen() {
           <TouchableOpacity 
             style={[styles.actionRow, { borderBottomWidth: 0, backgroundColor: colors.orangeTint, borderRadius: RADIUS.tile, paddingHorizontal: 14, marginTop: 8 }]} 
             onPress={() => {
-              Alert.alert('Sign Out', 'Are you sure you want to log out of FEEDX?', [
+              FeedxAlert.alert('Sign Out', 'Are you sure you want to log out of FEEDX?', [
                 { text: 'Cancel', style: 'cancel' },
                 {
                   text: 'Logout',

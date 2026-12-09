@@ -1,15 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-  Platform,
-  FlatList,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Platform, FlatList } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -32,10 +23,6 @@ export default function PercentageCalculatorScreen() {
   const [result, setResult] = useState(null);
   const [history, setHistory] = useState([]);
 
-  useEffect(() => {
-    loadHistory();
-  }, []);
-
   const loadHistory = async () => {
     try {
       const stored = await AsyncStorage.getItem(STORAGE_KEY);
@@ -46,6 +33,13 @@ export default function PercentageCalculatorScreen() {
       console.warn('Failed loading percentage history', e);
     }
   };
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      void loadHistory();
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
 
   const saveHistory = async (newHistory) => {
     try {
@@ -58,7 +52,7 @@ export default function PercentageCalculatorScreen() {
   const handleCalculate = () => {
     const val = parseFloat(cgpa.trim());
     if (isNaN(val) || val < 0 || val > 10) {
-      Alert.alert('Invalid CGPA', 'Please enter a valid CGPA between 0.00 and 10.00.');
+      FeedxAlert.alert('Invalid CGPA', 'Please enter a valid CGPA between 0.00 and 10.00.');
       return;
     }
 
@@ -87,7 +81,7 @@ export default function PercentageCalculatorScreen() {
     const text = `CGPA: ${cgpa} = ${result}% (Percentage = CGPA × 9.5)`;
     const res = await copyOrShareText(text, 'CGPA Percentage');
     if (res === 'copied') {
-      Alert.alert('Copied!', 'Calculation copied to clipboard.');
+      FeedxAlert.alert('Copied!', 'Calculation copied to clipboard.');
     }
   };
 
@@ -125,9 +119,9 @@ export default function PercentageCalculatorScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Formula Badge */}
-        <Animated.View entering={FadeInDown.duration(400)} style={[styles.formulaBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.1)' : 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.25)' }]}>
-          <MaterialCommunityIcons name="calculator-variant" size={20} color="#10B981" />
-          <Text style={[styles.formulaText, { color: isDark ? '#10B981' : '#059669' }]}>Formula: Percentage = CGPA × 9.5</Text>
+        <Animated.View entering={FadeInDown.duration(400)} style={[styles.formulaBadge, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.1)' : 'rgba(0, 85, 255, 0.15)', borderColor: 'rgba(0, 85, 255, 0.25)' }]}>
+          <MaterialCommunityIcons name="calculator-variant" size={20} color="#0055FF" />
+          <Text style={[styles.formulaText, { color: isDark ? '#0055FF' : '#064CC4' }]}>Formula: Percentage = CGPA × 9.5</Text>
         </Animated.View>
 
         {/* Input Card */}
@@ -147,7 +141,7 @@ export default function PercentageCalculatorScreen() {
 
           <View style={styles.actionRow}>
             <TouchableOpacity style={styles.calcBtn} onPress={handleCalculate}>
-              <LinearGradient colors={['#10B981', '#059669']} style={styles.calcGradient}>
+              <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.calcGradient}>
                 <Text style={styles.calcBtnText}>Calculate Percentage</Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -202,7 +196,7 @@ export default function PercentageCalculatorScreen() {
                   <Text style={[styles.historyCgpa, { color: colors.textPrimary }]}>CGPA: {item.cgpa}</Text>
                   <Text style={[styles.historyTime, { color: colors.textMuted }]}>{item.timestamp}</Text>
                 </View>
-                <Text style={[styles.historyPercentage, { color: '#10B981' }]}>{item.percentage}%</Text>
+                <Text style={[styles.historyPercentage, { color: '#0055FF' }]}>{item.percentage}%</Text>
               </View>
             </GlassCard>
           ))
@@ -246,12 +240,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+    backgroundColor: 'rgba(0, 85, 255, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.2)',
+    borderColor: 'rgba(0, 85, 255, 0.2)',
     marginBottom: 20,
   },
-  formulaText: { color: '#10B981', fontSize: 13, fontWeight: '700' },
+  formulaText: { color: '#0055FF', fontSize: 13, fontWeight: '700' },
   inputCard: { padding: 20, borderRadius: 20, marginBottom: 20 },
   inputLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: '800', letterSpacing: 0.5, marginBottom: 12 },
   cgpaInput: {
@@ -281,9 +275,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
   },
   clearBtnText: { color: 'rgba(255,255,255,0.7)', fontSize: 14, fontWeight: '700' },
-  resultCard: { padding: 24, borderRadius: 20, alignItems: 'center', marginBottom: 24, backgroundColor: 'rgba(16, 185, 129, 0.05)', borderColor: 'rgba(16, 185, 129, 0.2)' },
+  resultCard: { padding: 24, borderRadius: 20, alignItems: 'center', marginBottom: 24, backgroundColor: 'rgba(0, 85, 255, 0.05)', borderColor: 'rgba(0, 85, 255, 0.2)' },
   resultLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '800', letterSpacing: 1, marginBottom: 6 },
-  resultValue: { fontSize: 42, fontWeight: '900', color: '#10B981', marginBottom: 6 },
+  resultValue: { fontSize: 42, fontWeight: '900', color: '#0055FF', marginBottom: 6 },
   resultBreakdown: { color: 'rgba(255,255,255,0.5)', fontSize: 13, fontWeight: '600', marginBottom: 16 },
   copyBtn: {
     flexDirection: 'row',
@@ -304,5 +298,5 @@ const styles = StyleSheet.create({
   historyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   historyCgpa: { color: '#FFF', fontSize: 14, fontWeight: '700' },
   historyTime: { color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 },
-  historyPercentage: { fontSize: 18, fontWeight: '900', color: '#10B981' },
+  historyPercentage: { fontSize: 18, fontWeight: '900', color: '#0055FF' },
 });

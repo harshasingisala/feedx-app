@@ -69,7 +69,7 @@ export function CollegeUpdatesStream({ updates = [] }: CollegeUpdatesStreamProps
 
       {filteredUpdates.length === 0 ? (
         <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <Feather name="check-circle" size={24} color="#10B981" />
+          <Feather name="check-circle" size={24} color="#0055FF" />
           <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No updates match this category</Text>
           <Text style={[styles.emptySub, { color: colors.textMuted }]}>
             Official announcements, placement drives, and academic event schedules will update here.
@@ -91,7 +91,7 @@ export function CollegeUpdatesStream({ updates = [] }: CollegeUpdatesStreamProps
                 activeOpacity={0.85}
               >
                 <View style={styles.cardHeader}>
-                  <View style={[styles.sourcePill, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(37, 99, 235, 0.08)' }]}>
+                  <View style={[styles.sourcePill, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.12)' : 'rgba(37, 99, 235, 0.08)' }]}>
                     <Feather name="shield" size={10} color={colors.primary} />
                     <Text style={[styles.sourcePillText, { color: colors.primary }]}>{item.source || 'College Department'}</Text>
                   </View>

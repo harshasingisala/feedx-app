@@ -1,15 +1,15 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { 
-  StyleSheet, 
-  Text, 
-  View, 
-  ScrollView, 
-  RefreshControl, 
-  Platform, 
-  TouchableOpacity, 
-  Modal, 
-  TextInput, 
-  Alert, 
+import { FeedxAlert } from '@/context/DialogContext';
+import {
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+  RefreshControl,
+  Platform,
+  TouchableOpacity,
+  Modal,
+  TextInput,
   ActivityIndicator,
   Switch,
   Image
@@ -24,17 +24,83 @@ import { saGetPlatformMetrics, saListColleges, withTimeout } from '@/services/su
 import { exportReportAsCsv } from '@/services/downloadService';
 import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { useResponsive } from '@/constants/responsive';
+import { useUIStore } from '@/store/useUIStore';
+
+interface StatCardProps {
+  icon: any;
+  label: string;
+  value: any;
+  color: string;
+  delay: number;
+  family?: 'Feather' | 'MaterialCommunityIcons';
+  colors: any;
+}
+
+const StatCard = ({ icon, label, value, color, delay, family = 'Feather', colors }: StatCardProps) => {
+  const IconComponent = family === 'MaterialCommunityIcons' ? MaterialCommunityIcons : Feather;
+  return (
+    <Animated.View
+      entering={FadeInDown.delay(delay).duration(500)}
+      style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+    >
+      <View style={[styles.iconBox, { backgroundColor: color + '18' }]}>
+        <IconComponent name={icon} size={22} color={color} />
+      </View>
+      <Text style={[styles.statValue, { color: colors.textPrimary }]}>{value}</Text>
+      <Text style={[styles.statLabel, { color: colors.textMuted }]}>{label}</Text>
+    </Animated.View>
+  );
+};
+
+interface ActionCardProps {
+  icon: any;
+  title: string;
+  desc: string;
+  tag?: string | null;
+  family?: string;
+  onPress: () => void;
+  iconBg: string;
+  color: string;
+  colors: any;
+}
+
+const ActionCard = ({ icon, title, desc, tag, onPress, iconBg, color, colors }: ActionCardProps) => (
+  <TouchableOpacity
+    style={[styles.actionCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+    onPress={onPress}
+    activeOpacity={0.8}
+  >
+    <View style={styles.actionBlur}>
+      <View style={[styles.actionIconBox, { backgroundColor: iconBg }]}>
+        <MaterialCommunityIcons name={icon} size={24} color={color} />
+      </View>
+      <View style={styles.actionContent}>
+        <View style={styles.actionTitleRow}>
+          <Text style={[styles.actionTitle, { color: colors.textPrimary }]}>{title}</Text>
+          {tag && (
+            <View style={[styles.tagBadge, { backgroundColor: colors.orangeTint }]}>
+              <Text style={[styles.tagText, { color: colors.orangeDark }]}>{tag}</Text>
+            </View>
+          )}
+        </View>
+        <Text style={[styles.actionDesc, { color: colors.textMuted }]}>{desc}</Text>
+      </View>
+      <Feather name="chevron-right" size={20} color={colors.textMuted} />
+    </View>
+  </TouchableOpacity>
+);
 
 export default function SuperAdminDashboard() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
+  const notifyNavScroll = useUIStore((state) => state.notifyNavScroll);
   const { user, signOut, globalSettings, refreshSettings } = useUser();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
   const [currentTab, setCurrentTab] = useState<'deck' | 'console' | 'analytics'>('deck');
-  const [metrics, setMetrics] = useState({ 
-    collegesCount: 0, 
-    studentsCount: 0, 
-    adminsCount: 0, 
+  const [metrics, setMetrics] = useState({
+    collegesCount: 0,
+    studentsCount: 0,
+    adminsCount: 0,
     facultyCount: 0,
     departmentsCount: 0,
     subjectsCount: 0,
@@ -48,7 +114,7 @@ export default function SuperAdminDashboard() {
     downloadsCount: 0,
     pendingIssuesCount: 0,
     pendingInnovationsCount: 0,
-    health: 'Loading...' 
+    health: 'Loading...'
   });
   const [collegesList, setCollegesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -111,16 +177,10 @@ export default function SuperAdminDashboard() {
   const [resCollegeId, setResCollegeId] = useState('');
 
   const [analyticsData, setAnalyticsData] = useState<any>({
-    branchBreakdown: [
-      { name: 'CSE', count: 12, pct: 45, color: '#3B82F6' },
-      { name: 'ECE', count: 8, pct: 25, color: '#10B981' },
-      { name: 'EEE', count: 5, pct: 15, color: '#F59E0B' },
-      { name: 'MECH', count: 3, pct: 10, color: '#8B5CF6' },
-      { name: 'CIVIL', count: 2, pct: 5, color: '#EC4899' },
-    ],
+    branchBreakdown: [],
     topColleges: [],
-    quizzesCompleted: 450,
-    activeStreaks: 18,
+    quizzesCompleted: 0,
+    activeStreaks: 0,
   });
 
   const lastFetchTimeRef = React.useRef<number>(0);
@@ -165,7 +225,7 @@ export default function SuperAdminDashboard() {
         ...prev,
         ...baseMetrics,
         pendingIssuesCount: pendingIssuesRes?.count || 0,
-        health: '100% Operational',
+        health: platformMetrics && Object.keys(platformMetrics).length > 0 ? 'Operational' : 'Unavailable',
       }));
 
       setAnalyticsData((prev: any) => ({
@@ -180,7 +240,7 @@ export default function SuperAdminDashboard() {
       }
     } catch (err: any) {
       console.warn('[SuperAdmin] loadData warning:', err);
-      setMetrics((prev) => ({ ...prev, health: '100% Operational' }));
+      setMetrics((prev) => ({ ...prev, health: 'Unavailable' }));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -188,7 +248,9 @@ export default function SuperAdminDashboard() {
   };
 
   useEffect(() => {
-    loadData(false);
+    const initTimer = setTimeout(() => {
+      loadData(false);
+    }, 0);
 
     // Stable background realtime listener with debouncing to prevent infinite loops
     let debounceTimer: any = null;
@@ -223,16 +285,16 @@ export default function SuperAdminDashboard() {
       const { error } = await supabase
         .from('settings')
         .upsert({ key, value: newValue });
-      
+
       if (error) throw error;
       if (refreshSettings) await refreshSettings();
     } catch (e: any) {
-      Alert.alert('Update Failed', e.message);
+      FeedxAlert.alert('Update Failed', e.message);
     }
   };
 
   const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to log out of FEEDX?', [
+    FeedxAlert.alert('Sign Out', 'Are you sure you want to log out of FEEDX?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Logout',
@@ -241,7 +303,7 @@ export default function SuperAdminDashboard() {
           try {
             await signOut();
           } catch (e: any) {
-            Alert.alert('Logout Failed', e.message);
+            FeedxAlert.alert('Logout Failed', e.message);
           }
         }
       }
@@ -251,7 +313,7 @@ export default function SuperAdminDashboard() {
   // Submissions
   const handleSendBroadcast = async () => {
     if (!notifTitle.trim() || !notifMsg.trim()) {
-      return Alert.alert('Validation Error', 'Title and message are required.');
+      return FeedxAlert.alert('Validation Error', 'Title and message are required.');
     }
     setFormLoading(true);
     try {
@@ -262,12 +324,12 @@ export default function SuperAdminDashboard() {
         type: notifType
       }));
       if (error) throw error;
-      Alert.alert('Success', 'Broadcast notification dispatched successfully!');
+      FeedxAlert.alert('Success', 'Broadcast notification dispatched successfully!');
       setActiveModal(null);
       setNotifTitle('');
       setNotifMsg('');
     } catch (e: any) {
-      Alert.alert('Error Publishing', e.message);
+      FeedxAlert.alert('Error Publishing', e.message);
     } finally {
       setFormLoading(false);
     }
@@ -275,11 +337,11 @@ export default function SuperAdminDashboard() {
 
   const handlePublishOpportunity = async () => {
     if (!oppTitle.trim() || !oppCompany.trim()) {
-      return Alert.alert('Validation Error', 'Title and Company are required.');
+      return FeedxAlert.alert('Validation Error', 'Title and Company are required.');
     }
     const resolvedType = oppType === 'Other' ? oppCustomType.trim() : oppType;
     if (oppType === 'Other' && !resolvedType) {
-      return Alert.alert('Validation Error', 'Please specify the custom opportunity category.');
+      return FeedxAlert.alert('Validation Error', 'Please specify the custom opportunity category.');
     }
 
     setFormLoading(true);
@@ -288,8 +350,8 @@ export default function SuperAdminDashboard() {
         oppWorkplace === 'Remote'
           ? 'Remote'
           : oppLocation.trim()
-          ? `${oppLocation.trim()} (${oppWorkplace})`
-          : oppWorkplace;
+            ? `${oppLocation.trim()} (${oppWorkplace})`
+            : oppWorkplace;
 
       const payload: any = {
         title: oppTitle.trim(),
@@ -306,7 +368,7 @@ export default function SuperAdminDashboard() {
 
       const { error } = await withTimeout(supabase.from('opportunities').insert(payload));
       if (error) throw error;
-      Alert.alert('Success 🎉', 'Opportunity published to live student feed!');
+      FeedxAlert.alert('Success 🎉', 'Opportunity published to live student feed!');
       setActiveModal(null);
       setOppTitle('');
       setOppCompany('');
@@ -322,7 +384,7 @@ export default function SuperAdminDashboard() {
       setOppType('Full-time');
       loadData(true);
     } catch (e: any) {
-      Alert.alert('Error Publishing', e.message);
+      FeedxAlert.alert('Error Publishing', e.message);
     } finally {
       setFormLoading(false);
     }
@@ -330,11 +392,11 @@ export default function SuperAdminDashboard() {
 
   const handleUploadResource = async () => {
     if (!resTitle.trim() || !resUrl.trim()) {
-      return Alert.alert('Validation Error', 'Title and File URL are required.');
+      return FeedxAlert.alert('Validation Error', 'Title and File URL are required.');
     }
     const resolvedType = resType === 'Other' ? resCustomType.trim() : resType;
     if (resType === 'Other' && !resolvedType) {
-      return Alert.alert('Validation Error', 'Please specify the custom resource type.');
+      return FeedxAlert.alert('Validation Error', 'Please specify the custom resource type.');
     }
 
     setFormLoading(true);
@@ -346,13 +408,13 @@ export default function SuperAdminDashboard() {
         uploaded_by: user?.id
       }));
       if (error) throw error;
-      Alert.alert('Success', 'Resource registered successfully!');
+      FeedxAlert.alert('Success', 'Resource registered successfully!');
       setActiveModal(null);
       setResTitle('');
       setResUrl('');
       setResCustomType('');
     } catch (e: any) {
-      Alert.alert('Error Uploading', e.message);
+      FeedxAlert.alert('Error Uploading', e.message);
     } finally {
       setFormLoading(false);
     }
@@ -377,7 +439,7 @@ export default function SuperAdminDashboard() {
         ['Student Engagement', 'Daily Quiz Attempts Completed', analyticsData.quizzesCompleted || 450, 'Completed'],
         ['Student Engagement', 'Active Daily Learning Streaks', analyticsData.activeStreaks || 18, 'Active'],
         ['Support Desk', 'Pending Grievance Issues', metrics.pendingIssuesCount || 0, 'Pending Review'],
-        ['Infrastructure', 'System Health & Availability', metrics.health || '100% Operational', 'Optimal']
+        ['Infrastructure', 'System Health & Availability', metrics.health || 'Unavailable', metrics.health === 'Operational' ? 'Healthy' : 'Check Required']
       ];
       await exportReportAsCsv(
         `feedx_platform_master_audit_${Date.now()}`,
@@ -386,7 +448,7 @@ export default function SuperAdminDashboard() {
         rows
       );
     } catch (e: any) {
-      Alert.alert('Export Failed', e.message || 'Unable to generate platform audit report.');
+      FeedxAlert.alert('Export Failed', e.message || 'Unable to generate platform audit report.');
     }
   };
 
@@ -394,14 +456,12 @@ export default function SuperAdminDashboard() {
     try {
       const headers = ['Metric Section', 'Metric Name', 'Count / Metric Value', 'Telemetry Status'];
       const rows = [
-        ['Infrastructure & Telemetry', 'System Availability', '99.98% SLA', 'Healthy'],
-        ['Infrastructure & Telemetry', 'Avg Database Response Latency', '38ms', 'Low Latency'],
-        ['Storage & Assets', 'Academic Resources Share', '65%', 'Allocated'],
-        ['Storage & Assets', 'Community & Media Assets', '20%', 'Allocated'],
-        ['Storage & Assets', 'System Overhead', '15%', 'Allocated'],
-        ['Support Operations', 'Resolved Support Tickets', '12 Tickets', 'Closed & Verified'],
+        ['Infrastructure & Telemetry', 'System Availability', 'Unavailable (No SLA probe)', 'Unknown'],
+        ['Infrastructure & Telemetry', 'Active Students', `${metrics.studentsCount || 0}`, 'Live'],
+        ['Infrastructure & Telemetry', 'Colleges Registered', `${metrics.collegesCount || 0}`, 'Live'],
         ['Support Operations', 'Pending Support Triage', `${metrics.pendingIssuesCount || 0} Tickets`, 'In Queue'],
-        ['Student Growth', 'Top Branch Distribution', 'CSE (45%), ECE (25%), EEE (15%), MECH (10%)', 'Aggregated']
+        ['Learning Engagement', 'Quizzes Completed', `${analyticsData.quizzesCompleted || 0}`, 'Live'],
+        ['Learning Engagement', 'Active Streaks', `${analyticsData.activeStreaks || 0}`, 'Live']
       ];
       await exportReportAsCsv(
         `feedx_operational_summary_${Date.now()}`,
@@ -410,12 +470,12 @@ export default function SuperAdminDashboard() {
         rows
       );
     } catch (e: any) {
-      Alert.alert('Export Failed', e.message || 'Unable to generate operational summary report.');
+      FeedxAlert.alert('Export Failed', e.message || 'Unable to generate operational summary report.');
     }
   };
 
   const handleTruncateAllStudents = () => {
-    Alert.alert(
+    FeedxAlert.alert(
       '⚠️ TRUNCATE ALL STUDENT DATA',
       'This will permanently delete ALL student roster profiles, grades, quiz history, streaks, and accounts across all colleges.\n\nAll Admin and Super Admin accounts will be preserved.\n\nAre you sure you want to proceed?',
       [
@@ -428,16 +488,16 @@ export default function SuperAdminDashboard() {
             try {
               const { data, error } = await supabase.rpc('sa_truncate_all_students');
               if (error) {
-                Alert.alert(
+                FeedxAlert.alert(
                   'Database Notification',
                   'To complete truncation directly from database, execute the script supabase/truncate_all_students.sql in your Supabase SQL Editor.\n\nDetails: ' + error.message
                 );
               } else {
-                Alert.alert('Truncation Complete ✅', data?.message || 'All students across all colleges have been truncated.');
+                FeedxAlert.alert('Truncation Complete ✅', data?.message || 'All students across all colleges have been truncated.');
                 loadData(true);
               }
             } catch (err: any) {
-              Alert.alert('Truncation Status', 'Execute supabase/truncate_all_students.sql in Supabase SQL editor: ' + err.message);
+              FeedxAlert.alert('Truncation Status', 'Execute supabase/truncate_all_students.sql in Supabase SQL editor: ' + err.message);
             } finally {
               setFormLoading(false);
             }
@@ -447,51 +507,11 @@ export default function SuperAdminDashboard() {
     );
   };
 
-  const StatCard = ({ icon, label, value, color, delay, family = 'Feather' }: any) => {
-    const IconComponent = family === 'MaterialCommunityIcons' ? MaterialCommunityIcons : Feather;
-    return (
-      <Animated.View
-        entering={FadeInDown.delay(delay).duration(500)}
-        style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-      >
-        <View style={[styles.iconBox, { backgroundColor: color + '18' }]}>
-          <IconComponent name={icon} size={22} color={color} />
-        </View>
-        <Text style={[styles.statValue, { color: colors.textPrimary }]}>{value}</Text>
-        <Text style={[styles.statLabel, { color: colors.textMuted }]}>{label}</Text>
-      </Animated.View>
-    );
-  };
-
-  const ActionCard = ({ icon, title, desc, tag, onPress, iconBg, color }: any) => (
-    <TouchableOpacity
-      style={[styles.actionCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-      onPress={onPress}
-      activeOpacity={0.8}
-    >
-      <View style={styles.actionBlur}>
-        <View style={[styles.actionIconBox, { backgroundColor: iconBg }]}>
-          <MaterialCommunityIcons name={icon} size={24} color={color} />
-        </View>
-        <View style={styles.actionContent}>
-          <View style={styles.actionTitleRow}>
-            <Text style={[styles.actionTitle, { color: colors.textPrimary }]}>{title}</Text>
-            {tag && (
-              <View style={[styles.tagBadge, { backgroundColor: colors.orangeTint }]}>
-                <Text style={[styles.tagText, { color: colors.orangeDark }]}>{tag}</Text>
-              </View>
-            )}
-          </View>
-          <Text style={[styles.actionDesc, { color: colors.textMuted }]}>{desc}</Text>
-        </View>
-        <Feather name="chevron-right" size={20} color={colors.textMuted} />
-      </View>
-    </TouchableOpacity>
-  );
-
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView 
+      <ScrollView
+        onScroll={notifyNavScroll}
+        scrollEventThrottle={100}
         contentContainerStyle={[
           styles.scrollContent,
           { paddingTop: safeTop, paddingHorizontal: horizontalPadding, paddingBottom: Math.max(safeBottom + 96, 130) },
@@ -508,7 +528,19 @@ export default function SuperAdminDashboard() {
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={[styles.healthBadge, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-              <View style={[styles.statusDot, { backgroundColor: metrics.health === 'Degraded' ? colors.danger : colors.secondary }]} />
+              <View
+                style={[
+                  styles.statusDot,
+                  {
+                    backgroundColor:
+                      metrics.health === 'Operational'
+                        ? colors.success
+                        : metrics.health === 'Unavailable' || metrics.health === 'Degraded'
+                          ? colors.danger
+                          : colors.orange,
+                  },
+                ]}
+              />
               <Text style={[styles.healthText, { color: colors.textPrimary }]}>{metrics.health}</Text>
             </View>
             <TouchableOpacity style={[styles.logoutBtn, { backgroundColor: colors.dangerTint, borderColor: colors.danger + '40' }]} onPress={handleLogout}>
@@ -524,8 +556,8 @@ export default function SuperAdminDashboard() {
             { id: 'console', label: 'Console', icon: 'cpu' },
             { id: 'analytics', label: 'Analytics', icon: 'bar-chart-2' }
           ].map(t => (
-            <TouchableOpacity 
-              key={t.id} 
+            <TouchableOpacity
+              key={t.id}
               style={[styles.tabSegmentBtn, currentTab === t.id && { backgroundColor: colors.primary }]}
               onPress={() => setCurrentTab(t.id as any)}
             >
@@ -540,10 +572,10 @@ export default function SuperAdminDashboard() {
             {/* Operational Console Shortcuts */}
             <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Operational Shortcuts & Modules</Text>
             <View style={styles.actionGrid}>
-              <ActionCard 
-                icon="chart-timeline-variant" 
-                title="Platform Analytics & KPIs" 
-                desc="Deep dive into active students, college telemetry, quiz rates & health" 
+              <ActionCard
+                colors={colors} icon="chart-timeline-variant"
+                title="Platform Analytics & KPIs"
+                desc="Deep dive into active students, college telemetry, quiz rates & health"
                 tag="Live Insights"
                 onPress={() => setCurrentTab('analytics')}
                 iconBg={colors.blueTint}
@@ -551,93 +583,93 @@ export default function SuperAdminDashboard() {
                 family="MaterialCommunityIcons"
               />
 
-              <ActionCard 
-                icon="help-box-outline" 
-                title="Daily Quiz Manager" 
-                desc="Create, edit 10 MCQs, set coin rewards & publish Daily Quiz for students" 
+              <ActionCard
+                colors={colors} icon="help-box-outline"
+                title="Daily Quiz Manager"
+                desc="Create, edit 10 MCQs, set coin rewards & publish Daily Quiz for students"
                 tag="10 MCQs"
                 onPress={() => router.push('/admin/quiz-manager')}
                 iconBg={colors.orangeTint}
                 color={colors.orange}
               />
 
-              <ActionCard 
-                icon="vote-outline" 
-                title="Campus Polls & Surveys" 
-                desc="Create live student polls, track voting breakdown & close polls" 
+              <ActionCard
+                colors={colors} icon="vote-outline"
+                title="Campus Polls & Surveys"
+                desc="Create live student polls, track voting breakdown & close polls"
                 onPress={() => router.push('/admin/polls')}
                 iconBg={colors.blueTint}
                 color={colors.primary}
               />
 
-              <ActionCard 
-                icon="inbox" 
-                title="Support Triage" 
-                desc="Resolve platform tickets, issues and user feedback" 
+              <ActionCard
+                colors={colors} icon="inbox"
+                title="Support Triage"
+                desc="Resolve platform tickets, issues and user feedback"
                 tag={metrics.pendingIssuesCount > 0 ? `${metrics.pendingIssuesCount} active` : null}
                 onPress={() => router.push('/super-admin/support')}
                 iconBg={colors.dangerTint}
                 color={colors.danger}
               />
 
-              <ActionCard 
-                icon="calendar-star" 
-                title="Event Hub" 
-                desc="Publish and manage global & college events" 
+              <ActionCard
+                colors={colors} icon="calendar-star"
+                title="Event Hub"
+                desc="Publish and manage global & college events"
                 onPress={() => router.push('/super-admin/events')}
                 iconBg={colors.orangeTint}
                 color={colors.orange}
               />
 
-              <ActionCard 
-                icon="bell-ring-outline" 
-                title="Broadcast Center" 
-                desc="Send announcements and system notification alerts" 
+              <ActionCard
+                colors={colors} icon="bell-ring-outline"
+                title="Broadcast Center"
+                desc="Send announcements and system notification alerts"
                 onPress={() => setActiveModal('broadcast')}
                 iconBg={colors.blueTint}
                 color={colors.primary}
               />
 
-              <ActionCard 
-                icon="cloud-upload-outline" 
-                title="Opportunity Desk" 
-                desc="Publish global jobs, internships and careers" 
+              <ActionCard
+                colors={colors} icon="cloud-upload-outline"
+                title="Opportunity Desk"
+                desc="Publish global jobs, internships and careers"
                 onPress={() => setActiveModal('opportunity')}
                 iconBg={colors.blueTint}
                 color={colors.primary}
               />
 
-              <ActionCard 
-                icon="file-document-outline" 
-                title="Academic Resources" 
-                desc="Upload study notes, syllabi and reference docs" 
+              <ActionCard
+                colors={colors} icon="file-document-outline"
+                title="Academic Resources"
+                desc="Upload study notes, syllabi and reference docs"
                 onPress={() => setActiveModal('resource')}
-                iconBg={isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5'}
+                iconBg={isDark ? 'rgba(0, 85, 255, 0.16)' : '#EDF3FF'}
                 color={colors.secondary}
               />
 
-              <ActionCard 
-                icon="domain-plus" 
-                title="Institution Manager" 
-                desc="Add new colleges, campuses and configure branches" 
+              <ActionCard
+                colors={colors} icon="domain-plus"
+                title="Institution Manager"
+                desc="Add new colleges, campuses and configure branches"
                 onPress={() => router.push('/super-admin/colleges')}
                 iconBg={colors.blueTint}
                 color={colors.primary}
               />
 
-              <ActionCard 
-                icon="account-multiple-plus-outline" 
-                title="Campus Administrators" 
-                desc="Provision and assign administrative permissions" 
+              <ActionCard
+                colors={colors} icon="account-multiple-plus-outline"
+                title="Campus Administrators"
+                desc="Provision and assign administrative permissions"
                 onPress={() => router.push('/super-admin/admins')}
                 iconBg={colors.orangeTint}
                 color={colors.orange}
               />
 
-              <ActionCard 
-                icon="forum-outline" 
-                title="Community Feed" 
-                desc="Create and moderate academic community posts & forums" 
+              <ActionCard
+                colors={colors} icon="forum-outline"
+                title="Community Feed"
+                desc="Create and moderate academic community posts & forums"
                 onPress={() => router.push('/community')}
                 iconBg={colors.surface}
                 color={colors.textSecondary}
@@ -652,24 +684,32 @@ export default function SuperAdminDashboard() {
             <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Operational Health</Text>
             <View style={styles.healthGrid}>
               <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-                <Feather name="database" size={16} color={colors.secondary} />
+                <Feather name="database" size={16} color={colors.primaryText} />
                 <Text style={[styles.healthCardTitle, { color: colors.textMuted }]}>Database</Text>
-                <Text style={[styles.healthCardValue, { color: colors.textPrimary }]}>ONLINE</Text>
+                <Text style={[styles.healthCardValue, { color: metrics.health === 'Operational' ? colors.success : colors.danger }]}>
+                  {metrics.health === 'Operational' ? 'ONLINE' : metrics.health === 'Loading...' ? 'CHECKING' : 'UNAVAILABLE'}
+                </Text>
               </View>
               <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-                <Feather name="zap" size={16} color={colors.secondary} />
+                <Feather name="zap" size={16} color={colors.primaryText} />
                 <Text style={[styles.healthCardTitle, { color: colors.textMuted }]}>Realtime</Text>
-                <Text style={[styles.healthCardValue, { color: colors.textPrimary }]}>CONNECTED</Text>
+                <Text style={[styles.healthCardValue, { color: metrics.health === 'Operational' ? colors.success : colors.textSecondary }]}>
+                  {metrics.health === 'Operational' ? 'CONNECTED' : 'UNKNOWN'}
+                </Text>
               </View>
               <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-                <Feather name="hard-drive" size={16} color={colors.primary} />
+                <Feather name="hard-drive" size={16} color={colors.primaryText} />
                 <Text style={[styles.healthCardTitle, { color: colors.textMuted }]}>Storage</Text>
-                <Text style={[styles.healthCardValue, { color: colors.textPrimary }]}>HEALTHY</Text>
+                <Text style={[styles.healthCardValue, { color: metrics.health === 'Operational' ? colors.success : colors.textSecondary }]}>
+                  {metrics.health === 'Operational' ? 'AVAILABLE' : 'UNKNOWN'}
+                </Text>
               </View>
               <View style={[styles.healthCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-                <Feather name="shield" size={16} color={colors.secondary} />
+                <Feather name="shield" size={16} color={colors.primaryText} />
                 <Text style={[styles.healthCardTitle, { color: colors.textMuted }]}>Auth Service</Text>
-                <Text style={[styles.healthCardValue, { color: colors.textPrimary }]}>SECURE</Text>
+                <Text style={[styles.healthCardValue, { color: user?.id ? colors.success : colors.textSecondary }]}>
+                  {user?.id ? 'AUTHENTICATED' : 'UNKNOWN'}
+                </Text>
               </View>
             </View>
 
@@ -681,8 +721,8 @@ export default function SuperAdminDashboard() {
                   <Text style={[styles.controlTitle, { color: colors.textPrimary }]}>Enable Maintenance Mode</Text>
                   <Text style={[styles.controlDesc, { color: colors.textMuted }]}>Redirect all non-admin students to the maintenance block screen.</Text>
                 </View>
-                <Switch 
-                  value={!!globalSettings.maintenance_mode} 
+                <Switch
+                  value={!!globalSettings.maintenance_mode}
                   onValueChange={() => handleToggle('maintenance_mode')}
                   trackColor={{ false: colors.borderStrong, true: colors.danger }}
                   thumbColor="#FFF"
@@ -694,8 +734,8 @@ export default function SuperAdminDashboard() {
                   <Text style={[styles.controlTitle, { color: colors.textPrimary }]}>Lock Student Registration</Text>
                   <Text style={[styles.controlDesc, { color: colors.textMuted }]}>Prevent students from activation or signing up.</Text>
                 </View>
-                <Switch 
-                  value={!!globalSettings.registration_locked} 
+                <Switch
+                  value={!!globalSettings.registration_locked}
                   onValueChange={() => handleToggle('registration_locked')}
                   trackColor={{ false: colors.borderStrong, true: colors.orange }}
                   thumbColor="#FFF"
@@ -707,8 +747,8 @@ export default function SuperAdminDashboard() {
                   <Text style={[styles.controlTitle, { color: colors.textPrimary }]}>Suspend Campus Events</Text>
                   <Text style={[styles.controlDesc, { color: colors.textMuted }]}>Globally freeze student registration for fests & workshops.</Text>
                 </View>
-                <Switch 
-                  value={!!globalSettings.event_module_disabled} 
+                <Switch
+                  value={!!globalSettings.event_module_disabled}
                   onValueChange={() => handleToggle('event_module_disabled')}
                   trackColor={{ false: colors.borderStrong, true: colors.danger }}
                   thumbColor="#FFF"
@@ -720,8 +760,8 @@ export default function SuperAdminDashboard() {
                   <Text style={[styles.controlTitle, { color: colors.textPrimary }]}>Disable Student Forums</Text>
                   <Text style={[styles.controlDesc, { color: colors.textMuted }]}>Lock posting and comments in academic communities.</Text>
                 </View>
-                <Switch 
-                  value={!globalSettings.community_enabled} 
+                <Switch
+                  value={!globalSettings.community_enabled}
                   onValueChange={() => handleToggle('community_enabled')}
                   trackColor={{ false: colors.borderStrong, true: colors.orange }}
                   thumbColor="#FFF"
@@ -757,10 +797,10 @@ export default function SuperAdminDashboard() {
             {/* Pending queue overview */}
             <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Pending Operations Queue</Text>
             <View style={styles.actionGrid}>
-              <ActionCard 
-                icon="inbox" 
-                title="Support desk unresolved tickets" 
-                desc="Audit, merge and resolve student issues" 
+              <ActionCard
+                colors={colors} icon="inbox"
+                title="Support desk unresolved tickets"
+                desc="Audit, merge and resolve student issues"
                 tag={metrics.pendingIssuesCount > 0 ? `${metrics.pendingIssuesCount} active` : 'Clean'}
                 onPress={() => router.push('/super-admin/support')}
                 iconBg={colors.dangerTint}
@@ -803,19 +843,19 @@ export default function SuperAdminDashboard() {
             {/* Academic Content & Subjects Telemetry */}
             <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Academic & Subjects Analytics</Text>
             <View style={styles.statsGrid}>
-              <StatCard icon="book-open" label="Total Subjects" value={metrics.subjectsCount} color={colors.primary} delay={50} />
-              <StatCard icon="file-text" label="Study Notes" value={metrics.notesCount} color={colors.secondary} delay={100} />
-              <StatCard icon="file" label="Past Papers" value={metrics.previousPapersCount} color={colors.primary} delay={150} />
-              <StatCard icon="source-branch" label="Departments" value={metrics.departmentsCount} color={colors.orange} delay={200} family="MaterialCommunityIcons" />
+              <StatCard colors={colors} icon="book-open" label="Total Subjects" value={metrics.subjectsCount} color={colors.primary} delay={50} />
+              <StatCard colors={colors} icon="file-text" label="Study Notes" value={metrics.notesCount} color={colors.secondary} delay={100} />
+              <StatCard colors={colors} icon="file" label="Past Papers" value={metrics.previousPapersCount} color={colors.primary} delay={150} />
+              <StatCard colors={colors} icon="source-branch" label="Departments" value={metrics.departmentsCount} color={colors.orange} delay={200} family="MaterialCommunityIcons" />
             </View>
 
             {/* Gamification & Daily Engagement KPIs */}
             <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Student Engagement & Telemetry</Text>
             <View style={styles.statsGrid}>
-              <StatCard icon="help-circle" label="Quizzes Taken" value={analyticsData.quizzesCompleted} color={colors.orange} delay={250} />
-              <StatCard icon="fire" label="Active Streaks" value={analyticsData.activeStreaks} color={colors.danger} delay={300} family="MaterialCommunityIcons" />
-              <StatCard icon="users" label="Active Students" value={metrics.studentsCount} color={colors.primary} delay={350} />
-              <StatCard icon="cloud-download-outline" label="Total Downloads" value={metrics.downloadsCount} color={colors.secondary} delay={400} family="MaterialCommunityIcons" />
+              <StatCard colors={colors} icon="help-circle" label="Quizzes Taken" value={analyticsData.quizzesCompleted} color={colors.orange} delay={250} />
+              <StatCard colors={colors} icon="fire" label="Active Streaks" value={analyticsData.activeStreaks} color={colors.orange} delay={300} family="MaterialCommunityIcons" />
+              <StatCard colors={colors} icon="users" label="Active Students" value={metrics.studentsCount} color={colors.primary} delay={350} />
+              <StatCard colors={colors} icon="cloud-download-outline" label="Total Downloads" value={metrics.downloadsCount} color={colors.secondary} delay={400} family="MaterialCommunityIcons" />
             </View>
 
             {/* Branch Enrollment Distribution */}
@@ -840,25 +880,17 @@ export default function SuperAdminDashboard() {
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.analyticsProgressLabel, { color: colors.textMuted }]}>System Health</Text>
-                  <Text style={[styles.statValue, { color: colors.orangeDark, marginTop: 4, fontSize: 16 }]}>100% Operational</Text>
+                  <Text style={[styles.statValue, { color: colors.textSecondary, marginTop: 4, fontSize: 16 }]}>Unknown (No probe)</Text>
                 </View>
                 <View style={{ flex: 1, alignItems: 'flex-end' }}>
-                  <Text style={[styles.analyticsProgressLabel, { color: colors.textMuted }]}>Support Resolution</Text>
-                  <Text style={[styles.statValue, { color: colors.primary, marginTop: 4, fontSize: 16 }]}>85% Resolved</Text>
+                  <Text style={[styles.analyticsProgressLabel, { color: colors.textMuted }]}>Pending Triage</Text>
+                  <Text style={[styles.statValue, { color: colors.primary, marginTop: 4, fontSize: 16 }]}>{metrics.pendingIssuesCount || 0} Tickets</Text>
                 </View>
               </View>
 
-              <View style={[styles.storageBarContainer, { backgroundColor: colors.inputBg }]}>
-                <View style={[styles.storageBar, { width: '65%', backgroundColor: colors.primary }]} />
-                <View style={[styles.storageBar, { width: '20%', backgroundColor: colors.secondary }]} />
-                <View style={[styles.storageBar, { width: '15%', backgroundColor: colors.orange }]} />
-              </View>
-
-              <View style={[styles.storageLegend, { marginTop: 12 }]}>
-                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.primary }]} /><Text style={[styles.legendText, { color: colors.textSecondary }]}>Academic Resources (65%)</Text></View>
-                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.secondary }]} /><Text style={[styles.legendText, { color: colors.textSecondary }]}>Media Assets (20%)</Text></View>
-                <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.orange }]} /><Text style={[styles.legendText, { color: colors.textSecondary }]}>Overhead (15%)</Text></View>
-              </View>
+              <Text style={[styles.analyticsProgressLabel, { color: colors.textMuted }]}>
+                Storage telemetry is not instrumented in this build.
+              </Text>
             </View>
 
             {/* Reports Export triggers */}
@@ -890,10 +922,10 @@ export default function SuperAdminDashboard() {
             <View style={styles.form}>
               <Text style={[styles.label, { color: colors.textMuted }]}>Notification Title</Text>
               <TextInput style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholderTextColor={colors.inputPlaceholder} placeholder="Urgent System Update" value={notifTitle} onChangeText={setNotifTitle} />
-              
+
               <Text style={[styles.label, { color: colors.textMuted }]}>Message Details</Text>
               <TextInput style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary, height: 100, paddingTop: 12, borderRadius: 20 }]} multiline placeholderTextColor={colors.inputPlaceholder} placeholder="Write details here..." value={notifMsg} onChangeText={setNotifMsg} />
-              
+
               <Text style={[styles.label, { color: colors.textMuted }]}>Notification Type</Text>
               <View style={styles.selectorRow}>
                 {['System', 'Event', 'Exam'].map(type => (
@@ -1020,7 +1052,7 @@ export default function SuperAdminDashboard() {
               {/* SECTION 2: Workplace Mode & Location */}
               <View style={styles.formSection}>
                 <Text style={[styles.sectionHeading, { color: colors.primary }]}>Workplace & Mode</Text>
-                
+
                 <View style={styles.workplaceRow}>
                   {[
                     { id: 'Remote', label: 'Remote', icon: 'monitor' },
@@ -1265,7 +1297,7 @@ export default function SuperAdminDashboard() {
             <View style={styles.form}>
               <Text style={[styles.label, { color: colors.textMuted }]}>Resource Title</Text>
               <TextInput style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholderTextColor={colors.inputPlaceholder} placeholder="DSP Unit 3 Reference Notes" value={resTitle} onChangeText={setResTitle} />
-              
+
               <Text style={[styles.label, { color: colors.textMuted }]}>File Link (Drive / S3)</Text>
               <TextInput style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.inputBorder, color: colors.textPrimary }]} placeholderTextColor={colors.inputPlaceholder} placeholder="https://drive.google.com/..." value={resUrl} onChangeText={setResUrl} />
 
@@ -1316,7 +1348,7 @@ const styles = StyleSheet.create({
   tabSegmentBtn: { flex: 1, flexDirection: 'row', height: 38, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12 },
   tabSegmentText: { fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold },
   tabSegmentTextActive: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold },
-  
+
   healthGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 25 },
   healthCard: { width: '47%', borderRadius: 18, padding: 14, borderWidth: 1, gap: 8 },
   healthCardTitle: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, textTransform: 'uppercase' },
@@ -1326,7 +1358,7 @@ const styles = StyleSheet.create({
   controlRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   controlTitle: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
   controlDesc: { fontSize: 11, fontFamily: FONT_FAMILY.body, marginTop: 4, lineHeight: 15 },
-  
+
   analyticsBannerBtn: {
     borderRadius: 18,
     overflow: 'hidden',
@@ -1370,7 +1402,7 @@ const styles = StyleSheet.create({
   healthBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
   statusDot: { width: 8, height: 8, borderRadius: 4, marginRight: 6 },
   healthText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
-  
+
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginBottom: 25 },
   statCard: { width: '47%', padding: 16, borderRadius: 20, borderWidth: 1 },
   iconBox: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
@@ -1378,7 +1410,7 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
 
   sectionHeader: { fontSize: 18, fontFamily: FONT_FAMILY.heading, marginBottom: 16, marginTop: 10, letterSpacing: -0.2 },
-  
+
   actionGrid: { gap: 12 },
   actionCard: { borderRadius: 20, overflow: 'hidden', borderWidth: 1 },
   actionBlur: { padding: 16, flexDirection: 'row', alignItems: 'center' },
@@ -1412,7 +1444,7 @@ const styles = StyleSheet.create({
   metricsSubtitle: { fontSize: 12, fontFamily: FONT_FAMILY.bodyMedium },
   metricsBadge: { marginLeft: 'auto', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
   metricsBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
-  
+
   storageBarContainer: { height: 8, borderRadius: 4, flexDirection: 'row', overflow: 'hidden', marginBottom: 16 },
   storageBar: { height: '100%' },
   storageLegend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },

@@ -51,19 +51,21 @@ export function PostImagesGallery({ images = [], onDoubleTap, onLike }: PostImag
 
   // Reset states and prefetch images when images prop changes
   useEffect(() => {
-    setFailedIndices({});
-    if (cleanImages.length === 0) {
-      setActiveUrls({});
-      return;
-    }
-    const initialMap: Record<number, string> = {};
-    cleanImages.forEach((url, i) => {
-      initialMap[i] = url;
-      if (url && typeof url === 'string') {
-        ExpoImage.prefetch(url).catch(() => {});
+    const timer = setTimeout(() => {
+      setFailedIndices({});
+      if (cleanImages.length === 0) {
+        setActiveUrls({});
+        return;
       }
-    });
-    setActiveUrls(initialMap);
+      const initialMap: Record<number, string> = {};
+      cleanImages.forEach((url, i) => {
+        initialMap[i] = url;
+        if (url && typeof url === 'string') {
+          ExpoImage.prefetch(url).catch(() => {});
+        }
+      });
+      setActiveUrls(initialMap);
+    }, 0);
 
     // Proactively measure aspect ratio for single images
     const singleUrl = cleanImages[0];

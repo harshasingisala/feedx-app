@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { FeedxAlert } from '@/context/DialogContext';
 import { useRouter } from 'expo-router';
-import { Alert, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, ScrollView, Platform } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, ScrollView, Platform } from 'react-native';
 import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { adminDeleteAdmin, adminListAdmins, adminUpsertAdmin, adminListColleges } from '@/services/supabaseService';
@@ -41,7 +42,7 @@ export default function AdminRegistry() {
   useEffect(() => {
     if (booting) return;
     if (!user || !isSuperAdmin) {
-      Alert.alert('Access Denied', 'Super Admin privileges are required to manage administrators.');
+      FeedxAlert.alert('Access Denied', 'Super Admin privileges are required to manage administrators.');
       router.replace('/(tabs)/admin');
     }
   }, [booting, user, isSuperAdmin, router]);
@@ -63,12 +64,17 @@ export default function AdminRegistry() {
 
   useEffect(() => {
     if (booting || !isSuperAdmin) return;
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
     // Real-time Identity Sync
     const channel = supabase.channel('admin-registry-rt')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, loadData)
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
   }, [booting, isSuperAdmin]);
 
   if (booting || !user || !isSuperAdmin) {
@@ -81,7 +87,7 @@ export default function AdminRegistry() {
       await adminDeleteAdmin(id);
       loadData();
     } catch (e: any) {
-      Alert.alert('Delete Failed', e.message);
+      FeedxAlert.alert('Delete Failed', e.message);
     } finally {
       setLoading(false);
     }
@@ -89,7 +95,7 @@ export default function AdminRegistry() {
 
   const handleSave = async () => {
     if (!form.email || !form.full_name) {
-      Alert.alert('Incomplete Identity', 'Email and Full Name are mandatory.');
+      FeedxAlert.alert('Incomplete Identity', 'Email and Full Name are mandatory.');
       return;
     }
     setLoading(true);
@@ -105,11 +111,11 @@ export default function AdminRegistry() {
 
       if (error) throw error;
 
-      Alert.alert('Identity Synchronized', 'Admin record and details have been updated.');
+      FeedxAlert.alert('Identity Synchronized', 'Admin record and details have been updated.');
       setForm({ id: '', full_name: '', email: '', phone: '', college_id: '', role: 'inst_admin' });
       loadData();
     } catch (e: any) {
-      Alert.alert('Sync Failed', e.message);
+      FeedxAlert.alert('Sync Failed', e.message);
     } finally {
       setLoading(false);
     }
@@ -279,7 +285,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1 },
   headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#0055FF' },
   statusText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 1 },
   importBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   formSection: { padding: 20 },

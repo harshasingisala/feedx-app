@@ -15,6 +15,7 @@ export interface ThemeColors {
   textSecondary: string;
   textMuted: string;
   primary: string;
+  primaryText: string;
   pressedBlue: string;
   primaryLight: string;
   blueTint: string;
@@ -23,8 +24,12 @@ export interface ThemeColors {
   orangeSecondary: string;
   orangeTint: string;
   orangeDark: string;
+  success: string;
+  successTint: string;
+  successText: string;
   danger: string;
   dangerTint: string;
+  dangerText: string;
   secondary: string;
   accent: string;
   border: string;
@@ -41,73 +46,83 @@ export interface ThemeColors {
 }
 
 export const DARK_THEME_COLORS: ThemeColors = {
-  background: '#0B1120',
-  surface: '#111827',
-  card: '#162033',
-  cardElevated: '#1E2A42',
-  cardBorder: 'rgba(255, 255, 255, 0.09)',
+  background: '#171717',
+  surface: '#242424',
+  card: '#242424',
+  cardElevated: '#2C2C2C',
+  cardBorder: 'rgba(255, 255, 255, 0.10)',
   textPrimary: '#FFFFFF',
-  textSecondary: 'rgba(255, 255, 255, 0.74)',
-  textMuted: 'rgba(255, 255, 255, 0.50)',
-  primary: '#0B63F6',
-  pressedBlue: '#064CC4',
-  primaryLight: 'rgba(11, 99, 246, 0.16)',
-  blueTint: 'rgba(11, 99, 246, 0.14)',
-  activeBlueLens: 'rgba(11, 99, 246, 0.24)',
-  orange: '#FF963D',
-  orangeSecondary: '#FFB36B',
-  orangeTint: 'rgba(255, 150, 61, 0.14)',
-  orangeDark: '#FDBA74',
-  danger: '#F87171',
-  dangerTint: 'rgba(239, 68, 68, 0.15)',
-  secondary: '#FF963D',
-  accent: '#FF963D',
-  border: 'rgba(255, 255, 255, 0.09)',
-  borderStrong: 'rgba(255, 255, 255, 0.16)',
-  inputBg: 'rgba(255, 255, 255, 0.05)',
-  inputBorder: 'rgba(255, 255, 255, 0.12)',
-  inputPlaceholder: 'rgba(255, 255, 255, 0.40)',
-  glassBg: 'rgba(11, 17, 32, 0.90)',
+  textSecondary: '#C8C8C8',
+  textMuted: '#9CA3AF',
+  primary: '#0055FF',
+  primaryText: '#75A5FF',
+  pressedBlue: '#0044CC',
+  primaryLight: 'rgba(0, 85, 255, 0.18)',
+  blueTint: 'rgba(0, 85, 255, 0.16)',
+  activeBlueLens: 'rgba(0, 85, 255, 0.26)',
+  orange: '#FF8000',
+  orangeSecondary: '#FFA347',
+  orangeTint: 'rgba(255, 128, 0, 0.16)',
+  orangeDark: '#FFA347',
+  success: '#16A34A',
+  successTint: 'rgba(22, 163, 74, 0.16)',
+  successText: '#4ADE80',
+  danger: '#DC2626',
+  dangerTint: 'rgba(220, 38, 38, 0.16)',
+  dangerText: '#F87171',
+  secondary: '#FF8000',
+  accent: '#FF8000',
+  border: 'rgba(255, 255, 255, 0.10)',
+  borderStrong: 'rgba(255, 255, 255, 0.18)',
+  inputBg: '#242424',
+  inputBorder: 'rgba(255, 255, 255, 0.14)',
+  inputPlaceholder: '#9CA3AF',
+  glassBg: 'rgba(36, 36, 36, 0.94)',
   statusBar: 'light',
-  navBg: 'rgba(17, 24, 39, 0.94)',
-  tabActive: '#0B63F6',
-  tabInactive: '#94A3B8',
+  navBg: 'rgba(36, 36, 36, 0.94)',
+  tabActive: '#75A5FF',
+  tabInactive: '#9CA3AF',
   skeletonBg: 'rgba(255, 255, 255, 0.08)',
 };
 
 export const LIGHT_THEME_COLORS: ThemeColors = {
   background: '#FFFFFF',
-  surface: '#F8FAFC',
+  surface: '#F5F6F8',
   card: '#FFFFFF',
   cardElevated: '#FFFFFF',
-  cardBorder: '#E2E8F0',
-  textPrimary: '#101626',
+  cardBorder: '#E2E5EB',
+  textPrimary: '#111111',
   textSecondary: '#525866',
   textMuted: '#6B7280',
-  primary: '#0B63F6',
-  pressedBlue: '#064CC4',
-  primaryLight: '#F0F5FF',
-  blueTint: '#F0F5FF',
+  primary: '#0055FF',
+  primaryText: '#0055FF',
+  pressedBlue: '#0044CC',
+  primaryLight: '#EDF3FF',
+  blueTint: '#EDF3FF',
   activeBlueLens: '#DCE9FF',
-  orange: '#FF963D',
-  orangeSecondary: '#FFB36B',
-  orangeTint: '#FFF1E5',
-  orangeDark: '#A94300',
+  orange: '#FF8000',
+  orangeSecondary: '#FFA347',
+  orangeTint: '#FFF1E2',
+  orangeDark: '#B45309',
+  success: '#16A34A',
+  successTint: '#E8F8ED',
+  successText: '#166534',
   danger: '#DC2626',
-  dangerTint: '#FEF2F2',
-  secondary: '#FF963D',
-  accent: '#FF963D',
-  border: '#E2E8F0',
+  dangerTint: '#FEECEC',
+  dangerText: '#B91C1C',
+  secondary: '#FF8000',
+  accent: '#FF8000',
+  border: '#E2E5EB',
   borderStrong: '#CBD5E1',
   inputBg: '#FFFFFF',
-  inputBorder: '#E2E8F0',
-  inputPlaceholder: '#94A3B8',
-  glassBg: 'rgba(255, 255, 255, 0.92)',
+  inputBorder: '#E2E5EB',
+  inputPlaceholder: '#6B7280',
+  glassBg: 'rgba(255, 255, 255, 0.94)',
   statusBar: 'dark',
   navBg: 'rgba(255, 255, 255, 0.94)',
-  tabActive: '#0B63F6',
+  tabActive: '#0055FF',
   tabInactive: '#525866',
-  skeletonBg: '#F1F5F9',
+  skeletonBg: '#F5F6F8',
 };
 
 interface ThemeContextType {
@@ -134,10 +149,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deviceColorScheme = useDeviceColorScheme();
   const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
 
-  useEffect(() => {
-    loadSavedTheme();
-  }, []);
-
   const loadSavedTheme = async () => {
     try {
       const saved = await AsyncStorage.getItem(THEME_STORAGE_KEY);
@@ -148,6 +159,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       console.warn('Failed to load theme preference:', e);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadSavedTheme();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const setThemeMode = useCallback(async (mode: ThemeMode) => {
     setThemeModeState(mode);

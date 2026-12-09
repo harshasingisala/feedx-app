@@ -1,14 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  RefreshControl,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -39,7 +31,7 @@ export default function AdminPollsScreen() {
   useEffect(() => {
     if (booting) return;
     if (!user || !isSuperAdmin) {
-      Alert.alert('Access Denied', 'Super Admin privileges are required for Poll Management.');
+      FeedxAlert.alert('Access Denied', 'Super Admin privileges are required for Poll Management.');
       router.replace((isAdminRole(user) ? '/(tabs)/admin' : '/(tabs)') as any);
     }
   }, [booting, user, isSuperAdmin, router]);
@@ -62,10 +54,12 @@ export default function AdminPollsScreen() {
   useEffect(() => {
     if (!isSuperAdmin) return;
     let cancelled = false;
-    setLoadError(null);
     fetchAdminPolls()
       .then((data) => {
-        if (!cancelled) setPolls(data || []);
+        if (!cancelled) {
+          setLoadError(null);
+          setPolls(data || []);
+        }
       })
       .catch((err: any) => {
         console.warn('[AdminPollsScreen] load error:', err);
@@ -106,7 +100,7 @@ export default function AdminPollsScreen() {
   };
 
   const handleClosePoll = async (pollId: string) => {
-    Alert.alert('Close Poll', 'Are you sure you want to close this poll? Students will no longer be able to vote.', [
+    FeedxAlert.alert('Close Poll', 'Are you sure you want to close this poll? Students will no longer be able to vote.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Close Poll',
@@ -116,7 +110,7 @@ export default function AdminPollsScreen() {
             await closePollAdmin(pollId);
             loadPolls();
           } catch (e: any) {
-            Alert.alert('Error', e?.message || 'Failed to close poll.');
+            FeedxAlert.alert('Error', e?.message || 'Failed to close poll.');
           }
         },
       },
@@ -124,7 +118,7 @@ export default function AdminPollsScreen() {
   };
 
   const handleDeletePoll = async (pollId: string) => {
-    Alert.alert('Delete Poll', 'Are you sure you want to permanently delete this poll?', [
+    FeedxAlert.alert('Delete Poll', 'Are you sure you want to permanently delete this poll?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -134,7 +128,7 @@ export default function AdminPollsScreen() {
             await deletePollAdmin(pollId);
             loadPolls();
           } catch (e: any) {
-            Alert.alert('Error', e?.message || 'Failed to delete poll.');
+            FeedxAlert.alert('Error', e?.message || 'Failed to delete poll.');
           }
         },
       },
@@ -212,8 +206,8 @@ export default function AdminPollsScreen() {
               >
                 <View style={styles.cardTop}>
                   <View style={styles.topBadges}>
-                    <View style={[styles.statusBadge, { backgroundColor: isClosed ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)' }]}>
-                      <Text style={[styles.statusBadgeText, { color: isClosed ? '#EF4444' : '#10B981' }]}>
+                    <View style={[styles.statusBadge, { backgroundColor: isClosed ? 'rgba(255, 128, 0, 0.12)' : 'rgba(0, 85, 255, 0.12)' }]}>
+                      <Text style={[styles.statusBadgeText, { color: isClosed ? '#FF8000' : '#0055FF' }]}>
                         {isClosed ? 'CLOSED' : 'ACTIVE'}
                       </Text>
                     </View>

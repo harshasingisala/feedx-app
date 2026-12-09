@@ -44,13 +44,13 @@ export function StreakBadgeShareSvg({
     <Svg ref={svgRef} width={720} height={900} viewBox="0 0 720 900">
       <Defs>
         <SvgLinearGradient id="badgeCardBg" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#070B14" />
-          <Stop offset="0.55" stopColor="#0F172A" />
-          <Stop offset="1" stopColor="#111827" />
+          <Stop offset="0" stopColor="#111111" />
+          <Stop offset="0.55" stopColor="#171717" />
+          <Stop offset="1" stopColor="#242424" />
         </SvgLinearGradient>
         <SvgLinearGradient id="badgeAccentBand" x1="0" y1="0" x2="1" y2="0">
           <Stop offset="0" stopColor={accentColor} stopOpacity="0.95" />
-          <Stop offset="1" stopColor="#F59E0B" stopOpacity="0.95" />
+          <Stop offset="1" stopColor="#FF8000" stopOpacity="0.95" />
         </SvgLinearGradient>
         <ClipPath id="badgeArtworkClip">
           <Circle cx="360" cy="245" r="96" />
@@ -87,7 +87,7 @@ export function StreakBadgeShareSvg({
       {/* Brand Header */}
       {logoHref ? (
         <G>
-          <Circle cx="86" cy="78" r="26" fill="#0F172A" stroke={accentColor} strokeWidth="2" />
+          <Circle cx="86" cy="78" r="26" fill="#171717" stroke={accentColor} strokeWidth="2" />
           <SvgImage
             x="62"
             y="54"
@@ -116,7 +116,7 @@ export function StreakBadgeShareSvg({
 
       {/* Emblem Halo + Actual Streak Badge Image */}
       <Circle cx="360" cy="245" r="126" fill={accentColor} fillOpacity="0.1" />
-      <Circle cx="360" cy="245" r="106" fill="#0B101D" stroke={accentColor} strokeWidth="4" />
+      <Circle cx="360" cy="245" r="106" fill="#171717" stroke={accentColor} strokeWidth="4" />
       {resolvedHref ? (
         <SvgImage
           x="264"
@@ -164,7 +164,7 @@ export function StreakBadgeShareSvg({
       </SvgText>
 
       {/* Verification Footer */}
-      <Rect x="64" y="756" width="592" height="82" rx="16" fill="#0B1324" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="1" />
+      <Rect x="64" y="756" width="592" height="82" rx="16" fill="#242424" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="1" />
       <SvgText x="164" y="786" fill="#64748B" fontSize="11" fontWeight="800" textAnchor="middle">
         BADGE ID
       </SvgText>
@@ -175,7 +175,7 @@ export function StreakBadgeShareSvg({
       <SvgText x="360" y="786" fill="#64748B" fontSize="11" fontWeight="800" textAnchor="middle">
         STATUS
       </SvgText>
-      <SvgText x="360" y="814" fill="#10B981" fontSize="16" fontWeight="900" textAnchor="middle">
+      <SvgText x="360" y="814" fill="#0055FF" fontSize="16" fontWeight="900" textAnchor="middle">
         ✓ UNLOCKED
       </SvgText>
 
@@ -236,14 +236,14 @@ export function RoadmapShareSvg({
     <Svg ref={svgRef} width={720} height={900} viewBox="0 0 720 900">
       <Defs>
         <SvgLinearGradient id="rmCardBg" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#070B14" />
-          <Stop offset="0.55" stopColor="#0F172A" />
-          <Stop offset="1" stopColor="#172554" />
+          <Stop offset="0" stopColor="#111111" />
+          <Stop offset="0.55" stopColor="#171717" />
+          <Stop offset="1" stopColor="#242424" />
         </SvgLinearGradient>
         <SvgLinearGradient id="rmProgressGrad" x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor="#2563EB" />
-          <Stop offset="0.5" stopColor="#38BDF8" />
-          <Stop offset="1" stopColor="#10B981" />
+          <Stop offset="0" stopColor="#0055FF" />
+          <Stop offset="0.5" stopColor="#0055FF" />
+          <Stop offset="1" stopColor="#0055FF" />
         </SvgLinearGradient>
         <ClipPath id="feedxLogoClipRm">
           <Circle cx="76" cy="74" r="24" />
@@ -252,14 +252,14 @@ export function RoadmapShareSvg({
 
       {/* Canvas Background & Outer Frame */}
       <Rect x="0" y="0" width="720" height="900" rx="36" fill="url(#rmCardBg)" />
-      <Circle cx="620" cy="110" r="170" fill="#2563EB" fillOpacity="0.14" />
-      <Circle cx="100" cy="820" r="150" fill="#06B6D4" fillOpacity="0.1" />
-      <Rect x="18" y="18" width="684" height="864" rx="28" fill="none" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="2.5" />
+      <Circle cx="620" cy="110" r="170" fill="#0055FF" fillOpacity="0.14" />
+      <Circle cx="100" cy="820" r="150" fill="#0055FF" fillOpacity="0.1" />
+      <Rect x="18" y="18" width="684" height="864" rx="28" fill="none" stroke="#0055FF" strokeOpacity="0.45" strokeWidth="2.5" />
 
       {/* Top Brand Bar */}
       {logoHref ? (
         <G>
-          <Circle cx="76" cy="74" r="26" fill="#0B1324" stroke="#38BDF8" strokeWidth="2" />
+          <Circle cx="76" cy="74" r="26" fill="#242424" stroke="#0055FF" strokeWidth="2" />
           <SvgImage
             x="52"
             y="50"
@@ -272,7 +272,7 @@ export function RoadmapShareSvg({
           />
         </G>
       ) : (
-        <Circle cx="76" cy="74" r="24" fill="#2563EB" />
+        <Circle cx="76" cy="74" r="24" fill="#0055FF" />
       )}
       <SvgText x="116" y="70" fill="#FFFFFF" fontSize="22" fontWeight="900">
         FEEDX
@@ -281,13 +281,13 @@ export function RoadmapShareSvg({
         AI CAREER ROADMAP
       </SvgText>
 
-      <Rect x="446" y="54" width="218" height="36" rx="18" fill="#10B981" fillOpacity="0.16" stroke="#10B981" strokeOpacity="0.4" strokeWidth="1.2" />
-      <SvgText x="555" y="77" fill="#34D399" fontSize="12" fontWeight="900" textAnchor="middle">
+      <Rect x="446" y="54" width="218" height="36" rx="18" fill="#0055FF" fillOpacity="0.16" stroke="#0055FF" strokeOpacity="0.4" strokeWidth="1.2" />
+      <SvgText x="555" y="77" fill="#0055FF" fontSize="12" fontWeight="900" textAnchor="middle">
         VERIFIED LEARNING PATH
       </SvgText>
 
       {/* Hero Title Block */}
-      <SvgText x="54" y="156" fill="#38BDF8" fontSize="13" fontWeight="900" letterSpacing="1.6">
+      <SvgText x="54" y="156" fill="#0055FF" fontSize="13" fontWeight="900" letterSpacing="1.6">
         PERSONALIZED ENGINEERING BLUEPRINT
       </SvgText>
       <SvgText x="54" y="206" fill="#FFFFFF" fontSize="34" fontWeight="900">
@@ -301,16 +301,16 @@ export function RoadmapShareSvg({
       </SvgText>
 
       {/* Readiness Progress Card */}
-      <Rect x="54" y="302" width="612" height="196" rx="22" fill="#0B1324" fillOpacity="0.92" stroke="#38BDF8" strokeOpacity="0.3" strokeWidth="1.5" />
+      <Rect x="54" y="302" width="612" height="196" rx="22" fill="#242424" fillOpacity="0.92" stroke="#0055FF" strokeOpacity="0.3" strokeWidth="1.5" />
       <SvgText x="84" y="344" fill="#94A3B8" fontSize="13" fontWeight="800" letterSpacing="1.2">
         OVERALL VERIFIED PROGRESS
       </SvgText>
-      <SvgText x="636" y="352" fill="#38BDF8" fontSize="36" fontWeight="900" textAnchor="end">
+      <SvgText x="636" y="352" fill="#0055FF" fontSize="36" fontWeight="900" textAnchor="end">
         {`${safePct}%`}
       </SvgText>
 
       {/* Progress Track */}
-      <Rect x="84" y="374" width="552" height="16" rx="8" fill="#1E293B" />
+      <Rect x="84" y="374" width="552" height="16" rx="8" fill="#333333" />
       {progressBarWidth > 0 && (
         <Rect x="84" y="374" width={progressBarWidth} height="16" rx="8" fill="url(#rmProgressGrad)" />
       )}
@@ -320,7 +320,7 @@ export function RoadmapShareSvg({
       <SvgText x="104" y="440" fill="#94A3B8" fontSize="11" fontWeight="800">
         PHASES COMPLETED
       </SvgText>
-      <SvgText x="104" y="464" fill="#10B981" fontSize="20" fontWeight="900">
+      <SvgText x="104" y="464" fill="#0055FF" fontSize="20" fontWeight="900">
         {`${completedPhases} / ${totalPhases || 6} Phases`}
       </SvgText>
 
@@ -328,13 +328,13 @@ export function RoadmapShareSvg({
       <SvgText x="392" y="440" fill="#94A3B8" fontSize="11" fontWeight="800">
         TOPICS COVERED
       </SvgText>
-      <SvgText x="392" y="464" fill="#FBBF24" fontSize="20" fontWeight="900">
+      <SvgText x="392" y="464" fill="#FF8000" fontSize="20" fontWeight="900">
         {`${completedTopics} / ${totalTopics || 0} Topics`}
       </SvgText>
 
       {/* Current Focus Stage Card */}
       <Rect x="54" y="522" width="612" height="104" rx="20" fill="#FFFFFF" fillOpacity="0.04" stroke="#FFFFFF" strokeOpacity="0.1" strokeWidth="1" />
-      <SvgText x="82" y="556" fill="#38BDF8" fontSize="12" fontWeight="900" letterSpacing="1.2">
+      <SvgText x="82" y="556" fill="#0055FF" fontSize="12" fontWeight="900" letterSpacing="1.2">
         CURRENT FOCUS MILESTONE
       </SvgText>
       <SvgText x="82" y="592" fill="#FFFFFF" fontSize="21" fontWeight="800">
@@ -352,8 +352,8 @@ export function RoadmapShareSvg({
         const chipY = 686 + row * 52;
         return (
           <G key={`${skill}_${idx}`}>
-            <Rect x={chipX} y={chipY} width="298" height="40" rx="12" fill="#2563EB" fillOpacity="0.16" stroke="#3B82F6" strokeOpacity="0.35" strokeWidth="1" />
-            <SvgText x={chipX + 18} y={chipY + 25} fill="#E2E8F0" fontSize="15" fontWeight="700">
+            <Rect x={chipX} y={chipY} width="298" height="40" rx="12" fill="#0055FF" fillOpacity="0.16" stroke="#0055FF" strokeOpacity="0.35" strokeWidth="1" />
+            <SvgText x={chipX + 18} y={chipY + 25} fill="#E2E5EB" fontSize="15" fontWeight="700">
               {`✓  ${String(skill).slice(0, 26)}`}
             </SvgText>
           </G>
@@ -361,7 +361,7 @@ export function RoadmapShareSvg({
       })}
 
       {/* Brand Footer */}
-      <Rect x="54" y="802" width="612" height="58" rx="16" fill="#0B1324" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="1" />
+      <Rect x="54" y="802" width="612" height="58" rx="16" fill="#242424" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="1" />
       <SvgText x="82" y="836" fill="#CBD5E1" fontSize="14" fontWeight="800">
         FEEDX Polytechnic Community  •  Skills • Opportunities • Knowledge
       </SvgText>

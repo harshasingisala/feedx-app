@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,22 +52,6 @@ export default function AuthShell({
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={COLORS.gradientHome} style={StyleSheet.absoluteFill} />}
-      <View
-        pointerEvents="none"
-        style={[
-          styles.glow,
-          { top: -90, left: -80, backgroundColor: COLORS.primaryGlow, opacity: isDark ? 0.22 : 0.08 },
-        ]}
-      />
-      <View
-        pointerEvents="none"
-        style={[
-          styles.glow,
-          { bottom: -90, right: -80, backgroundColor: COLORS.purpleLight, opacity: isDark ? 0.16 : 0.06 },
-        ]}
-      />
-
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
         <ScrollView
           contentContainerStyle={[
@@ -88,7 +71,7 @@ export default function AuthShell({
                   styles.backBtnCircle,
                   {
                     backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#FFFFFF',
-                    borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E2E8F0',
+                    borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E2E5EB',
                   },
                 ]}
                 onPress={onBack || (() => (router.canGoBack() ? router.back() : router.replace('/login')))}

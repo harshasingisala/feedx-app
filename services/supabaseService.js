@@ -1,4 +1,5 @@
-import { supabase, GOOGLE_APPS_SCRIPT_URL } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import { isAdminRole, isSuperAdminRole } from '@/utils/roles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Platform } from 'react-native';
 import { sanitizeInput, sanitizeFilterString, validateEmail, validatePhone, validateRollNumber, validateText } from '@/utils/validation';
@@ -130,66 +131,9 @@ export async function enrichUser(authUser) {
       } catch (_) { }
     }
 
-    // Self-healing: if the user exists in auth but is missing in public.users (e.g. after a DB wipe)
+    // Profile provisioning is handled exclusively by DB triggers & super_admin RPCs (VULN-014).
     if (!uRes?.data && authUser.id) {
-      console.log('[enrichUser] Public profile missing. Self-healing database state...');
-      const role = authUser.user_metadata?.role || 'student';
-      const name = authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'User';
-
-      // Re-create public user profile
-      const { error: userInsErr } = await supabase.from('users').insert({
-        id: authUser.id,
-        email: authUser.email,
-        full_name: name,
-        role: role,
-        is_password_set: authUser.user_metadata?.is_password_set === true || false,
-        first_login_completed: authUser.user_metadata?.first_login_completed === true || false
-      });
-
-      if (userInsErr) {
-        console.error('[enrichUser] Error inserting into users table:', userInsErr);
-      }
-
-      if (!userInsErr) {
-        if (role === 'student' || role === 'user') {
-          const roll = authUser.user_metadata?.roll_number || 'PENDING';
-          const { error: studentInsErr } = await supabase.from('students').insert({
-            id: authUser.id,
-            roll_number: roll,
-            full_name: name,
-            email: authUser.email,
-            is_password_set: authUser.user_metadata?.is_password_set === true || false,
-            year: '1st Year'
-          });
-          if (studentInsErr) {
-            console.error('[enrichUser] Error inserting into students table:', studentInsErr);
-          }
-        } else {
-          const { error: adminInsErr } = await supabase.from('admins').insert({
-            id: authUser.id,
-            name: name,
-            email: authUser.email,
-            role: role
-          });
-          if (adminInsErr) {
-            console.error('[enrichUser] Error inserting into admins table:', adminInsErr);
-          }
-        }
-
-        // Re-fetch profiles with full columns
-        const [uNew, sNew, aNew, streakNew, walletNew] = await Promise.all([
-          supabase.from('users').select('*').eq('id', authUser.id).maybeSingle(),
-          supabase.from('students').select('*, colleges(id, college_name, name, location), branches(branch_name), academic_years(year_name, semester)').eq('id', authUser.id).maybeSingle(),
-          supabase.from('admins').select('*, colleges:institution_id(id, college_name, name, location, college_code)').eq('id', authUser.id).maybeSingle(),
-          supabase.from('daily_streaks').select('*').eq('student_id', authUser.id).maybeSingle(),
-          supabase.from('student_wallets').select('*').eq('student_id', authUser.id).maybeSingle()
-        ]);
-        uRes = uNew;
-        sRes = sNew;
-        aRes = aNew;
-        streakRes = streakNew;
-        walletRes = walletNew;
-      }
+      console.warn('[enrichUser] Public profile missing for user:', authUser.id);
     }
 
     const userProfile = uRes?.data || {};
@@ -213,12 +157,6 @@ export async function enrichUser(authUser) {
     if (!feedxId && authUser.id) {
       feedxId = generateFeedxId({ ...userProfile, ...studentProfile });
       qrCodeData = feedxId;
-
-      // Persist permanently in database non-blockingly
-      Promise.all([
-        supabase.from('students').update({ feedx_id: feedxId, qr_code_data: qrCodeData, qr_generated_at: new Date().toISOString(), identity_status: 'verified' }).eq('id', authUser.id),
-        supabase.from('users').update({ feedx_id: feedxId, qr_code_data: qrCodeData, identity_status: 'verified' }).eq('id', authUser.id)
-      ]).catch(e => console.warn('[enrichUser] Persisting feedx_id warning:', e));
     }
 
     // Determine role and normalize
@@ -400,13 +338,36 @@ export function generateFeedxId(user) {
 }
 
 export async function verifyStudentFeedxId(feedxIdQuery) {
-  let cleanId = String(feedxIdQuery || '').trim().replace(/^.*\/verify\//, '');
+  const rawQuery = String(feedxIdQuery || '').trim();
+  // Support signed QR tokens (nonce.signature) via verify_signed_qr_token RPC
+  if (/^[a-f0-9]{32}\.[a-f0-9]{64}$/i.test(rawQuery)) {
+    const { data: verified, error: vErr } = await supabase.rpc('verify_signed_qr_token', {
+      p_token: rawQuery,
+      p_event_id: null,
+    });
+    if (vErr) throw vErr;
+    if (!verified?.valid) throw new Error('QR token verification failed.');
+    return {
+      full_name: verified.full_name,
+      roll_number: verified.roll_number,
+      feedx_id: verified.feedx_id,
+      quizue_id: verified.quizue_id,
+      college_name: 'Verified Institution',
+      branch_name: 'General',
+      academic_year: 'Verified',
+      identity_status: verified.identity_status || 'verified',
+      verified_at: verified.verified_at || new Date().toISOString(),
+    };
+  }
+
+  let cleanId = rawQuery.replace(/^.*\/verify\//, '');
   if (cleanId.startsWith('{')) {
     try {
       const parsed = JSON.parse(cleanId);
       if (parsed.fid) cleanId = parsed.fid;
     } catch { }
   }
+  cleanId = sanitizeFilterString(cleanId).toUpperCase();
   if (!cleanId) throw new Error('Invalid FEEDX ID or QR data');
 
   const { data, error } = await supabase
@@ -519,18 +480,17 @@ export async function completeAccountActivation(activationToken, password, confi
   return parsed;
 }
 
-export async function requestPasswordReset(email) {
-  const eligibility = await checkLoginEligibility(email);
-  if (eligibility?.needs_activation) {
-    throw new Error('Complete first-time account activation before resetting your password.');
+export async function requestPasswordReset(emailOrId) {
+  const trimmed = String(emailOrId || '').trim();
+  if (!trimmed) {
+    throw new Error('Please enter your registered email address or Student ID.');
   }
-  const normalizedEmail = eligibility?.email || String(email || '').trim();
-  if (!normalizedEmail || !normalizedEmail.includes('@')) {
-    throw new Error('A valid registered email address is required to reset your password.');
+  if (trimmed.includes('@')) {
+    const { error } = await supabase.auth.resetPasswordForEmail(trimmed.toLowerCase());
+    if (error) throw error;
+    return { success: true };
   }
-  const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail);
-  if (error) throw error;
-  return { success: true };
+  throw new Error('Please enter your registered email address alongside your Student ID to receive a verification code.');
 }
 
 const failedLoginAttempts = new Map();
@@ -578,93 +538,62 @@ export async function loginWithRollNo(identifier, password) {
 
   checkAccountLock(trimmed);
 
-  let email;
-  if (trimmed.includes('@')) {
-    // User entered an email directly
-    email = trimmed.toLowerCase();
-  } else {
-    const safeIdentifier = sanitizeFilterString(trimmed);
-    // User entered a roll number, PIN, or FeedX ID – look up their actual email securely
-    if (__DEV__) console.log('[loginWithRollNo] Looking up email for identifier');
-    try {
-      const { data: rpcEmail, error: rpcErr } = await supabase.rpc('get_student_email_for_login', {
-        p_roll_number: trimmed.toUpperCase()
+  // Use server-side rate-limited login Edge Function so roll->email resolution never happens on client
+  try {
+    const { data: fnData, error: fnErr } = await withTimeout(
+      supabase.functions.invoke('student-login', {
+        body: { identifier: trimmed, password },
+      }),
+      15000
+    );
+
+    if (!fnErr && fnData?.session?.access_token && fnData?.session?.refresh_token) {
+      clearFailedLoginAttempts(trimmed);
+      await supabase.auth.setSession({
+        access_token: fnData.session.access_token,
+        refresh_token: fnData.session.refresh_token,
       });
-      if (!rpcErr && rpcEmail) {
-        email = String(rpcEmail).trim().toLowerCase();
-      }
-    } catch (_) { }
-
-    if (!email && safeIdentifier) {
-      // 1. Check students table by roll_number, pin_number, or feedx_id
-      try {
-        const { data: studentRecords } = await supabase
-          .from('students')
-          .select('email')
-          .or(`roll_number.ilike.${safeIdentifier},pin_number.ilike.${safeIdentifier},feedx_id.ilike.${safeIdentifier}`)
-          .limit(1);
-
-        if (studentRecords && studentRecords.length > 0 && studentRecords[0]?.email) {
-          email = studentRecords[0].email.trim().toLowerCase();
-        }
-      } catch (err) {
-        if (__DEV__) console.warn('[loginWithRollNo] Student multi-lookup warning:', err);
-      }
+      const { data: authRes } = await supabase.auth.getUser();
+      const user = await enrichUser(authRes?.user || fnData.user);
+      await recordUserSessionLogin(user.id);
+      return user;
     }
 
-    if (!email) {
-      // 2. Check users table by email
-      try {
-        const { data: userRecords } = await supabase
-          .from('users')
-          .select('email')
-          .ilike('email', trimmed)
-          .limit(1);
-
-        if (userRecords && userRecords.length > 0 && userRecords[0]?.email) {
-          email = userRecords[0].email.trim().toLowerCase();
-          console.log('[loginWithRollNo] Found email via users table:', email);
-        }
-      } catch (_) { }
+    if (fnData?.error) {
+      recordFailedLoginAttempt(trimmed);
+      throw new Error(fnData.error);
     }
-
-    if (!email) {
-      // Fallback: try the legacy rollnumber@feedx.app format
-      email = `${trimmed.toLowerCase()}@feedx.app`;
-      console.log('[loginWithRollNo] No student record found, trying fallback:', email);
+    if (fnErr && !String(fnErr.message || '').includes('FunctionsFetchError')) {
+      recordFailedLoginAttempt(trimmed);
+      let serverMsg = '';
+      try {
+        const ctxBody = await fnErr?.context?.json?.();
+        if (ctxBody?.error) serverMsg = String(ctxBody.error);
+      } catch (_) {}
+      throw new Error(serverMsg || 'Invalid Student ID or Password.');
+    }
+  } catch (edgeErr) {
+    if (edgeErr?.message && !String(edgeErr.message).includes('FunctionsFetchError') && !String(edgeErr.message).includes('Network')) {
+      throw edgeErr;
     }
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (error || !data?.user) {
-    console.error('[loginWithRollNo] Auth failed for email:', email, '| Error:', error?.message);
+  // Fallback for direct email login only when Edge runtime is unreachable in offline/local tests
+  if (!trimmed.includes('@')) {
     recordFailedLoginAttempt(trimmed);
+    throw new Error('Invalid Student ID or Password.');
+  }
 
-    // If login failed with the real email, also try the @feedx.app fallback
-    if (!trimmed.includes('@') && !email.endsWith('@feedx.app')) {
-      const fallbackEmail = `${trimmed.toLowerCase()}@feedx.app`;
-      console.log('[loginWithRollNo] Retrying with fallback email:', fallbackEmail);
-      const { data: fallbackData, error: fallbackError } = await supabase.auth.signInWithPassword({
-        email: fallbackEmail,
-        password,
-      });
-      if (!fallbackError && fallbackData?.user) {
-        clearFailedLoginAttempts(trimmed);
-        const user = await enrichUser(fallbackData.user);
-        await recordUserSessionLogin(user.id);
-        return user;
-      }
-    }
-
-    throw new Error(error ? `Login Failed: ${error.message}` : 'Invalid Student ID or Password.');
+  const email = trimmed.toLowerCase();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error || !data?.user) {
+    recordFailedLoginAttempt(trimmed);
+    throw new Error('Invalid Student ID or Password.');
   }
 
   clearFailedLoginAttempts(trimmed);
-
   const user = await enrichUser(data.user);
   await recordUserSessionLogin(user.id);
-
   return user;
 }
 
@@ -674,11 +603,15 @@ export async function adminResetUserPassword(userId, customPassword) {
     let isDefault = false;
     if (!resetPass) {
       isDefault = true;
-      // Fetch student or user DOB to use as default password
-      const { data: student } = await supabase.from('students').select('date_of_birth').eq('id', userId).maybeSingle();
-      const { data: userRecord } = await supabase.from('users').select('date_of_birth').eq('id', userId).maybeSingle();
-      const dob = student?.date_of_birth || userRecord?.date_of_birth;
-      resetPass = dob ? String(dob).trim() : 'FEEDX@2025';
+      // Generate a random one-time reset password (VULN-019: never use DOB or hardcoded default)
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+      const bytes = new Uint8Array(16);
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      resetPass = Array.from(bytes, (b) => chars[b % chars.length]).join('');
     }
 
     const { data, error } = await supabase.rpc('change_user_password_by_admin', {
@@ -761,7 +694,7 @@ export async function getDashboard(userId, bypassCache = false) {
 
         const [batchLookup, collegeLookup] = await Promise.all([
           !batchId && (userProfile?.year || authUserMeta?.year)
-            ? supabase.from('academic_years').select('id').ilike('year_name', `%${userProfile?.year || authUserMeta?.year}%`).maybeSingle()
+            ? supabase.from('academic_years').select('id').ilike('year_name', `%${sanitizeFilterString(String(userProfile?.year || authUserMeta?.year))}%`).maybeSingle()
             : Promise.resolve({ data: null }),
           !collegeRecord
             ? (cid
@@ -1150,7 +1083,7 @@ export async function adminListColleges() {
 // ==========================================
 
 export async function getEvents() {
-  const { data, error } = await supabase.from('events').select('*').eq('status', 'Published').order('created_at', { ascending: false });
+  const { data, error } = await supabase.from('events').select('*').eq('status', 'Published').order('created_at', { ascending: false }).limit(100);
   if (error) {
     console.warn('[getEvents] Error fetching events:', error?.message);
     return [];
@@ -1204,7 +1137,7 @@ export async function getEventById(id) {
 }
 
 export async function adminListEvents(collegeId) {
-  let query = supabase.from('events').select('*').order('created_at', { ascending: false });
+  let query = supabase.from('events').select('*').order('created_at', { ascending: false }).limit(200);
   if (collegeId) {
     query = query.eq('college_id', collegeId);
   }
@@ -1235,44 +1168,8 @@ export async function adminDeleteEvent(eventId) {
   return true;
 }
 
-export async function pushToGoogleSheets(studentId, eventId, regNumber) {
-  try {
-    if (!GOOGLE_APPS_SCRIPT_URL) return false;
-
-    // Fetch student profile & event details to push meaningful data
-    const [stRes, evRes] = await Promise.all([
-      supabase.from('students').select('full_name, email, roll_number').eq('id', studentId).maybeSingle(),
-      supabase.from('events').select('title, venue, event_date').eq('id', eventId).maybeSingle()
-    ]);
-
-    const student = stRes.data || {};
-    const event = evRes.data || {};
-
-    const payload = {
-      action: 'registerEvent',
-      studentName: student.full_name || 'FEEDX Official',
-      studentEmail: student.email || '',
-      rollNumber: student.roll_number || 'PENDING',
-      eventTitle: event.title || 'FEEDX Event',
-      eventDate: event.event_date || 'TBA',
-      venue: event.venue || 'TBA',
-      registrationNumber: regNumber,
-      timestamp: new Date().toISOString()
-    };
-
-    const response = await fetch(GOOGLE_APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    return response.ok;
-  } catch (err) {
-    console.warn('[pushToGoogleSheets] Failed to sync registration to sheets:', err);
-    return false;
-  }
+export async function pushToGoogleSheets(_studentId, _eventId, _regNumber) {
+  return false;
 }
 
 export async function registerForEvent(eventId, studentId, studentInfo = {}) {
@@ -1295,8 +1192,6 @@ export async function registerForEvent(eventId, studentId, studentInfo = {}) {
       }
     });
     if (!rpcErr && rpcData) {
-      console.log('[registerForEvent] Registered via secure RPC successfully');
-      pushToGoogleSheets(studentId, eventId, regNumber).catch(() => { });
       return rpcData;
     }
     if (rpcErr) {
@@ -1378,11 +1273,6 @@ export async function registerForEvent(eventId, studentId, studentInfo = {}) {
 
   if (lastError && !data) throw lastError;
 
-  // Push registration to Google Sheets in background
-  pushToGoogleSheets(studentId, eventId, regNumber).catch(e => {
-    console.warn('[registerForEvent] Background Google Sheets sync notice:', e);
-  });
-
   // Dynamically recalculate and sync registered count in events table
   try {
     const { count } = await supabase
@@ -1402,8 +1292,43 @@ export async function registerForEvent(eventId, studentId, studentInfo = {}) {
 }
 
 export async function verifyEventRegistrationQR(qrPayload, scannerUser, targetEventId) {
-  if (!qrPayload) throw new Error('Invalid QR payload');
-  const cleanPayload = sanitizeFilterString(String(qrPayload).trim());
+  if (!scannerUser || scannerUser.is_active === false || !isAdminRole(scannerUser)) {
+    throw new Error('Permission Denied: Only active administrators can verify event QR tickets.');
+  }
+
+  const rawPayload = String(qrPayload || '').trim();
+  if (!rawPayload) throw new Error('Invalid QR payload');
+
+  // If payload is a signed HMAC token (nonce.signature), verify server-side via RPC first
+  if (/^[a-f0-9]{32}\.[a-f0-9]{64}$/i.test(rawPayload)) {
+    const { data: verified, error: vErr } = await supabase.rpc('verify_signed_qr_token', {
+      p_token: rawPayload,
+      p_event_id: targetEventId || null,
+    });
+    if (vErr) throw vErr;
+    if (!verified?.valid) {
+      if (verified?.already_used) {
+        return {
+          status: 'ALREADY_CHECKED_IN',
+          message: 'This event ticket QR token has already been used.',
+          student: { full_name: 'Student', roll_number: 'N/A' },
+        };
+      }
+      throw new Error('QR token signature verification failed.');
+    }
+    return {
+      status: 'VERIFIED_SUCCESS',
+      message: `Verified & Checked-In Successfully!\n\nStudent: ${verified.full_name || 'Student'}\nRoll: ${verified.roll_number || 'N/A'}`,
+      student: verified,
+    };
+  }
+
+  // Require signed HMAC QR tokens in production/review builds to prevent forgeable plain-text ticket check-ins (SEC-03 / SEC-09)
+  if (!__DEV__) {
+    throw new Error('Unsigned or legacy QR ticket rejected. Ask the student to open their live Digital Event Ticket QR in FEEDX.');
+  }
+
+  const cleanPayload = sanitizeFilterString(rawPayload);
   if (!cleanPayload) throw new Error('Invalid QR payload');
 
   // 1. Direct registration lookup by token, ticket number, or ID
@@ -1449,15 +1374,12 @@ export async function verifyEventRegistrationQR(qrPayload, scannerUser, targetEv
   // Check event status
   if (reg.status === 'Cancelled') throw new Error('Registration for this event has been cancelled.');
 
-  // Role based permission check
-  const scannerRole = String(scannerUser?.role || '').toLowerCase();
-  const isSuperAdmin = scannerRole === 'super_admin';
-  const isCollegeAdmin = scannerRole === 'admin' || scannerRole === 'inst_admin';
-
-  if (!isSuperAdmin && isCollegeAdmin) {
-    const eventCollegeId = reg.events?.college_id || reg.events?.institution_id;
-    if (eventCollegeId && scannerUser?.college_id && String(eventCollegeId) !== String(scannerUser.college_id)) {
-      throw new Error("Permission Denied: College Admins can only verify events belonging to their own college.");
+  // Role & strict college-scope permission check (SEC-09, SEC-14)
+  const isSuperAdmin = isSuperAdminRole(scannerUser);
+  const eventCollegeId = reg.events?.college_id || reg.events?.institution_id;
+  if (!isSuperAdmin) {
+    if (!scannerUser?.college_id || (eventCollegeId && String(eventCollegeId) !== String(scannerUser.college_id))) {
+      throw new Error('Permission Denied: College Admins can only verify events belonging to their own college.');
     }
   }
 
@@ -1980,20 +1902,40 @@ export async function adminDeleteNote(id, collegeId = null) {
 }
 
 export async function uploadResourceFile(fileUri, fileName, mimeType) {
-  const safeName = String(fileName || 'file').replace(/[^a-zA-Z0-9._-]/g, '_');
-  const filePath = `resources/${Date.now()}_${safeName}`;
-  let payload;
-  try {
-    const response = await fetch(fileUri);
-    payload = await response.arrayBuffer();
-  } catch (_) {
-    const b64 = await FileSystem.readAsStringAsync(fileUri, { encoding: 'base64' });
-    payload = decode(b64);
+  const safeName = String(fileName || 'resource.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+  const ext = (safeName.split('.').pop() || '').toLowerCase();
+  if (!['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+    throw new Error('Unsupported resource file type. Allowed: PDF, JPG, PNG, WebP.');
   }
-  const { error } = await supabase.storage.from('uploads').upload(filePath, payload, { contentType: mimeType || 'application/octet-stream' });
-  if (error) throw error;
-  const { data } = supabase.storage.from('uploads').getPublicUrl(filePath);
-  return data.publicUrl;
+
+  let base64Data = '';
+  if (Platform.OS === 'web') {
+    const response = await fetch(fileUri);
+    const blob = await response.blob();
+    if (blob.size > 10 * 1024 * 1024) throw new Error('Resource exceeds 10 MB limit.');
+    base64Data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Failed to read file.'));
+      reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+      reader.readAsDataURL(blob);
+    });
+  } else {
+    base64Data = await FileSystem.readAsStringAsync(fileUri, { encoding: 'base64' });
+  }
+
+  const payload = decode(base64Data);
+  if (payload.byteLength === 0 || payload.byteLength > 10 * 1024 * 1024) {
+    throw new Error('Resource file exceeds 10 MB limit.');
+  }
+
+  const resolvedMime = ext === 'pdf' ? 'application/pdf' : ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+  const { data: fnData, error: fnErr } = await supabase.functions.invoke('secure-upload', {
+    body: { bucket: 'uploads', file_name: safeName, mime_type: resolvedMime, base64_data: base64Data },
+  });
+  if (fnErr || !fnData?.success) {
+    throw new Error(fnErr?.message || fnData?.error || 'Resource file upload validation failed.');
+  }
+  return fnData.public_url || fnData.path;
 }
 
 // ==========================================
@@ -2184,7 +2126,7 @@ export async function adminDeleteTimetable(id) {
 // ==========================================
 
 export async function adminListIssues() {
-  const { data } = await supabase.from('issues').select('*').order('created_at', { ascending: false });
+  const { data } = await supabase.from('issues').select('*').order('created_at', { ascending: false }).limit(200);
   return data || [];
 }
 
@@ -2371,21 +2313,10 @@ export async function updateProfile(userId, data) {
     } catch (_) { }
   }
 
-  // If no row was updated in users, attempt safe upsert without failing profile update on RLS
+  // Do not upsert public.users from client fallback with hardcoded role; only auth/admin flows provision users.
   if (!updatedUsers || updatedUsers.length === 0) {
-    try {
-      const { data: authUserRes } = await supabase.auth.getUser();
-      const { error: insErr } = await supabase.from('users').upsert({
-        id: effectiveId,
-        email: data.email || authUserRes?.user?.email || null,
-        role: 'student',
-        ...userUpdates
-      });
-      if (insErr) {
-        console.warn('[updateProfile] Users table upsert non-critical notice (student record updated independently):', insErr.message);
-      }
-    } catch (upsertErr) {
-      console.warn('[updateProfile] Users table upsert notice:', upsertErr);
+    if (__DEV__) {
+      console.warn('[updateProfile] No existing public.users row matched effectiveId; skipping client-side role upsert.');
     }
   }
 
@@ -2691,59 +2622,64 @@ export async function uploadProfilePhoto(userId, fileUri) {
 }
 
 export async function uploadResumeFile(userId, fileUri) {
-  let payload;
+  let b64 = '';
   try {
     const response = await fetch(fileUri);
-    payload = await response.arrayBuffer();
+    const blob = await response.blob();
+    if (blob.size > 5 * 1024 * 1024) throw new Error('Resume exceeds 5 MB limit.');
+    b64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Failed to read resume PDF.'));
+      reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+      reader.readAsDataURL(blob);
+    });
   } catch (_) {
-    const b64 = await FileSystem.readAsStringAsync(fileUri, { encoding: 'base64' });
-    payload = decode(b64);
+    b64 = await FileSystem.readAsStringAsync(fileUri, { encoding: 'base64' });
   }
-  const path = `${userId}/resume.pdf`;
-  const { error } = await supabase.storage.from('resumes').upload(path, payload, {
-    upsert: true,
-    contentType: 'application/pdf',
+  const payload = decode(b64);
+  if (payload.byteLength === 0 || payload.byteLength > 5 * 1024 * 1024) {
+    throw new Error('Resume PDF exceeds 5 MB limit.');
+  }
+  const sig = new Uint8Array(payload.slice(0, 5));
+  const isPdf = sig[0] === 0x25 && sig[1] === 0x50 && sig[2] === 0x44 && sig[3] === 0x46 && sig[4] === 0x2d;
+  if (!isPdf) {
+    throw new Error('Invalid file signature: Resume must be a genuine PDF document.');
+  }
+
+  const { data: fnData, error: fnErr } = await supabase.functions.invoke('secure-upload', {
+    body: { bucket: 'resumes', file_name: 'resume.pdf', mime_type: 'application/pdf', base64_data: b64 },
   });
-  if (error) throw error;
-  const { data } = supabase.storage.from('resumes').getPublicUrl(path);
-  return `${data.publicUrl}?t=${Date.now()}`;
+  if (fnErr || !fnData?.success) {
+    throw new Error(fnErr?.message || fnData?.error || 'Resume PDF upload validation failed.');
+  }
+  return fnData.signed_url || fnData.path;
 }
 
 export async function uploadSupportAttachment(userId, fileUri, fileName = 'attachment') {
   if (!fileUri) return '';
-  if (fileUri.startsWith('http://') || fileUri.startsWith('https://')) {
+  if (fileUri.startsWith('https://')) {
     return fileUri;
+  }
+  if (fileUri.startsWith('http://')) {
+    throw new Error('Insecure HTTP attachment URLs are not permitted.');
   }
 
   try {
     const ext = String(fileUri).split('.').pop()?.split('?')[0]?.toLowerCase() || 'jpg';
-    const isImage = ['jpg', 'jpeg', 'png', 'webp', 'heic'].includes(ext);
-    const isAllowedDoc = ['pdf', 'doc', 'docx', 'txt'].includes(ext);
+    const isImage = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'].includes(ext);
+    const isAllowedDoc = ext === 'pdf';
     if (!isImage && !isAllowedDoc) {
-      throw new Error('Unsupported attachment file type.');
+      throw new Error('Unsupported attachment file type. Allowed: JPG, PNG, WebP, PDF.');
     }
-    const mimeType = isImage
-      ? `image/${ext === 'jpg' ? 'jpeg' : ext}`
-      : ext === 'pdf'
-        ? 'application/pdf'
-        : 'application/octet-stream';
-    const safeName = String(fileName).replace(/[^a-zA-Z0-9._-]/g, '_');
-    const path = `${userId || 'guest'}/${Date.now()}-${safeName}`;
 
     let base64Data = '';
-
     if (isImage) {
-      try {
-        const manipResult = await ImageManipulator.manipulateAsync(
-          fileUri,
-          [{ resize: { width: 1200 } }],
-          { compress: 0.75, format: ImageManipulator.SaveFormat.JPEG }
-        );
-        base64Data = await FileSystem.readAsStringAsync(manipResult.uri, { encoding: 'base64' });
-      } catch (manipErr) {
-        console.warn('[uploadSupportAttachment] Image compression fallback to raw read:', manipErr);
-        base64Data = await FileSystem.readAsStringAsync(fileUri, { encoding: 'base64' });
-      }
+      const manipResult = await ImageManipulator.manipulateAsync(
+        fileUri,
+        [{ resize: { width: 1200 } }],
+        { compress: 0.75, format: ImageManipulator.SaveFormat.JPEG }
+      );
+      base64Data = await FileSystem.readAsStringAsync(manipResult.uri, { encoding: 'base64' });
     } else {
       base64Data = await FileSystem.readAsStringAsync(fileUri, { encoding: 'base64' });
     }
@@ -2753,34 +2689,21 @@ export async function uploadSupportAttachment(userId, fileUri, fileName = 'attac
     }
 
     const arrayBuffer = decode(base64Data);
-    const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
-    if (arrayBuffer.byteLength > MAX_ATTACHMENT_BYTES) {
-      throw new Error('Attachment exceeds the 10 MB size limit.');
+    const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+    if (arrayBuffer.byteLength === 0 || arrayBuffer.byteLength > MAX_ATTACHMENT_BYTES) {
+      throw new Error('Attachment exceeds the 5 MB size limit.');
     }
 
-    const candidateBuckets = ['support-attachments', 'uploads', 'community-images1', 'profile-photos', 'public'];
-    for (const bucket of candidateBuckets) {
-      try {
-        const { error: uploadErr } = await supabase.storage
-          .from(bucket)
-          .upload(path, arrayBuffer, {
-            contentType: mimeType,
-            upsert: true,
-          });
+    const safeName = String(fileName).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const mimeType = isAllowedDoc ? 'application/pdf' : 'image/jpeg';
 
-        if (!uploadErr) {
-          const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-          if (data?.publicUrl) return data.publicUrl;
-        }
-      } catch (_) { }
+    const { data: fnData, error: fnErr } = await supabase.functions.invoke('secure-upload', {
+      body: { bucket: 'support-attachments', file_name: safeName, mime_type: mimeType, base64_data: base64Data },
+    });
+    if (fnErr || !fnData?.success) {
+      throw new Error(fnErr?.message || fnData?.error || 'Attachment upload validation failed.');
     }
-
-    if (isImage) {
-      const fallbackUrl = await uploadImageToSupabaseStorage(fileUri, userId || 'guest', 'support-attachments');
-      if (fallbackUrl) return fallbackUrl;
-    }
-
-    throw new Error('Could not upload attachment to storage.');
+    return fnData.signed_url || fnData.path;
   } catch (err) {
     if (__DEV__) console.warn('[uploadSupportAttachment] Upload failed:', err?.message || err);
     throw err;
@@ -3019,14 +2942,9 @@ export async function addIssueTimelineEntry(issueId, status, note, actorId) {
 
 export async function voteForIssue(issueId, userId) {
   if (!issueId || !userId) return;
-  const { error: voteError } = await supabase.from('issue_votes').insert({ issue_id: issueId, user_id: userId });
-  if (voteError && voteError.code !== '23505') throw voteError; // ignore duplicate vote errors
-
-  const { data: issue } = await supabase.from('issues').select('affected_count').eq('id', issueId).single();
-  const currentCount = issue?.affected_count || 1;
-  const { error: updateError } = await supabase.from('issues').update({ affected_count: currentCount + 1 }).eq('id', issueId);
-  if (updateError) throw updateError;
-  return { success: true };
+  const { data, error } = await supabase.rpc('vote_for_issue', { p_issue_id: issueId });
+  if (error) throw error;
+  return data || { success: true };
 }
 
 export async function getUserVotedIssueIds(userId) {
@@ -3303,101 +3221,42 @@ export async function submitEventFeedback(eventId, rating, session, suggestions,
 
 
 // ==========================================
-// GOOGLE SHEETS / APPS SCRIPT OTP CONTROLLER
+// SERVER-SIDE OTP AUTH CONTROLLER (VULN-007)
 // ==========================================
 
-let localSimulatedOtp = null;
-
 export async function sendOtpToEmail(studentId, email, options = {}) {
-  const { skipEmailCheck = false } = options;
-
-  if (__DEV__) console.log(`[sendOtpToEmail] Sending OTP for studentId=${studentId}, skipEmailCheck=${skipEmailCheck}`);
-
-  // Only check for conflicts if not explicitly skipped (e.g. forgot-password flows)
-  if (!skipEmailCheck) {
-    // Check if a DIFFERENT student has already activated with this email
-    const { data: existingStudent, error: checkError } = await supabase
-      .from('students')
-      .select('id, roll_number, is_password_set')
-      .eq('email', email.trim().toLowerCase())
-      .eq('is_password_set', true)
-      .maybeSingle();
-
-    if (checkError) {
-      console.error('[sendOtpToEmail] Check error:', checkError.message);
-      throw checkError;
-    }
-    // Only block if a DIFFERENT student (by roll_number) has already activated with this email
-    if (existingStudent && existingStudent.roll_number?.toUpperCase() !== studentId?.toUpperCase()) {
-      console.warn('[sendOtpToEmail] Email already activated by different student:', existingStudent.roll_number);
-      throw new Error('This email is already activated by another student account.');
-    }
-  }
-
-  // If no URL is configured, simulate it locally for development
-  if (!GOOGLE_APPS_SCRIPT_URL) {
-    const mockOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    localSimulatedOtp = { studentId: studentId.toUpperCase(), email: email.toLowerCase(), otp: mockOtp, expiresAt: Date.now() + 5 * 60 * 1000 };
-    console.log(`[FEEDX SIMULATOR] Generated OTP for student ${studentId} (${email}): ${mockOtp}`);
-    Alert.alert(
-      'Development OTP Simulation',
-      `[SIMULATION MODE]\nAn OTP has been generated for testing:\n\nVerification Code: ${mockOtp}`
-    );
-    return { success: true, message: 'OTP Sent (Simulated)' };
-  }
-
-  const response = await withTimeout(
-    fetch(GOOGLE_APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+  const { purpose = 'activation' } = options;
+  const { data, error } = await withTimeout(
+    supabase.functions.invoke('otp-auth', {
+      body: {
         action: 'send_otp',
-        studentId: studentId.trim().toUpperCase(),
-        email: email.trim().toLowerCase(),
-      }),
+        studentId: String(studentId || '').trim().toUpperCase(),
+        email: String(email || '').trim().toLowerCase(),
+        purpose,
+      },
     }),
     15000
   );
-  const data = await response.json();
-  if (!data.success) {
-    throw new Error(data.message || 'Failed to send OTP.');
-  }
+  if (error) throw new Error(error.message || 'Failed to send OTP.');
+  if (!data?.success) throw new Error(data?.error || 'Failed to send OTP.');
   return data;
 }
 
-export async function verifyOtpCode(studentId, otp) {
-  if (!GOOGLE_APPS_SCRIPT_URL) {
-    if (!localSimulatedOtp) {
-      throw new Error('No OTP request was sent.');
-    }
-    if (localSimulatedOtp.studentId !== studentId.toUpperCase()) {
-      throw new Error('OTP student ID mismatch.');
-    }
-    if (Date.now() > localSimulatedOtp.expiresAt) {
-      throw new Error('OTP has expired.');
-    }
-    if (localSimulatedOtp.otp !== otp.trim()) {
-      throw new Error('Incorrect verification code.');
-    }
-    return { verified: true };
-  }
-
-  const response = await withTimeout(
-    fetch(GOOGLE_APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+export async function verifyOtpCode(studentId, otp, email = '', purpose = 'activation') {
+  const { data, error } = await withTimeout(
+    supabase.functions.invoke('otp-auth', {
+      body: {
         action: 'verify_otp',
-        studentId: studentId.trim().toUpperCase(),
-        otp: otp.trim(),
-      }),
+        studentId: String(studentId || '').trim().toUpperCase(),
+        otp: String(otp || '').trim(),
+        email: String(email || '').trim().toLowerCase(),
+        purpose,
+      },
     }),
     15000
   );
-  const data = await response.json();
-  if (!data.verified) {
-    throw new Error(data.error || 'Invalid or expired OTP.');
-  }
+  if (error) throw new Error(error.message || 'Invalid or expired OTP.');
+  if (!data?.verified) throw new Error(data?.error || 'Invalid or expired OTP.');
   return data;
 }
 
@@ -3462,7 +3321,10 @@ export async function getCommunityPosts(pageOrCollegeId = 0, limit = 20, categor
       } else if (category === 'Pinned') {
         query = query.eq('pinned', true);
       } else {
-        query = query.ilike('category', `%${category}%`);
+        const safeCategory = sanitizeFilterString(category);
+        if (safeCategory) {
+          query = query.ilike('category', `%${safeCategory}%`);
+        }
       }
     }
 
@@ -3613,7 +3475,7 @@ export const SAMPLE_COMMUNITY_POSTS = [
     created_by_name: 'FEEDX Official',
     author_name: 'FEEDX Official',
     tagged_users: ['Bhanu Prakash', 'CampusAdmin', 'CodeClub'],
-    users: { full_name: 'FEEDX Official', role: 'super_admin', avatar_url: 'https://api.dicebear.com/7.x/bottts/png?seed=FEEDXOfficial&backgroundColor=3b82f6' }
+    users: { full_name: 'FEEDX Official', role: 'super_admin', avatar_url: null }
   },
   {
     id: 'sample-post-2',
@@ -3630,7 +3492,7 @@ export const SAMPLE_COMMUNITY_POSTS = [
     created_by_name: 'Career & Placement Cell',
     author_name: 'Career & Placement Cell',
     tagged_users: ['PlacementOfficer', 'TechTeam'],
-    users: { full_name: 'Career & Placement Cell', role: 'admin', avatar_url: 'https://api.dicebear.com/7.x/avataaars/png?seed=CareerCell&backgroundColor=10b981' }
+    users: { full_name: 'Career & Placement Cell', role: 'admin', avatar_url: null }
   },
   {
     id: 'sample-post-3',
@@ -3655,7 +3517,7 @@ export const SAMPLE_COMMUNITY_POSTS = [
     created_by_name: 'FEEDX Academy',
     author_name: 'FEEDX Academy',
     tagged_users: ['AIClub', 'CloudArchitects'],
-    users: { full_name: 'FEEDX Academy', role: 'super_admin', avatar_url: 'https://api.dicebear.com/7.x/bottts/png?seed=Academy&backgroundColor=8b5cf6' }
+    users: { full_name: 'FEEDX Academy', role: 'super_admin', avatar_url: null }
   },
   {
     id: 'sample-post-4',
@@ -3672,7 +3534,7 @@ export const SAMPLE_COMMUNITY_POSTS = [
     created_by_name: 'FEEDX Innovation Hub',
     author_name: 'FEEDX Innovation Hub',
     tagged_users: ['RoboticsClub', 'Bhanu'],
-    users: { full_name: 'FEEDX Innovation Hub', role: 'admin', avatar_url: 'https://api.dicebear.com/7.x/avataaars/png?seed=InnovationHub&backgroundColor=f59e0b' }
+    users: { full_name: 'FEEDX Innovation Hub', role: 'admin', avatar_url: null }
   },
   {
     id: 'sample-post-5',
@@ -3691,7 +3553,7 @@ export const SAMPLE_COMMUNITY_POSTS = [
     created_by_name: 'Robotics & UAV Club',
     author_name: 'Robotics & UAV Club',
     tagged_users: ['AeroClub', 'DronePilots'],
-    users: { full_name: 'Robotics & UAV Club', role: 'student', avatar_url: 'https://api.dicebear.com/7.x/bottts/png?seed=UAVClub&backgroundColor=3b82f6' }
+    users: { full_name: 'Robotics & UAV Club', role: 'student', avatar_url: null }
   }
 ];
 
@@ -4280,23 +4142,27 @@ export async function uploadWithRetryAndBackoff(userId, localUri, onProgress, on
         onProgress(60); // Simulated progress
       }
 
-      // Upload binary array buffer directly (Bulletproof RN method)
-      const { data, error } = await supabase.storage
-        .from('community-images1')
-        .upload(filePath, decode(base64), {
-          contentType: `image/${fileExt === 'jpg' ? 'jpeg' : fileExt}`
-        });
-
-      if (error) throw error;
+      // Route through secure-upload Edge Function (magic-byte verified)
+      const { data: fnData, error: fnErr } = await supabase.functions.invoke('secure-upload', {
+        body: {
+          bucket: 'community-images1',
+          file_name: fileName,
+          mime_type: 'image/jpeg',
+          base64_data: base64,
+        },
+      });
+      if (fnErr || !fnData?.success) {
+        throw new Error(fnErr?.message || fnData?.error || 'Community image upload validation failed.');
+      }
 
       if (onProgress) {
         onProgress(100);
       }
 
-      const { data: urlData } = supabase.storage.from('community-images1').getPublicUrl(filePath);
-      LOG.info('Upload', `Upload successful! Public URL: ${urlData.publicUrl}`);
+      const publicUrl = fnData.public_url || fnData.path;
+      LOG.info('Upload', `Upload successful! Public URL: ${publicUrl}`);
 
-      return { publicUrl: urlData.publicUrl, filePath: filePath };
+      return { publicUrl, filePath: fnData.path || filePath };
     } catch (error) {
       attempt++;
       LOG.warn('Upload', `Attempt ${attempt} failed: ${error.message}`);
@@ -4888,7 +4754,7 @@ export async function getPlacementExperiences(collegeId) {
     if (collegeId) {
       query = query.eq('college_id', collegeId);
     }
-    const { data, error } = await query.order('created_at', { ascending: false });
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
     if (error) return null;
     return data;
   } catch {
@@ -4920,7 +4786,7 @@ export async function getMarketplaceItems(collegeId) {
     if (collegeId) {
       query = query.eq('college_id', collegeId);
     }
-    const { data, error } = await query.order('created_at', { ascending: false });
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
     if (error) return null;
     return data;
   } catch {
@@ -4966,7 +4832,7 @@ export async function getAlumniDirectory(collegeId) {
     if (collegeId) {
       query = query.eq('college_id', collegeId);
     }
-    const { data, error } = await query.order('created_at', { ascending: false });
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(150);
     if (error) return null;
     return data;
   } catch {
@@ -5175,92 +5041,68 @@ export async function saCreateAdminUser(email, password, fullName, role, college
 
   let newUserId = null;
 
-  // 1. Prioritize atomic SECURITY DEFINER RPC to bypass RLS and create in all tables simultaneously
-  try {
-    const { data: rpcData, error: rpcErr } = await supabase.rpc('create_college_admin', {
-      admin_email: cleanEmail,
-      admin_password: cleanPassword,
-      admin_name: cleanName,
-      college_id: collegeId || null,
-      admin_role: role
-    });
+  const { data: rpcData, error: rpcErr } = await supabase.rpc('create_college_admin', {
+    admin_email: cleanEmail,
+    admin_password: cleanPassword,
+    admin_name: cleanName,
+    college_id: collegeId || null,
+    admin_role: role
+  });
 
-    if (!rpcErr && rpcData) {
-      if (rpcData.error) {
-        throw new Error(rpcData.error);
-      }
-      if (rpcData.user_id) {
-        newUserId = rpcData.user_id;
-      }
-    } else if (rpcErr) {
-      console.warn('[saCreateAdminUser] RPC call returned error, trying fallback:', rpcErr.message);
-      if (rpcErr.message?.toLowerCase().includes('already in use') || rpcErr.message?.toLowerCase().includes('already registered')) {
-        throw new Error('An account with this email address already exists.');
-      }
+  if (rpcErr) {
+    if (rpcErr.message?.toLowerCase().includes('already in use') || rpcErr.message?.toLowerCase().includes('already registered')) {
+      throw new Error('An account with this email address already exists.');
     }
-  } catch (e) {
-    if (e.message?.toLowerCase().includes('already in use') || e.message?.toLowerCase().includes('already exists')) {
-      throw e;
-    }
-    console.warn('[saCreateAdminUser] RPC exception, attempting signup fallback:', e.message);
+    throw rpcErr;
   }
 
-  // 2. Fallback to direct client signup if RPC is unavailable
-  if (!newUserId) {
-    const { data: authData, error: authErr } = await supabase.auth.signUp({
-      email: cleanEmail,
-      password: cleanPassword,
-      options: {
-        data: {
-          full_name: cleanName,
-          role: role,
-          college_id: collegeId || null
-        }
-      }
-    });
-
-    if (authErr) {
-      if (authErr.message?.toLowerCase().includes('already registered')) {
-        throw new Error('An account with this email address already exists.');
-      }
-      throw authErr;
-    }
-
-    if (authData?.user?.id) {
-      newUserId = authData.user.id;
-    }
+  if (rpcData?.error) {
+    throw new Error(rpcData.error);
   }
 
-  if (!newUserId) {
+  if (!rpcData?.user_id) {
     throw new Error('Could not create admin account. Please verify input fields.');
   }
 
-  // 3. Ensure record exists in public.users
-  const { error: userUpsertErr } = await supabase.from('users').upsert({
-    id: newUserId,
-    full_name: cleanName,
-    email: cleanEmail,
-    role: role,
-    college_id: collegeId || null,
-    is_active: true
-  });
-  if (userUpsertErr) {
-    console.warn('[saCreateAdminUser] public.users upsert warning:', userUpsertErr.message);
-  }
+  return rpcData.user_id;
+}
 
-  // 4. Ensure record exists in public.admins using verified schema columns
-  const { error: adminUpsertErr } = await supabase.from('admins').upsert({
-    id: newUserId,
-    name: cleanName,
-    email: cleanEmail,
-    role: role,
-    institution_id: collegeId || null
-  });
-  if (adminUpsertErr) {
-    console.warn('[saCreateAdminUser] public.admins upsert warning:', adminUpsertErr.message);
-  }
+// ==========================================
+// LEGAL ACCEPTANCE & ACCOUNT DELETION SERVICES
+// ==========================================
 
-  return newUserId;
+export async function recordLegalAcceptance(documentType, documentVersion, consentType = 'required', accepted = true) {
+  const { data, error } = await supabase.rpc('record_legal_acceptance', {
+    p_document_type: documentType,
+    p_document_version: documentVersion,
+    p_consent_type: consentType,
+    p_accepted: accepted,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function getLegalAcceptanceStatus() {
+  const { data, error } = await supabase.rpc('get_legal_acceptance_status');
+  if (error) throw error;
+  return data;
+}
+
+export async function submitAccountDeletionRequest(reason = null, requestedVia = 'in_app') {
+  const { data, error } = await supabase.rpc('submit_account_deletion_request', {
+    p_reason: reason,
+    p_requested_via: requestedVia,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function getAccountDeletionStatus(trackingId = null) {
+  const { data, error } = await supabase.rpc('get_account_deletion_status', {
+    p_tracking_id: trackingId,
+  });
+  if (error) throw error;
+  return data;
 }
 
 export async function adminAddTimetableSlot(slot) {
@@ -5300,58 +5142,7 @@ export async function getClubs(collegeId) {
 // ==========================================
 
 export async function verifyQrAttendance(qrToken, verifiedByUserId) {
-  // 1. Fetch registration
-  const { data: reg, error: regErr } = await supabase
-    .from('event_registrations')
-    .select('*, students(full_name, roll_number), events(title, certificate_available)')
-    .eq('qr_token', qrToken)
-    .maybeSingle();
-
-  if (regErr || !reg) {
-    throw new Error('Invalid QR Code: Registration not found.');
-  }
-
-  if (reg.status === 'Cancelled') {
-    throw new Error('Invalid QR Code: This registration has been cancelled.');
-  }
-
-  if (reg.attendance === 'Present') {
-    // Log check-in scan as duplicate audit
-    await supabase.from('qr_verifications').insert({
-      registration_id: reg.id,
-      verified_by: verifiedByUserId,
-      scan_result: 'Duplicate'
-    }).select();
-    throw new Error(`Attendance already marked for ${reg.students?.full_name || 'Student'}!`);
-  }
-
-  // 2. Mark attendance as Present and verified = true
-  const { error: updErr } = await supabase
-    .from('event_registrations')
-    .update({
-      attendance: 'Present',
-      verified: true,
-      verified_by: verifiedByUserId,
-      verified_at: new Date().toISOString(),
-      certificate_status: reg.events?.certificate_available ? 'Eligible' : 'Not Eligible'
-    })
-    .eq('id', reg.id);
-
-  if (updErr) throw updErr;
-
-  // 3. Log check-in scan as success audit
-  await supabase.from('qr_verifications').insert({
-    registration_id: reg.id,
-    verified_by: verifiedByUserId,
-    scan_result: 'Success'
-  }).select();
-
-  return {
-    studentName: reg.students?.full_name || 'Student',
-    rollNumber: reg.students?.roll_number || 'N/A',
-    eventTitle: reg.events?.title || 'Event',
-    verifiedAt: new Date().toISOString()
-  };
+  throw new Error('Direct unverified attendance bypass is disabled. Use verifyEventRegistrationQR with active admin context.');
 }
 
 // --- SuperAdmin: Admin Management ---
@@ -5520,7 +5311,10 @@ export async function getFilteredInnovationProjects(userId, page = 0, limit = 20
     query = query.eq('type', filters.type);
   }
   if (filters.technology && filters.technology !== 'All') {
-    query = query.ilike('technology', `%${filters.technology}%`);
+    const safeTech = sanitizeFilterString(filters.technology);
+    if (safeTech) {
+      query = query.ilike('technology', `%${safeTech}%`);
+    }
   }
   if (search) {
     const safeSearch = sanitizeFilterString(search);

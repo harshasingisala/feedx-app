@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { FeedxAlert } from '@/context/DialogContext';
 import {
   Alert,
   FlatList,
@@ -113,7 +114,9 @@ export default function AdminNotificationsScreen() {
   };
 
   useEffect(() => {
-    loadNotifications();
+    const timer = setTimeout(() => {
+      loadNotifications();
+    }, 0);
 
     const channel = supabase
       .channel('admin-broadcast-hub')
@@ -123,6 +126,7 @@ export default function AdminNotificationsScreen() {
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [user?.id, effectiveCollegeId]);
@@ -138,14 +142,14 @@ export default function AdminNotificationsScreen() {
 
   const handleSendNotification = async (overrideStatus?: 'Sent' | 'Draft' | 'Scheduled') => {
     if (!title.trim()) {
-      return Alert.alert('Headline Required', 'Please enter a clear transmission headline.');
+      return FeedxAlert.alert('Headline Required', 'Please enter a clear transmission headline.');
     }
     if (!message.trim()) {
-      return Alert.alert('Message Required', 'Please provide the broadcast details or announcement body.');
+      return FeedxAlert.alert('Message Required', 'Please provide the broadcast details or announcement body.');
     }
 
     if (deliveryMode === 'schedule' && !scheduledDateStr.trim()) {
-      return Alert.alert('Date Required', 'Please enter a scheduled broadcast date & time.');
+      return FeedxAlert.alert('Date Required', 'Please enter a scheduled broadcast date & time.');
     }
 
     setSubmitting(true);
@@ -168,7 +172,7 @@ export default function AdminNotificationsScreen() {
 
       await adminCreateNotification(payload);
 
-      Alert.alert(
+      FeedxAlert.alert(
         determinedStatus === 'Draft' ? 'Draft Saved' : determinedStatus === 'Scheduled' ? 'Broadcast Scheduled' : 'Broadcast Dispatched 🚀',
         determinedStatus === 'Draft'
           ? 'Your announcement has been saved to drafts.'
@@ -191,14 +195,14 @@ export default function AdminNotificationsScreen() {
       setActiveTab('history');
       loadNotifications();
     } catch (e: any) {
-      Alert.alert('Transmission Failed', e.message || 'Unable to dispatch broadcast.');
+      FeedxAlert.alert('Transmission Failed', e.message || 'Unable to dispatch broadcast.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDeleteNotification = async (id: string) => {
-    Alert.alert('Delete Broadcast', 'Are you sure you want to permanently delete this broadcast record?', [
+    FeedxAlert.alert('Delete Broadcast', 'Are you sure you want to permanently delete this broadcast record?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -209,7 +213,7 @@ export default function AdminNotificationsScreen() {
             setItems((prev) => prev.filter((i) => i.id !== id));
             if (selectedDetailItem?.id === id) setSelectedDetailItem(null);
           } catch (e: any) {
-            Alert.alert('Delete Failed', e.message);
+            FeedxAlert.alert('Delete Failed', e.message);
           }
         },
       },
@@ -233,22 +237,22 @@ export default function AdminNotificationsScreen() {
   };
 
   const renderStatusBadge = (status?: string) => {
-    let bg = 'rgba(16, 185, 129, 0.15)';
-    let textCol = '#10B981';
+    let bg = 'rgba(0, 85, 255, 0.15)';
+    let textCol = '#0055FF';
     let iconName: any = 'check-circle';
     let label = status || 'SENT';
 
     if (status === 'Scheduled') {
-      bg = 'rgba(59, 130, 246, 0.15)';
-      textCol = '#60A5FA';
+      bg = 'rgba(0, 85, 255, 0.15)';
+      textCol = '#0055FF';
       iconName = 'clock';
     } else if (status === 'Draft') {
-      bg = 'rgba(245, 158, 11, 0.15)';
-      textCol = '#F59E0B';
+      bg = 'rgba(255, 128, 0, 0.15)';
+      textCol = '#FF8000';
       iconName = 'file-text';
     } else if (status === 'Failed') {
-      bg = 'rgba(239, 68, 68, 0.15)';
-      textCol = '#EF4444';
+      bg = 'rgba(255, 128, 0, 0.15)';
+      textCol = '#FF8000';
       iconName = 'alert-triangle';
     }
 
@@ -480,8 +484,8 @@ export default function AdminNotificationsScreen() {
             {/* Step 3: Audience Cohort Targeting */}
             <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={styles.stepHeaderRow}>
-                <View style={[styles.stepNumberBadge, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-                  <Text style={[styles.stepNumberText, { color: '#10B981' }]}>3</Text>
+                <View style={[styles.stepNumberBadge, { backgroundColor: 'rgba(0, 85, 255, 0.15)' }]}>
+                  <Text style={[styles.stepNumberText, { color: '#0055FF' }]}>3</Text>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>TARGET RECIPIENT COHORT</Text>
@@ -579,7 +583,7 @@ export default function AdminNotificationsScreen() {
 
               {/* Scope Confirmation Banner */}
               <View style={styles.audienceSummaryBanner}>
-                <Feather name="target" size={14} color="#10B981" />
+                <Feather name="target" size={14} color="#0055FF" />
                 <Text style={[styles.audienceSummaryText, { color: colors.textSecondary }]}>
                   Audience Scope: <Text style={{ color: colors.textPrimary, fontFamily: FONT_FAMILY.bodyBold }}>{targetAudienceLabel}</Text>
                 </Text>
@@ -903,7 +907,7 @@ export default function AdminNotificationsScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.detailLabel, { color: colors.textMuted }]}>STATUS</Text>
-                    <Text style={[styles.detailValue, { color: '#10B981' }]}>
+                    <Text style={[styles.detailValue, { color: '#0055FF' }]}>
                       {selectedDetailItem.status || 'Sent'}
                     </Text>
                   </View>
@@ -983,7 +987,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: '#0055FF',
   },
   statusText: {
     fontSize: 10,
@@ -1192,12 +1196,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+    backgroundColor: 'rgba(0, 85, 255, 0.08)',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.2)',
+    borderColor: 'rgba(0, 85, 255, 0.2)',
   },
   audienceSummaryText: {
     fontSize: 11,

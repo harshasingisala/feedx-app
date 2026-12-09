@@ -1,18 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  Dimensions,
-  ActivityIndicator,
-  Share,
-  Alert,
-  Linking,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, View, Text, TouchableOpacity, ScrollView, TextInput, Dimensions, ActivityIndicator, Share, Linking, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getSafeTopPadding, rf, rs, useResponsive } from '@/constants/responsive';
 import {
@@ -80,9 +68,68 @@ export default function ExploreScreen() {
   // Listen to router params for tab switching
   useEffect(() => {
     if (params.tab && ['quick', 'quiz', 'roadmap', 'resources'].includes(params.tab)) {
-      setActiveSection(params.tab as any);
+      const t = setTimeout(() => setActiveSection(params.tab as any), 0);
+      return () => clearTimeout(t);
     }
   }, [params.tab]);
+
+  const userId = user?.id;
+
+  const loadUserBookmarks = async () => {
+    if (!userId) return;
+    try {
+      const bmarks = await getBookmarks(userId);
+      if (bmarks && Array.isArray(bmarks)) {
+        const resIds = new Set(
+          bmarks
+            .filter((b) => b && (b.entity_type === 'resource' || b.type === 'resource'))
+            .map((b) => b.entity_id || b.id)
+        );
+        setBookmarkedResourceIds(resIds);
+      }
+    } catch (e) {
+      console.warn('[ExploreScreen] Error loading bookmarks:', e);
+    }
+  };
+
+  const loadExploreData = async () => {
+    setLoading(true);
+    try {
+      const [lessonsData, quizData] = await Promise.all([
+        exploreService.getQuickLearnLessons('All', debouncedQuery),
+        exploreService.getQuizzes('All'),
+      ]);
+      setQuickLessons(lessonsData);
+      setQuizzes(quizData);
+    } catch (e) {
+      console.warn('Load explore data error:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadAcademicResources = async () => {
+    setResourcesLoading(true);
+    try {
+      let query = supabase
+        .from('resources')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(40);
+
+      if (debouncedQuery.trim()) {
+        query = query.ilike('title', `%${debouncedQuery.trim()}%`);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      setResources(data || []);
+    } catch (err) {
+      console.warn('Load academic resources error:', err);
+    } finally {
+      setResourcesLoading(false);
+    }
+  };
 
   // Debounce search query
   useEffect(() => {
@@ -94,13 +141,19 @@ export default function ExploreScreen() {
 
   // Load Quick Learn & Quiz on debounced query change
   useEffect(() => {
-    loadExploreData();
+    const timer = setTimeout(() => {
+      loadExploreData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [debouncedQuery]);
 
   // Load Resources when resources section is active or query changes
   useEffect(() => {
     if (activeSection === 'resources') {
-      loadAcademicResources();
+      const timer = setTimeout(() => {
+        loadAcademicResources();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [activeSection, debouncedQuery]);
 
@@ -160,68 +213,13 @@ export default function ExploreScreen() {
     }, [user?.id, refreshGamification])
   );
 
-  const loadUserBookmarks = async () => {
-    if (!user?.id) return;
-    try {
-      const bmarks = await getBookmarks(user.id);
-      if (bmarks && Array.isArray(bmarks)) {
-        const resIds = new Set(
-          bmarks
-            .filter((b) => b && (b.entity_type === 'resource' || b.type === 'resource'))
-            .map((b) => b.entity_id || b.id)
-        );
-        setBookmarkedResourceIds(resIds);
-      }
-    } catch (e) {
-      console.warn('[ExploreScreen] Error loading bookmarks:', e);
-    }
-  };
-
-  const loadExploreData = async () => {
-    setLoading(true);
-    try {
-      const [lessonsData, quizData] = await Promise.all([
-        exploreService.getQuickLearnLessons('All', debouncedQuery),
-        exploreService.getQuizzes('All'),
-      ]);
-      setQuickLessons(lessonsData);
-      setQuizzes(quizData);
-    } catch (e) {
-      console.warn('Load explore data error:', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadAcademicResources = async () => {
-    setResourcesLoading(true);
-    try {
-      let query = supabase
-        .from('resources')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(40);
-
-      if (debouncedQuery.trim()) {
-        query = query.ilike('title', `%${debouncedQuery.trim()}%`);
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      setResources(data || []);
-    } catch (err) {
-      console.warn('Load academic resources error:', err);
-    } finally {
-      setResourcesLoading(false);
-    }
-  };
 
   // Helper check for lesson completion
   const checkIsLessonCompleted = useCallback(
     (lessonId: string) => {
       try {
         const keysToCheck = [
-          `lesson_completed_${user?.id || 'guest'}_${lessonId}`,
+          `lesson_completed_${userId || 'guest'}_${lessonId}`,
           `lesson_completed__${lessonId}`,
           `lesson_completed_${lessonId}`,
           `lesson_completed_guest_${lessonId}`,
@@ -245,7 +243,7 @@ export default function ExploreScreen() {
         return isResourceRead && matchesId;
       });
     },
-    [user?.id, transactions]
+    [userId, transactions]
   );
 
   // Helper check for quiz completion
@@ -271,7 +269,7 @@ export default function ExploreScreen() {
   // Resource bookmark toggle
   const handleToggleBookmark = async (resourceId: string) => {
     if (!user?.id) {
-      Alert.alert('Sign In Required', 'Please log in to bookmark resources.');
+      FeedxAlert.alert('Sign In Required', 'Please log in to bookmark resources.');
       return;
     }
 
@@ -292,7 +290,7 @@ export default function ExploreScreen() {
   // Open resource document
   const handleOpenResource = async (item: any) => {
     if (!item?.file_url) {
-      Alert.alert('Resource Unavailable', 'This resource does not have an attached document.');
+      FeedxAlert.alert('Resource Unavailable', 'This resource does not have an attached document.');
       return;
     }
     const targetUrl = convertDriveUrlToPdfViewerUrl(item.file_url);
@@ -930,12 +928,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerTokenText: {
-    color: '#3B82F6',
+    color: '#0055FF',
     fontSize: rf(13),
     fontWeight: '800',
   },
   systemBadge: {
-    color: '#3B82F6',
+    color: '#0055FF',
     fontSize: rf(10.5),
     fontWeight: '700',
     letterSpacing: 1.2,
@@ -981,7 +979,7 @@ const styles = StyleSheet.create({
   },
   hubCardActive: {
     backgroundColor: '#0F1E36',
-    borderColor: '#2563EB',
+    borderColor: '#0055FF',
   },
   hubCardInactive: {
     backgroundColor: '#111827',
@@ -1017,7 +1015,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.1,
   },
   hubTitleActive: {
-    color: '#38BDF8',
+    color: '#0055FF',
   },
   hubSubtitle: {
     fontSize: rf(10.5),
@@ -1043,7 +1041,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.1,
   },
   fullHubLink: {
-    color: '#3B82F6',
+    color: '#0055FF',
     fontSize: rf(11.5),
     fontWeight: '700',
   },
@@ -1058,8 +1056,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   filterTabActive: {
-    backgroundColor: '#2563EB',
-    borderColor: '#2563EB',
+    backgroundColor: '#0055FF',
+    borderColor: '#0055FF',
   },
   filterTabInactive: {
     backgroundColor: '#111827',
@@ -1092,7 +1090,7 @@ const styles = StyleSheet.create({
     marginRight: rs(6),
   },
   deptPillText: {
-    color: '#60A5FA',
+    color: '#0055FF',
     fontSize: rf(10),
     fontWeight: '800',
   },
@@ -1119,7 +1117,7 @@ const styles = StyleSheet.create({
     marginTop: rs(4),
   },
   fxBadgePill: {
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     paddingHorizontal: rs(10),
     paddingVertical: rs(4),
     borderRadius: 999,
@@ -1130,7 +1128,7 @@ const styles = StyleSheet.create({
     fontSize: rf(10.5),
   },
   readLessonBtn: {
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     paddingHorizontal: rs(14),
     paddingVertical: rs(8),
     borderRadius: RADIUS.button,
@@ -1151,8 +1149,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   categoryPillActive: {
-    backgroundColor: '#0B63F6',
-    borderColor: '#0B63F6',
+    backgroundColor: '#0055FF',
+    borderColor: '#0055FF',
   },
   categoryPillInactive: {
     backgroundColor: '#111827',
@@ -1179,14 +1177,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   resourceBadge: {
-    backgroundColor: 'rgba(11, 99, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: rs(8),
     paddingVertical: rs(3),
     borderRadius: 999,
   },
   resourceBadgeText: {
     fontFamily: FONT_FAMILY.bodyBold,
-    color: '#0B63F6',
+    color: '#0055FF',
     fontSize: rf(10),
   },
   resourceTitle: {
@@ -1219,7 +1217,7 @@ const styles = StyleSheet.create({
   openDocBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     paddingHorizontal: rs(14),
     paddingVertical: rs(8),
     borderRadius: RADIUS.button,

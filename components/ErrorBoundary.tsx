@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
 import { DARK_THEME_COLORS } from '@/context/ThemeContext';
@@ -46,9 +47,9 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   private handleReportError = () => {
-    Alert.alert(
-      'Telemetry Dispatched',
-      'The crash report has been successfully transmitted to the core development team for resolution. Thank you for your support.',
+    FeedxAlert.alert(
+      'Support Assistance',
+      'Automated telemetry is disabled to protect student privacy. Please contact feedxhub@gmail.com if this issue persists.',
       [{ text: 'Dismiss' }]
     );
   };
@@ -67,7 +68,7 @@ export class ErrorBoundary extends Component<Props, State> {
               An isolated interface exception occurred. Your local session and offline data remain completely safe and secure.
             </Text>
             
-            {this.state.error && (
+            {__DEV__ && this.state.error && (
               <View style={styles.devErrorBox}>
                 <Text style={styles.devErrorText} numberOfLines={4}>
                   {this.state.error.message || 'An unexpected interface exception was isolated.'}

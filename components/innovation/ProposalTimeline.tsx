@@ -7,10 +7,10 @@ interface Props {
 }
 
 const TIMELINE_STAGES = [
-  { key: 'Submitted', label: 'Submitted', color: '#F59E0B', icon: 'file-text' },
-  { key: 'Under Review', label: 'Under Review', color: '#3B82F6', icon: 'eye' },
-  { key: 'Approved', label: 'Approved', color: '#10B981', icon: 'check-circle' },
-  { key: 'Completed', label: 'Completed', color: '#8B5CF6', icon: 'award' },
+  { key: 'Submitted', label: 'Submitted', color: '#FF8000', icon: 'file-text' },
+  { key: 'Under Review', label: 'Under Review', color: '#0055FF', icon: 'eye' },
+  { key: 'Approved', label: 'Approved', color: '#0055FF', icon: 'check-circle' },
+  { key: 'Completed', label: 'Completed', color: '#0055FF', icon: 'award' },
 ];
 
 export default function ProposalTimeline({ status }: Props) {
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   activeNodeCircle: {
-    shadowColor: '#3B82F6',
+    shadowColor: '#0055FF',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 10,

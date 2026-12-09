@@ -55,13 +55,13 @@ export function UpcomingItems({ items = [] }: UpcomingItemsProps) {
   const getBadgeStyle = (type: string) => {
     switch (type) {
       case 'Assignment':
-        return { color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.12)' };
+        return { color: '#FF8000', bg: 'rgba(255, 128, 0, 0.12)' };
       case 'Event':
-        return { color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.12)' };
+        return { color: '#0055FF', bg: 'rgba(0, 85, 255, 0.12)' };
       case 'Exam':
-        return { color: '#EF4444', bg: 'rgba(239, 68, 68, 0.12)' };
+        return { color: '#FF8000', bg: 'rgba(255, 128, 0, 0.12)' };
       default:
-        return { color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.12)' };
+        return { color: '#0055FF', bg: 'rgba(0, 85, 255, 0.12)' };
     }
   };
 
@@ -69,7 +69,7 @@ export function UpcomingItems({ items = [] }: UpcomingItemsProps) {
     <Animated.View entering={FadeInUp.duration(400).delay(550).springify()} style={styles.container}>
       <View style={styles.header}>
         <View style={styles.titleGroup}>
-          <Feather name="calendar" size={18} color="#8B5CF6" />
+          <Feather name="calendar" size={18} color="#0055FF" />
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Upcoming Activity</Text>
         </View>
       </View>
@@ -171,14 +171,14 @@ const styles = StyleSheet.create({
     width: 72,
     paddingVertical: 6,
     borderRadius: RADIUS.md,
-    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+    backgroundColor: 'rgba(0, 85, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   dateLabel: {
     fontSize: 11,
     fontWeight: '900',
-    color: '#8B5CF6',
+    color: '#0055FF',
   },
   contentWrap: {
     flex: 1,

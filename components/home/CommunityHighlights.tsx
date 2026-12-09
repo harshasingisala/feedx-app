@@ -50,7 +50,7 @@ export function CommunityHighlights({ communityHighlight }: CommunityHighlightsP
     <Animated.View entering={FadeInUp.duration(400).delay(400).springify()} style={styles.container}>
       <View style={styles.header}>
         <View style={styles.titleGroup}>
-          <Feather name="users" size={18} color="#10B981" />
+          <Feather name="users" size={18} color="#0055FF" />
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Community Highlights</Text>
         </View>
         <TouchableOpacity onPress={() => router.push('/(tabs)/community')}>
@@ -84,7 +84,7 @@ export function CommunityHighlights({ communityHighlight }: CommunityHighlightsP
 
         {(communityHighlight.post_type === 'poll' || communityHighlight.poll) && (
           <View style={styles.pollBadgeRow}>
-            <MaterialCommunityIcons name="poll" size={14} color="#3B82F6" />
+            <MaterialCommunityIcons name="poll" size={14} color="#0055FF" />
             <Text style={styles.pollBadgeText}>COMMUNITY POLL • TAP TO VOTE</Text>
           </View>
         )}
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   catTag: {
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -195,13 +195,13 @@ const styles = StyleSheet.create({
   catTagText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
   },
   pollBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   pollBadgeText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   postTitle: {

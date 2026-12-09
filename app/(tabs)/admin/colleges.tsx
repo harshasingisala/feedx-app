@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, ScrollView, Platform } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, ScrollView, Platform } from 'react-native';
 import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { uploadResourceFile } from '@/services/supabaseService';
@@ -53,7 +54,7 @@ export default function AdminCollegesScreen() {
 
   useEffect(() => {
     if (user && !isSuperAdmin) {
-      Alert.alert('Permission Denied', 'College Profile management is reserved for Super Administrators.');
+      FeedxAlert.alert('Permission Denied', 'College Profile management is reserved for Super Administrators.');
       router.replace('/(tabs)/admin');
     }
   }, [user, isSuperAdmin]);
@@ -78,7 +79,9 @@ export default function AdminCollegesScreen() {
 
   useEffect(() => {
     if (!isSuperAdmin) return;
-    loadItems();
+    const timer = setTimeout(() => {
+      loadItems();
+    }, 0);
 
     const channel = supabase.channel(`admin-colleges-realtime-${Date.now()}`)
       .on(
@@ -91,6 +94,7 @@ export default function AdminCollegesScreen() {
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [user?.college_id, isSuperAdmin]);
@@ -98,15 +102,18 @@ export default function AdminCollegesScreen() {
   useEffect(() => {
     if (isCollegeAdmin && items.length > 0) {
       const myCol = items[0];
-      setForm({
-        id: myCol.id,
-        name: myCol.name,
-        location: myCol.location,
-        placements: myCol.placements || '',
-        rating: String(myCol.rating || '4.5'),
-        website: myCol.website || '',
-        brochure_url: myCol.brochure_url || '',
-      });
+      const timer = setTimeout(() => {
+        setForm({
+          id: myCol.id,
+          name: myCol.name,
+          location: myCol.location,
+          placements: myCol.placements || '',
+          rating: String(myCol.rating || '4.5'),
+          website: myCol.website || '',
+          brochure_url: myCol.brochure_url || '',
+        });
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [items, isCollegeAdmin]);
 
@@ -123,10 +130,10 @@ export default function AdminCollegesScreen() {
         const fileName = `brochure_${Date.now()}_${file.name}`;
         const url = await uploadResourceFile(file.uri, fileName, 'application/pdf');
         setForm(f => ({ ...f, brochure_url: url }));
-        Alert.alert('Uploaded', 'Brochure uploaded successfully.');
+        FeedxAlert.alert('Uploaded', 'Brochure uploaded successfully.');
       }
     } catch (e: any) {
-      Alert.alert('Upload Failed', e.message);
+      FeedxAlert.alert('Upload Failed', e.message);
     } finally {
       setUploading(false);
     }
@@ -134,7 +141,7 @@ export default function AdminCollegesScreen() {
 
   const handleSave = async () => {
     if (!form.name.trim()) {
-      return Alert.alert('Validation Error', 'College Name is required.');
+      return FeedxAlert.alert('Validation Error', 'College Name is required.');
     }
     setSyncing(true);
     try {
@@ -154,13 +161,13 @@ export default function AdminCollegesScreen() {
       const { error } = await supabase.from('colleges').upsert(payload);
       if (error) throw error;
 
-      Alert.alert('Success', 'College profile updated successfully!');
+      FeedxAlert.alert('Success', 'College profile updated successfully!');
       if (!isCollegeAdmin) {
         setForm({ id: '', name: '', location: '', placements: '', rating: '4.5', website: '', brochure_url: '' });
       }
       loadItems();
     } catch (e: any) {
-      Alert.alert('Save Failed', e.message);
+      FeedxAlert.alert('Save Failed', e.message);
     } finally {
       setSyncing(false);
     }
@@ -168,9 +175,9 @@ export default function AdminCollegesScreen() {
 
   const handleDelete = async (id: string) => {
     if (isCollegeAdmin) {
-      return Alert.alert('Permission Denied', 'College Admins cannot delete institutions.');
+      return FeedxAlert.alert('Permission Denied', 'College Admins cannot delete institutions.');
     }
-    Alert.alert('Delete College', 'Are you sure? This will delete all branches, students, and materials associated with this college.', [
+    FeedxAlert.alert('Delete College', 'Are you sure? This will delete all branches, students, and materials associated with this college.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete', style: 'destructive', onPress: async () => {
@@ -180,7 +187,7 @@ export default function AdminCollegesScreen() {
             if (error) throw error;
             loadItems();
           } catch (e: any) {
-            Alert.alert('Failed', e.message);
+            FeedxAlert.alert('Failed', e.message);
           } finally {
             setLoading(false);
           }
@@ -339,7 +346,7 @@ const styles = StyleSheet.create({
   itemMain: { flex: 1 },
   itemTitle: { fontSize: 16, fontFamily: FONT_FAMILY.subheading },
   itemMeta: { fontSize: 13, fontFamily: FONT_FAMILY.body, marginTop: 4 },
-  brochureTag: { color: '#10B981', fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginTop: 4 },
+  brochureTag: { color: '#0055FF', fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginTop: 4 },
   itemActions: { flexDirection: 'row', gap: 8 },
   actionBtn: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }
 });

@@ -40,8 +40,8 @@ export function FeedxEmptyState({
         style={[
           styles.iconCircle,
           {
-            backgroundColor: isDark ? 'rgba(59, 130, 246, 0.1)' : 'rgba(37, 99, 235, 0.08)',
-            borderColor: isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(37, 99, 235, 0.15)',
+            backgroundColor: isDark ? 'rgba(0, 85, 255, 0.1)' : 'rgba(37, 99, 235, 0.08)',
+            borderColor: isDark ? 'rgba(0, 85, 255, 0.2)' : 'rgba(37, 99, 235, 0.15)',
           },
         ]}
       >

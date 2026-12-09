@@ -30,7 +30,7 @@ export function TodayOverview({ dashboard, todayClassesCount = 0 }: TodayOvervie
       value: attendanceValue,
       icon: 'pie-chart',
       color: dashboard?.hasAttendanceData 
-        ? ((dashboard?.overallAttendance || 0) < 75 ? '#EF4444' : '#10B981')
+        ? ((dashboard?.overallAttendance || 0) < 75 ? '#FF8000' : '#0055FF')
         : '#64748B',
       route: '/(tabs)/academics',
     },
@@ -39,7 +39,7 @@ export function TodayOverview({ dashboard, todayClassesCount = 0 }: TodayOvervie
       label: 'Classes',
       value: `${todayClassesCount} Today`,
       icon: 'clock',
-      color: '#3B82F6',
+      color: '#0055FF',
       route: '/(tabs)/timetable',
     },
     {
@@ -47,7 +47,7 @@ export function TodayOverview({ dashboard, todayClassesCount = 0 }: TodayOvervie
       label: 'Tasks',
       value: `${pendingTasks} Pending`,
       icon: 'check-square',
-      color: '#F59E0B',
+      color: '#FF8000',
       route: '/(tabs)/tasks',
     },
     {
@@ -55,7 +55,7 @@ export function TodayOverview({ dashboard, todayClassesCount = 0 }: TodayOvervie
       label: 'Opportunities',
       value: `${oppCount} New`,
       icon: 'briefcase',
-      color: '#8B5CF6',
+      color: '#0055FF',
       route: '/(tabs)/opportunities',
     },
   ];

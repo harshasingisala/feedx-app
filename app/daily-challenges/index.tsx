@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useUser } from '@/context/UserContext';
 import { useGamification } from '@/context/GamificationContext';
@@ -29,12 +28,12 @@ import { useResponsive } from '@/constants/responsive';
 import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 
 const CATEGORIES = [
-  { name: 'Programming', icon: 'code-tags', color: '#0B63F6' },
-  { name: 'Aptitude', icon: 'calculator', color: '#FF963D' },
-  { name: 'Career', icon: 'briefcase-outline', color: '#0B63F6' },
-  { name: 'Communication', icon: 'forum-outline', color: '#FF963D' },
-  { name: 'Gen Knowledge', icon: 'earth', color: '#0B63F6' },
-  { name: 'Academic', icon: 'school-outline', color: '#FF963D' },
+  { name: 'Programming', icon: 'code-tags', color: '#0055FF' },
+  { name: 'Aptitude', icon: 'calculator', color: '#FF8000' },
+  { name: 'Career', icon: 'briefcase-outline', color: '#0055FF' },
+  { name: 'Communication', icon: 'forum-outline', color: '#FF8000' },
+  { name: 'Gen Knowledge', icon: 'earth', color: '#0055FF' },
+  { name: 'Academic', icon: 'school-outline', color: '#FF8000' },
 ];
 
 export default function DailyChallengesDashboardScreen() {
@@ -78,17 +77,23 @@ export default function DailyChallengesDashboardScreen() {
 
   useEffect(() => {
     if (gamificationStreak) {
-      setStats((prev) => ({
-        ...prev,
-        currentStreak: gamificationStreak.current_streak ?? prev.currentStreak,
-        longestStreak: gamificationStreak.longest_streak ?? prev.longestStreak,
-        totalXp: gamificationStreak.xp_points ?? prev.totalXp,
-      }));
+      const timer = setTimeout(() => {
+        setStats((prev) => ({
+          ...prev,
+          currentStreak: gamificationStreak.current_streak ?? prev.currentStreak,
+          longestStreak: gamificationStreak.longest_streak ?? prev.longestStreak,
+          totalXp: gamificationStreak.xp_points ?? prev.totalXp,
+        }));
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [gamificationStreak]);
 
   useEffect(() => {
-    loadDashboardData();
+    const timer = setTimeout(() => {
+      loadDashboardData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [user?.id]);
 
   const handleRefresh = () => {
@@ -103,7 +108,7 @@ export default function DailyChallengesDashboardScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={[colors.surface, colors.background]} style={StyleSheet.absoluteFill} />}
+      {isDark && <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}  />}
 
       {/* Header */}
       <View
@@ -282,23 +287,23 @@ const styles = StyleSheet.create({
   statLbl: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, marginTop: 1 },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   sectionHeading: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 0.8 },
-  liveTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FEF2F2', paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full },
-  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#DC2626' },
-  liveTagText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: '#DC2626' },
+  liveTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFF1E2', paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#A94300' },
+  liveTagText: { fontSize: 9, fontFamily: FONT_FAMILY.bodyBold, color: '#A94300' },
   featuredCard: { padding: 18, gap: 10 },
   cardHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  categoryBadge: { backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
-  categoryBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: '#0B63F6' },
-  diffBadge: { backgroundColor: '#FFF1E5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: RADIUS.full },
+  categoryBadge: { backgroundColor: '#EDF3FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
+  categoryBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: '#0055FF' },
+  diffBadge: { backgroundColor: '#FFF1E2', paddingHorizontal: 8, paddingVertical: 4, borderRadius: RADIUS.full },
   diffBadgeText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, color: '#A94300' },
-  xpTag: { marginLeft: 'auto', backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
-  xpTagText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#0B63F6' },
+  xpTag: { marginLeft: 'auto', backgroundColor: '#EDF3FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
+  xpTagText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#0055FF' },
   challengeTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading },
   challengeDesc: { fontSize: 12, fontFamily: FONT_FAMILY.body, lineHeight: 18 },
   metaInfoRow: { flexDirection: 'row', gap: 16, marginVertical: 4 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { fontSize: 11, fontFamily: FONT_FAMILY.bodySemiBold },
-  primaryCtaBtn: { backgroundColor: '#0B63F6', minHeight: 48, paddingVertical: 12, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+  primaryCtaBtn: { backgroundColor: '#0055FF', minHeight: 48, paddingVertical: 12, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   primaryCtaText: { color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
   catPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   catPillText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#6B7280' },
@@ -306,6 +311,6 @@ const styles = StyleSheet.create({
   listCardLeft: { flex: 1 },
   listTitle: { fontSize: 13, fontFamily: FONT_FAMILY.heading },
   listSub: { fontSize: 10, fontFamily: FONT_FAMILY.bodySemiBold, marginTop: 2 },
-  listXpTag: { backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
-  listXpText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#0B63F6' },
+  listXpTag: { backgroundColor: '#EDF3FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full },
+  listXpText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#0055FF' },
 });

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import {
   User,
   CheckSquare,
@@ -59,7 +60,7 @@ function OptionProgressBar({
           style={[
             styles.resultFill,
             animatedStyle,
-            { backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.25)' : 'rgba(100, 116, 139, 0.15)' },
+            { backgroundColor: isSelected ? 'rgba(0, 85, 255, 0.25)' : 'rgba(100, 116, 139, 0.15)' },
           ]}
         />
         <View style={styles.resultTextContainer}>
@@ -71,7 +72,7 @@ function OptionProgressBar({
               {text}
             </Text>
           </View>
-          <Text style={[styles.resultPctText, { color: isSelected ? '#3B82F6' : colors.textSecondary }]}>
+          <Text style={[styles.resultPctText, { color: isSelected ? '#0055FF' : colors.textSecondary }]}>
             {percentage}% ({count})
           </Text>
         </View>
@@ -89,8 +90,8 @@ function OptionProgressBar({
                 style={[
                   styles.voterChip,
                   {
-                    backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(59, 130, 246, 0.08)',
-                    borderColor: isDark ? 'rgba(59, 130, 246, 0.25)' : 'rgba(59, 130, 246, 0.2)',
+                    backgroundColor: isDark ? 'rgba(0, 85, 255, 0.12)' : 'rgba(0, 85, 255, 0.08)',
+                    borderColor: isDark ? 'rgba(0, 85, 255, 0.25)' : 'rgba(0, 85, 255, 0.2)',
                   },
                 ]}
               >
@@ -202,12 +203,12 @@ export function PollCard({ poll: initialPoll, studentId, currentUserId, onVoteCo
 
   const handleVoteSubmit = async () => {
     if (!activeUserId) {
-      Alert.alert('Authentication Required', 'Please sign in to vote.');
+      FeedxAlert.alert('Authentication Required', 'Please sign in to vote.');
       return;
     }
 
     if (selectedOptionIds.length === 0) {
-      Alert.alert('Selection Required', 'Please select at least one option to vote.');
+      FeedxAlert.alert('Selection Required', 'Please select at least one option to vote.');
       return;
     }
 
@@ -231,7 +232,7 @@ export function PollCard({ poll: initialPoll, studentId, currentUserId, onVoteCo
     } catch (err: any) {
       const msg = err?.message || 'Failed to submit vote.';
       setVoteError(msg);
-      Alert.alert('Voting Notice', msg);
+      FeedxAlert.alert('Voting Notice', msg);
     } finally {
       setVoting(false);
     }
@@ -398,7 +399,7 @@ export function PollCard({ poll: initialPoll, studentId, currentUserId, onVoteCo
             <View style={styles.votedStatusRow}>
               <View style={styles.votedTextGroup}>
                 {hasVoted ? (
-                  <CheckCircle2 size={14} color="#10B981" strokeWidth={2.2} />
+                  <CheckCircle2 size={14} color="#0055FF" strokeWidth={2.2} />
                 ) : (
                   <BarChart2 size={14} color={colors.primary} strokeWidth={2.2} />
                 )}
@@ -478,7 +479,7 @@ const styles = StyleSheet.create({
   modeToggleText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   badgeRow: {
     flexDirection: 'row',
@@ -488,7 +489,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 10,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
     letterSpacing: 0.8,
   },
   statusBadge: {
@@ -594,7 +595,7 @@ const styles = StyleSheet.create({
   voteErrorText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#EF4444',
+    color: '#FF8000',
   },
   footerRow: {
     flexDirection: 'row',
@@ -624,7 +625,7 @@ const styles = StyleSheet.create({
   votersToggleText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   voteBtn: {
     flexDirection: 'row',

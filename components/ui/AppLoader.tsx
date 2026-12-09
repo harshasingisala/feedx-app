@@ -10,7 +10,6 @@ import Animated, {
   runOnJS,
   interpolate,
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Feather } from '@expo/vector-icons';
@@ -50,7 +49,9 @@ export default function AppLoader({
   const themeColors = isDark ? DARK_THEME_COLORS : LIGHT_THEME_COLORS;
 
   const onFinishRef = useRef(onFinish);
-  onFinishRef.current = onFinish;
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
   const hasFinishedRef = useRef(false);
 
   // Animation shared values (start logo visible on frame 1 to prevent blank flash)
@@ -167,16 +168,11 @@ export default function AppLoader({
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* Subtle modern background gradient complementing logo */}
-      <LinearGradient
-        colors={
-          isDark
+      <View
+        style={[StyleSheet.absoluteFill, { backgroundColor: (isDark
             ? [themeColors.surface, themeColors.background, '#070B16']
-            : [themeColors.background, themeColors.surface, themeColors.blueTint]
-        }
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-      />
+            : [themeColors.background, themeColors.surface, themeColors.blueTint])?.[0] }]}
+       />
 
       {/* Center Branding Content */}
       <View style={styles.centerContainer}>
@@ -239,12 +235,9 @@ export default function AppLoader({
           ]}
         >
           <Animated.View style={[styles.progressBar, animatedProgressStyle]}>
-            <LinearGradient
-              colors={[themeColors.primary, themeColors.orange]}
-              style={StyleSheet.absoluteFill}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-            />
+            <View
+              style={[StyleSheet.absoluteFill, { backgroundColor: themeColors.primary }]}
+             />
           </Animated.View>
         </View>
 

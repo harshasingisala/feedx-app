@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, {
   useSharedValue,
@@ -9,56 +9,43 @@ import Animated, {
   withSequence,
   Easing,
 } from 'react-native-reanimated';
-import { COLORS, SHADOWS } from '@/constants/theme';
-import { LinearGradient } from 'expo-linear-gradient';
+import { COLORS, FONT_FAMILY, SHADOWS } from '@/constants/theme';
 
-export function getGenderAvatarUri(userOrGender, styleSeed = 'default') {
-  let g = '';
-  let customUrl = '';
-  let effectiveSeed = styleSeed;
+const AVATAR_PALETTE = ['#0055FF', '#0F766E', '#7C3AED', '#C2410C', '#1D4ED8', '#0369A1'];
 
-  if (typeof userOrGender === 'string') {
-    if (userOrGender.startsWith('http') || userOrGender.startsWith('file://') || userOrGender.startsWith('data:') || userOrGender.startsWith('ph://')) {
-      return userOrGender.trim();
-    }
-    g = userOrGender.trim().toLowerCase();
-  } else if (userOrGender && typeof userOrGender === 'object') {
-    customUrl = userOrGender.avatar_url || userOrGender.profile_image || userOrGender.profile_picture || userOrGender.avatar || userOrGender.user_metadata?.avatar_url || '';
-    if (customUrl && String(customUrl).trim().length > 5) {
-      return String(customUrl).trim();
-    }
-    g = String(
-      userOrGender.gender ||
-      userOrGender.sex ||
-      userOrGender.user_metadata?.gender ||
-      ''
-    ).trim().toLowerCase();
-
-    if (styleSeed === 'default') {
-      const uniqueId = userOrGender.id || userOrGender.email || userOrGender.roll_no || userOrGender.roll_number || userOrGender.full_name || 'Student';
-      effectiveSeed = `FX_${String(uniqueId).replace(/[^a-zA-Z0-9]/g, '').slice(0, 16)}`;
-    }
-  }
-
-  // 3D Animated Student Avatars
-  if (g === 'female' || g === 'f' || g === 'girl') {
-    return `https://api.dicebear.com/7.x/bottts/png?seed=${effectiveSeed === 'default' ? 'FemaleStudent' : effectiveSeed}&backgroundColor=ec4899`;
-  }
-  return `https://api.dicebear.com/7.x/bottts/png?seed=${effectiveSeed === 'default' ? 'MaleStudent' : effectiveSeed}&backgroundColor=3b82f6`;
+function getInitials(name) {
+  const parts = String(name || 'S').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'S';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-/**
- * @param {{
- *   user?: any,
- *   gender?: string,
- *   avatarUrl?: string,
- *   fullName?: string,
- *   size?: number,
- *   showBadge?: boolean,
- *   animated?: boolean,
- *   style?: any
- * }} props
- */
+function getColorForSeed(seed) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_PALETTE[hash % AVATAR_PALETTE.length];
+}
+
+export function getGenderAvatarUri(userOrGender, _styleSeed = 'default') {
+  if (typeof userOrGender === 'string') {
+    const trimmed = userOrGender.trim();
+    if (trimmed.startsWith('https://') || trimmed.startsWith('file://') || trimmed.startsWith('data:') || trimmed.startsWith('ph://')) {
+      return trimmed;
+    }
+    return '';
+  }
+  if (userOrGender && typeof userOrGender === 'object') {
+    const customUrl = userOrGender.avatar_url || userOrGender.profile_image || userOrGender.profile_picture || userOrGender.avatar || userOrGender.user_metadata?.avatar_url || '';
+    const trimmed = String(customUrl || '').trim();
+    if (trimmed.startsWith('https://') || trimmed.startsWith('file://') || trimmed.startsWith('data:') || trimmed.startsWith('ph://')) {
+      return trimmed;
+    }
+  }
+  return '';
+}
+
 export function UserAvatar({
   user = null,
   gender = null,
@@ -72,9 +59,11 @@ export function UserAvatar({
   const [imageError, setImageError] = React.useState(false);
   const effectiveUser = user || (avatarUrl || fullName ? { avatar_url: avatarUrl, full_name: fullName, gender } : null);
   const avatarUri = getGenderAvatarUri(avatarUrl || effectiveUser || gender);
-  const fallbackName = fullName || user?.full_name || 'Student';
-  const fallbackUri = `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName)}&background=3b82f6&color=fff`;
-  const activeUri = imageError ? fallbackUri : avatarUri;
+  const fallbackName = fullName || user?.full_name || user?.name || 'Student';
+  const initials = getInitials(fallbackName);
+  const bgColor = getColorForSeed(String(user?.id || fallbackName));
+  const showImage = Boolean(avatarUri) && !imageError;
+
   const breathScale = useSharedValue(1);
   const haloOpacity = useSharedValue(0.4);
 
@@ -100,9 +89,7 @@ export function UserAvatar({
             true
           );
         }
-      } catch (err) {
-        // Fallback gracefully without crash
-      }
+      } catch (_) {}
     }
   }, [animated]);
 
@@ -124,29 +111,30 @@ export function UserAvatar({
             animatedHaloStyle,
           ]}
         >
-          <LinearGradient
-            colors={[COLORS.primary, '#EC4899', '#06B6D4']}
-            style={styles.gradientRing}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          />
+          <View style={[styles.gradientRing, { backgroundColor: COLORS.primary }]} />
         </Animated.View>
       )}
 
       <Animated.View
         style={[
           styles.avatarContainer,
-          { width: size, height: size, borderRadius: size / 2 },
+          { width: size, height: size, borderRadius: size / 2, backgroundColor: showImage ? '#1E293B' : bgColor },
           animated && animatedAvatarStyle,
         ]}
       >
-        <Image
-          source={{ uri: activeUri }}
-          style={[styles.avatarImage, { width: size, height: size, borderRadius: size / 2 }]}
-          contentFit="cover"
-          transition={200}
-          onError={() => setImageError(true)}
-        />
+        {showImage ? (
+          <Image
+            source={{ uri: avatarUri }}
+            style={[styles.avatarImage, { width: size, height: size, borderRadius: size / 2 }]}
+            contentFit="cover"
+            transition={200}
+            onError={() => setImageError(true)}
+          />
+        ) : (
+          <Text style={{ color: '#FFFFFF', fontFamily: FONT_FAMILY.heading, fontSize: Math.max(12, Math.round(size * 0.36)) }}>
+            {initials}
+          </Text>
+        )}
         {showBadge && (
           <View
             style={[

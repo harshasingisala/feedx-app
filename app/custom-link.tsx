@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  Alert,
-  Linking,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Linking, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
@@ -25,7 +17,7 @@ export default function CustomLinkScreen() {
   const handleLaunch = () => {
     let cleanUrl = url.trim();
     if (!cleanUrl) {
-      Alert.alert('Validation Error', 'Please enter a URL.');
+      FeedxAlert.alert('Validation Error', 'Please enter a URL.');
       return;
     }
 
@@ -38,10 +30,10 @@ export default function CustomLinkScreen() {
       if (supported) {
         Linking.openURL(cleanUrl);
       } else {
-        Alert.alert('Invalid URL', 'This URL format cannot be opened. Make sure it is valid.');
+        FeedxAlert.alert('Invalid URL', 'This URL format cannot be opened. Make sure it is valid.');
       }
     }).catch(() => {
-      Alert.alert('Error', 'Unable to resolve the provided URL.');
+      FeedxAlert.alert('Error', 'Unable to resolve the provided URL.');
     });
   };
 

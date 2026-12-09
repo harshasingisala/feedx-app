@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Modal, Platform } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Modal, Platform } from 'react-native';
 import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { adminDeleteNote, adminListNotes, adminUpsertNote, uploadResourceFile, adminListColleges } from '@/services/supabaseService';
@@ -55,13 +56,18 @@ export default function MaterialRegistry() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
     // Real-time Asset Sync
     const channelName = `material-registry-rt-${effectiveCollegeId || 'all'}-${Date.now()}`;
     const channel = supabase.channel(channelName)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'resources', ...(effectiveCollegeId ? { filter: `college_id=eq.${effectiveCollegeId}` } : {}) }, loadData)
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
   }, [effectiveCollegeId]);
 
   const handlePickFile = async () => {
@@ -72,10 +78,10 @@ export default function MaterialRegistry() {
         const file = result.assets[0];
         const publicUrl = await uploadResourceFile(file.uri, file.name, file.mimeType);
         setForm((f: any) => ({ ...f, file_url: publicUrl }));
-        Alert.alert('Cloud Sync Success', 'Document successfully hosted on encrypted storage.');
+        FeedxAlert.alert('Cloud Sync Success', 'Document successfully hosted on encrypted storage.');
       }
     } catch (e: any) {
-      Alert.alert('Sync Error', e.message);
+      FeedxAlert.alert('Sync Error', e.message);
     } finally {
       setUploading(false);
     }
@@ -83,12 +89,12 @@ export default function MaterialRegistry() {
 
   const handleSave = async () => {
     if (!form.title.trim() || !form.file_url.trim()) {
-      Alert.alert('Registry Error', 'Asset Title and File Source are mandatory.');
+      FeedxAlert.alert('Registry Error', 'Asset Title and File Source are mandatory.');
       return;
     }
     const finalType = selectedType === 'Other' ? customType.trim() : selectedType;
     if (selectedType === 'Other' && !finalType) {
-      Alert.alert('Validation Error', 'Please specify the custom resource type.');
+      FeedxAlert.alert('Validation Error', 'Please specify the custom resource type.');
       return;
     }
 
@@ -102,20 +108,20 @@ export default function MaterialRegistry() {
         college_id: effectiveCollegeId || null,
         uploaded_by: user?.id,
       });
-      Alert.alert('Asset Live', 'Resource successfully published to institutional library.');
+      FeedxAlert.alert('Asset Live', 'Resource successfully published to institutional library.');
       setForm({ id: '', title: '', type: 'Notes', file_url: '' });
       setSelectedType('Previous Paper');
       setCustomType('');
       loadData();
     } catch (e: any) {
-      Alert.alert('Publication Error', e.message);
+      FeedxAlert.alert('Publication Error', e.message);
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    Alert.alert('Delete Resource', 'Are you sure you want to remove this academic asset?', [
+    FeedxAlert.alert('Delete Resource', 'Are you sure you want to remove this academic asset?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -123,10 +129,10 @@ export default function MaterialRegistry() {
         onPress: async () => {
           try {
             await adminDeleteNote(id, user?.college_id);
-            Alert.alert('Removed', 'Resource deleted from campus library.');
+            FeedxAlert.alert('Removed', 'Resource deleted from campus library.');
             loadData();
           } catch (e: any) {
-            Alert.alert('Delete Error', e.message);
+            FeedxAlert.alert('Delete Error', e.message);
           }
         },
       },
@@ -302,7 +308,7 @@ const styles = StyleSheet.create({
   headerInfo: { flex: 1 },
   headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#0055FF' },
   statusText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 1 },
   logoBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   formSection: { padding: 20 },

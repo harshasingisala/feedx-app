@@ -12,7 +12,6 @@ import {
   Compass,
   Zap,
 } from 'lucide-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -36,7 +35,7 @@ const OFFICIAL_FEEDX_BANNER: HomeBannerItem = {
   badge: 'FEEDX CAMPUS HUB',
   title: 'Official Polytechnic Platform',
   subtitle: 'Access verified academic notices, real-time department stream & placement drives.',
-  gradient: ['#1E3A8A', '#2563EB'],
+  gradient: ['#064CC4', '#0055FF'],
   route: '/(tabs)/college',
   iconName: 'school',
   actionText: 'Campus Hub',
@@ -48,7 +47,7 @@ const CURATED_CAMPUS_BANNERS: HomeBannerItem[] = [
     badge: 'DAILY CHALLENGE',
     title: 'Daily Technical Quiz & Streak',
     subtitle: 'Solve today’s challenge questions, keep your streak alive & earn Gold Coins.',
-    gradient: ['#0B63F6', '#064CC4'],
+    gradient: ['#0055FF', '#064CC4'],
     route: '/daily-challenges',
     iconName: 'fire',
     actionText: 'Start Quiz',
@@ -58,7 +57,7 @@ const CURATED_CAMPUS_BANNERS: HomeBannerItem[] = [
     badge: 'CAREER BLUEPRINT',
     title: 'Smart Polytechnic Roadmap',
     subtitle: 'Personalized step-by-step milestones to land top core engineering placements.',
-    gradient: ['#0D9488', '#0284C7'],
+    gradient: ['#064CC4', '#064CC4'],
     route: '/(tabs)/explore',
     iconName: 'compass-outline',
     actionText: 'View Blueprint',
@@ -167,7 +166,7 @@ export function HomeBanner({ banners = [] }: HomeBannerProps) {
                     styles.officialBannerCard,
                     {
                       backgroundColor: colors.blueTint,
-                      borderColor: isDark ? 'rgba(11, 99, 246, 0.35)' : '#DCE9FF',
+                      borderColor: isDark ? 'rgba(0, 85, 255, 0.35)' : '#DCE9FF',
                       borderWidth: 1,
                       borderRadius: 24,
                     },
@@ -210,7 +209,7 @@ export function HomeBanner({ banners = [] }: HomeBannerProps) {
                         styles.quickPillBtn,
                         {
                           backgroundColor: colors.card,
-                          borderColor: isDark ? 'rgba(11, 99, 246, 0.35)' : '#DCE9FF',
+                          borderColor: isDark ? 'rgba(0, 85, 255, 0.35)' : '#DCE9FF',
                           borderRadius: 20,
                         },
                       ]}
@@ -225,7 +224,7 @@ export function HomeBanner({ banners = [] }: HomeBannerProps) {
                         styles.quickPillBtn,
                         {
                           backgroundColor: colors.card,
-                          borderColor: isDark ? 'rgba(11, 99, 246, 0.35)' : '#DCE9FF',
+                          borderColor: isDark ? 'rgba(0, 85, 255, 0.35)' : '#DCE9FF',
                           borderRadius: 20,
                         },
                       ]}
@@ -243,10 +242,10 @@ export function HomeBanner({ banners = [] }: HomeBannerProps) {
           const isFeaturedNotice = idx === 1;
           const cardBg = isFeaturedNotice ? colors.orangeTint : colors.card;
           const cardBorderColor = isFeaturedNotice
-            ? (isDark ? 'rgba(250, 116, 22, 0.35)' : 'rgba(250, 116, 22, 0.25)')
+            ? (isDark ? 'rgba(255, 128, 0, 0.35)' : 'rgba(255, 128, 0, 0.25)')
             : colors.cardBorder;
           const pillBg = isFeaturedNotice
-            ? (isDark ? 'rgba(250, 116, 22, 0.22)' : '#FFE4CC')
+            ? (isDark ? 'rgba(255, 128, 0, 0.22)' : '#FFE4CC')
             : colors.blueTint;
           const accentTextColor = isFeaturedNotice ? colors.orangeDark : colors.primary;
           const iconAccentColor = isFeaturedNotice ? colors.orange : colors.primary;

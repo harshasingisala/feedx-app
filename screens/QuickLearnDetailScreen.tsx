@@ -1,13 +1,6 @@
 import React, { useState } from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -129,7 +122,7 @@ export default function QuickLearnDetailScreen() {
   const handleAnswerSubmit = async () => {
     if (!lesson || !currentQuestion) return;
     if (!selectedOption) {
-      Alert.alert('Selection Required', 'Please select an option to submit your knowledge check.');
+      FeedxAlert.alert('Selection Required', 'Please select an option to submit your knowledge check.');
       return;
     }
 
@@ -170,24 +163,14 @@ export default function QuickLearnDetailScreen() {
 
         await exploreService.completeLesson(user?.id || '', lesson.id, rewardAmount);
 
-        // Award tokens in Gamification Context & Wallet
+        // Award tokens in Gamification Context & Wallet (server-authoritative RPC)
         try {
-          await triggerActivity(activityType, rewardAmount, rewardAmount, refId);
+          await triggerActivity(activityType, 0, 0, refId);
           await refreshGamification(true);
         } catch (rewardErr) {
           console.warn('[QuickLearn] Failed to trigger activity:', rewardErr);
         }
-
-        if (setUser && user) {
-          const updatedXp = (user.xp_points || user.xp || 0) + rewardAmount;
-          setUser({
-            ...user,
-            xp_points: updatedXp,
-            xp: updatedXp,
-            tokens: (user.tokens || 0) + rewardAmount,
-          });
-        }
-        // Celebratory point notification is handled exclusively by global RewardEarnedPopup
+        // Celebratory point notification and user balance sync are handled exclusively by GamificationContext/RewardEarnedPopup
       }
     } else {
       // Re-append wrong question to wrongQueue for review at the end!
@@ -466,7 +449,7 @@ const styles = StyleSheet.create({
   backBtn: { width: rs(40), height: rs(40), borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontFamily: FONT_FAMILY.heading, fontSize: rf(16) },
   headerSub: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: rf(11) },
-  fxTag: { backgroundColor: '#FFF1E5', paddingHorizontal: rs(10), paddingVertical: rs(5), borderRadius: 999 },
+  fxTag: { backgroundColor: '#FFF1E2', paddingHorizontal: rs(10), paddingVertical: rs(5), borderRadius: 999 },
   fxTagText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: rf(11), color: '#A94300' },
   scrollContent: { padding: rs(20), gap: rs(16), paddingBottom: rs(100) },
   card: { padding: rs(18), gap: rs(12), borderRadius: RADIUS.card },
@@ -478,7 +461,7 @@ const styles = StyleSheet.create({
   optionBox: { flexDirection: 'row', alignItems: 'center', padding: rs(14), borderRadius: RADIUS.tile, borderWidth: 1, gap: rs(10), marginTop: rs(6) },
   optionKey: { fontFamily: FONT_FAMILY.heading, fontSize: rf(13) },
   optionText: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: rf(13), flex: 1 },
-  submitBtn: { backgroundColor: '#0B63F6', minHeight: 48, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center', marginTop: rs(10) },
+  submitBtn: { backgroundColor: '#0055FF', minHeight: 48, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center', marginTop: rs(10) },
   submitBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, color: '#FFF', fontSize: rf(14) },
   resultBox: { flexDirection: 'row', gap: rs(10), padding: rs(12), borderRadius: RADIUS.tile, marginTop: rs(10), alignItems: 'flex-start' },
   resultTitle: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: rf(13) },

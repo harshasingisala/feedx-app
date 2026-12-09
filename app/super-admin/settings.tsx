@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { FeedxAlert } from '@/context/DialogContext';
 import {
   StyleSheet,
   Text,
@@ -22,10 +23,17 @@ import { safeBack } from '@/utils/navigation';
 import { useResponsive } from '@/constants/responsive';
 
 export default function SuperAdminSettings() {
-  const { signOut, globalSettings, refreshSettings } = useUser();
+  const { user, booting, isSuperAdmin, signOut, globalSettings, refreshSettings } = useUser();
   const { colors } = useTheme();
   const router = useRouter();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger, contentMaxWidth } = useResponsive();
+
+  useEffect(() => {
+    if (booting) return;
+    if (!user || !user.id || user.is_active === false || !isSuperAdmin) {
+      router.replace(!user?.id || user?.is_active === false ? '/login' : '/(tabs)');
+    }
+  }, [booting, user, isSuperAdmin, router]);
 
   // Local state for settings object
   const [settings, setSettings] = useState<Record<string, any>>({});
@@ -41,13 +49,16 @@ export default function SuperAdminSettings() {
 
   useEffect(() => {
     if (globalSettings) {
-      setSettings(globalSettings);
-      setMTitle(globalSettings.maintenance_title || 'System Maintenance');
-      setMDesc(globalSettings.maintenance_description || 'Database optimize upgrade in progress.');
-      setMEta(globalSettings.maintenance_expected_time || '2 Hours');
-      setAppVersion(globalSettings.app_version || '1.0.0');
-      setBannerText(globalSettings.announcement_banner?.text || '');
-      setLoading(false);
+      const timer = setTimeout(() => {
+        setSettings(globalSettings);
+        setMTitle(globalSettings.maintenance_title || 'System Maintenance');
+        setMDesc(globalSettings.maintenance_description || 'Database optimize upgrade in progress.');
+        setMEta(globalSettings.maintenance_expected_time || '2 Hours');
+        setAppVersion(globalSettings.app_version || '1.0.0');
+        setBannerText(globalSettings.announcement_banner?.text || '');
+        setLoading(false);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [globalSettings]);
 
@@ -68,7 +79,7 @@ export default function SuperAdminSettings() {
     } catch (e: any) {
       // Revert
       setSettings(prev => ({ ...prev, [key]: currentValue }));
-      Alert.alert('Update Failed', e.message);
+      FeedxAlert.alert('Update Failed', e.message);
     }
   };
 
@@ -81,9 +92,9 @@ export default function SuperAdminSettings() {
 
       if (error) throw error;
       await refreshSettings();
-      Alert.alert('Saved', `${key.replace('_', ' ').toUpperCase()} updated successfully.`);
+      FeedxAlert.alert('Saved', `${key.replace('_', ' ').toUpperCase()} updated successfully.`);
     } catch (e: any) {
-      Alert.alert('Failed to save', e.message);
+      FeedxAlert.alert('Failed to save', e.message);
     } finally {
       setSavingKey(null);
     }
@@ -93,6 +104,10 @@ export default function SuperAdminSettings() {
     await signOut();
     router.replace('/login');
   };
+
+  if (booting || !user || !user.id || user.is_active === false || !isSuperAdmin) {
+    return null;
+  }
 
   if (loading) {
     return (
@@ -147,8 +162,8 @@ export default function SuperAdminSettings() {
             </View>
 
             <View style={[styles.settingRow, { marginTop: 15 }]}>
-              <View style={[styles.iconBox, { backgroundColor: 'rgba(16,185,129,0.12)' }]}>
-                <Feather name="users" size={20} color="#10B981" />
+              <View style={[styles.iconBox, { backgroundColor: 'rgba(0, 85, 255,0.12)' }]}>
+                <Feather name="users" size={20} color="#0055FF" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.settingTitle, { color: colors.textPrimary }]}>Bypass Campus Admins</Text>
@@ -157,7 +172,7 @@ export default function SuperAdminSettings() {
               <Switch
                 value={!!settings.admin_bypass_maintenance}
                 onValueChange={() => handleToggle('admin_bypass_maintenance')}
-                trackColor={{ false: colors.borderStrong, true: '#10B981' }}
+                trackColor={{ false: colors.borderStrong, true: '#0055FF' }}
                 thumbColor="#FFF"
               />
             </View>

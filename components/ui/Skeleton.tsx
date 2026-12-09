@@ -10,7 +10,6 @@ import Animated, {
   FadeIn,
   FadeOut
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
 import { MOTION_DURATIONS, MOTION_EASINGS } from '@/constants/motion';
 
 interface SkeletonProps {
@@ -50,12 +49,9 @@ export const BaseSkeleton = ({ width = '100%', height = 20, borderRadius = 8, st
       exiting={FadeOut.duration(MOTION_DURATIONS.micro)}
       style={[styles.skeletonBase, { width, height, borderRadius }, style, animatedStyle]}
     >
-      <LinearGradient
-        colors={SHIMMER_COLORS}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <View
+        style={[StyleSheet.absoluteFill, { backgroundColor: (SHIMMER_COLORS)?.[0] }]}
+       />
     </Animated.View>
   );
 };

@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   },
   ticketsContainer: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(239, 68, 68, 0.2)',
+    borderTopColor: 'rgba(255, 128, 0, 0.2)',
     paddingTop: 10,
     gap: 10,
   },

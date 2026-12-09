@@ -24,7 +24,7 @@ export function ErrorRetryView({
   const accentColor = isWarning ? (isDark ? colors.orange : colors.orangeDark) : colors.danger;
   const badgeBg = isWarning ? colors.orangeTint : colors.dangerTint;
   const borderCol = isWarning
-    ? (isDark ? 'rgba(255, 150, 61, 0.28)' : '#FFDDC1')
+    ? (isDark ? 'rgba(255, 128, 0, 0.28)' : '#FFDDC1')
     : (isDark ? 'rgba(220, 38, 38, 0.24)' : '#FECACA');
 
   if (isCompact) {

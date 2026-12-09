@@ -36,12 +36,12 @@ export function HomeAnalytics({ oppCount = 0, resourceCount = 0, dashboard }: Ho
         {/* Stat 1: 4000+ Active Students */}
         <View style={[styles.analyticsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={styles.cardHeader}>
-            <View style={[styles.iconCircle, { backgroundColor: 'rgba(16, 185, 129, 0.14)' }]}>
-              <MaterialCommunityIcons name="account-group" size={20} color="#10B981" />
+            <View style={[styles.iconCircle, { backgroundColor: 'rgba(0, 85, 255, 0.14)' }]}>
+              <MaterialCommunityIcons name="account-group" size={20} color="#0055FF" />
             </View>
             <Text style={[styles.cardTitle, { color: colors.textMuted }]}>STUDENTS</Text>
           </View>
-          <Text style={[styles.bigStatNum, { color: '#10B981' }]}>{totalStudents}</Text>
+          <Text style={[styles.bigStatNum, { color: '#0055FF' }]}>{totalStudents}</Text>
           <Text style={[styles.bigStatLabel, { color: colors.textPrimary }]}>Active Community</Text>
         </View>
 
@@ -52,12 +52,12 @@ export function HomeAnalytics({ oppCount = 0, resourceCount = 0, dashboard }: Ho
           activeOpacity={0.85}
         >
           <View style={styles.cardHeader}>
-            <View style={[styles.iconCircle, { backgroundColor: 'rgba(59, 130, 246, 0.14)' }]}>
-              <Feather name="briefcase" size={18} color="#3B82F6" />
+            <View style={[styles.iconCircle, { backgroundColor: 'rgba(0, 85, 255, 0.14)' }]}>
+              <Feather name="briefcase" size={18} color="#0055FF" />
             </View>
             <Text style={[styles.cardTitle, { color: colors.textMuted }]}>CAREERS</Text>
           </View>
-          <Text style={[styles.bigStatNum, { color: '#3B82F6' }]}>{oppAvailable}</Text>
+          <Text style={[styles.bigStatNum, { color: '#0055FF' }]}>{oppAvailable}</Text>
           <Text style={[styles.bigStatLabel, { color: colors.textPrimary }]}>Opportunities</Text>
         </TouchableOpacity>
       </View>
@@ -71,23 +71,23 @@ export function HomeAnalytics({ oppCount = 0, resourceCount = 0, dashboard }: Ho
         >
           <View style={styles.cardHeader}>
             <View style={[styles.iconCircle, { backgroundColor: 'rgba(168, 85, 247, 0.14)' }]}>
-              <Feather name="book-open" size={18} color="#A855F7" />
+              <Feather name="book-open" size={18} color="#0055FF" />
             </View>
             <Text style={[styles.cardTitle, { color: colors.textMuted }]}>LEARNING</Text>
           </View>
-          <Text style={[styles.bigStatNum, { color: '#A855F7' }]}>{resAvailable}</Text>
+          <Text style={[styles.bigStatNum, { color: '#0055FF' }]}>{resAvailable}</Text>
           <Text style={[styles.bigStatLabel, { color: colors.textPrimary }]}>Academic Resources</Text>
         </TouchableOpacity>
 
         {/* Stat 4: Placement Rate */}
         <View style={[styles.analyticsCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <View style={styles.cardHeader}>
-            <View style={[styles.iconCircle, { backgroundColor: 'rgba(245, 158, 11, 0.14)' }]}>
-              <MaterialCommunityIcons name="trophy-outline" size={20} color="#F59E0B" />
+            <View style={[styles.iconCircle, { backgroundColor: 'rgba(255, 128, 0, 0.14)' }]}>
+              <MaterialCommunityIcons name="trophy-outline" size={20} color="#FF8000" />
             </View>
             <Text style={[styles.cardTitle, { color: colors.textMuted }]}>SUCCESS</Text>
           </View>
-          <Text style={[styles.bigStatNum, { color: '#F59E0B' }]}>{successRate}</Text>
+          <Text style={[styles.bigStatNum, { color: '#FF8000' }]}>{successRate}</Text>
           <Text style={[styles.bigStatLabel, { color: colors.textPrimary }]}>Growth & Placements</Text>
         </View>
       </View>

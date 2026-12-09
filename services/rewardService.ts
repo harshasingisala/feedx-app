@@ -1,4 +1,5 @@
-import { OFFICIAL_REWARDS, DAILY_TARGET_TOKENS, getDailyRewardPoints } from '@/constants/rewardConfig';
+import { DAILY_TARGET_TOKENS, getDailyRewardPoints } from '@/constants/rewardConfig';
+import { awardActivity } from './gamificationService';
 
 export const DAILY_POINTS_TARGET = DAILY_TARGET_TOKENS;
 
@@ -85,16 +86,45 @@ export const rewardService = {
       };
     }
 
+    const rpcRes = await awardActivity(
+      uId,
+      params.activityType || 'quiz_completed',
+      0,
+      pts,
+      params.activityId || null
+    );
+
+    if (!rpcRes.success) {
+      return {
+        success: false,
+        pointsAwarded: 0,
+        previousPoints: 0,
+        newPoints: rpcRes.new_tokens ?? 0,
+        dailyGoal: DAILY_POINTS_TARGET,
+        dailyGoalReached: false,
+        streakMaintained: false,
+        currentStreak: rpcRes.current_streak || 0,
+        alreadyEarned: Boolean(rpcRes.already_earned),
+        tier: config.tier,
+        sourceLabel: config.sourceLabel,
+        activityName: config.activityName,
+        errorMessage: 'Reward verification failed.',
+      };
+    }
+
+    const awarded = rpcRes.tokens_awarded ?? 0;
+    const newPts = rpcRes.new_tokens ?? 0;
+
     return {
       success: true,
-      pointsAwarded: pts,
-      previousPoints: 0,
-      newPoints: pts,
+      pointsAwarded: awarded,
+      previousPoints: Math.max(0, newPts - awarded),
+      newPoints: newPts,
       dailyGoal: DAILY_POINTS_TARGET,
-      dailyGoalReached: pts >= DAILY_POINTS_TARGET,
-      streakMaintained: true,
-      currentStreak: 1,
-      alreadyEarned: false,
+      dailyGoalReached: newPts >= DAILY_POINTS_TARGET,
+      streakMaintained: !rpcRes.already_earned,
+      currentStreak: rpcRes.current_streak || 1,
+      alreadyEarned: Boolean(rpcRes.already_earned),
       tier: config.tier,
       sourceLabel: config.sourceLabel,
       activityName: config.activityName,

@@ -1,4 +1,5 @@
-import { Platform, Linking, Alert } from 'react-native';
+import { Platform, Linking } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
 import * as Sharing from 'expo-sharing';
 import { getDriveDirectDownloadUrl } from '@/utils/googleDrive';
 import { supabase } from '@/lib/supabase';
@@ -36,7 +37,7 @@ export async function downloadOrOpenFile(
   title = 'Image (PNG)'
 ): Promise<boolean> {
   if (!rawUrl || typeof rawUrl !== 'string') {
-    Alert.alert('Download Error', 'Invalid file download URL.');
+    FeedxAlert.alert('Download Error', 'Invalid file download URL.');
     return false;
   }
 
@@ -98,7 +99,7 @@ export async function downloadOrOpenFile(
             const { status } = await MediaLibrary.requestPermissionsAsync();
             if (status === 'granted') {
               await MediaLibrary.saveToLibraryAsync(res.uri);
-              Alert.alert('Download Complete ✅', `${cleanName} has been saved directly to your Gallery.`);
+              FeedxAlert.alert('Download Complete ✅', `${cleanName} has been saved directly to your Gallery.`);
               return true;
             }
           }
@@ -114,7 +115,7 @@ export async function downloadOrOpenFile(
           });
           return true;
         } else {
-          Alert.alert('Download Complete ✅', `${cleanName} saved to device.`);
+          FeedxAlert.alert('Download Complete ✅', `${cleanName} saved to device.`);
           return true;
         }
       }
@@ -129,7 +130,7 @@ export async function downloadOrOpenFile(
       await Linking.openURL(targetUrl);
       return true;
     } catch (e: any) {
-      Alert.alert('Download Failed', 'Unable to download file. Please check your internet connection.');
+      FeedxAlert.alert('Download Failed', 'Unable to download file. Please check your internet connection.');
       return false;
     }
   }
@@ -241,7 +242,7 @@ export async function exportReportAsCsv(
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        Alert.alert('Report Downloaded', `${cleanFileName} has been downloaded to your device.`);
+        FeedxAlert.alert('Report Downloaded', `${cleanFileName} has been downloaded to your device.`);
         return true;
       }
     }
@@ -273,7 +274,7 @@ export async function exportReportAsCsv(
           });
           return true;
         } else {
-          Alert.alert('Report Saved ✅', `${cleanFileName} saved successfully.`);
+          FeedxAlert.alert('Report Saved ✅', `${cleanFileName} saved successfully.`);
           return true;
         }
       }
@@ -288,7 +289,7 @@ export async function exportReportAsCsv(
     return true;
   } catch (err: any) {
     console.error('[exportReportAsCsv] Error exporting report:', err);
-    Alert.alert('Export Failed', err.message || 'Unable to generate CSV report.');
+    FeedxAlert.alert('Export Failed', err.message || 'Unable to generate CSV report.');
     return false;
   }
 }

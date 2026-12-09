@@ -25,6 +25,7 @@ import { RoadmapProgressCard } from '@/components/home/RoadmapProgressCard';
 import DailyChallengesCard from '@/components/gamification/DailyChallengesCard';
 import { roadmapService } from '@/services/roadmapService';
 import { useAdaptiveUIStore } from '@/store/useAdaptiveUIStore';
+import { useUIStore } from '@/store/useUIStore';
 import { useResponsive } from '@/constants/responsive';
 
 export default function HomeScreen() {
@@ -37,12 +38,17 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchVisible, setSearchVisible] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const hasAnimatedRef = useRef(false);
+  const [isFirstMount, setIsFirstMount] = useState(true);
+  const [liveRoadmapSummary, setLiveRoadmapSummary] = useState(() => roadmapService.getActiveRoadmapSummary());
+
+  const userId = user?.id;
+  const roadmapProgress = dashboard?.roadmapProgress;
 
   const role = String(user?.role || '').trim().toLowerCase();
   const isAdmin = role === 'admin' || role === 'super_admin' || role === 'inst_admin';
 
   const setUserStageStore = useAdaptiveUIStore((state) => state.setUserStage);
+  const notifyNavScroll = useUIStore((state) => state.notifyNavScroll);
 
   const computedUserStage = React.useMemo(() => {
     const profile = dashboard?.profile || user || {};
@@ -68,7 +74,7 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!user?.id) return;
+      if (!userId) return;
       let isMounted = true;
       const now = Date.now();
       const shouldSyncRemote = now - lastHomeFocusSyncRef.current > 30_000;
@@ -81,7 +87,7 @@ export default function HomeScreen() {
           lastHomeFocusSyncRef.current = Date.now();
           refreshDashboard().catch(() => setHasError(true));
           refreshGamification().catch(() => {});
-          roadmapService.fetchProgressFromSupabase(user.id)
+          roadmapService.fetchProgressFromSupabase(userId)
             .then(() => {
               if (isMounted) {
                 setLiveRoadmapSummary(roadmapService.getActiveRoadmapSummary());
@@ -98,11 +104,12 @@ export default function HomeScreen() {
         isMounted = false;
         task.cancel();
       };
-    }, [user?.id, refreshDashboard, refreshGamification])
+    }, [userId, refreshDashboard, refreshGamification])
   );
 
   useEffect(() => {
-    hasAnimatedRef.current = true;
+    const timer = setTimeout(() => setIsFirstMount(false), 300);
+    return () => clearTimeout(timer);
   }, []);
 
   const handlePullToRefresh = async () => {
@@ -131,7 +138,9 @@ export default function HomeScreen() {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
     const activeUpdates = updates.filter((upd) => {
-      const createdDate = new Date(upd.created_at || upd.timestamp || Date.now());
+      const rawDate = upd.created_at || upd.timestamp;
+      if (!rawDate) return true;
+      const createdDate = new Date(rawDate);
       return createdDate >= sevenDaysAgo;
     });
 
@@ -166,8 +175,6 @@ export default function HomeScreen() {
     });
   }, [dashboard?.officialUpdates]);
 
-  const [liveRoadmapSummary, setLiveRoadmapSummary] = useState(() => roadmapService.getActiveRoadmapSummary());
-
   useEffect(() => {
     return roadmapService.subscribe(() => {
       setLiveRoadmapSummary(roadmapService.getActiveRoadmapSummary());
@@ -176,11 +183,9 @@ export default function HomeScreen() {
 
   const activeRoadmap = React.useMemo(() => {
     if (liveRoadmapSummary?.hasActiveRoadmap) return liveRoadmapSummary;
-    if (dashboard?.roadmapProgress) return dashboard.roadmapProgress;
+    if (roadmapProgress) return roadmapProgress;
     return liveRoadmapSummary;
-  }, [dashboard?.roadmapProgress, liveRoadmapSummary]);
-
-  const isFirstMount = !hasAnimatedRef.current;
+  }, [roadmapProgress, liveRoadmapSummary]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -200,6 +205,8 @@ export default function HomeScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        onScroll={notifyNavScroll}
+        scrollEventThrottle={100}
         contentContainerStyle={[
           styles.scrollContent,
           { paddingBottom: Math.max(safeBottom + 96, 110) },

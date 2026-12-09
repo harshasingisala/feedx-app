@@ -36,20 +36,21 @@ export function CollegeNotices({ notices = [], onNoticeRead }: CollegeNoticesPro
   const [selectedNotice, setSelectedNotice] = useState<CollegeNoticeItem | null>(null);
   const [localReadIds, setLocalReadIds] = useState<Set<string>>(new Set());
 
+  const userId = user?.id;
+  const collegeId = (user as any)?.college_id;
+
   const fetchLiveNotices = useCallback(() => {
-    if (user?.id) {
-      getNotifications(user.id, (user as any)?.college_id, true)
+    if (userId) {
+      getNotifications(userId, collegeId, true)
         .then((data) => {
           if (data && data.length > 0) setLiveNotices(data as any);
         })
         .catch(() => {});
     }
-  }, [user?.id, (user as any)?.college_id]);
+  }, [userId, collegeId]);
 
   useEffect(() => {
-    if (notices && notices.length > 0) {
-      setLiveNotices(notices);
-    } else {
+    if (!notices || notices.length === 0) {
       fetchLiveNotices();
     }
   }, [notices, fetchLiveNotices]);
@@ -83,7 +84,7 @@ export function CollegeNotices({ notices = [], onNoticeRead }: CollegeNoticesPro
   };
 
   const debouncedSearchQuery = useDebounce(searchQuery, 250);
-  const activeList = liveNotices && liveNotices.length > 0 ? liveNotices : notices;
+  const activeList = notices && notices.length > 0 ? notices : liveNotices;
 
   const unreadCount = useMemo(
     () => (activeList || []).filter((n) => !n.is_read && !localReadIds.has(n.id)).length,
@@ -117,8 +118,8 @@ export function CollegeNotices({ notices = [], onNoticeRead }: CollegeNoticesPro
 
   const getPriorityColor = (priority?: string) => {
     const p = String(priority || '').toUpperCase();
-    if (p === 'HIGH' || p === 'CRITICAL') return '#EF4444';
-    if (p === 'MEDIUM') return '#F59E0B';
+    if (p === 'HIGH' || p === 'CRITICAL') return '#FF8000';
+    if (p === 'MEDIUM') return '#FF8000';
     return colors.primary;
   };
 
@@ -184,7 +185,7 @@ export function CollegeNotices({ notices = [], onNoticeRead }: CollegeNoticesPro
       {/* Notices List */}
       {filteredNotices.length === 0 ? (
         <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <CheckCircle2 size={26} color="#10B981" strokeWidth={1.9} />
+          <CheckCircle2 size={26} color="#0055FF" strokeWidth={1.9} />
           <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No notices found</Text>
           <Text style={[styles.emptySub, { color: colors.textMuted }]}>
             All official notices and circulars have been reviewed.
@@ -222,7 +223,7 @@ export function CollegeNotices({ notices = [], onNoticeRead }: CollegeNoticesPro
                         {
                           backgroundColor: isFeatured ? colors.orangeTint : colors.card,
                           borderColor: isFeatured
-                            ? (isDark ? 'rgba(250, 116, 22, 0.35)' : 'rgba(250, 116, 22, 0.25)')
+                            ? (isDark ? 'rgba(255, 128, 0, 0.35)' : 'rgba(255, 128, 0, 0.25)')
                             : colors.primary,
                           borderWidth: isFeatured ? 1 : 1.5,
                         },
@@ -232,7 +233,7 @@ export function CollegeNotices({ notices = [], onNoticeRead }: CollegeNoticesPro
                     >
                       <View style={styles.noticeTopRow}>
                         <View style={styles.deptGroup}>
-                          <View style={[styles.unreadBadgeContainer, { backgroundColor: isFeatured ? (isDark ? 'rgba(250, 116, 22, 0.22)' : '#FFE4CC') : colors.blueTint }]}>
+                          <View style={[styles.unreadBadgeContainer, { backgroundColor: isFeatured ? (isDark ? 'rgba(255, 128, 0, 0.22)' : '#FFE4CC') : colors.blueTint }]}>
                             <View style={[styles.unreadDot, { backgroundColor: isFeatured ? colors.orange : colors.primary }]} />
                             <Text style={[styles.unreadText, { color: isFeatured ? colors.orangeDark : colors.primary }]}>Unread</Text>
                           </View>
@@ -544,13 +545,13 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#06B6D4',
+    backgroundColor: '#0055FF',
   },
   unreadBadgeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(6, 182, 212, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
@@ -558,7 +559,7 @@ const styles = StyleSheet.create({
   unreadText: {
     fontSize: 10,
     fontWeight: '900',
-    color: '#06B6D4',
+    color: '#0055FF',
   },
   readBadgeContainer: {
     flexDirection: 'row',

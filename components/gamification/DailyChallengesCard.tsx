@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Share } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useGamification } from '@/context/GamificationContext';
@@ -104,9 +104,11 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
 
   const [localCompleted, setLocalCompleted] = useState<Record<string, boolean>>({});
 
+  const userId = user?.id;
+
   const loadState = useCallback(async () => {
     try {
-      const userKey = user?.id ? `@feedx_daily_challenges_${user.id}_${currentDateStr}` : `@feedx_daily_challenges_${currentDateStr}`;
+      const userKey = userId ? `@feedx_daily_challenges_${userId}_${currentDateStr}` : `@feedx_daily_challenges_${currentDateStr}`;
       const userSaved = await AsyncStorage.getItem(userKey);
       const merged: Record<string, boolean> = {};
       if (userSaved) {
@@ -169,10 +171,13 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
     } catch (err) {
       console.warn('DailyChallenges database/storage load error:', err);
     }
-  }, [currentDateStr, transactions, user?.id]);
+  }, [currentDateStr, transactions, userId]);
 
   useEffect(() => {
-    loadState();
+    const timer = setTimeout(() => {
+      loadState();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadState]);
 
   useEffect(() => {
@@ -203,11 +208,14 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
     });
 
     if (changed) {
-      setLocalCompleted(updated);
-      const userKey = user?.id ? `@feedx_daily_challenges_${user.id}_${currentDateStr}` : `@feedx_daily_challenges_${currentDateStr}`;
-      AsyncStorage.setItem(userKey, JSON.stringify(updated)).catch(() => {});
+      const timer = setTimeout(() => {
+        setLocalCompleted(updated);
+        const userKey = userId ? `@feedx_daily_challenges_${userId}_${currentDateStr}` : `@feedx_daily_challenges_${currentDateStr}`;
+        AsyncStorage.setItem(userKey, JSON.stringify(updated)).catch(() => {});
+      }, 0);
+      return () => clearTimeout(timer);
     }
-  }, [transactions, currentDateStr, user?.id]);
+  }, [transactions, currentDateStr, userId]);
 
   const challenges = useMemo(() => {
     const todayTypes = new Set(
@@ -338,7 +346,7 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
     } catch (_) {}
 
     if (challenge.completed) {
-      Alert.alert('Task Completed! ✅', 'Points have already been awarded for this activity today.');
+      FeedxAlert.alert('Task Completed! ✅', 'Points have already been awarded for this activity today.');
       return;
     }
 
@@ -352,7 +360,7 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
           const userKey = user?.id ? `@feedx_daily_challenges_${user.id}_${currentDateStr}` : `@feedx_daily_challenges_${currentDateStr}`;
           AsyncStorage.setItem(userKey, JSON.stringify(updatedLocal)).catch(() => {});
           if (res.already_completed) {
-            Alert.alert('Checked In! ✅', 'You have already checked in today.');
+            FeedxAlert.alert('Checked In! ✅', 'You have already checked in today.');
           }
         }
         await refreshGamification(true);
@@ -393,10 +401,13 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
       {/* Header Matching Exact Home UI */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
+          <View style={[styles.orangeTargetBox, { backgroundColor: colors.orangeTint }]}>
+            <Ionicons name="flame" size={rs(19)} color={colors.orange} />
+          </View>
           <View style={{ flex: 1 }}>
             <View style={styles.headerTitleRow}>
               <Text style={[styles.headerTitle, { color: colors.textPrimary, fontFamily: FONT_FAMILY.heading }]}>
-                Today's Missions
+                Today&apos;s Missions
               </Text>
             </View>
             <Text style={[styles.resetCountdownText, { color: colors.textMuted, fontFamily: FONT_FAMILY.body }]}>
@@ -406,7 +417,7 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
         </View>
 
         {/* Soft-orange Tokens Pill Badge (0/150 Tokens) */}
-        <View style={[styles.xpPill, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255,150,61,0.3)' : '#FFDDC1' }]}>
+        <View style={[styles.xpPill, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255, 128, 0,0.3)' : '#FFDDC1' }]}>
           <Text style={[styles.xpPillText, { color: isDark ? colors.orange : colors.orangeDark, fontFamily: FONT_FAMILY.bodySemiBold }]}>
             {earnedTokens}/150 Tokens
           </Text>
@@ -420,16 +431,13 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
             <Text style={[styles.progressMetaText, { color: colors.textPrimary, fontFamily: FONT_FAMILY.bodyMedium }]}>
               {completedCount} of {challenges.length} Tasks Completed
             </Text>
-            <Text style={[styles.progressPercentText, { color: isDark ? colors.orange : colors.orangeDark, fontFamily: FONT_FAMILY.bodySemiBold }]}>
+            <Text style={[styles.progressPercentText, { color: colors.primary, fontFamily: FONT_FAMILY.bodySemiBold }]}>
               {progressPercent}%
             </Text>
           </View>
-          <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E8F0' }]}>
-            <LinearGradient
-              colors={[colors.orange, colors.primary]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={[styles.fill, { width: `${progressPercent}%` }]}
+          <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E5EB' }]}>
+            <View
+              style={[styles.fill, { width: `${progressPercent}%`, backgroundColor: colors.primary }]}
             />
           </View>
         </View>
@@ -439,31 +447,31 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
       <View style={styles.taskList}>
         {/* Victory Banner (shown when all 4 are completed) */}
         {isAllCompleted && (
-          <View style={[styles.victoryCard, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.08)' : 'rgba(16, 185, 129, 0.05)', borderColor: 'rgba(16, 185, 129, 0.3)' }]}>
+          <View style={[styles.victoryCard, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
             <View style={styles.victoryHeader}>
-              <View style={styles.victoryIconBox}>
-                <Ionicons name="sparkles" size={20} color="#10B981" />
+              <View style={[styles.victoryIconBox, { backgroundColor: colors.activeBlueLens }]}>
+                <Ionicons name="checkmark-done-circle" size={20} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.victoryTitle}>All Today's Missions Complete!</Text>
-                <Text style={[styles.victorySub, { color: colors.textMuted }]}>
-                  You've earned the full +150 Tokens today and maintained your streak.
+                <Text style={[styles.victoryTitle, { color: colors.primary, fontFamily: FONT_FAMILY.heading }]}>All Today&apos;s Missions Complete!</Text>
+                <Text style={[styles.victorySub, { color: colors.textMuted, fontFamily: FONT_FAMILY.body }]}>
+                  You&apos;ve earned the full +150 Tokens today and maintained your streak.
                 </Text>
               </View>
             </View>
             <TouchableOpacity
               activeOpacity={0.8}
-              style={styles.shareVictoryBtn}
+              style={[styles.shareVictoryBtn, { backgroundColor: colors.primary }]}
               onPress={async () => {
                 try {
                   await Share.share({
-                    message: `🎯 I completed all today's missions on FEEDX! Earned 150 Tokens and extended my learning streak. 🚀 #FEEDX`,
+                    message: `I completed all today's missions on FEEDX! Earned 150 Tokens and extended my learning streak. #FEEDX`,
                   });
                 } catch (_) {}
               }}
             >
               <Ionicons name="share-social-outline" size={15} color="#FFFFFF" style={{ marginRight: 6 }} />
-              <Text style={styles.shareVictoryText}>Share Victory 🚀</Text>
+              <Text style={[styles.shareVictoryText, { fontFamily: FONT_FAMILY.bodyMedium }]}>Share Victory</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -474,10 +482,10 @@ export default function DailyChallengesCard({ showSummaryProgress = true }: Dail
             style={[
               styles.missionCard,
               {
-                backgroundColor: isDark ? '#111827' : '#F8FAFC',
+                backgroundColor: isDark ? '#111827' : '#F5F6F8',
                 borderColor: c.completed
-                  ? (isDark ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.35)')
-                  : (isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 0, 0, 0.06)'),
+                  ? colors.activeBlueLens
+                  : (isDark ? 'rgba(255, 255, 255, 0.07)' : '#E2E5EB'),
               },
             ]}
           >
@@ -567,8 +575,8 @@ const styles = StyleSheet.create({
   orangeTargetBox: {
     width: rs(38),
     height: rs(38),
-    borderRadius: rs(10),
-    backgroundColor: '#FF5722',
+    borderRadius: rs(12),
+    backgroundColor: '#FFF1E2',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: rs(10),
@@ -579,15 +587,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: rf(15),
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.1,
-  },
-  liveGreenDot: {
-    width: rs(5),
-    height: rs(5),
-    borderRadius: rs(2.5),
-    backgroundColor: '#10B981',
-    marginLeft: rs(5),
   },
   resetCountdownText: {
     fontSize: rf(11),
@@ -597,17 +598,17 @@ const styles = StyleSheet.create({
   xpPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E1B13',
+    backgroundColor: '#FFF1E2',
     borderWidth: 1,
-    borderColor: '#78350F',
-    borderRadius: rs(16),
-    paddingHorizontal: rs(10),
-    paddingVertical: rs(5),
+    borderColor: '#FFDDC1',
+    borderRadius: 999,
+    paddingHorizontal: rs(12),
+    paddingVertical: rs(6),
   },
   xpPillText: {
-    color: '#FBBF24',
+    color: '#A94300',
     fontSize: rf(11.5),
-    fontWeight: '700',
+    fontWeight: '600',
   },
   progressContainer: {
     marginBottom: rs(12),
@@ -624,27 +625,27 @@ const styles = StyleSheet.create({
   },
   progressPercentText: {
     fontSize: rf(12),
-    fontWeight: '800',
-    color: '#F59E0B',
+    fontWeight: '700',
+    color: '#0055FF',
   },
   progressTrack: {
-    height: rs(5),
-    borderRadius: rs(2.5),
+    height: rs(6),
+    borderRadius: 999,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: rs(2.5),
+    borderRadius: 999,
   },
   taskList: {
     gap: rs(10),
   },
   victoryCard: {
-    padding: rs(12),
-    borderRadius: rs(14),
+    padding: rs(14),
+    borderRadius: 22,
     borderWidth: 1,
     marginBottom: rs(4),
-    gap: rs(8),
+    gap: rs(10),
   },
   victoryHeader: {
     flexDirection: 'row',
@@ -654,18 +655,18 @@ const styles = StyleSheet.create({
   victoryIconBox: {
     width: rs(32),
     height: rs(32),
-    borderRadius: rs(10),
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    borderRadius: rs(12),
+    backgroundColor: '#DCE9FF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   victoryTitle: {
-    fontSize: rf(12.5),
-    fontWeight: '800',
-    color: '#10B981',
+    fontSize: rf(13),
+    fontWeight: '700',
+    color: '#0055FF',
   },
   victorySub: {
-    fontSize: rf(10.5),
+    fontSize: rf(11),
     fontWeight: '500',
     marginTop: rs(2),
   },
@@ -673,14 +674,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#10B981',
-    paddingVertical: rs(8),
-    borderRadius: rs(10),
+    backgroundColor: '#0055FF',
+    minHeight: 42,
+    paddingHorizontal: rs(18),
+    paddingVertical: rs(10),
+    borderRadius: 999,
   },
   shareVictoryText: {
     color: '#FFFFFF',
-    fontSize: rf(11),
-    fontWeight: '800',
+    fontSize: rf(12),
+    fontWeight: '600',
   },
   missionCard: {
     flexDirection: 'row',
@@ -728,9 +731,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   doneBtn: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#EDF3FF',
     borderWidth: 1.5,
-    borderColor: '#16A34A',
+    borderColor: '#DCE9FF',
   },
   doneBtnContent: {
     flexDirection: 'row',
@@ -738,9 +741,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   doneBtnText: {
-    color: '#15803D',
+    color: '#0055FF',
     fontSize: rf(12),
-    fontWeight: '800',
+    fontWeight: '600',
   },
   pendingBtn: {
     elevation: 2,

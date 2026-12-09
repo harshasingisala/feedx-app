@@ -1,16 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  ActivityIndicator
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
@@ -29,7 +19,7 @@ const TabButton = ({ label, active, onPress, colors }) => (
   <TouchableOpacity onPress={onPress} style={{ marginRight: 8 }} activeOpacity={0.8}>
     <Animated.View layout={Layout.springify()} style={[
       styles.tabBtn, 
-      { backgroundColor: active ? '#2563EB' : colors.card, borderColor: active ? '#2563EB' : colors.cardBorder }
+      { backgroundColor: active ? '#0055FF' : colors.card, borderColor: active ? '#0055FF' : colors.cardBorder }
     ]}>
       <Text style={[styles.tabText, { color: active ? '#FFFFFF' : colors.textSecondary }]}>{label}</Text>
     </Animated.View>
@@ -48,7 +38,7 @@ export default function AdminScreen() {
 
   useEffect(() => {
     if (!user || !isAdmin) {
-      Alert.alert('Access Denied', 'Administrative privileges are required to access this dashboard.');
+      FeedxAlert.alert('Access Denied', 'Administrative privileges are required to access this dashboard.');
       router.replace('/(tabs)');
     }
   }, [user, isAdmin, router]);
@@ -91,7 +81,8 @@ export default function AdminScreen() {
 
   useEffect(() => {
     if (!isSuperAdmin && (activeTab === 'Timetable' || activeTab === 'College')) {
-      setActiveTab('Opportunity');
+      const t = setTimeout(() => setActiveTab('Opportunity'), 0);
+      return () => clearTimeout(t);
     }
   }, [isSuperAdmin, activeTab]);
 
@@ -108,7 +99,7 @@ export default function AdminScreen() {
   }
 
   const handleAddOpportunity = async () => {
-    if (!oppTitle || !company) return Alert.alert('Required Fields Missing', 'Please enter both opportunity title and company name.');
+    if (!oppTitle || !company) return FeedxAlert.alert('Required Fields Missing', 'Please enter both opportunity title and company name.');
     setLoading(true);
     try {
       const oppPayload = {
@@ -119,14 +110,14 @@ export default function AdminScreen() {
       }
       const { error } = await withTimeout(supabase.from('opportunities').insert([oppPayload]));
       if (error) throw error;
-      Alert.alert('Success 🎉', 'Opportunity published to live student feed.');
+      FeedxAlert.alert('Success 🎉', 'Opportunity published to live student feed.');
       setOppTitle(''); setCompany('');
-    } catch (e) { Alert.alert('Error', e.message); }
+    } catch (e) { FeedxAlert.alert('Error', e.message); }
     finally { setLoading(false); }
   };
 
   const handleAddNotification = async () => {
-    if (!notifTitle || !notifMsg) return Alert.alert('Required Fields Missing', 'Please provide notification title and message.');
+    if (!notifTitle || !notifMsg) return FeedxAlert.alert('Required Fields Missing', 'Please provide notification title and message.');
     setLoading(true);
     try {
       const notifPayload = {
@@ -137,44 +128,44 @@ export default function AdminScreen() {
       }
       const { error } = await withTimeout(supabase.from('notifications').insert([notifPayload]));
       if (error) throw error;
-      Alert.alert('Success 🎉', 'Notification broadcasted.');
+      FeedxAlert.alert('Success 🎉', 'Notification broadcasted.');
       setNotifTitle(''); setNotifMsg('');
-    } catch (e) { Alert.alert('Error', e.message); }
+    } catch (e) { FeedxAlert.alert('Error', e.message); }
     finally { setLoading(false); }
   };
 
   const handleAddTimetable = async () => {
-    if (!isSuperAdmin) return Alert.alert('Access Restricted', 'Academic Roadmap configuration is reserved for Super Admins.');
-    if (!ttSubject) return Alert.alert('Required Fields Missing', 'Please enter subject name.');
+    if (!isSuperAdmin) return FeedxAlert.alert('Access Restricted', 'Academic Roadmap configuration is reserved for Super Admins.');
+    if (!ttSubject) return FeedxAlert.alert('Required Fields Missing', 'Please enter subject name.');
     setLoading(true);
     try {
       const { error } = await supabase.from('timetables').insert([{
         day_of_week: ttDay, subject_name: ttSubject, start_time: ttTime
       }]);
       if (error) throw error;
-      Alert.alert('Success 🎉', 'Class schedule saved.');
+      FeedxAlert.alert('Success 🎉', 'Class schedule saved.');
       setTtSubject('');
-    } catch (e) { Alert.alert('Error', e.message); }
+    } catch (e) { FeedxAlert.alert('Error', e.message); }
     finally { setLoading(false); }
   };
 
   const handleAddCollege = async () => {
-    if (!isSuperAdmin) return Alert.alert('Access Restricted', 'College Profile management is reserved for Super Admins.');
-    if (!colName || !colLocation) return Alert.alert('Required Fields Missing', 'College name and location are required.');
+    if (!isSuperAdmin) return FeedxAlert.alert('Access Restricted', 'College Profile management is reserved for Super Admins.');
+    if (!colName || !colLocation) return FeedxAlert.alert('Required Fields Missing', 'College name and location are required.');
     setLoading(true);
     try {
       const { error } = await supabase.from('colleges').insert([{
         college_name: colName, location: colLocation, type: colType, fee: colFee, description: colDesc
       }]);
       if (error) throw error;
-      Alert.alert('Success 🎉', 'College profile created.');
+      FeedxAlert.alert('Success 🎉', 'College profile created.');
       setColName(''); setColLocation(''); setColFee(''); setColDesc('');
-    } catch (e) { Alert.alert('Error', e.message); }
+    } catch (e) { FeedxAlert.alert('Error', e.message); }
     finally { setLoading(false); }
   };
 
   const handleAddResource = async () => {
-    if (!resTitle || !resUrl) return Alert.alert('Required Fields Missing', 'Resource title and file URL are required.');
+    if (!resTitle || !resUrl) return FeedxAlert.alert('Required Fields Missing', 'Resource title and file URL are required.');
     setLoading(true);
     try {
       const resPayload = {
@@ -188,20 +179,20 @@ export default function AdminScreen() {
       }
       const { error } = await supabase.from('resources').insert([resPayload]);
       if (error) throw error;
-      Alert.alert('Success 🎉', 'Academic resource uploaded.');
+      FeedxAlert.alert('Success 🎉', 'Academic resource uploaded.');
       setResTitle(''); setResUrl('');
-    } catch (e) { Alert.alert('Error', e.message); }
+    } catch (e) { FeedxAlert.alert('Error', e.message); }
     finally { setLoading(false); }
   };
 
   const renderIconForTab = () => {
     switch(activeTab) {
-      case 'Opportunity': return <Ionicons name="briefcase" size={24} color="#2563EB" />;
-      case 'Notification': return <Ionicons name="notifications" size={24} color="#2563EB" />;
-      case 'Timetable': return <Ionicons name="calendar" size={24} color="#2563EB" />;
-      case 'College': return <Ionicons name="school" size={24} color="#2563EB" />;
-      case 'Resource': return <Ionicons name="book" size={24} color="#2563EB" />;
-      default: return <Ionicons name="settings" size={24} color="#2563EB" />;
+      case 'Opportunity': return <Ionicons name="briefcase" size={24} color="#0055FF" />;
+      case 'Notification': return <Ionicons name="notifications" size={24} color="#0055FF" />;
+      case 'Timetable': return <Ionicons name="calendar" size={24} color="#0055FF" />;
+      case 'College': return <Ionicons name="school" size={24} color="#0055FF" />;
+      case 'Resource': return <Ionicons name="book" size={24} color="#0055FF" />;
+      default: return <Ionicons name="settings" size={24} color="#0055FF" />;
     }
   };
 
@@ -246,7 +237,7 @@ export default function AdminScreen() {
       >
         {/* Header Info */}
         <Animated.View entering={FadeInDown.duration(400)} style={styles.headerBox}>
-          <View style={[styles.iconCircle, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF', borderColor: isDark ? 'rgba(37, 99, 235, 0.3)' : '#DBEAFE' }]}>
+          <View style={[styles.iconCircle, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF', borderColor: isDark ? 'rgba(37, 99, 235, 0.3)' : '#DCE9FF' }]}>
             {renderIconForTab()}
           </View>
           <Text style={[styles.subTitle, { color: colors.textPrimary }]}>Publish {activeTab}</Text>
@@ -286,7 +277,7 @@ export default function AdminScreen() {
               />
             </View>
             <TouchableOpacity style={styles.submitBtn} onPress={handleAddOpportunity} disabled={loading} activeOpacity={0.85}>
-              <LinearGradient colors={['#2563EB', '#1D4ED8']} style={styles.submitBtnInner}>
+              <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.submitBtnInner}>
                 {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Publish Opportunity</Text>}
               </LinearGradient>
             </TouchableOpacity>
@@ -327,7 +318,7 @@ export default function AdminScreen() {
               />
             </View>
             <TouchableOpacity style={styles.submitBtn} onPress={handleAddNotification} disabled={loading} activeOpacity={0.85}>
-              <LinearGradient colors={['#2563EB', '#1D4ED8']} style={styles.submitBtnInner}>
+              <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.submitBtnInner}>
                 {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Send Campus Broadcast</Text>}
               </LinearGradient>
             </TouchableOpacity>
@@ -387,7 +378,7 @@ export default function AdminScreen() {
               />
             </View>
             <TouchableOpacity style={styles.submitBtn} onPress={handleAddTimetable} disabled={loading} activeOpacity={0.85}>
-              <LinearGradient colors={['#2563EB', '#1D4ED8']} style={styles.submitBtnInner}>
+              <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.submitBtnInner}>
                 {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Add Subject to Schedule</Text>}
               </LinearGradient>
             </TouchableOpacity>
@@ -450,7 +441,7 @@ export default function AdminScreen() {
               />
             </View>
             <TouchableOpacity style={styles.submitBtn} onPress={handleAddCollege} disabled={loading} activeOpacity={0.85}>
-              <LinearGradient colors={['#2563EB', '#1D4ED8']} style={styles.submitBtnInner}>
+              <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.submitBtnInner}>
                 {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Register College Profile</Text>}
               </LinearGradient>
             </TouchableOpacity>
@@ -490,7 +481,7 @@ export default function AdminScreen() {
               />
             </View>
             <TouchableOpacity style={styles.submitBtn} onPress={handleAddResource} disabled={loading} activeOpacity={0.85}>
-              <LinearGradient colors={['#2563EB', '#1D4ED8']} style={styles.submitBtnInner}>
+              <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.submitBtnInner}>
                 {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.submitText}>Publish Academic Resource</Text>}
               </LinearGradient>
             </TouchableOpacity>
@@ -501,7 +492,7 @@ export default function AdminScreen() {
         {activeTab === 'Issue' && (
           <Animated.View entering={SlideInRight.duration(350)} style={[styles.formCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={{ alignItems: 'center', marginBottom: 20 }}>
-              <Ionicons name="chatbubbles-outline" size={48} color="#2563EB" />
+              <Ionicons name="chatbubbles-outline" size={48} color="#0055FF" />
               <Text style={[styles.subTitle, { textAlign: 'center', color: colors.textPrimary }]}>Student Support & Issues</Text>
               <Text style={[styles.descText, { textAlign: 'center', color: colors.textMuted }]}>
                 Review, triage, and respond to institutional issues and student tickets.
@@ -512,7 +503,7 @@ export default function AdminScreen() {
               onPress={() => router.push('/admin-issues')}
               activeOpacity={0.85}
             >
-              <LinearGradient colors={['#2563EB', '#1D4ED8']} style={styles.submitBtnInner}>
+              <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.submitBtnInner}>
                 <Text style={styles.submitText}>Open Issues Console</Text>
               </LinearGradient>
             </TouchableOpacity>

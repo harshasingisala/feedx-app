@@ -26,7 +26,7 @@ export const ErrorState = ({
   const accentColor = isWarning ? (isDark ? colors.orange : colors.orangeDark) : colors.danger;
   const iconBg = isWarning ? colors.orangeTint : colors.dangerTint;
   const borderCol = isWarning
-    ? (isDark ? 'rgba(255, 150, 61, 0.28)' : '#FFDDC1')
+    ? (isDark ? 'rgba(255, 128, 0, 0.28)' : '#FFDDC1')
     : (isDark ? 'rgba(220, 38, 38, 0.28)' : '#FECACA');
 
   return (
@@ -55,13 +55,13 @@ export const ErrorState = ({
         <Feather
           name="refresh-cw"
           size={18}
-          color={isWarning ? '#101626' : '#FFFFFF'}
+          color={isWarning ? '#111111' : '#FFFFFF'}
           style={styles.retryIcon}
         />
         <Text
           style={[
             styles.retryText,
-            { color: isWarning ? '#101626' : '#FFFFFF' },
+            { color: isWarning ? '#111111' : '#FFFFFF' },
           ]}
         >
           {retryLabel}

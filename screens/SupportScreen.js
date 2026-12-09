@@ -1,20 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { FeedxAlert } from '@/context/DialogContext';
 import { useDebounce } from '@/hooks/useDebounce';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  Dimensions,
-  Modal,
-  BackHandler,
-  Image,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Dimensions, Modal, BackHandler, Image } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
@@ -51,7 +38,7 @@ const FEEDBACK_CATEGORIES = [
 ];
 
 const FAQS = [
-  { q: 'Is my identity completely safe?', a: 'Yes. When the "Anonymous Toggle" is on, your personal identifiers are completely stripped before saving to the database.' },
+  { q: 'Is my identity completely safe?', a: 'Yes. When "Anonymous ON" is active, your name, email, and roll number are masked from college administrators and in the admin console. Your account ID is retained internally only for secure ticket routing, abuse prevention, and delivering status updates to you.' },
   { q: 'How long does triage take?', a: 'Typically under 24 hours. Tickets move from Super Admin review to College Admin within a business day.' },
   { q: 'Where do I find my certificates?', a: 'Once an event check-in is complete and feedback is submitted, certificates will appear in your profile.' }
 ];
@@ -134,7 +121,7 @@ export default function SupportScreen() {
       setFeedbacks(data.feedbacks || []);
     } catch (e) {
       console.warn('Support lists fetch error:', e);
-      Alert.alert('Connection Error', 'Could not load your support tickets. Please check your internet connection.');
+      FeedxAlert.alert('Connection Error', 'Could not load your support tickets. Please check your internet connection.');
     } finally {
       setFetching(false);
     }
@@ -241,7 +228,7 @@ export default function SupportScreen() {
   const pickAttachment = async () => {
     try {
       if (attachments.length >= 3) {
-        Alert.alert('Limit Reached', 'Maximum 3 photos allowed. Please remove an existing photo to attach a new one.');
+        FeedxAlert.alert('Limit Reached', 'Maximum 3 photos allowed. Please remove an existing photo to attach a new one.');
         return;
       }
       const result = await DocumentPicker.getDocumentAsync({ type: ['image/*'], copyToCacheDirectory: true, multiple: true });
@@ -249,11 +236,11 @@ export default function SupportScreen() {
       const validAssets = (result.assets || []).filter(a => a && a.uri);
       const remainingSlots = 3 - attachments.length;
       if (validAssets.length > remainingSlots) {
-        Alert.alert('Limit Applied', `Only ${remainingSlots} photo(s) added. Maximum 3 photos allowed.`);
+        FeedxAlert.alert('Limit Applied', `Only ${remainingSlots} photo(s) added. Maximum 3 photos allowed.`);
       }
       setAttachments((prev) => [...prev, ...validAssets.slice(0, remainingSlots)]);
     } catch (e) {
-      Alert.alert('Attachment Error', e.message || 'Could not pick file.');
+      FeedxAlert.alert('Attachment Error', e.message || 'Could not pick file.');
     }
   };
 
@@ -287,7 +274,7 @@ export default function SupportScreen() {
     }
 
     if (hasError) {
-      Alert.alert('Validation Error', 'Please complete all required fields with valid details before reviewing your ticket.');
+      FeedxAlert.alert('Validation Error', 'Please complete all required fields with valid details before reviewing your ticket.');
       return;
     }
 
@@ -296,22 +283,22 @@ export default function SupportScreen() {
 
   const handleIssueSubmit = async () => {
     if (!user?.id) {
-      Alert.alert('Authentication Required', 'Please sign in before submitting a grievance.');
+      FeedxAlert.alert('Authentication Required', 'Please sign in before submitting a grievance.');
       return;
     }
     if (!issueCategory) {
-      Alert.alert('Category Required', 'Please select a grievance category first.');
+      FeedxAlert.alert('Category Required', 'Please select a grievance category first.');
       setViewMode('report_category');
       return;
     }
     const titleCheck = validateText(issueTitle, { min: 5, max: 100, fieldName: 'Issue Title' });
     if (!titleCheck.isValid) {
-      Alert.alert('Validation Error', titleCheck.error);
+      FeedxAlert.alert('Validation Error', titleCheck.error);
       return;
     }
     const descCheck = validateText(issueDesc, { min: 15, max: 1000, fieldName: 'Issue Description' });
     if (!descCheck.isValid) {
-      Alert.alert('Validation Error', descCheck.error);
+      FeedxAlert.alert('Validation Error', descCheck.error);
       return;
     }
     setLoading(true);
@@ -425,12 +412,12 @@ export default function SupportScreen() {
   const handleSuggestionSubmit = async () => {
     const titleCheck = validateText(suggTitle, { min: 5, max: 100, fieldName: 'Suggestion Title' });
     if (!titleCheck.isValid) {
-      Alert.alert('Validation Error', titleCheck.error);
+      FeedxAlert.alert('Validation Error', titleCheck.error);
       return;
     }
     const descCheck = validateText(suggDesc, { min: 10, max: 1000, fieldName: 'Description' });
     if (!descCheck.isValid) {
-      Alert.alert('Validation Error', descCheck.error);
+      FeedxAlert.alert('Validation Error', descCheck.error);
       return;
     }
     setLoading(true);
@@ -464,7 +451,7 @@ export default function SupportScreen() {
   const handleFeedbackSubmit = async () => {
     const fbCheck = validateText(fbText, { min: 5, max: 1000, fieldName: 'Feedback Text' });
     if (!fbCheck.isValid) {
-      Alert.alert('Validation Error', fbCheck.error);
+      FeedxAlert.alert('Validation Error', fbCheck.error);
       return;
     }
     setLoading(true);
@@ -532,7 +519,7 @@ export default function SupportScreen() {
       }
       setTimeline(base);
     } catch (e) {
-      Alert.alert('Message Error', e?.message || 'Could not send message.');
+      FeedxAlert.alert('Message Error', e?.message || 'Could not send message.');
     } finally {
       setSendingComment(false);
     }
@@ -636,7 +623,7 @@ export default function SupportScreen() {
         title: 'Grievance Closed',
         description: response || 'The grievance has been reviewed and closed by admin.',
         icon: 'x-circle',
-        color: '#EF4444',
+        color: '#FF8000',
       };
       stages = stages.slice(0, 3);
     } else if (isMerged) {
@@ -645,7 +632,7 @@ export default function SupportScreen() {
         title: 'Duplicate Merged',
         description: response || 'Merged into an existing parent ticket.',
         icon: 'git-merge',
-        color: '#8B5CF6',
+        color: '#0055FF',
       };
       stages = stages.slice(0, 3);
     }
@@ -759,14 +746,14 @@ export default function SupportScreen() {
           <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
             {/* Serious Support Header Illustration area */}
             <Animated.View entering={FadeInDown.duration(500).springify()} style={styles.heroSection}>
-              <LinearGradient colors={isDark ? ['rgba(239, 68, 68, 0.2)', 'rgba(185, 28, 28, 0.08)'] : ['#FEE2E2', '#FEF2F2']} style={styles.heroGradient}>
+              <LinearGradient colors={isDark ? ['rgba(255, 128, 0, 0.2)', 'rgba(185, 28, 28, 0.08)'] : ['#FFF1E2', '#FFF1E2']} style={styles.heroGradient}>
                 <View style={styles.heroText}>
                   <Text style={[styles.heroTitle, { color: isDark ? '#FFF' : '#7F1D1D' }]}>Campus Support Desk</Text>
-                  <Text style={[styles.heroDesc, { color: isDark ? 'rgba(255,255,255,0.7)' : '#991B1B' }]}>
+                  <Text style={[styles.heroDesc, { color: isDark ? 'rgba(255,255,255,0.7)' : '#A94300' }]}>
                     Strict safety grievance reporting, suggestions, and campus feedback.
                   </Text>
                 </View>
-                <MaterialCommunityIcons name="shield-alert-outline" size={76} color={isDark ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.25)'} style={styles.heroIllustration} />
+                <MaterialCommunityIcons name="shield-alert-outline" size={76} color={isDark ? 'rgba(255, 128, 0, 0.3)' : 'rgba(255, 128, 0, 0.25)'} style={styles.heroIllustration} />
               </LinearGradient>
             </Animated.View>
 
@@ -777,8 +764,8 @@ export default function SupportScreen() {
                 onPress={() => setViewMode('report_category')}
                 activeOpacity={0.85}
               >
-                <View style={[styles.iconWrap, { backgroundColor: 'rgba(239, 68, 68, 0.12)', borderColor: 'rgba(239, 68, 68, 0.3)' }]}>
-                  <Feather name="alert-triangle" size={24} color="#EF4444" />
+                <View style={[styles.iconWrap, { backgroundColor: 'rgba(255, 128, 0, 0.12)', borderColor: 'rgba(255, 128, 0, 0.3)' }]}>
+                  <Feather name="alert-triangle" size={24} color="#FF8000" />
                 </View>
                 <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Report an Issue (Strict Scope)</Text>
                 <Text style={[styles.cardDesc, { color: colors.textSecondary }]}>
@@ -871,14 +858,14 @@ export default function SupportScreen() {
         {viewMode === 'report_category' && (
           <ScrollView contentContainerStyle={styles.scrollContent}>
             {/* Prominent Strict Scope Banner (Point 8 / 16) */}
-            <View style={[styles.strictScopeNotice, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : '#FEF2F2', borderColor: isDark ? 'rgba(239, 68, 68, 0.4)' : '#F87171' }]}>
+            <View style={[styles.strictScopeNotice, { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.15)' : '#FFF1E2', borderColor: isDark ? 'rgba(255, 128, 0, 0.4)' : '#FF8000' }]}>
               <View style={styles.strictScopeHeader}>
-                <MaterialCommunityIcons name="alert-decagram" size={22} color="#EF4444" />
-                <Text style={[styles.strictScopeTitle, { color: isDark ? '#FCA5A5' : '#B91C1C' }]}>
+                <MaterialCommunityIcons name="alert-decagram" size={22} color="#FF8000" />
+                <Text style={[styles.strictScopeTitle, { color: isDark ? '#FCA5A5' : '#A94300' }]}>
                   Strict Safety Scope Notice
                 </Text>
               </View>
-              <Text style={[styles.strictScopeText, { color: isDark ? '#FECACA' : '#991B1B' }]}>
+              <Text style={[styles.strictScopeText, { color: isDark ? '#FECACA' : '#A94300' }]}>
                 Important: Currently, the Issue Submission system strictly focuses on serious concerns requiring immediate institutional action:
                 {'\n'}• 1. Ragging & Bullying
                 {'\n'}• 2. Harassment & Abuse
@@ -900,14 +887,14 @@ export default function SupportScreen() {
                   style={[
                     styles.catSelectBtn,
                     { backgroundColor: colors.card, borderColor: colors.cardBorder },
-                    issueCategory === cat && { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.2)' : 'rgba(239, 68, 68, 0.1)', borderColor: '#EF4444', borderWidth: 1.5 },
+                    issueCategory === cat && { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.2)' : 'rgba(255, 128, 0, 0.1)', borderColor: '#FF8000', borderWidth: 1.5 },
                   ]}
                   onPress={() => {
                     setIssueCategory(cat);
                     setViewMode('report_details');
                   }}
                 >
-                  <Text style={[styles.catSelectText, { color: colors.textPrimary }, issueCategory === cat && { color: '#EF4444', fontWeight: '900' }]}>
+                  <Text style={[styles.catSelectText, { color: colors.textPrimary }, issueCategory === cat && { color: '#FF8000', fontWeight: '900' }]}>
                     {cat}
                   </Text>
                 </TouchableOpacity>
@@ -924,7 +911,7 @@ export default function SupportScreen() {
               <Text style={[styles.formHeroSub, { color: colors.textMuted }]}>Category: {issueCategory}</Text>
             </View>
 
-            <View style={[styles.inputCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, issueTitleError ? { borderColor: '#EF4444' } : {}]}>
+            <View style={[styles.inputCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, issueTitleError ? { borderColor: '#FF8000' } : {}]}>
               <Text style={styles.inputLabel}>ISSUE TITLE *</Text>
               <TextInput
                 style={[styles.textInput, { color: colors.textPrimary }]}
@@ -941,7 +928,7 @@ export default function SupportScreen() {
               ) : null}
             </View>
 
-            <View style={[styles.inputCard, { minHeight: 120, backgroundColor: colors.card, borderColor: colors.cardBorder }, issueDescError ? { borderColor: '#EF4444' } : {}]}>
+            <View style={[styles.inputCard, { minHeight: 120, backgroundColor: colors.card, borderColor: colors.cardBorder }, issueDescError ? { borderColor: '#FF8000' } : {}]}>
               <Text style={styles.inputLabel}>DESCRIPTION *</Text>
               <TextInput
                 style={[styles.textInput, { color: colors.textPrimary, flex: 1, textAlignVertical: 'top', paddingVertical: 10 }]}
@@ -959,7 +946,7 @@ export default function SupportScreen() {
               ) : null}
             </View>
 
-            <View style={[styles.inputCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, issueLocError ? { borderColor: '#EF4444' } : {}]}>
+            <View style={[styles.inputCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }, issueLocError ? { borderColor: '#FF8000' } : {}]}>
               <Text style={styles.inputLabel}>LOCATION / CAMPUS AREA *</Text>
               <TextInput
                 style={[styles.textInput, { color: colors.textPrimary }]}
@@ -982,8 +969,8 @@ export default function SupportScreen() {
                 <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>{issueAnonymous ? 'Anonymous ON' : 'Anonymous OFF'}</Text>
                 <Text style={[styles.toggleSub, { color: colors.textMuted }]}>
                   {issueAnonymous
-                    ? 'Your identity is hidden. Only your report will be shared with authorized administrators.'
-                    : 'Your identity will be visible to authorized administrators for follow-up.'}
+                    ? 'Identity masked to college admins. Your report is handled confidentially while internal routing keeps ticket updates linked to you.'
+                    : 'Your verified profile (name, roll number & contact) will be visible to authorized administrators for direct follow-up.'}
                 </Text>
               </View>
               <TouchableOpacity
@@ -998,7 +985,7 @@ export default function SupportScreen() {
             <View style={styles.formAttachmentSection}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <Text style={styles.inputLabel}>ATTACH EVIDENCE PHOTOS (MAX 3)</Text>
-                <Text style={{ fontSize: 11, fontWeight: '800', color: attachments.length >= 3 ? '#EF4444' : '#10B981' }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', color: attachments.length >= 3 ? '#FF8000' : '#0055FF' }}>
                   {attachments.length}/3 selected
                 </Text>
               </View>
@@ -1030,7 +1017,7 @@ export default function SupportScreen() {
             </View>
 
             <TouchableOpacity style={styles.submitBtn} onPress={handleReviewTicket} activeOpacity={0.8}>
-              <LinearGradient colors={['#EF4444', '#DC2626']} style={styles.submitGradient}>
+              <LinearGradient colors={['#FF8000', '#A94300']} style={styles.submitGradient}>
                 <Text style={styles.submitBtnText}>Next: Review Ticket →</Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -1082,9 +1069,9 @@ export default function SupportScreen() {
               )}
 
               <Text style={styles.reviewHeading}>Identity Privacy Notice</Text>
-              <Text style={[styles.reviewConfidentialityText, { color: issueAnonymous ? '#F472B6' : '#60A5FA' }]}>
+              <Text style={[styles.reviewConfidentialityText, { color: issueAnonymous ? '#F472B6' : '#0055FF' }]}>
                 {issueAnonymous
-                  ? '🛡️ Anonymous Mode Active: Your identity, student profile, and contact details are completely hidden and stripped before storing in the database. Only your report description and evidence photos will be shared with authorized administrators.'
+                  ? '🛡️ Confidential Anonymous Mode: Your name, email, and roll number are masked from college administrators and the admin console. Your account ID is used strictly internally for secure routing, abuse prevention, and status updates.'
                   : '🔓 Public Mode Active: Your verified student profile (Name, Department, Academic Year, and Contact Details) will be visible to institutional coordinators to enable direct communication and swift on-campus resolution.'}
               </Text>
 
@@ -1094,7 +1081,7 @@ export default function SupportScreen() {
             </GlassCard>
 
             <TouchableOpacity style={styles.submitBtn} onPress={handleIssueSubmit} disabled={loading}>
-              <LinearGradient colors={[colors.danger, '#B91C1C']} style={styles.submitGradient}>
+              <LinearGradient colors={[colors.danger, '#A94300']} style={styles.submitGradient}>
                 {loading ? <ButtonLoading color="#FFF" /> : <Text style={styles.submitBtnText}>Submit Grievance Report</Text>}
               </LinearGradient>
             </TouchableOpacity>
@@ -1238,7 +1225,7 @@ export default function SupportScreen() {
             <Animated.View entering={FadeInDown.duration(400).springify()} style={styles.formHero}>
               <View style={styles.heroBadgeRow}>
                 <View style={styles.categoryHeaderBadge}>
-                  <Feather name="message-square" size={14} color="#60A5FA" />
+                  <Feather name="message-square" size={14} color="#0055FF" />
                   <Text style={styles.categoryHeaderBadgeText}>CAMPUS FEEDBACK HUB</Text>
                 </View>
               </View>
@@ -1262,7 +1249,7 @@ export default function SupportScreen() {
                       <MaterialCommunityIcons
                         name={star <= fbRating ? 'star' : 'star-outline'}
                         size={40}
-                        color={star <= fbRating ? '#F59E0B' : colors.textMuted}
+                        color={star <= fbRating ? '#FF8000' : colors.textMuted}
                       />
                     </TouchableOpacity>
                   ))}
@@ -1302,7 +1289,7 @@ export default function SupportScreen() {
                         style={[styles.suggChip, { backgroundColor: colors.inputBg, borderColor: colors.border }, isActive && styles.suggChipActive]}
                         onPress={() => setFbCategory(cat)}
                       >
-                        <Feather name={iconName} size={13} color={isActive ? '#F59E0B' : colors.textMuted} style={{ marginRight: 6 }} />
+                        <Feather name={iconName} size={13} color={isActive ? '#FF8000' : colors.textMuted} style={{ marginRight: 6 }} />
                         <Text style={[styles.suggChipText, { color: colors.textSecondary }, isActive && styles.suggChipTextActive]}>{cat}</Text>
                       </TouchableOpacity>
                     );
@@ -1333,7 +1320,7 @@ export default function SupportScreen() {
             {/* Submit Action Button */}
             <Animated.View entering={FadeInDown.delay(250).duration(400).springify()}>
               <TouchableOpacity style={styles.submitBtn} onPress={handleFeedbackSubmit} disabled={loading} activeOpacity={0.85}>
-                <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.submitGradient}>
+                <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.submitGradient}>
                   {loading ? (
                     <ButtonLoading color="#FFF" />
                   ) : (
@@ -1346,7 +1333,7 @@ export default function SupportScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.cancelBtn, { borderColor: isDark ? colors.cardBorder : '#E2E8F0', marginTop: 10 }]}
+                style={[styles.cancelBtn, { borderColor: isDark ? colors.cardBorder : '#E2E5EB', marginTop: 10 }]}
                 onPress={handleBackNavigation}
                 activeOpacity={0.7}
               >
@@ -1361,8 +1348,8 @@ export default function SupportScreen() {
         {viewMode === 'feedback_success' && (
           <View style={styles.successContainer}>
             <Animated.View entering={FadeInUp.springify()} style={styles.successIconCircle}>
-              <LinearGradient colors={['rgba(59, 130, 246, 0.2)', 'rgba(37, 99, 235, 0.1)']} style={StyleSheet.absoluteFill} />
-              <Feather name="heart" size={54} color="#60A5FA" />
+              <LinearGradient colors={['rgba(0, 85, 255, 0.2)', 'rgba(37, 99, 235, 0.1)']} style={StyleSheet.absoluteFill} />
+              <Feather name="heart" size={54} color="#0055FF" />
             </Animated.View>
 
             <Animated.View entering={FadeInDown.delay(100).springify()}>
@@ -1379,7 +1366,7 @@ export default function SupportScreen() {
 
             <Animated.View entering={FadeInDown.delay(300).springify()} style={{ width: '100%' }}>
               <TouchableOpacity style={styles.successDoneBtn} onPress={() => setViewMode('home')}>
-                <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.submitGradient}>
+                <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.submitGradient}>
                   <Text style={styles.submitBtnText}>Back to Support Desk</Text>
                 </LinearGradient>
               </TouchableOpacity>
@@ -1457,8 +1444,8 @@ export default function SupportScreen() {
                       const statusConf = isIssue
                         ? getStatusConfig(item.status, item.triage_status)
                         : myReportsTab === 'suggestions'
-                          ? { color: '#F59E0B', label: 'Submitted', bgColor: 'rgba(245, 158, 11, 0.1)' }
-                          : { color: '#3B82F6', label: `★ ${item.rating || 5}/5`, bgColor: 'rgba(59, 130, 246, 0.1)' };
+                          ? { color: '#FF8000', label: 'Submitted', bgColor: 'rgba(255, 128, 0, 0.1)' }
+                          : { color: '#0055FF', label: `★ ${item.rating || 5}/5`, bgColor: 'rgba(0, 85, 255, 0.1)' };
 
                       return (
                         <TouchableOpacity
@@ -1567,7 +1554,7 @@ export default function SupportScreen() {
                               <Image source={{ uri: url }} style={styles.attachmentThumb} resizeMode="cover" />
                             ) : (
                               <View style={styles.attachmentFileIcon}>
-                                <Feather name="file-text" size={22} color="#60A5FA" />
+                                <Feather name="file-text" size={22} color="#0055FF" />
                               </View>
                             )}
                             <View style={styles.attachmentMeta}>
@@ -1788,7 +1775,7 @@ export default function SupportScreen() {
               ) : (
                 <>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 4 }}>
-                    <Text style={{ color: '#F59E0B', fontSize: 18, fontWeight: '700' }}>
+                    <Text style={{ color: '#FF8000', fontSize: 18, fontWeight: '700' }}>
                       {'★'.repeat(detailModalItem?.rating || 5)}{'☆'.repeat(Math.max(0, 5 - (detailModalItem?.rating || 5)))}
                     </Text>
                     <Text style={{ color: colors.textSecondary, fontSize: 13 }}>({detailModalItem?.rating || 5}/5 Rating)</Text>
@@ -1885,9 +1872,9 @@ const styles = StyleSheet.create({
   iconWrap: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   cardTitle: { fontSize: 15, fontWeight: '900', color: '#FFF' },
   cardDesc: { fontSize: 11, color: 'rgba(255,255,255,0.5)', lineHeight: 17 },
-  warningCard: { backgroundColor: 'rgba(245, 158, 11, 0.08)', borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.25)', borderRadius: 16, padding: 16, marginBottom: 24 },
+  warningCard: { backgroundColor: 'rgba(255, 128, 0, 0.08)', borderWidth: 1, borderColor: 'rgba(255, 128, 0, 0.25)', borderRadius: 16, padding: 16, marginBottom: 24 },
   warningHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  warningTitle: { fontSize: 13, fontWeight: '850', color: '#F59E0B' },
+  warningTitle: { fontSize: 13, fontWeight: '850', color: '#FF8000' },
   warningText: { fontSize: 11, color: 'rgba(255,255,255,0.7)', lineHeight: 17 },
   faqSection: { gap: 10 },
   sectionHeading: { fontSize: 14, fontWeight: '800', color: '#FFF', letterSpacing: 0.5, marginBottom: 8 },
@@ -1921,7 +1908,7 @@ const styles = StyleSheet.create({
   formHeroSub: { fontSize: 12, color: 'rgba(255,255,255,0.45)' },
   categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   catSelectBtn: { width: '47%', height: 48, borderRadius: RADIUS.tile, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
-  catSelectBtnActive: { backgroundColor: '#F0F5FF', borderColor: COLORS.primary },
+  catSelectBtnActive: { backgroundColor: '#EDF3FF', borderColor: COLORS.primary },
   catSelectText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontFamily: FONT_FAMILY.bodyBold },
   catSelectTextActive: { color: COLORS.primary, fontFamily: FONT_FAMILY.bodyBold },
   inputCard: { backgroundColor: 'rgba(255,255,255,0.02)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', borderRadius: RADIUS.input, padding: 12, marginBottom: 12 },
@@ -1938,7 +1925,7 @@ const styles = StyleSheet.create({
   attachBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, borderRadius: RADIUS.button, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   attachBtnText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF' },
   attachmentPreviewRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  attachmentBubble: { backgroundColor: '#F0F5FF', paddingVertical: 6, paddingHorizontal: 12, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF' },
+  attachmentBubble: { backgroundColor: '#EDF3FF', paddingVertical: 6, paddingHorizontal: 12, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF' },
   attachmentBubbleText: { fontSize: 10, fontFamily: FONT_FAMILY.bodySemiBold, color: COLORS.primary, maxWidth: 120 },
   submitBtn: { borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 10 },
   submitGradient: { height: 50, alignItems: 'center', justifyContent: 'center' },
@@ -1948,7 +1935,7 @@ const styles = StyleSheet.create({
   reviewVal: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: '#FFF', marginBottom: 10, lineHeight: 18 },
   reviewConfidentialityText: { fontSize: 11, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.6)', lineHeight: 16, fontStyle: 'italic', marginBottom: 10 },
   successContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, marginTop: 40 },
-  successIconCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#DCE9FF', marginBottom: 20 },
+  successIconCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#EDF3FF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#DCE9FF', marginBottom: 20 },
   successTitle: { fontSize: 20, fontFamily: FONT_FAMILY.display, color: '#FFF', textAlign: 'center', marginBottom: 8 },
   successSub: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.6)', textAlign: 'center', lineHeight: 18, marginBottom: 20 },
   ticketCard: { width: '100%', backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: RADIUS.card, padding: 16, alignItems: 'center', marginBottom: 24 },
@@ -1964,7 +1951,7 @@ const styles = StyleSheet.create({
   successTrackText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14 },
   rowChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   suggChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  suggChipActive: { backgroundColor: '#FFF1E5', borderColor: COLORS.orange },
+  suggChipActive: { backgroundColor: '#FFF1E2', borderColor: COLORS.orange },
   suggChipText: { fontSize: 11, color: 'rgba(255,255,255,0.6)', fontFamily: FONT_FAMILY.bodySemiBold },
   suggChipTextActive: { color: COLORS.orangeDark, fontFamily: FONT_FAMILY.bodyBold },
   feedbackRatingCard: { padding: 18, alignItems: 'center', marginBottom: 12 },
@@ -1974,7 +1961,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: '#FFF', fontSize: 13, fontFamily: FONT_FAMILY.bodyMedium },
   filterTabsRow: { gap: 8 },
   filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  filterChipActive: { backgroundColor: '#F0F5FF', borderColor: COLORS.primary },
+  filterChipActive: { backgroundColor: '#EDF3FF', borderColor: COLORS.primary },
   filterChipText: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontFamily: FONT_FAMILY.bodyBold },
   filterChipTextActive: { color: COLORS.primary, fontFamily: FONT_FAMILY.bodyBold },
   tabRow: { flexDirection: 'row', paddingHorizontal: 20, marginTop: 14, gap: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
@@ -2150,7 +2137,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.85)',
   },
   commentSenderAdmin: {
-    color: '#60A5FA',
+    color: '#0055FF',
   },
   commentText: {
     fontSize: 12.5,
@@ -2174,7 +2161,7 @@ const styles = StyleSheet.create({
   attachmentHeader: {
     fontSize: 11.5,
     fontWeight: '800',
-    color: '#60A5FA',
+    color: '#0055FF',
     marginBottom: 8,
   },
   attachmentList: {
@@ -2202,19 +2189,19 @@ const styles = StyleSheet.create({
   sendCommentBtn: { backgroundColor: COLORS.primary, height: 44, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center' },
   sendCommentBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(16,22,38,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  detailModalCard: { width: '100%', padding: 20, gap: 10, borderRadius: RADIUS.hero, backgroundColor: '#162033', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  detailModalCard: { width: '100%', padding: 20, gap: 10, borderRadius: RADIUS.hero, backgroundColor: '#242424', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   detailModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   detailDescLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, marginTop: 10, letterSpacing: 0.5 },
   heroBadgeRow: { marginBottom: 8 },
-  categoryHeaderBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F0F5FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF', alignSelf: 'flex-start' },
+  categoryHeaderBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#EDF3FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCE9FF', alignSelf: 'flex-start' },
   categoryHeaderBadgeText: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 0.8, marginLeft: 5 },
   starTouchArea: { padding: 4 },
-  sentimentBadge: { marginTop: 12, backgroundColor: '#FFF1E5', paddingHorizontal: 14, paddingVertical: 6, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#FFB36B' },
+  sentimentBadge: { marginTop: 12, backgroundColor: '#FFF1E2', paddingHorizontal: 14, paddingVertical: 6, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#FFB36B' },
   sentimentText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: '#A94300' },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   charCounter: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '700' },
   toggleIconWrap: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  toggleIconWrapActive: { backgroundColor: 'rgba(245, 158, 11, 0.15)' },
+  toggleIconWrapActive: { backgroundColor: 'rgba(255, 128, 0, 0.15)' },
   toggleKnob: { width: 16, height: 16, borderRadius: 8, backgroundColor: '#FFF' },
   toggleKnobOn: { alignSelf: 'flex-end' },
   toggleKnobOff: { alignSelf: 'flex-start' },
@@ -2222,10 +2209,10 @@ const styles = StyleSheet.create({
   photoThumbGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 10 },
   photoThumbBox: { width: 76, height: 76, borderRadius: 12, overflow: 'hidden', position: 'relative', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', backgroundColor: 'rgba(0,0,0,0.3)' },
   photoThumbImg: { width: '100%', height: '100%', borderRadius: 12 },
-  photoRemoveBadge: { position: 'absolute', top: 4, right: 4, width: 20, height: 20, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.9)', alignItems: 'center', justifyContent: 'center' },
+  photoRemoveBadge: { position: 'absolute', top: 4, right: 4, width: 20, height: 20, borderRadius: 10, backgroundColor: 'rgba(255, 128, 0,0.9)', alignItems: 'center', justifyContent: 'center' },
   photoIndexBadge: { position: 'absolute', bottom: 4, left: 4, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.7)' },
   photoIndexText: { color: '#FFF', fontSize: 9, fontWeight: '800' },
-  inlineErrorText: { color: '#EF4444', fontSize: 11, fontWeight: '700', marginTop: 4, marginLeft: 2 },
+  inlineErrorText: { color: '#FF8000', fontSize: 11, fontWeight: '700', marginTop: 4, marginLeft: 2 },
   attachmentGrid: {
     gap: 10,
     marginTop: 4,
@@ -2250,7 +2237,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 8,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2265,7 +2252,7 @@ const styles = StyleSheet.create({
   },
   attachmentActionSub: {
     fontSize: 11,
-    color: '#60A5FA',
+    color: '#0055FF',
     fontWeight: '600',
   },
   imageViewerOverlay: {

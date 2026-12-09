@@ -1,16 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  Platform,
-  KeyboardAvoidingView,
-  ActivityIndicator,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, Platform, KeyboardAvoidingView, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowLeft,
@@ -136,7 +126,10 @@ export default function ProfileEditScreen() {
   // Immediately initialize form state from existing in-memory user
   useEffect(() => {
     if (user) {
-      populateFromProfile(user);
+      const timer = setTimeout(() => {
+        populateFromProfile(user);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [populateFromProfile]);
 
@@ -236,14 +229,14 @@ export default function ProfileEditScreen() {
 
     if (!finalFirstName) {
       setFirstNameError('First Name is required.');
-      return Alert.alert('Missing Name', 'Please enter your First Name.');
+      return FeedxAlert.alert('Missing Name', 'Please enter your First Name.');
     }
     if (finalFirstName.length < 2 || !/^[a-zA-Z\s]+$/.test(finalFirstName)) {
       setFirstNameError('First Name must contain only letters (min 2 characters).');
-      return Alert.alert('Invalid Name', 'First Name must contain only letters (min 2 characters).');
+      return FeedxAlert.alert('Invalid Name', 'First Name must contain only letters (min 2 characters).');
     }
     if (finalLastName && !/^[a-zA-Z\s]+$/.test(finalLastName)) {
-      return Alert.alert('Invalid Name', 'Last Name must contain only letters.');
+      return FeedxAlert.alert('Invalid Name', 'Last Name must contain only letters.');
     }
 
     const phoneVal = phone.trim();
@@ -251,7 +244,7 @@ export default function ProfileEditScreen() {
       const phoneCheck = validatePhone(phoneVal);
       if (!phoneCheck.isValid) {
         setPhoneError(phoneCheck.error || 'Please enter a valid 10-digit phone number.');
-        return Alert.alert('Invalid Phone', phoneCheck.error || 'Please enter a valid 10-digit phone number.');
+        return FeedxAlert.alert('Invalid Phone', phoneCheck.error || 'Please enter a valid 10-digit phone number.');
       }
     }
 
@@ -260,7 +253,7 @@ export default function ProfileEditScreen() {
       const dobCheck = validateDOB(dobVal);
       if (!dobCheck.isValid) {
         setDobError(dobCheck.error || 'Please enter a valid date of birth.');
-        return Alert.alert('Invalid Date', dobCheck.error || 'Please enter a valid date of birth.');
+        return FeedxAlert.alert('Invalid Date', dobCheck.error || 'Please enter a valid date of birth.');
       }
     }
 
@@ -348,14 +341,14 @@ export default function ProfileEditScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => { });
       } catch { }
 
-      Alert.alert(
+      FeedxAlert.alert(
         'Profile saved',
         'Your profile details have been updated.',
         [{ text: 'OK', onPress: () => safeBack('/(tabs)/user_profile') }]
       );
     } catch (e: any) {
       console.error('[ProfileEdit] Save failed:', e);
-      Alert.alert(
+      FeedxAlert.alert(
         'Save Failed',
         e.message || 'Unable to update profile details in the database. Please try again.',
         [{ text: 'OK' }]
@@ -382,7 +375,10 @@ export default function ProfileEditScreen() {
 
   useEffect(() => {
     if (!loading && initialSnapshot === null) {
-      setInitialSnapshot(currentSnapshot);
+      const timer = setTimeout(() => {
+        setInitialSnapshot(currentSnapshot);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [loading, initialSnapshot, currentSnapshot]);
 
@@ -391,7 +387,7 @@ export default function ProfileEditScreen() {
       safeBack('/(tabs)/user_profile');
       return;
     }
-    Alert.alert(
+    FeedxAlert.alert(
       'Discard changes?',
       'You have unsaved changes to your profile.',
       [
@@ -406,7 +402,7 @@ export default function ProfileEditScreen() {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) {
-        Alert.alert('Permission needed', 'Allow photo library access to change your profile picture.');
+        FeedxAlert.alert('Permission needed', 'Allow photo library access to change your profile picture.');
         return;
       }
       const res = await ImagePicker.launchImageLibraryAsync({
@@ -424,7 +420,7 @@ export default function ProfileEditScreen() {
         useAuthStore.getState().setUser(updated);
       }
     } catch (e: any) {
-      Alert.alert('Photo upload failed', e?.message || 'Could not update profile photo.');
+      FeedxAlert.alert('Photo upload failed', e?.message || 'Could not update profile photo.');
     } finally {
       setUploadingPhoto(false);
     }
@@ -1089,8 +1085,8 @@ const styles = StyleSheet.create({
   warningBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF1E5',
-    borderColor: '#FF963D',
+    backgroundColor: '#FFF1E2',
+    borderColor: '#FF8000',
     borderWidth: 1,
     borderRadius: RADIUS.card,
     padding: 10,
@@ -1106,7 +1102,7 @@ const styles = StyleSheet.create({
   retryBtn: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     borderRadius: 999,
   },
   retryBtnText: {
@@ -1348,7 +1344,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: '#EF4444',
+    color: '#FF8000',
     marginTop: 4,
     marginLeft: 2,
   },

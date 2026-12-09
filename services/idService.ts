@@ -131,17 +131,56 @@ export function resolveQuizueId(userOrStudent?: any): string {
   return `QUIZUE-${code}`;
 }
 
+import { supabase } from '@/lib/supabase';
+
 /**
  * Generates secure verification payload / verification URL for the QR code
+ * @deprecated Use issueSignedQrToken for server-signed nonce QR tokens (VULN-011).
  */
 export function getQrVerificationPayload(feedxId: string, quizueId?: string): string {
   const cleanId = (feedxId || '').trim().toUpperCase();
   const qId = quizueId || resolveQuizueId({ feedx_id: cleanId });
-  // Encodes verification link containing the official FEEDX ID and secure Quizue association
   return JSON.stringify({
     fid: cleanId,
     qid: qId,
     type: 'FEEDX_STUDENT_VERIFICATION',
     v: 1,
   });
+}
+
+/**
+ * Issues a short-lived server-signed QR token with nonce (VULN-011).
+ */
+export async function issueSignedQrToken(
+  tokenType: 'student_id' | 'event_ticket' = 'student_id',
+  eventId?: string | null,
+  ttlSeconds: number = 300
+) {
+  const { data, error } = await supabase.rpc('issue_signed_qr_token', {
+    p_token_type: tokenType,
+    p_event_id: eventId || null,
+    p_ttl_seconds: ttlSeconds,
+  });
+  if (error) throw error;
+  return data as {
+    token: string;
+    nonce: string;
+    signature: string;
+    type: string;
+    feedx_id: string | null;
+    event_id: string | null;
+    expires_at: string;
+  };
+}
+
+/**
+ * Verifies a server-signed QR token via verify_signed_qr_token RPC (VULN-011).
+ */
+export async function verifySignedQrToken(token: string, eventId?: string | null) {
+  const { data, error } = await supabase.rpc('verify_signed_qr_token', {
+    p_token: token,
+    p_event_id: eventId || null,
+  });
+  if (error) throw error;
+  return data;
 }

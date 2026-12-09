@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  Dimensions,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -27,18 +19,16 @@ export default function AIRoadmapComingSoonScreen() {
   const { user } = useUser();
   const { colors, isDark } = useTheme();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger } = useResponsive();
-  const [notified, setNotified] = useState(false);
+  const [notified, setNotified] = useState(() => {
+    const storageKey = user?.id ? `roadmap_notified_${user.id}` : 'roadmap_notified';
+    return Boolean(storage.getBoolean(storageKey) || storage.getBoolean('roadmap_notified'));
+  });
   const [submitting, setSubmitting] = useState(false);
 
   React.useEffect(() => {
-    // 1. Check local storage first
     const storageKey = user?.id ? `roadmap_notified_${user.id}` : 'roadmap_notified';
-    const isLocallyNotified = storage.getBoolean(storageKey) || storage.getBoolean('roadmap_notified');
-    if (isLocallyNotified) {
-      setNotified(true);
-    }
 
-    // 2. Sync with Supabase database if logged in
+    // Sync with Supabase database if logged in
     if (user?.id) {
       (async () => {
         try {
@@ -62,7 +52,7 @@ export default function AIRoadmapComingSoonScreen() {
 
   const handleNotifyMe = async () => {
     if (notified) {
-      Alert.alert('Already Registered', 'You are already on the priority waitlist for AI Roadmap Generator!');
+      FeedxAlert.alert('Already Registered', 'You are already on the priority waitlist for AI Roadmap Generator!');
       return;
     }
 
@@ -82,7 +72,7 @@ export default function AIRoadmapComingSoonScreen() {
       storage.set('roadmap_notified', true);
       setNotified(true);
 
-      Alert.alert(
+      FeedxAlert.alert(
         '🚀 Priority Access Requested!',
         'You have been added to the AI Roadmap early access waitlist. We will notify you as soon as it launches!'
       );
@@ -91,7 +81,7 @@ export default function AIRoadmapComingSoonScreen() {
       storage.set(storageKey, true);
       storage.set('roadmap_notified', true);
       setNotified(true);
-      Alert.alert('Subscribed!', 'We will notify you when AI Roadmap Generator launches.');
+      FeedxAlert.alert('Subscribed!', 'We will notify you when AI Roadmap Generator launches.');
     } finally {
       setSubmitting(false);
     }
@@ -263,15 +253,15 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   comingSoonBadge: {
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 20,
   },
   badgeText: {
-    color: '#06B6D4',
+    color: '#0055FF',
     fontSize: 13,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -294,12 +284,12 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     borderWidth: 1,
     borderColor: '#DCE9FF',
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.glow('#0B63F6'),
+    ...SHADOWS.glow('#0055FF'),
   },
   textGroup: {
     alignItems: 'center',
@@ -349,7 +339,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: RADIUS.tile,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     alignItems: 'center',
     justifyContent: 'center',
   },

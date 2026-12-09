@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View, Image, Platform, Linking } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, Image, Platform, Linking } from 'react-native';
 import { SkeletonLoader } from '@/components/ui/Loaders';
 import { CalendarDays, Clock3, Users, CheckCircle, Award, AlertCircle } from 'lucide-react-native';
 import { Feather } from '@expo/vector-icons';
@@ -59,9 +60,11 @@ export default function EventDetailScreen() {
   };
 
   useEffect(() => {
-    load();
+    const initTimer = setTimeout(() => {
+      void load();
+    }, 0);
 
-    if (!id) return;
+    if (!id) return () => clearTimeout(initTimer);
 
     // 1. Real-time subscription to event registrations table with unique channel ID
     const channelId = `event_regs_${id}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
@@ -119,11 +122,11 @@ export default function EventDetailScreen() {
       queryClient.invalidateQueries({ queryKey: ['events'] });
       queryClient.invalidateQueries({ queryKey: ['event_registrations'] });
       await load();
-      Alert.alert('Registered', 'You have successfully registered for this event.');
+      FeedxAlert.alert('Registered', 'You have successfully registered for this event.');
     } catch (e) {
       setRegistered(false);
       setEvent(prev => prev ? { ...prev, registered: Math.max(0, (Number(prev.registered) || 1) - 1) } : prev);
-      Alert.alert('Registration Failed', e.message || 'Unable to register.');
+      FeedxAlert.alert('Registration Failed', e.message || 'Unable to register.');
     } finally {
       setLoading(false);
     }
@@ -131,7 +134,7 @@ export default function EventDetailScreen() {
 
   const handleCancel = async () => {
     if (!user?.id || !registered) return;
-    Alert.alert('Cancel Registration', 'Remove your registration for this event?', [
+    FeedxAlert.alert('Cancel Registration', 'Remove your registration for this event?', [
       { text: 'Keep', style: 'cancel' },
       {
         text: 'Cancel Registration',
@@ -149,7 +152,7 @@ export default function EventDetailScreen() {
           } catch (e) {
             setRegistered(true);
             setEvent(prev => prev ? { ...prev, registered: (Number(prev.registered) || 0) + 1 } : prev);
-            Alert.alert('Error', e.message || 'Could not cancel registration.');
+            FeedxAlert.alert('Error', e.message || 'Could not cancel registration.');
           } finally {
             setLoading(false);
           }
@@ -193,16 +196,16 @@ export default function EventDetailScreen() {
   const handleOpenExternalRegistration = () => {
     const rawUrl = String(event?.registration_url || '').trim();
     if (!rawUrl) {
-      Alert.alert('Notice', 'No registration link specified for this event.');
+      FeedxAlert.alert('Notice', 'No registration link specified for this event.');
       return;
     }
     const candidate = rawUrl.includes('://') ? rawUrl : `https://${rawUrl}`;
     if (!isSafeHttpUrl(candidate)) {
-      Alert.alert('Invalid Link', 'This registration URL cannot be opened.');
+      FeedxAlert.alert('Invalid Link', 'This registration URL cannot be opened.');
       return;
     }
     Linking.openURL(candidate).catch(() => {
-      Alert.alert('Unable to Open Link', 'The registration URL could not be opened on your device.');
+      FeedxAlert.alert('Unable to Open Link', 'The registration URL could not be opened on your device.');
     });
   };
 

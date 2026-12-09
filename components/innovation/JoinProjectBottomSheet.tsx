@@ -1,19 +1,7 @@
 import React, { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  Modal,
-  ScrollView,
-  TextInput,
-  Alert,
-  Linking,
-  Platform,
-  ActivityIndicator,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, TouchableOpacity, View, Modal, ScrollView, TextInput, Linking, Platform, ActivityIndicator } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, SPACING } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
@@ -64,12 +52,12 @@ export default function JoinProjectBottomSheet({ visible, onClose, project, curr
   const handleSendRequest = async () => {
     // Validation
     if (!message.trim()) {
-      Alert.alert('Validation Error', 'Please write a message to the project owner.');
+      FeedxAlert.alert('Validation Error', 'Please write a message to the project owner.');
       return;
     }
 
     if (portfolio.trim() && !portfolio.toLowerCase().startsWith('http')) {
-      Alert.alert('Validation Error', 'Please enter a valid portfolio URL (starting with http:// or https://).');
+      FeedxAlert.alert('Validation Error', 'Please enter a valid portfolio URL (starting with http:// or https://).');
       return;
     }
 
@@ -92,7 +80,7 @@ export default function JoinProjectBottomSheet({ visible, onClose, project, curr
       }
 
       if (!targetEmail) {
-        Alert.alert(
+        FeedxAlert.alert(
           'Contact Unavailable',
           "Unable to retrieve the project owner's contact email. Please ensure the author has registered their email.",
           [{ text: 'OK' }]
@@ -157,13 +145,13 @@ ${currentUser?.full_name || 'Student Innovator'}`;
       if (supported) {
         await Linking.openURL(mailtoUrl);
       } else {
-        Alert.alert('Email Client Unavailable', 'We recorded the request in-app, but could not launch your default email client.');
+        FeedxAlert.alert('Email Client Unavailable', 'We recorded the request in-app, but could not launch your default email client.');
       }
 
       // Show success screen
       setSuccess(true);
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to send collaboration request.');
+      FeedxAlert.alert('Error', err.message || 'Failed to send collaboration request.');
     } finally {
       setSending(false);
     }
@@ -204,7 +192,7 @@ ${currentUser?.full_name || 'Student Innovator'}`;
           {success ? (
             <View style={styles.successContainer}>
               <View style={styles.successIconWrap}>
-                <Feather name="check-circle" size={54} color="#10B981" />
+                <Feather name="check-circle" size={54} color="#0055FF" />
               </View>
               <Text style={[styles.successTitle, { color: colors.textPrimary }]}>Collaboration Request Ready</Text>
               <Text style={[styles.successText, { color: colors.textSecondary }]}>
@@ -212,9 +200,9 @@ ${currentUser?.full_name || 'Student Innovator'}`;
               </Text>
 
               <TouchableOpacity style={styles.successBtn} onPress={handleCloseSuccess}>
-                <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.successGradient}>
+                <View style={[styles.successGradient, { backgroundColor: '#0055FF' }]}>
                   <Text style={styles.successBtnText}>Return to Community Projects</Text>
-                </LinearGradient>
+                </View>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.secondarySuccessBtn} onPress={handleCloseSuccess}>
@@ -335,7 +323,7 @@ ${currentUser?.full_name || 'Student Innovator'}`;
                 disabled={sending}
                 activeOpacity={0.85}
               >
-                <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.ctaGradient}>
+                <View style={[styles.ctaGradient, { backgroundColor: '#0055FF' }]}>
                   {sending ? (
                     <ActivityIndicator size="small" color="#FFF" />
                   ) : (
@@ -344,7 +332,7 @@ ${currentUser?.full_name || 'Student Innovator'}`;
                       <Text style={styles.ctaText}>Send Collaboration Request</Text>
                     </>
                   )}
-                </LinearGradient>
+                </View>
               </TouchableOpacity>
             </View>
           )}
@@ -423,7 +411,7 @@ const styles = StyleSheet.create({
   },
   stageTag: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -432,7 +420,7 @@ const styles = StyleSheet.create({
   stageTagText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   profileRow: {
     flexDirection: 'row',
@@ -493,7 +481,7 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    backgroundColor: 'rgba(0, 85, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,

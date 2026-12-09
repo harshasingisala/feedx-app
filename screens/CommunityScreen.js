@@ -1,22 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  RefreshControl,
-  Alert,
-  TextInput,
-  ScrollView,
-  Share,
-  ActivityIndicator,
-  AppState,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, View, Text, TouchableOpacity, RefreshControl, TextInput, ScrollView, Share, ActivityIndicator, AppState, Platform, Modal } from 'react-native';
 import { scheduleAfterTransition } from '@/utils/scheduleIdle';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getSafeTopPadding, useResponsive } from '@/constants/responsive';
-import { ArrowLeft, Search, X, Info, RefreshCw, ArrowUpCircle, BarChart2, Bell } from 'lucide-react-native';
+import { ArrowLeft, Search, X, Info, RefreshCw, ArrowUpCircle, BarChart2, Bell, Shield, ExternalLink } from 'lucide-react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -44,6 +32,7 @@ import { PostOptionsSheet } from '@/components/community/PostOptionsSheet';
 import { resolveCommunityMedia } from '@/utils/mediaResolver';
 import { Image as ExpoImage } from 'expo-image';
 import { safeBack } from '@/utils/navigation';
+import { LEGAL_URLS, openLegalUrl } from '@/components/legal/legalLinks';
 
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
@@ -64,6 +53,7 @@ export default function CommunityScreen() {
   const [activeOptionsPost, setActiveOptionsPost] = useState(null);
   const [activeVisiblePostId, setActiveVisiblePostId] = useState(null);
   const [isScreenFocused, setIsScreenFocused] = useState(true);
+  const [safetyModalVisible, setSafetyModalVisible] = useState(false);
 
   const role = String(user?.role || '').trim().toLowerCase();
   const isSuperAdmin = role === 'super_admin' || role === 'admin' || role === 'inst_admin';
@@ -143,7 +133,9 @@ export default function CommunityScreen() {
   };
 
   useEffect(() => {
-    fetchUserEngagement();
+    const initTimer = setTimeout(() => {
+      void fetchUserEngagement();
+    }, 0);
 
     let rtTimeout = null;
     const scheduleRefetch = (withEngagement = false) => {
@@ -185,7 +177,7 @@ export default function CommunityScreen() {
   // Pause all video playback when navigating away from Community screen
   useFocusEffect(
     useCallback(() => {
-      setIsScreenFocused(true);
+      const focusTimer = setTimeout(() => setIsScreenFocused(true), 0);
       const now = Date.now();
       let task = null;
       if (now - lastCommunityFocusRef.current > 20_000) {
@@ -195,6 +187,7 @@ export default function CommunityScreen() {
         });
       }
       return () => {
+        clearTimeout(focusTimer);
         setIsScreenFocused(false);
         setActiveVisiblePostId(null);
         task?.cancel();
@@ -212,25 +205,20 @@ export default function CommunityScreen() {
     return () => sub.remove();
   }, []);
 
-  // Helper to identify video posts reliably via unified media resolver
-  const isVideoPost = (p) => {
-    if (!p) return false;
-    const resolved = resolveCommunityMedia(p);
-    return resolved.type === 'video';
-  };
-
   // Viewability config: Video must be at least 60% visible to autoplay
-  const viewabilityConfig = useRef({
+  const viewabilityConfig = useMemo(() => ({
     itemVisiblePercentThreshold: 60,
     minimumViewTime: 120, // Smooth responsive autoplay
-  }).current;
+  }), []);
 
   // Viewable items handler: Guarantees ONLY ONE video post plays at any time (highest visibility item >= 60%)
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     if (viewableItems && viewableItems.length > 0) {
-      const qualifyingVideos = viewableItems.filter((vi) => vi.isViewable && isVideoPost(vi.item));
+      const qualifyingVideos = viewableItems.filter((vi) => {
+        if (!vi.isViewable || !vi.item) return false;
+        return resolveCommunityMedia(vi.item).type === 'video';
+      });
       if (qualifyingVideos.length > 0) {
-        // Pick the top/most visible qualifying video post
         const activeVideo = qualifyingVideos[0];
         setActiveVisiblePostId(activeVideo.item.id);
       } else {
@@ -239,7 +227,7 @@ export default function CommunityScreen() {
     } else {
       setActiveVisiblePostId(null);
     }
-  }).current;
+  }, []);
 
   const onRefresh = useCallback(() => {
     refetch();
@@ -302,15 +290,15 @@ export default function CommunityScreen() {
   const handlePinToggle = async (postId, currentPinned) => {
     try {
       await togglePinPostAdmin(postId, currentPinned);
-      Alert.alert('Post Pin Status Updated', currentPinned ? 'Post unpinned.' : 'Post pinned to top of feed!');
+      FeedxAlert.alert('Post Pin Status Updated', currentPinned ? 'Post unpinned.' : 'Post pinned to top of feed!');
       refetch();
     } catch (e) {
-      Alert.alert('Pin Toggle Failed', e?.message || 'Error toggling pin status.');
+      FeedxAlert.alert('Pin Toggle Failed', e?.message || 'Error toggling pin status.');
     }
   };
 
   const handleDeletePost = async (postId) => {
-    Alert.alert('Delete Community Post', 'Are you sure you want to remove this post?', [
+    FeedxAlert.alert('Delete Community Post', 'Are you sure you want to remove this post?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -320,7 +308,7 @@ export default function CommunityScreen() {
             await deleteCommunityPostAdmin(postId);
             refetch();
           } catch (e) {
-            Alert.alert('Error', e?.message || 'Failed to delete post.');
+            FeedxAlert.alert('Error', e?.message || 'Failed to delete post.');
           }
         },
       },
@@ -376,6 +364,14 @@ export default function CommunityScreen() {
           </View>
 
           <View style={styles.headerRightActions}>
+            <TouchableOpacity
+              onPress={() => setSafetyModalVisible(true)}
+              style={styles.headerIconBtn}
+              accessibilityLabel="Community Guidelines and Child Safety"
+            >
+              <Shield size={19} color={colors.primary} strokeWidth={2} />
+            </TouchableOpacity>
+
             <TouchableOpacity onPress={() => setShowSearch(!showSearch)} style={styles.headerIconBtn}>
               <Search size={19} color={colors.textPrimary} strokeWidth={2} />
             </TouchableOpacity>
@@ -559,6 +555,78 @@ export default function CommunityScreen() {
         userId={user?.id || ''}
         onPostCreated={() => refetch()}
       />
+
+      {/* Community Guidelines & Safety Sheet */}
+      <Modal
+        visible={safetyModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setSafetyModalVisible(false)}
+      >
+        <View style={styles.safetyOverlay}>
+          <TouchableOpacity
+            style={styles.safetyBackdrop}
+            activeOpacity={1}
+            onPress={() => setSafetyModalVisible(false)}
+          />
+          <View style={[styles.safetySheet, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={[styles.safetyHandle, { backgroundColor: colors.borderStrong }]} />
+            <Text style={[styles.safetyTitle, { color: colors.textPrimary }]}>
+              Community Safety & Guidelines
+            </Text>
+            <Text style={[styles.safetySubtitle, { color: colors.textMuted }]}>
+              FEEDX is committed to respectful campus discussions and zero tolerance for harassment or exploitation.
+            </Text>
+
+            <TouchableOpacity
+              style={[styles.safetyLinkRow, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}
+              onPress={() => openLegalUrl(LEGAL_URLS.communityGuidelines)}
+              activeOpacity={0.75}
+            >
+              <Shield size={18} color={colors.primary} strokeWidth={2} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.safetyLinkTitle, { color: colors.textPrimary }]}>Community Guidelines</Text>
+                <Text style={[styles.safetyLinkSub, { color: colors.textMuted }]}>Academic integrity & respectful conduct</Text>
+              </View>
+              <ExternalLink size={16} color={colors.primary} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.safetyLinkRow, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}
+              onPress={() => openLegalUrl(LEGAL_URLS.childSafety)}
+              activeOpacity={0.75}
+            >
+              <Info size={18} color={colors.orangeDark} strokeWidth={2} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.safetyLinkTitle, { color: colors.textPrimary }]}>Child Safety Standards</Text>
+                <Text style={[styles.safetyLinkSub, { color: colors.textMuted }]}>CSAE prevention & reporting channels</Text>
+              </View>
+              <ExternalLink size={16} color={colors.orangeDark} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.safetyLinkRow, { backgroundColor: colors.inputBg, borderColor: colors.border }]}
+              onPress={() => openLegalUrl(LEGAL_URLS.privacyPolicy)}
+              activeOpacity={0.75}
+            >
+              <Info size={18} color={colors.textSecondary} strokeWidth={2} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.safetyLinkTitle, { color: colors.textPrimary }]}>Privacy Policy</Text>
+                <Text style={[styles.safetyLinkSub, { color: colors.textMuted }]}>How your community data is protected</Text>
+              </View>
+              <ExternalLink size={16} color={colors.textMuted} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.safetyCloseBtn, { backgroundColor: colors.primary }]}
+              onPress={() => setSafetyModalVisible(false)}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.safetyCloseBtnText}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -566,6 +634,69 @@ export default function CommunityScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  safetyOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+  },
+  safetyBackdrop: {
+    flex: 1,
+  },
+  safetySheet: {
+    borderTopLeftRadius: RADIUS.sheet,
+    borderTopRightRadius: RADIUS.sheet,
+    borderWidth: 1,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 28,
+    gap: 12,
+  },
+  safetyHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 4,
+  },
+  safetyTitle: {
+    fontFamily: FONT_FAMILY.heading,
+    fontSize: 18,
+  },
+  safetySubtitle: {
+    fontFamily: FONT_FAMILY.body,
+    fontSize: 12.5,
+    lineHeight: 18,
+    marginBottom: 4,
+  },
+  safetyLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: RADIUS.tile,
+    borderWidth: 1,
+  },
+  safetyLinkTitle: {
+    fontFamily: FONT_FAMILY.bodySemiBold,
+    fontSize: 14,
+  },
+  safetyLinkSub: {
+    fontFamily: FONT_FAMILY.body,
+    fontSize: 11.5,
+    marginTop: 1,
+  },
+  safetyCloseBtn: {
+    height: 50,
+    borderRadius: RADIUS.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  safetyCloseBtnText: {
+    color: '#FFFFFF',
+    fontFamily: FONT_FAMILY.bodyBold,
+    fontSize: 15,
   },
   header: {
     paddingHorizontal: SPACING.md,

@@ -1,17 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
-  Alert,
-  Share,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Share, KeyboardAvoidingView, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp, Layout } from 'react-native-reanimated';
@@ -92,9 +81,11 @@ export default function PostDetailScreen() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
 
-    if (!id) return;
+    if (!id) return () => clearTimeout(timer);
     const channelName = `post_detail_rt_${id}_${Date.now()}`;
     const channel = supabase
       .channel(channelName)
@@ -200,12 +191,12 @@ export default function PostDetailScreen() {
     } catch (err: any) {
       const msg = err?.message || 'Unable to post comment.';
       if (msg.includes('is_deleted') || msg.includes('fix_community_comments_is_deleted')) {
-        Alert.alert(
+        FeedxAlert.alert(
           'Database Setup Required',
           'Please execute the script "supabase/fix_community_comments_is_deleted.sql" in your Supabase SQL Editor to enable comments.'
         );
       } else {
-        Alert.alert('Comment Failed', msg);
+        FeedxAlert.alert('Comment Failed', msg);
       }
     } finally {
       setSendingComment(false);
@@ -245,7 +236,7 @@ export default function PostDetailScreen() {
     if (!post) return;
     const mediaUrl = post.image_url || (Array.isArray(post.images) && post.images[0]);
     if (!mediaUrl) {
-      Alert.alert('No Media', 'This post does not contain any downloadable images.');
+      FeedxAlert.alert('No Media', 'This post does not contain any downloadable images.');
       return;
     }
     const filename = mediaUrl.split('/').pop()?.split('?')[0] || 'feedx_community_post.jpg';
@@ -265,7 +256,7 @@ export default function PostDetailScreen() {
   };
 
   const handleDeleteComment = (commentId: string) => {
-    Alert.alert('Delete Comment', 'Are you sure you want to delete this comment?', [
+    FeedxAlert.alert('Delete Comment', 'Are you sure you want to delete this comment?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -275,7 +266,7 @@ export default function PostDetailScreen() {
             await deleteCommunityComment(commentId, id as string);
             setComments((prev) => prev.filter((c) => c.id !== commentId && c.parent_id !== commentId));
           } catch (err: any) {
-            Alert.alert('Error', err?.message || 'Failed to delete comment.');
+            FeedxAlert.alert('Error', err?.message || 'Failed to delete comment.');
           }
         },
       },
@@ -283,40 +274,40 @@ export default function PostDetailScreen() {
   };
 
   const handleReportComment = (commentId: string) => {
-    Alert.alert('Report Comment', 'Select reason for reporting this comment to Superadmin:', [
+    FeedxAlert.alert('Report Comment', 'Select reason for reporting this comment to Superadmin:', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Inappropriate Content',
         onPress: async () => {
           await reportCommunityItem({ commentId, userId: user?.id, reason: 'Inappropriate Content' });
-          Alert.alert('Reported', 'Thank you. The Superadmin moderation team will review this comment.');
+          FeedxAlert.alert('Reported', 'Thank you. The Superadmin moderation team will review this comment.');
         },
       },
       {
         text: 'Spam or Harassment',
         onPress: async () => {
           await reportCommunityItem({ commentId, userId: user?.id, reason: 'Spam / Harassment' });
-          Alert.alert('Reported', 'Thank you. The Superadmin moderation team will review this comment.');
+          FeedxAlert.alert('Reported', 'Thank you. The Superadmin moderation team will review this comment.');
         },
       },
     ]);
   };
 
   const handleReportPost = () => {
-    Alert.alert('Report Post', 'Select reason for reporting this post to Superadmin:', [
+    FeedxAlert.alert('Report Post', 'Select reason for reporting this post to Superadmin:', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Misinformation / Outdated',
         onPress: async () => {
           await reportCommunityItem({ postId: id as string, userId: user?.id, reason: 'Misinformation / Outdated' });
-          Alert.alert('Reported', 'Thank you. The Superadmin team will review this report.');
+          FeedxAlert.alert('Reported', 'Thank you. The Superadmin team will review this report.');
         },
       },
       {
         text: 'Other Issue',
         onPress: async () => {
           await reportCommunityItem({ postId: id as string, userId: user?.id, reason: 'General report' });
-          Alert.alert('Reported', 'Thank you. The Superadmin team will review this report.');
+          FeedxAlert.alert('Reported', 'Thank you. The Superadmin team will review this report.');
         },
       },
     ]);
@@ -438,7 +429,7 @@ export default function PostDetailScreen() {
               </Text>
             </View>
 
-            <View style={[styles.catBadge, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.08)' }]}>
+            <View style={[styles.catBadge, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.15)' : 'rgba(0, 85, 255, 0.08)' }]}>
               <Text style={styles.catBadgeText}>{category.toUpperCase()}</Text>
             </View>
           </View>
@@ -496,9 +487,9 @@ export default function PostDetailScreen() {
               <MaterialCommunityIcons
                 name={isLiked ? 'heart' : 'heart-outline'}
                 size={20}
-                color={isLiked ? '#EF4444' : colors.textSecondary}
+                color={isLiked ? '#FF8000' : colors.textSecondary}
               />
-              <Text style={[styles.actionText, { color: isLiked ? '#EF4444' : colors.textSecondary }]}>
+              <Text style={[styles.actionText, { color: isLiked ? '#FF8000' : colors.textSecondary }]}>
                 {likesCount} Likes
               </Text>
             </PressableCard>
@@ -533,7 +524,7 @@ export default function PostDetailScreen() {
             {['Faculty', 'Admin', 'PlacementCell', 'StudentRep'].map((tag) => (
               <TouchableOpacity
                 key={tag}
-                style={[styles.tagPill, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(59, 130, 246, 0.08)' }]}
+                style={[styles.tagPill, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.12)' : 'rgba(0, 85, 255, 0.08)' }]}
                 onPress={() => handleInsertTag(tag)}
                 activeOpacity={0.7}
               >
@@ -575,14 +566,14 @@ export default function PostDetailScreen() {
                     {parts.map((part, index) => {
                       if (part.startsWith('@')) {
                         return (
-                          <Text key={index} style={{ color: '#3B82F6', fontWeight: '700' }}>
+                          <Text key={index} style={{ color: '#0055FF', fontWeight: '700' }}>
                             {part}
                           </Text>
                         );
                       }
                       if (part.startsWith('#')) {
                         return (
-                          <Text key={index} style={{ color: '#10B981', fontWeight: '700' }}>
+                          <Text key={index} style={{ color: '#0055FF', fontWeight: '700' }}>
                             {part}
                           </Text>
                         );
@@ -631,9 +622,9 @@ export default function PostDetailScreen() {
                             <MaterialCommunityIcons
                               name={isCommentLiked ? 'heart' : 'heart-outline'}
                               size={14}
-                              color={isCommentLiked ? '#EF4444' : colors.textMuted}
+                              color={isCommentLiked ? '#FF8000' : colors.textMuted}
                             />
-                            <Text style={[styles.commentActionText, { color: isCommentLiked ? '#EF4444' : colors.textMuted }]}>
+                            <Text style={[styles.commentActionText, { color: isCommentLiked ? '#FF8000' : colors.textMuted }]}>
                               {commentLikes > 0 ? commentLikes : 'Like'}
                             </Text>
                           </TouchableOpacity>
@@ -663,7 +654,7 @@ export default function PostDetailScreen() {
                               onPress={() => handleDeleteComment(item.id)}
                               activeOpacity={0.7}
                             >
-                              <Feather name="trash-2" size={12} color="#EF4444" />
+                              <Feather name="trash-2" size={12} color="#FF8000" />
                             </TouchableOpacity>
                           )}
                         </View>
@@ -716,9 +707,9 @@ export default function PostDetailScreen() {
                                     <MaterialCommunityIcons
                                       name={isReplyLiked ? 'heart' : 'heart-outline'}
                                       size={13}
-                                      color={isReplyLiked ? '#EF4444' : colors.textMuted}
+                                      color={isReplyLiked ? '#FF8000' : colors.textMuted}
                                     />
-                                    <Text style={[styles.commentActionText, { color: isReplyLiked ? '#EF4444' : colors.textMuted }]}>
+                                    <Text style={[styles.commentActionText, { color: isReplyLiked ? '#FF8000' : colors.textMuted }]}>
                                       {replyLikes > 0 ? replyLikes : 'Like'}
                                     </Text>
                                   </TouchableOpacity>
@@ -748,7 +739,7 @@ export default function PostDetailScreen() {
                                       onPress={() => handleDeleteComment(reply.id)}
                                       activeOpacity={0.7}
                                     >
-                                      <Feather name="trash-2" size={11} color="#EF4444" />
+                                      <Feather name="trash-2" size={11} color="#FF8000" />
                                     </TouchableOpacity>
                                   )}
                                 </View>
@@ -770,7 +761,7 @@ export default function PostDetailScreen() {
       {replyingTo && post.comments_enabled !== false && (
         <Animated.View
           entering={FadeInUp.duration(180).springify()}
-          style={[styles.replyingBar, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#EFF6FF', borderTopColor: colors.cardBorder }]}
+          style={[styles.replyingBar, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.15)' : '#EDF3FF', borderTopColor: colors.cardBorder }]}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Feather name="corner-down-right" size={14} color={colors.primary} />
@@ -894,7 +885,7 @@ const styles = StyleSheet.create({
   catBadgeText: {
     fontSize: 10,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   fullTitle: {
@@ -964,7 +955,7 @@ const styles = StyleSheet.create({
   tagPillText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   commentsDivider: {
     height: 1,

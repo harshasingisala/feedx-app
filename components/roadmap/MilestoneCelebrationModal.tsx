@@ -14,7 +14,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/context/ThemeContext';
 import { RADIUS, SHADOWS } from '@/constants/theme';
@@ -78,17 +77,16 @@ export default function MilestoneCelebrationModal({
           style={[
             styles.card,
             {
-              backgroundColor: isDark ? '#0F1E38' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(59, 130, 246, 0.4)' : 'rgba(37, 99, 235, 0.25)',
+              backgroundColor: isDark ? '#242424' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#DCE9FF',
             },
           ]}
         >
-          {/* Decorative Sparkle Glow */}
+          {/* Subtle Ring */}
           <Animated.View style={[styles.glowRing, glowAnimStyle]}>
-            <LinearGradient
-              colors={['rgba(59, 130, 246, 0.35)', 'rgba(16, 185, 129, 0.25)', 'transparent']}
-              style={StyleSheet.absoluteFill}
-            />
+            <View
+              style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0, 85, 255, 0.08)' }]}
+             />
           </Animated.View>
 
           {/* Close button */}
@@ -98,23 +96,20 @@ export default function MilestoneCelebrationModal({
 
           {/* Bouncing Badge Icon */}
           <Animated.View style={[styles.badgeContainer, badgeAnimStyle]}>
-            <LinearGradient
-              colors={isRoadmapDone ? ['#F59E0B', '#D97706'] : ['#10B981', '#059669']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.badgeCircle}
+            <View
+              style={[styles.badgeCircle, { backgroundColor: (isRoadmapDone ? ['#FF8000', '#FF8000'] : ['#0055FF', '#064CC4'])?.[0] }]}
             >
               {isRoadmapDone ? (
                 <MaterialCommunityIcons name="trophy-award" size={40} color="#FFF" />
               ) : (
                 <MaterialCommunityIcons name="check-decagram" size={40} color="#FFF" />
               )}
-            </LinearGradient>
+            </View>
           </Animated.View>
 
           {/* Pill category tag */}
           <View style={styles.pillTag}>
-            <MaterialCommunityIcons name="star-four-points" size={13} color="#10B981" />
+            <MaterialCommunityIcons name="star-four-points" size={13} color="#0055FF" />
             <Text style={styles.pillTagText}>
               {isRoadmapDone
                 ? 'ROADMAP COMPLETED!'
@@ -140,8 +135,8 @@ export default function MilestoneCelebrationModal({
             style={[
               styles.rewardRow,
               {
-                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.08)',
-                borderColor: 'rgba(16, 185, 129, 0.3)',
+                backgroundColor: isDark ? 'rgba(0, 85, 255, 0.12)' : 'rgba(0, 85, 255, 0.08)',
+                borderColor: 'rgba(0, 85, 255, 0.3)',
               },
             ]}
           >
@@ -155,7 +150,7 @@ export default function MilestoneCelebrationModal({
                 <View style={styles.rewardDivider} />
                 <View style={styles.rewardCol}>
                   <Text style={styles.rewardLabel}>OVERALL SCORE</Text>
-                  <Text style={[styles.rewardVal, { color: '#38BDF8' }]}>{overallScore}%</Text>
+                  <Text style={[styles.rewardVal, { color: '#0055FF' }]}>{overallScore}%</Text>
                 </View>
               </>
             )}
@@ -172,14 +167,11 @@ export default function MilestoneCelebrationModal({
               onClose();
             }}
           >
-            <LinearGradient
-              colors={['#2563EB', '#1D4ED8']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.continueGradient}
+            <View
+              style={[styles.continueGradient, { backgroundColor: '#0055FF' }]}
             >
               <Text style={styles.continueBtnText}>Continue Learning Journey →</Text>
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
         </View>
       </View>
@@ -241,18 +233,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.35)',
+    borderColor: 'rgba(0, 85, 255, 0.35)',
     marginBottom: 10,
   },
   pillTagText: {
     fontSize: 10,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
     letterSpacing: 0.6,
   },
   title: {
@@ -294,7 +286,7 @@ const styles = StyleSheet.create({
   rewardVal: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
   },
   rewardDivider: {
     width: 1,

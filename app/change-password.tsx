@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -38,7 +39,7 @@ export default function ChangePasswordScreen() {
   useEffect(() => {
     if (!mustChangePassword) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      Alert.alert(
+      FeedxAlert.alert(
         'Exit Setup?',
         'Do you want to cancel password setup and return to the login screen?',
         [
@@ -81,7 +82,7 @@ export default function ChangePasswordScreen() {
 
     try {
       await changePassword(password);
-      Alert.alert('Password Created', 'Your account password has been set successfully.');
+      FeedxAlert.alert('Password Created', 'Your account password has been set successfully.');
 
       if (isSuperAdminRole(user)) {
         replaceRoot('/super-admin');
@@ -257,11 +258,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, backgroundColor: '#FFFFFF' },
   topNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 30, marginBottom: 24 },
   backBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  headerTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading, color: '#101626' },
+  headerTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading, color: '#111111' },
   headerSection: { alignItems: 'center', marginBottom: 24, position: 'relative' },
-  badgeGlowRing: { position: 'absolute', top: -3, width: 66, height: 66, borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(11, 99, 246, 0.35)' },
-  badge: { width: 60, height: 60, borderRadius: RADIUS.md, backgroundColor: 'rgba(11, 99, 246, 0.12)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(11, 99, 246, 0.28)' },
-  title: { fontSize: 20, fontFamily: FONT_FAMILY.display, color: '#101626', marginTop: 14, textAlign: 'center' },
+  badgeGlowRing: { position: 'absolute', top: -3, width: 66, height: 66, borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(0, 85, 255, 0.35)' },
+  badge: { width: 60, height: 60, borderRadius: RADIUS.md, backgroundColor: 'rgba(0, 85, 255, 0.12)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(0, 85, 255, 0.28)' },
+  title: { fontSize: 20, fontFamily: FONT_FAMILY.display, color: '#111111', marginTop: 14, textAlign: 'center' },
   subtitle: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: '#6B7280', marginTop: 6, textAlign: 'center', lineHeight: 18, paddingHorizontal: 16 },
   card: { padding: 20, gap: 16 },
   inputGroup: { gap: 8 },
@@ -276,7 +277,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.05)',
   },
-  input: { flex: 1, marginLeft: 12, color: '#101626', fontSize: 15, fontFamily: FONT_FAMILY.bodyMedium },
+  input: { flex: 1, marginLeft: 12, color: '#111111', fontSize: 15, fontFamily: FONT_FAMILY.bodyMedium },
   eyeBtn: { padding: 4 },
   strengthWrap: { gap: 6, marginVertical: 2 },
   strengthHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -288,9 +289,9 @@ const styles = StyleSheet.create({
   ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, opacity: 0.6 },
   ruleRowOk: { opacity: 1 },
   ruleText: { fontSize: 11.5, color: '#525866', fontFamily: FONT_FAMILY.bodySemiBold },
-  ruleTextOk: { color: '#0B63F6' },
-  errorBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FEF2F2', paddingHorizontal: 12, paddingVertical: 10, borderRadius: RADIUS.tile, borderWidth: 0.5, borderColor: '#DC2626' },
-  errorText: { color: '#DC2626', fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, flex: 1 },
+  ruleTextOk: { color: '#0055FF' },
+  errorBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF1E2', paddingHorizontal: 12, paddingVertical: 10, borderRadius: RADIUS.tile, borderWidth: 0.5, borderColor: '#A94300' },
+  errorText: { color: '#A94300', fontSize: 12, fontFamily: FONT_FAMILY.bodySemiBold, flex: 1 },
   cta: { height: 52, borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 8 },
   btnGradient: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 15, letterSpacing: 0.5 },

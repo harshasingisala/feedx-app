@@ -236,7 +236,7 @@ export default function CommunityProjectsView({
                       }}
                       style={styles.cardActionIcon}
                     >
-                      <Feather name="bookmark" size={18} color={isBookmarked ? '#F59E0B' : 'rgba(255,255,255,0.5)'} />
+                      <Feather name="bookmark" size={18} color={isBookmarked ? '#FF8000' : 'rgba(255,255,255,0.5)'} />
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -249,7 +249,7 @@ export default function CommunityProjectsView({
                       <Ionicons
                         name={isLiked ? "heart" : "heart-outline"}
                         size={18}
-                        color={isLiked ? "#EF4444" : "rgba(255,255,255,0.5)"}
+                        color={isLiked ? "#FF8000" : "rgba(255,255,255,0.5)"}
                       />
                     </TouchableOpacity>
                   </View>
@@ -286,7 +286,7 @@ export default function CommunityProjectsView({
                 {/* Card Footer: Tech Stack & Interested CTA */}
                 <View style={styles.cardFooter}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1, marginRight: 8 }}>
-                    <Feather name="code" size={12} color="#3B82F6" />
+                    <Feather name="code" size={12} color="#0055FF" />
                     <Text style={styles.techText} numberOfLines={1}>
                       {item.tech_stack || 'Innovation Proposal'}
                     </Text>
@@ -294,7 +294,7 @@ export default function CommunityProjectsView({
 
                   {currentUser?.id && (item.user_id === currentUser.id || item.author_email === currentUser.email) ? (
                     <View style={styles.ownProjectBadge}>
-                      <Feather name="check-circle" size={12} color="#10B981" style={{ marginRight: 4 }} />
+                      <Feather name="check-circle" size={12} color="#0055FF" style={{ marginRight: 4 }} />
                       <Text style={styles.ownProjectText}>Your Project</Text>
                     </View>
                   ) : (
@@ -340,11 +340,11 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   headerBanner: {
-    backgroundColor: 'rgba(59, 130, 246, 0.08)',
+    backgroundColor: 'rgba(0, 85, 255, 0.08)',
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.2)',
+    borderColor: 'rgba(0, 85, 255, 0.2)',
     marginBottom: 16,
   },
   bannerTitle: {
@@ -398,8 +398,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   filterChipActive: {
-    backgroundColor: '#3B82F6',
-    borderColor: '#3B82F6',
+    backgroundColor: '#0055FF',
+    borderColor: '#0055FF',
   },
   filterChipText: {
     color: 'rgba(255, 255, 255, 0.6)',
@@ -428,14 +428,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.03)',
   },
   sortBtnActive: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+    backgroundColor: 'rgba(0, 85, 255, 0.2)',
   },
   sortBtnText: {
     color: 'rgba(255, 255, 255, 0.5)',
     fontSize: 11,
   },
   sortBtnTextActive: {
-    color: '#60A5FA',
+    color: '#0055FF',
     fontWeight: '700',
   },
   emptyCard: {
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   stageTagText: {
-    color: '#C084FC',
+    color: '#0055FF',
     fontSize: 11,
     fontWeight: '800',
   },
@@ -497,13 +497,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   categoryBadge: {
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
   categoryBadgeText: {
-    color: '#60A5FA',
+    color: '#0055FF',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -554,15 +554,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   supportMiniPill: {
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 0.5,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
   },
   supportMiniText: {
-    color: '#34D399',
+    color: '#0055FF',
     fontSize: 11,
     fontWeight: '600',
   },
@@ -589,12 +589,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 10,
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
   },
   interestedBtnText: {
-    color: '#60A5FA',
+    color: '#0055FF',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -604,12 +604,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 10,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
   },
   ownProjectText: {
-    color: '#10B981',
+    color: '#0055FF',
     fontSize: 11,
     fontWeight: '700',
   },

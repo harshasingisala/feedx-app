@@ -1,18 +1,6 @@
 import { useEffect, useState } from 'react';
-import { 
-  StyleSheet, 
-  Text, 
-  View, 
-  FlatList, 
-  TouchableOpacity, 
-  Platform, 
-  RefreshControl,
-  Modal,
-  TextInput,
-  Alert,
-  ActivityIndicator,
-  ScrollView
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, FlatList, TouchableOpacity, Platform, RefreshControl, Modal, TextInput, ActivityIndicator, ScrollView } from 'react-native';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { saListAdmins, saCreateAdminUser, saListColleges } from '@/services/supabaseService';
@@ -85,7 +73,7 @@ export default function AdminsManager() {
       setColleges(collegesData || []);
     } catch (err: any) {
       console.error(err);
-      Alert.alert('Load Error', err.message);
+      FeedxAlert.alert('Load Error', err.message);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -93,7 +81,9 @@ export default function AdminsManager() {
   };
 
   useEffect(() => {
-    fetchAdminsAndColleges();
+    const timer = setTimeout(() => {
+      fetchAdminsAndColleges();
+    }, 0);
 
     const channel = supabase.channel(`super-admin-admins-realtime-${Date.now()}`)
       .on(
@@ -174,26 +164,26 @@ export default function AdminsManager() {
   const handleSaveAdmin = async () => {
     const nameCheck = validateText(fullName, { min: 3, max: 100, fieldName: 'Full Name' });
     if (!nameCheck.isValid) {
-      return Alert.alert('Validation Error', nameCheck.error || 'Invalid name');
+      return FeedxAlert.alert('Validation Error', nameCheck.error || 'Invalid name');
     }
     const emailCheck = validateEmail(email, role);
     if (!emailCheck.isValid) {
-      return Alert.alert('Validation Error', emailCheck.error || 'Invalid email');
+      return FeedxAlert.alert('Validation Error', emailCheck.error || 'Invalid email');
     }
     if (phone.trim()) {
       const phoneCheck = validatePhone(phone);
       if (!phoneCheck.isValid) {
-        return Alert.alert('Validation Error', phoneCheck.error || 'Invalid phone number');
+        return FeedxAlert.alert('Validation Error', phoneCheck.error || 'Invalid phone number');
       }
     }
     if (!isEditing) {
       const passCheck = validatePassword(password);
       if (!passCheck.isValid) {
-        return Alert.alert('Validation Error', passCheck.error || 'Invalid password');
+        return FeedxAlert.alert('Validation Error', passCheck.error || 'Invalid password');
       }
     }
     if ((role === 'inst_admin' || role === 'admin') && !selectedCollege) {
-      return Alert.alert('Validation Error', 'Campus / College Admin must be assigned to a college.');
+      return FeedxAlert.alert('Validation Error', 'Campus / College Admin must be assigned to a college.');
     }
 
     setActionLoading(true);
@@ -248,7 +238,7 @@ export default function AdminsManager() {
           }] : []
         } : a));
 
-        Alert.alert('Success', 'Admin profile and college assignment updated.');
+        FeedxAlert.alert('Success', 'Admin profile and college assignment updated.');
         setModalVisible(false);
       } else {
         // Create new Admin
@@ -275,19 +265,19 @@ export default function AdminsManager() {
           if (adminUpsertErr) throw adminUpsertErr;
         }
         
-        Alert.alert('Success', `${role.toUpperCase()} registered and assigned successfully.`);
+        FeedxAlert.alert('Success', `${role.toUpperCase()} registered and assigned successfully.`);
         setModalVisible(false);
       }
       await fetchAdminsAndColleges();
     } catch (err: any) {
-      Alert.alert('Action Failed', err.message);
+      FeedxAlert.alert('Action Failed', err.message);
     } finally {
       setActionLoading(false);
     }
   };
 
   const handleDeleteAdmin = (adminId: string, name: string) => {
-    Alert.alert(
+    FeedxAlert.alert(
       'Permanently Delete Administrator',
       `Are you sure you want to permanently remove ${name}? This action cannot be undone and deletes their account and administrative permissions.`,
       [
@@ -306,10 +296,10 @@ export default function AdminsManager() {
               // Immediate local state update
               setAdmins(prev => prev.filter(a => a.id !== adminId));
 
-              Alert.alert('Deleted Successfully', `Administrator ${name} has been removed.`);
+              FeedxAlert.alert('Deleted Successfully', `Administrator ${name} has been removed.`);
               fetchAdminsAndColleges();
             } catch (err: any) {
-              Alert.alert('Deletion Failed', err.message);
+              FeedxAlert.alert('Deletion Failed', err.message);
             } finally {
               setLoading(false);
             }
@@ -322,7 +312,7 @@ export default function AdminsManager() {
   const handleToggleSuspend = (admin: AdminRecord) => {
     const isCurrentlyActive = admin.is_active !== false;
     const targetStatus = !isCurrentlyActive;
-    Alert.alert(
+    FeedxAlert.alert(
       isCurrentlyActive ? 'Suspend Administrator Account' : 'Reactivate Administrator Account',
       isCurrentlyActive
         ? `Are you sure you want to suspend ${admin.full_name || 'this administrator'}?\n\nSuspended administrators cannot sign in or access any college command deck features until reactivated.`
@@ -346,10 +336,10 @@ export default function AdminsManager() {
               // Immediate local state update
               setAdmins(prev => prev.map(a => a.id === admin.id ? { ...a, is_active: targetStatus } : a));
 
-              Alert.alert('Status Updated', `Administrator ${admin.full_name || ''} has been ${targetStatus ? 'reactivated' : 'suspended'}.`);
+              FeedxAlert.alert('Status Updated', `Administrator ${admin.full_name || ''} has been ${targetStatus ? 'reactivated' : 'suspended'}.`);
               fetchAdminsAndColleges();
             } catch (e: any) {
-              Alert.alert('Status Update Failed', e.message);
+              FeedxAlert.alert('Status Update Failed', e.message);
             } finally {
               setLoading(false);
             }
@@ -405,8 +395,8 @@ export default function AdminsManager() {
                   {item.role === 'inst_admin' ? 'COLLEGE ADMIN' : item.role.toUpperCase()}
                 </Text>
               </View>
-              <View style={[styles.badge, { backgroundColor: isSuspended ? colors.dangerTint : 'rgba(16, 185, 129, 0.12)', borderColor: isSuspended ? colors.danger : 'rgba(16, 185, 129, 0.3)' }]}>
-                <Text style={[styles.badgeText, { color: isSuspended ? colors.danger : '#10B981' }]}>
+              <View style={[styles.badge, { backgroundColor: isSuspended ? colors.dangerTint : 'rgba(0, 85, 255, 0.12)', borderColor: isSuspended ? colors.danger : 'rgba(0, 85, 255, 0.3)' }]}>
+                <Text style={[styles.badgeText, { color: isSuspended ? colors.danger : '#0055FF' }]}>
                   {isSuspended ? 'SUSPENDED' : 'ACTIVE'}
                 </Text>
               </View>
@@ -421,10 +411,10 @@ export default function AdminsManager() {
               </TouchableOpacity>
 
               <TouchableOpacity 
-                style={[styles.actionBtn, { backgroundColor: isSuspended ? 'rgba(16, 185, 129, 0.1)' : colors.dangerTint }]} 
+                style={[styles.actionBtn, { backgroundColor: isSuspended ? 'rgba(0, 85, 255, 0.1)' : colors.dangerTint }]} 
                 onPress={() => handleToggleSuspend(item)}
               >
-                <Feather name={isSuspended ? 'unlock' : 'lock'} size={15} color={isSuspended ? '#10B981' : colors.danger} />
+                <Feather name={isSuspended ? 'unlock' : 'lock'} size={15} color={isSuspended ? '#0055FF' : colors.danger} />
               </TouchableOpacity>
 
               <TouchableOpacity 
@@ -548,7 +538,7 @@ export default function AdminsManager() {
 
               <View style={[styles.detailRow, { borderBottomColor: colors.border }]}>
                 <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Registry Status</Text>
-                <Text style={[styles.detailValue, { color: activeDetailsAdmin?.is_active === false ? colors.danger : '#10B981' }]}>
+                <Text style={[styles.detailValue, { color: activeDetailsAdmin?.is_active === false ? colors.danger : '#0055FF' }]}>
                   {activeDetailsAdmin?.is_active === false ? 'SUSPENDED' : 'ACTIVE'}
                 </Text>
               </View>
@@ -636,7 +626,7 @@ export default function AdminsManager() {
                   {/* Selected College Card */}
                   {selectedCollege ? (
                     <View style={styles.selectedCollegeCard}>
-                      <Feather name="check-circle" size={18} color="#10B981" />
+                      <Feather name="check-circle" size={18} color="#0055FF" />
                       <View style={{ flex: 1, marginLeft: 10 }}>
                         <Text style={[styles.selectedCollegeName, { color: colors.textPrimary }]}>{selectedCollege.college_name}</Text>
                         <Text style={styles.selectedCollegeCode}>CODE: {selectedCollege.college_code}</Text>
@@ -749,9 +739,9 @@ const styles = StyleSheet.create({
   dropdownRowText: { fontSize: 13, fontFamily: FONT_FAMILY.bodySemiBold },
   dropdownSubtext: { fontSize: 11, fontFamily: FONT_FAMILY.body, marginTop: 2 },
   
-  selectedCollegeCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16, 185, 129, 0.08)', borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.25)', padding: 12, borderRadius: 14 },
+  selectedCollegeCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0, 85, 255, 0.08)', borderWidth: 1, borderColor: 'rgba(0, 85, 255, 0.25)', padding: 12, borderRadius: 14 },
   selectedCollegeName: { fontSize: 13, fontFamily: FONT_FAMILY.subheading },
-  selectedCollegeCode: { color: '#10B981', fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginTop: 2 },
+  selectedCollegeCode: { color: '#0055FF', fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, marginTop: 2 },
 
   modalActions: { flexDirection: 'row', gap: 12, marginVertical: 20 },
   modalBtn: { flex: 1, height: 48, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },

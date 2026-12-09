@@ -153,6 +153,8 @@ export default function LoginScreen() {
         showLoginError('Incorrect details. Please check your Email or Student ID and Password, then try again.');
       } else if (rawMsg.includes('Email not confirmed')) {
         showLoginError('Please verify your email or activate your account first.', 'Verification Required');
+      } else if (rawMsg.toLowerCase().includes('suspend') || rawMsg.toLowerCase().includes('deactivat')) {
+        showLoginError(rawMsg, 'Account Suspended');
       } else if (rawMsg.toLowerCase().includes('locked') || rawMsg.toLowerCase().includes('too many')) {
         showLoginError(rawMsg, 'Account Temporarily Locked');
       } else {
@@ -161,7 +163,7 @@ export default function LoginScreen() {
     }
   };
 
-  const inputBg = isDark ? 'rgba(255, 255, 255, 0.05)' : '#F8FAFC';
+  const inputBg = isDark ? 'rgba(255, 255, 255, 0.05)' : '#F5F6F8';
   const inputBorder = isDark ? 'rgba(255, 255, 255, 0.14)' : '#CBD5E1';
 
   return (
@@ -202,7 +204,7 @@ export default function LoginScreen() {
                 styles.backBtn,
                 {
                   backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#FFFFFF',
-                  borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E2E8F0',
+                  borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E2E5EB',
                 },
               ]}
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))}
@@ -344,7 +346,7 @@ export default function LoginScreen() {
             {/* 7. Inline Error Banner (matches reference #2 item 7 placement) */}
             {Boolean(error) && (
               <View style={styles.errorBox}>
-                <Ionicons name="alert-circle" size={18} color="#EF4444" />
+                <Ionicons name="alert-circle" size={18} color="#FF8000" />
                 <Text style={styles.errorText}>{error}</Text>
               </View>
             )}
@@ -438,8 +440,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   inputWrapperFocused: {
-    borderColor: '#0B63F6',
-    backgroundColor: 'rgba(11, 99, 246, 0.08)',
+    borderColor: '#0055FF',
+    backgroundColor: 'rgba(0, 85, 255, 0.08)',
   },
   input: {
     flex: 1,
@@ -487,7 +489,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    color: '#DC2626',
+    color: '#A94300',
     fontSize: 13,
     fontFamily: FONT_FAMILY.bodyBold,
     lineHeight: 18,

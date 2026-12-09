@@ -16,7 +16,7 @@ export function HomeHandlesFooter() {
     { id: 'whatsapp', icon: 'logo-whatsapp', url: 'https://whatsapp.com/channel/0029Vaqm8e4IN9iqTfXumX1r', color: '#25D366' },
     { id: 'instagram', icon: 'logo-instagram', url: 'https://instagram.com/feedx_official', color: '#E1306C' },
     { id: 'linkedin', icon: 'logo-linkedin', url: 'https://linkedin.com/company/feedx-tg-polytechnic-community', color: '#0A66C2' },
-    { id: 'youtube', icon: 'logo-youtube', url: 'https://youtube.com/@feedx_official', color: '#EF4444' },
+    { id: 'youtube', icon: 'logo-youtube', url: 'https://youtube.com/@feedx_official', color: '#FF8000' },
     { id: 'website', icon: 'globe-outline', url: 'https://feedxpolytechnic.com', color: colors.primary },
   ];
 

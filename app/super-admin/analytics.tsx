@@ -1,17 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-  RefreshControl,
-  Dimensions,
-  Platform,
-  Alert,
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Dimensions, Platform } from 'react-native';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -49,16 +38,12 @@ export default function SuperAdminAnalyticsScreen() {
     activeStreaksCount: 0,
     resolvedTicketsCount: 0,
     pendingTicketsCount: 0,
-    systemUptime: '99.98%',
-    apiLatency: '38ms',
+    systemUptime: 'Unavailable',
+    apiLatency: 'Measuring...',
   });
 
   const [topColleges, setTopColleges] = useState<any[]>([]);
   const [branchBreakdown, setBranchBreakdown] = useState<any[]>([]);
-
-  useEffect(() => {
-    fetchAnalyticsData();
-  }, [timeRange]);
 
   const fetchAnalyticsData = async () => {
     try {
@@ -184,21 +169,12 @@ export default function SuperAdminAnalyticsScreen() {
         activeStreaksCount: streaksCount || 0,
         pendingTicketsCount: pendingTickets || 0,
         resolvedTicketsCount: resolvedTickets || 0,
-        systemUptime: '99.98%',
+        systemUptime: 'Unavailable (No SLA probe)',
         apiLatency: `${measuredLatency}ms`,
       });
 
       setTopColleges(collegesData || []);
-      setBranchBreakdown(
-        branchList.length > 0
-          ? branchList
-          : [
-              { name: 'CSE', count: 14, percentage: 50 },
-              { name: 'ECE', count: 8, percentage: 28 },
-              { name: 'MECH', count: 4, percentage: 14 },
-              { name: 'CIVIL', count: 2, percentage: 8 },
-            ]
-      );
+      setBranchBreakdown(branchList);
     } catch (e) {
       console.warn('[Analytics] Error fetching analytics data:', e);
     } finally {
@@ -206,6 +182,13 @@ export default function SuperAdminAnalyticsScreen() {
       setRefreshing(false);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchAnalyticsData();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [timeRange]);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -247,7 +230,7 @@ export default function SuperAdminAnalyticsScreen() {
         rows
       );
     } catch (err: any) {
-      Alert.alert('Export Failed', err.message || 'Unable to export platform analytics.');
+      FeedxAlert.alert('Export Failed', err.message || 'Unable to export platform analytics.');
     }
   };
 
@@ -278,7 +261,7 @@ export default function SuperAdminAnalyticsScreen() {
         <View style={{ flex: 1, marginLeft: 14 }}>
           <View style={styles.headerTitleRow}>
             <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Platform Intelligence</Text>
-            <View style={[styles.liveIndicator, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : '#ECFDF5', borderColor: isDark ? 'rgba(16, 185, 129, 0.35)' : '#A7F3D0' }]}>
+            <View style={[styles.liveIndicator, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.16)' : '#EDF3FF', borderColor: isDark ? 'rgba(0, 85, 255, 0.35)' : '#DCE9FF' }]}>
               <View style={[styles.liveDot, { backgroundColor: colors.secondary }]} />
               <Text style={[styles.liveText, { color: colors.secondary }]}>LIVE</Text>
             </View>
@@ -363,10 +346,10 @@ export default function SuperAdminAnalyticsScreen() {
                 {/* 1. TOTAL DOWNLOADS CARD (FIXED & REAL) */}
                 <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                   <View style={styles.kpiHeader}>
-                    <View style={[styles.kpiIconWrap, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#ECFDF5' }]}>
+                    <View style={[styles.kpiIconWrap, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.2)' : '#EDF3FF' }]}>
                       <MaterialCommunityIcons name="cloud-download" size={20} color={colors.secondary} />
                     </View>
-                    <View style={[styles.kpiBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : '#ECFDF5' }]}>
+                    <View style={[styles.kpiBadge, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.15)' : '#EDF3FF' }]}>
                       <Text style={[styles.kpiBadgeText, { color: colors.secondary }]}>Verified</Text>
                     </View>
                   </View>
@@ -510,11 +493,11 @@ export default function SuperAdminAnalyticsScreen() {
               <GlassCard style={styles.branchCard}>
                 {branchBreakdown.map((item, idx) => {
                   const palette = [
-                    [colors.primary, '#0752D0'],
-                    [colors.secondary, '#059669'],
-                    [colors.orange, colors.orangeDark],
-                    ['#0B63F6', '#3B82F6'],
-                    ['#D97706', '#B45309'],
+                    [colors.primary, colors.primary],
+                    [colors.secondary, colors.secondary],
+                    [colors.orange, colors.orange],
+                    ['#0055FF', '#0055FF'],
+                    ['#FF8000', '#FF8000'],
                   ];
                   const colorPair = palette[idx % palette.length];
 
@@ -530,15 +513,12 @@ export default function SuperAdminAnalyticsScreen() {
                         </Text>
                       </View>
                       <View style={[styles.branchTrack, { backgroundColor: colors.inputBg }]}>
-                        <LinearGradient
-                          colors={colorPair as any}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 1, y: 0 }}
+                        <View
                           style={[
                             styles.branchFill,
                             { width: `${Math.max(Math.min(item.percentage, 100), 4)}%` },
-                          ]}
-                        />
+                          , { backgroundColor: (colorPair as any)?.[0] }]}
+                         />
                       </View>
                     </View>
                   );

@@ -14,8 +14,11 @@ export async function fetchWithRetry(url: string, options: FetchOptions = {}): P
     ...fetchOptions
   } = options;
 
-  const isAuthRequest = url.includes('/auth/v1/');
-  const maxRetries = isAuthRequest ? 0 : retry;
+  const method = String(fetchOptions.method || 'GET').toUpperCase();
+  const isIdempotentMethod = method === 'GET' || method === 'HEAD' || method === 'OPTIONS';
+  const isAuthRequest = url.includes('/auth/v1/') || url.includes('/functions/v1/');
+  // Never automatically retry non-idempotent mutations or auth/edge-function calls
+  const maxRetries = (!isIdempotentMethod || isAuthRequest) ? 0 : retry;
 
   const executeFetch = async (attempt: number): Promise<Response> => {
     const controller = new AbortController();
@@ -28,7 +31,12 @@ export async function fetchWithRetry(url: string, options: FetchOptions = {}): P
       });
       clearTimeout(id);
 
-      // Don't retry on 4xx client errors, retry on 5xx server errors
+      // Never retry 4xx (including 429 rate limits) — surface immediately
+      if (response.status === 429) {
+        return response;
+      }
+
+      // Retry idempotent GET/HEAD requests only on 5xx server errors
       if (!response.ok && response.status >= 500 && attempt < maxRetries) {
         await sleep(retryDelay * Math.pow(2, attempt));
         return executeFetch(attempt + 1);
@@ -37,7 +45,6 @@ export async function fetchWithRetry(url: string, options: FetchOptions = {}): P
     } catch (error: any) {
       clearTimeout(id);
 
-      // Never retry aborted/timed-out requests; otherwise 12s x 3 hangs for ~39s
       const isAbortError = error?.name === 'AbortError';
       if (!isAbortError && attempt < maxRetries) {
         await sleep(retryDelay * Math.pow(2, attempt));

@@ -89,7 +89,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '01',
     title: 'Indian Railways',
     icon: 'train',
-    accent: '#3B82F6',
+    accent: '#0055FF',
     summary:
       'Explore South Central Railway and other railway zones through RRB recruitment. Technical work includes maintaining trains, tracks, power and signalling.',
     branchOpportunities: [
@@ -150,7 +150,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '02',
     title: 'Defence and uniformed services',
     icon: 'shield-star-outline',
-    accent: '#10B981',
+    accent: '#0055FF',
     summary:
       'Explore military entry, Coast Guard, civilian defence jobs and eligible police or paramilitary recruitment. Uniformed and civilian routes have different rules.',
     branchOpportunities: [
@@ -213,7 +213,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '03',
     title: 'Central Government jobs',
     icon: 'bank-outline',
-    accent: '#6366F1',
+    accent: '#0055FF',
     summary:
       'Explore recruitment through SSC and scientific, technical and administrative departments across India.',
     branchOpportunities: [
@@ -276,7 +276,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '04',
     title: 'Telangana Government jobs',
     icon: 'office-building-marker-outline',
-    accent: '#0EA5E9',
+    accent: '#0055FF',
     summary:
       'Explore state engineering departments, utilities, transport and eligible general recruitment.',
     branchOpportunities: [
@@ -340,7 +340,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '05',
     title: 'Public sector undertakings (PSUs)',
     icon: 'factory',
-    accent: '#F59E0B',
+    accent: '#FF8000',
     summary:
       'Explore regular, fixed-term and trainee technical roles in public-sector companies. Hyderabad has aerospace, defence electronics and heavy engineering employers.',
     branchOpportunities: [
@@ -414,7 +414,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '06',
     title: 'Apprenticeships and industrial training',
     icon: 'tools',
-    accent: '#EC4899',
+    accent: '#FF8000',
     summary:
       'A practical bridge from diploma to employment. Explore technician apprenticeships through NATS and eligible trade opportunities through Apprenticeship India.',
     branchOpportunities: [
@@ -482,7 +482,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '07',
     title: 'Private sector employment',
     icon: 'briefcase-variant-outline',
-    accent: '#8B5CF6',
+    accent: '#0055FF',
     summary:
       'Explore Hyderabad and Telangana industries, including IT, telecom, electronics, manufacturing, construction, energy and pharmaceuticals.',
     branchOpportunities: [
@@ -550,7 +550,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '08',
     title: 'Higher education',
     icon: 'school-outline',
-    accent: '#06B6D4',
+    accent: '#0055FF',
     summary:
       'Use further study to broaden eligibility and deepen engineering knowledge. TG ECET is a major lateral-entry route for eligible diploma holders.',
     branchOpportunities: [
@@ -686,7 +686,7 @@ export const POLYTECHNIC_CAREER_ROADMAPS: CareerDirectionRoadmap[] = [
     number: '10',
     title: 'Overseas employment and education',
     icon: 'earth',
-    accent: '#14B8A6',
+    accent: '#0055FF',
     summary:
       'Explore international technical work or further education after developing relevant skills. Requirements vary by country and occupation.',
     branchOpportunities: [

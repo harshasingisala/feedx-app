@@ -32,7 +32,7 @@ export class ApiManager {
           return await Promise.race([queryFn(), timeoutPromise]);
         } catch (err: any) {
           attempt++;
-          if (attempt > retries || err?.status === 401 || err?.status === 403) {
+          if (attempt > retries || err?.status === 401 || err?.status === 403 || err?.status === 429) {
             throw err;
           }
           const backoff = 500 * Math.pow(2, attempt - 1);

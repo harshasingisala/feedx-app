@@ -1,18 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  Modal,
-  ScrollView,
-  Alert,
-  AppState,
-  ActivityIndicator,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, TextInput, TouchableOpacity, View, Modal, ScrollView, AppState, ActivityIndicator } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS, SHADOWS } from '@/constants/theme';
@@ -184,57 +173,10 @@ export default function InnovationSubmissionWizard({
     setTouchedFields(prev => ({ ...prev, [fieldName]: true }));
   };
 
-  // Load editing idea or draft on open
-  useEffect(() => {
-    if (editingIdea) {
-      setTitle(editingIdea.title || '');
-      setCategory(editingIdea.category || 'Artificial Intelligence');
-      setProjectType(editingIdea.project_type || 'Software');
-      setSummary(editingIdea.summary || editingIdea.description || '');
-      setProblemStatement(editingIdea.problem_statement || '');
-      setProposedSolution(editingIdea.proposed_solution || '');
-      setDetailedDescription(editingIdea.description || '');
-      setExpectedImpact(editingIdea.expected_impact || '');
-      setTechStack(editingIdea.tech_stack || '');
-      setGithubLink(editingIdea.github_link || '');
-      setPrototypeLink(editingIdea.demo_link || '');
-      setDriveLink(editingIdea.supporting_docs || '');
-      setDemoVideo(editingIdea.demo_video || '');
-      setIsTeam(!!editingIdea.team_members);
-      setTeamMembers(editingIdea.team_members || '');
-      setMemberRoles(editingIdea.member_roles || '');
-      setFacultyGuide(editingIdea.faculty_guide || '');
-      setSelectedSupport(editingIdea.support_needed || []);
-      setSelectedStage(editingIdea.stage || 'Idea');
-    } else {
-      loadDraft();
-    }
-  }, [editingIdea, visible]);
-
-  // Auto save draft every 10 seconds and on app blur
-  useEffect(() => {
-    if (!visible || editingIdea || submittedSuccess) return;
-
-    const interval = setInterval(() => {
-      saveDraftSilently();
-    }, 10000);
-
-    const subscription = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'background' || nextState === 'inactive') {
-        saveDraftSilently();
-      }
-    });
-
-    return () => {
-      clearInterval(interval);
-      subscription.remove();
-    };
-  }, [
-    visible, title, category, projectType, summary, problemStatement,
-    proposedSolution, detailedDescription, expectedImpact, techStack, githubLink,
-    prototypeLink, driveLink, demoVideo, isTeam, teamMembers, memberRoles,
-    facultyGuide, selectedSupport, selectedStage, editingIdea, submittedSuccess
-  ]);
+  const triggerDraftToast = () => {
+    setDraftSavedToast(true);
+    setTimeout(() => setDraftSavedToast(false), 2000);
+  };
 
   const loadDraft = async () => {
     try {
@@ -283,10 +225,63 @@ export default function InnovationSubmissionWizard({
     }
   };
 
-  const triggerDraftToast = () => {
-    setDraftSavedToast(true);
-    setTimeout(() => setDraftSavedToast(false), 2000);
-  };
+  // Load editing idea or draft on open
+  useEffect(() => {
+    if (editingIdea) {
+      const timer = setTimeout(() => {
+        setTitle(editingIdea.title || '');
+        setCategory(editingIdea.category || 'Artificial Intelligence');
+        setProjectType(editingIdea.project_type || 'Software');
+        setSummary(editingIdea.summary || editingIdea.description || '');
+        setProblemStatement(editingIdea.problem_statement || '');
+        setProposedSolution(editingIdea.proposed_solution || '');
+        setDetailedDescription(editingIdea.description || '');
+        setExpectedImpact(editingIdea.expected_impact || '');
+        setTechStack(editingIdea.tech_stack || '');
+        setGithubLink(editingIdea.github_link || '');
+        setPrototypeLink(editingIdea.demo_link || '');
+        setDriveLink(editingIdea.supporting_docs || '');
+        setDemoVideo(editingIdea.demo_video || '');
+        setIsTeam(!!editingIdea.team_members);
+        setTeamMembers(editingIdea.team_members || '');
+        setMemberRoles(editingIdea.member_roles || '');
+        setFacultyGuide(editingIdea.faculty_guide || '');
+        setSelectedSupport(editingIdea.support_needed || []);
+        setSelectedStage(editingIdea.stage || 'Idea');
+      }, 0);
+      return () => clearTimeout(timer);
+    } else {
+      const timer = setTimeout(() => {
+        loadDraft();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [editingIdea, visible]);
+
+  // Auto save draft every 10 seconds and on app blur
+  useEffect(() => {
+    if (!visible || editingIdea || submittedSuccess) return;
+
+    const interval = setInterval(() => {
+      saveDraftSilently();
+    }, 10000);
+
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'background' || nextState === 'inactive') {
+        saveDraftSilently();
+      }
+    });
+
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, [
+    visible, title, category, projectType, summary, problemStatement,
+    proposedSolution, detailedDescription, expectedImpact, techStack, githubLink,
+    prototypeLink, driveLink, demoVideo, isTeam, teamMembers, memberRoles,
+    facultyGuide, selectedSupport, selectedStage, editingIdea, submittedSuccess
+  ]);
 
   const clearDraft = async () => {
     try {
@@ -317,7 +312,7 @@ export default function InnovationSubmissionWizard({
     if (step === 1) {
       setTouchedFields({ title: true, summary: true });
       if (!isStep1Valid) {
-        Alert.alert('Validation Error', titleError || summaryError || 'Please fix errors in Step 1.');
+        FeedxAlert.alert('Validation Error', titleError || summaryError || 'Please fix errors in Step 1.');
         return;
       }
     } else if (step === 2) {
@@ -331,18 +326,18 @@ export default function InnovationSubmissionWizard({
         prototypeLink: true,
       }));
       if (!isStep2Valid) {
-        Alert.alert('Validation Error', problemError || solutionError || descriptionError || impactError || driveLinkError || prototypeLinkError || 'Please fix errors in Step 2.');
+        FeedxAlert.alert('Validation Error', problemError || solutionError || descriptionError || impactError || driveLinkError || prototypeLinkError || 'Please fix errors in Step 2.');
         return;
       }
     } else if (step === 3) {
       setTouchedFields(prev => ({ ...prev, teamMembers: true }));
       if (!isStep3Valid) {
-        Alert.alert('Validation Error', teamMembersError || 'Please provide team member details.');
+        FeedxAlert.alert('Validation Error', teamMembersError || 'Please provide team member details.');
         return;
       }
     } else if (step === 4) {
       if (!isStep4Valid) {
-        Alert.alert('Support Needed', 'Please select at least one type of support needed from FEEDX.');
+        FeedxAlert.alert('Support Needed', 'Please select at least one type of support needed from FEEDX.');
         return;
       }
     }
@@ -356,7 +351,7 @@ export default function InnovationSubmissionWizard({
 
   const handleSubmitFinal = async () => {
     if (!isStep5Valid) {
-      Alert.alert('Validation Error', 'Please complete all required fields with valid input before submitting.');
+      FeedxAlert.alert('Validation Error', 'Please complete all required fields with valid input before submitting.');
       return;
     }
 
@@ -390,7 +385,7 @@ export default function InnovationSubmissionWizard({
       await clearDraft();
       setSubmittedSuccess(true);
     } catch (e: any) {
-      Alert.alert('Submission Error', e.message || 'Failed to submit proposal.');
+      FeedxAlert.alert('Submission Error', e.message || 'Failed to submit proposal.');
     } finally {
       setSubmitting(false);
     }
@@ -423,12 +418,12 @@ export default function InnovationSubmissionWizard({
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+        {isDark && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0F172A' }]}  />}
 
         {/* Floating Draft Saved Toast */}
         {draftSavedToast && (
           <View style={styles.draftToastBox}>
-            <Ionicons name="checkmark-circle" size={14} color="#10B981" />
+            <Ionicons name="checkmark-circle" size={14} color="#0055FF" />
             <Text style={styles.draftToastText}>Draft Saved Successfully</Text>
           </View>
         )}
@@ -460,18 +455,18 @@ export default function InnovationSubmissionWizard({
               borderColor: colors.border,
               gap: 10,
             }}>
-              <Text style={{ fontSize: 12, fontWeight: '900', color: '#60A5FA', letterSpacing: 0.5 }}>YOUR SUBMITTED PROPOSAL DETAILS</Text>
+              <Text style={{ fontSize: 12, fontWeight: '900', color: '#0055FF', letterSpacing: 0.5 }}>YOUR SUBMITTED PROPOSAL DETAILS</Text>
               <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>{title || 'Innovation Project'}</Text>
               
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                <View style={{ backgroundColor: 'rgba(59, 130, 246, 0.2)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#60A5FA' }}>Domain: {category}</Text>
+                <View style={{ backgroundColor: 'rgba(0, 85, 255, 0.2)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#0055FF' }}>Domain: {category}</Text>
                 </View>
-                <View style={{ backgroundColor: 'rgba(16, 185, 129, 0.2)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#34D399' }}>Type: {projectType}</Text>
+                <View style={{ backgroundColor: 'rgba(0, 85, 255, 0.2)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#0055FF' }}>Type: {projectType}</Text>
                 </View>
-                <View style={{ backgroundColor: 'rgba(245, 158, 11, 0.2)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#FBBF24' }}>Stage: {selectedStage}</Text>
+                <View style={{ backgroundColor: 'rgba(255, 128, 0, 0.2)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#FF8000' }}>Stage: {selectedStage}</Text>
                 </View>
               </View>
 
@@ -637,7 +632,7 @@ export default function InnovationSubmissionWizard({
                   <View style={styles.inputGroup}>
                     <Text style={[styles.label, { color: colors.textSecondary }]}>Cover Image (Optional)</Text>
                     <TouchableOpacity style={[styles.imagePickerBox, { backgroundColor: colors.card, borderColor: colors.border }]} onPress={handlePickImage}>
-                      <Feather name="image" size={24} color="#60A5FA" />
+                      <Feather name="image" size={24} color="#0055FF" />
                       <Text style={styles.imagePickerText}>{projectImage ? 'Cover Image Selected (Tap to change)' : 'Upload Cover Image'}</Text>
                     </TouchableOpacity>
                   </View>
@@ -889,7 +884,7 @@ export default function InnovationSubmissionWizard({
                             <Feather
                               name={selected ? "check-square" : "square"}
                               size={14}
-                              color={selected ? "#10B981" : colors.textMuted}
+                              color={selected ? "#0055FF" : colors.textMuted}
                               style={{ marginRight: 6 }}
                             />
                             <Text style={[styles.supportTagText, { color: colors.textSecondary }, selected && styles.supportTagTextSelected]}>
@@ -960,20 +955,17 @@ export default function InnovationSubmissionWizard({
                   ]}
                   onPress={handleNextStep}
                 >
-                  <LinearGradient
-                    colors={
-                      ((step === 1 && !isStep1Valid) || 
+                  <View
+                    style={[styles.nextGradient, { backgroundColor: (((step === 1 && !isStep1Valid) || 
                        (step === 2 && !isStep2Valid) || 
                        (step === 3 && !isStep3Valid) || 
                        (step === 4 && !isStep4Valid))
                         ? ['#475569', '#334155']
-                        : COLORS.gradientPrimary
-                    }
-                    style={styles.nextGradient}
+                        : COLORS.gradientPrimary)?.[0] }]}
                   >
                     <Text style={styles.nextBtnText}>Next Step</Text>
                     <Feather name="arrow-right" size={16} color="#FFF" style={{ marginLeft: 4 }} />
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
@@ -981,9 +973,8 @@ export default function InnovationSubmissionWizard({
                   onPress={handleSubmitFinal}
                   disabled={submitting || !isStep5Valid}
                 >
-                  <LinearGradient
-                    colors={!isStep5Valid ? ['#475569', '#334155'] : ['#10B981', '#059669']}
-                    style={styles.nextGradient}
+                  <View
+                    style={[styles.nextGradient, { backgroundColor: (!isStep5Valid ? ['#475569', '#334155'] : ['#0055FF', '#064CC4'])?.[0] }]}
                   >
                     {submitting ? <ActivityIndicator size="small" color="#FFF" /> : (
                       <>
@@ -991,7 +982,7 @@ export default function InnovationSubmissionWizard({
                         <Feather name="check" size={16} color="#FFF" style={{ marginLeft: 4 }} />
                       </>
                     )}
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
               )}
             </View>
@@ -1013,14 +1004,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    backgroundColor: 'rgba(0, 85, 255, 0.2)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.4)',
+    borderColor: 'rgba(0, 85, 255, 0.4)',
   },
-  draftToastText: { color: '#10B981', fontSize: 12, fontWeight: '700' },
+  draftToastText: { color: '#0055FF', fontSize: 12, fontWeight: '700' },
   header: {
     height: 60,
     flexDirection: 'row',
@@ -1039,9 +1030,9 @@ const styles = StyleSheet.create({
   progressContainer: { padding: 16, gap: 10 },
   progressTextRow: { flexDirection: 'row', justifyContent: 'space-between' },
   progressStepText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
-  progressPctText: { color: '#3B82F6', fontSize: 13, fontWeight: '800' },
+  progressPctText: { color: '#0055FF', fontSize: 13, fontWeight: '800' },
   stepTrackBg: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
-  stepTrackFill: { height: 6, borderRadius: 3, backgroundColor: '#3B82F6' },
+  stepTrackFill: { height: 6, borderRadius: 3, backgroundColor: '#0055FF' },
   dotsRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
   dotItem: {
     width: 26, height: 26, borderRadius: 13,
@@ -1049,8 +1040,8 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
     alignItems: 'center', justifyContent: 'center',
   },
-  dotActive: { backgroundColor: 'rgba(59, 130, 246, 0.2)', borderColor: '#3B82F6' },
-  dotCurrent: { backgroundColor: '#3B82F6' },
+  dotActive: { backgroundColor: 'rgba(0, 85, 255, 0.2)', borderColor: '#0055FF' },
+  dotCurrent: { backgroundColor: '#0055FF' },
   dotText: { color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: '700' },
   dotTextActive: { color: '#FFF' },
   scrollBody: { padding: 16, paddingBottom: 100 },
@@ -1061,15 +1052,15 @@ const styles = StyleSheet.create({
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.6)', letterSpacing: 0.5 },
   counterText: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.4)' },
-  counterError: { color: '#EF4444' },
+  counterError: { color: '#FF8000' },
   input: {
     height: 52, borderRadius: 14, paddingHorizontal: 14,
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
     color: '#FFF', fontSize: 15,
   },
-  inputError: { borderColor: '#EF4444', backgroundColor: 'rgba(239, 68, 68, 0.05)' },
-  errorText: { color: '#EF4444', fontSize: 11, fontWeight: '600', marginTop: 2 },
+  inputError: { borderColor: '#FF8000', backgroundColor: 'rgba(255, 128, 0, 0.05)' },
+  errorText: { color: '#FF8000', fontSize: 11, fontWeight: '600', marginTop: 2 },
   textArea: { height: 90, paddingTop: 12, textAlignVertical: 'top' },
   textAreaLarge: { height: 120, paddingTop: 12, textAlignVertical: 'top' },
   horizontalChips: { gap: 8, paddingVertical: 4 },
@@ -1078,7 +1069,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.04)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
-  chipBtnSelected: { backgroundColor: 'rgba(59, 130, 246, 0.2)', borderColor: '#3B82F6' },
+  chipBtnSelected: { backgroundColor: 'rgba(0, 85, 255, 0.2)', borderColor: '#0055FF' },
   chipText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '600' },
   chipTextSelected: { color: '#FFF', fontWeight: '800' },
   typesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -1087,12 +1078,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
-  typeBtnSelected: { backgroundColor: '#3B82F6', borderColor: '#3B82F6' },
+  typeBtnSelected: { backgroundColor: '#0055FF', borderColor: '#0055FF' },
   typeText: { color: 'rgba(255,255,255,0.6)', fontSize: 12 },
   typeTextSelected: { color: '#FFF', fontWeight: '700' },
   imagePickerBox: {
     height: 80, borderRadius: 16, borderStyle: 'dashed', borderWidth: 1.5,
-    borderColor: 'rgba(59, 130, 246, 0.4)', backgroundColor: 'rgba(59, 130, 246, 0.05)',
+    borderColor: 'rgba(0, 85, 255, 0.4)', backgroundColor: 'rgba(0, 85, 255, 0.05)',
     alignItems: 'center', justifyContent: 'center', gap: 6,
   },
   imagePickerText: { color: '#93C5FD', fontSize: 13, fontWeight: '600' },
@@ -1103,7 +1094,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
-  modeBtnActive: { backgroundColor: 'rgba(59, 130, 246, 0.2)', borderColor: '#3B82F6' },
+  modeBtnActive: { backgroundColor: 'rgba(0, 85, 255, 0.2)', borderColor: '#0055FF' },
   modeBtnText: { color: 'rgba(255,255,255,0.5)', fontSize: 14, fontWeight: '600' },
   modeBtnTextActive: { color: '#FFF', fontWeight: '800' },
   supportGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -1113,7 +1104,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
-  supportTagSelected: { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: '#10B981' },
+  supportTagSelected: { backgroundColor: 'rgba(0, 85, 255, 0.15)', borderColor: '#0055FF' },
   supportTagText: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '600' },
   supportTagTextSelected: { color: '#FFF', fontWeight: '800' },
   stagesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -1122,7 +1113,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
-  stagePillSelected: { backgroundColor: '#8B5CF6', borderColor: '#8B5CF6' },
+  stagePillSelected: { backgroundColor: '#0055FF', borderColor: '#0055FF' },
   stagePillText: { color: 'rgba(255,255,255,0.6)', fontSize: 13, fontWeight: '600' },
   stagePillTextSelected: { color: '#FFF', fontWeight: '800' },
   summaryReviewCard: {
@@ -1160,20 +1151,20 @@ const styles = StyleSheet.create({
   },
   successBadgeCircle: {
     width: 84, height: 84, borderRadius: 42,
-    backgroundColor: '#10B981', alignItems: 'center', justifyContent: 'center',
-    marginBottom: 20, ...SHADOWS.glow('#10B981'),
+    backgroundColor: '#0055FF', alignItems: 'center', justifyContent: 'center',
+    marginBottom: 20, ...SHADOWS.glow('#0055FF'),
   },
   successEmojiTitle: { fontSize: 20, fontWeight: '900', color: '#FFF', textAlign: 'center', marginBottom: 12 },
   statusPill: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20,
-    borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.3)', marginBottom: 20,
+    borderWidth: 1, borderColor: 'rgba(0, 85, 255, 0.3)', marginBottom: 20,
   },
-  statusPillText: { color: '#10B981', fontWeight: '800', fontSize: 13 },
+  statusPillText: { color: '#0055FF', fontWeight: '800', fontSize: 13 },
   successMessage: { color: 'rgba(255,255,255,0.75)', fontSize: 14, textAlign: 'center', lineHeight: 23, marginBottom: 32, fontStyle: 'italic', paddingHorizontal: 10 },
   successActionsColumn: { width: '100%', gap: 12 },
   primarySuccessCta: {
-    height: 52, borderRadius: 16, backgroundColor: '#3B82F6',
+    height: 52, borderRadius: 16, backgroundColor: '#0055FF',
     alignItems: 'center', justifyContent: 'center',
   },
   ctaText: { color: '#FFF', fontWeight: '800', fontSize: 15 },

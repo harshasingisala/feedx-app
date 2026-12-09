@@ -1,85 +1,121 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {
+  assertAllowedFields,
+  enforceRateLimit,
+  getClientIp,
+  getSupabaseAdmin,
+  handleCorsAndMethod,
+  jsonResponse,
+  readJsonBody,
+  safeErrorResponse,
+  sha256Hex,
+} from '../_shared/security.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-function json(body: Record<string, unknown>, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
-}
-
-function toEmail(identifier: string) {
-  const trimmed = String(identifier || '').trim();
+function toEmail(identifier: string): string {
+  const trimmed = identifier.trim().toLowerCase();
   return trimmed.includes('@') ? trimmed : `${trimmed}@feedx.app`;
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-  try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+  const { corsHeaders, response: preflightOrMethodErr } = handleCorsAndMethod(req);
+  if (preflightOrMethodErr) return preflightOrMethodErr;
 
-    const { identifier } = await req.json();
-    if (!identifier) {
-      return json({ error: 'Identifier required' }, 400);
+  const bodyResult = await readJsonBody(req, corsHeaders, 16384);
+  if (!bodyResult.ok) return bodyResult.response;
+  const body = bodyResult.body;
+
+  const fieldErr = assertAllowedFields(body, ['identifier'], corsHeaders);
+  if (fieldErr) return fieldErr;
+
+  try {
+    const rawIdentifier =
+      typeof body.identifier === 'string' ? body.identifier.trim() : '';
+    if (rawIdentifier.length < 2 || rawIdentifier.length > 120) {
+      return safeErrorResponse(
+        'Identifier must be between 2 and 120 characters.',
+        400,
+        corsHeaders,
+      );
     }
 
-    const email = toEmail(identifier);
+    const supabaseAdmin = getSupabaseAdmin();
+    const ipHash = await sha256Hex(getClientIp(req));
+    const idHash = await sha256Hex(rawIdentifier.toLowerCase());
 
-    const { data: userByEmail } = await supabase
+    // Rate-limit 15 requests / 5 min per IP+identifier
+    const pairLimitErr = await enforceRateLimit(
+      supabaseAdmin,
+      `eligibility:ip_id:${ipHash}:${idHash}`,
+      15,
+      300,
+      corsHeaders,
+    );
+    if (pairLimitErr) return pairLimitErr;
+
+    // Secondary per-IP cap to prevent broad identifier scanning
+    const ipLimitErr = await enforceRateLimit(
+      supabaseAdmin,
+      `eligibility:ip:${ipHash}`,
+      30,
+      300,
+      corsHeaders,
+    );
+    if (ipLimitErr) return ipLimitErr;
+
+    const email = toEmail(rawIdentifier);
+
+    const { data: userByEmail } = await supabaseAdmin
       .from('users')
-      .select('id, email, is_password_set, first_login_completed, role')
+      .select('id, is_active, is_password_set, first_login_completed, role')
       .eq('email', email)
       .maybeSingle();
 
     let user = userByEmail;
 
-    if (!user) {
-      const roll = String(identifier).trim();
-      const { data: student } = await supabase
-        .from('students')
-        .select('id, email, is_password_set')
-        .eq('roll_number', roll)
-        .maybeSingle();
-
-      if (student) {
-        const { data: linked } = await supabase
-          .from('users')
-          .select('id, email, is_password_set, first_login_completed, role')
-          .eq('id', student.id)
+    if (!user && !rawIdentifier.includes('@')) {
+      const rollOrPin = rawIdentifier.toUpperCase();
+      if (/^[A-Z0-9_-]{2,40}$/.test(rollOrPin)) {
+        const { data: student } = await supabaseAdmin
+          .from('students')
+          .select('id, is_password_set')
+          .or(`roll_number.eq.${rollOrPin},pin_number.eq.${rollOrPin}`)
           .maybeSingle();
-        user = linked || {
-          id: student.id,
-          email: student.email,
-          is_password_set: student.is_password_set ?? false,
-          first_login_completed: false,
-          role: 'student',
-        };
+
+        if (student) {
+          const { data: linked } = await supabaseAdmin
+            .from('users')
+            .select('id, is_active, is_password_set, first_login_completed, role')
+            .eq('id', student.id)
+            .maybeSingle();
+
+          user = linked || {
+            id: student.id,
+            is_active: true,
+            is_password_set: student.is_password_set ?? false,
+            first_login_completed: false,
+            role: 'student',
+          };
+        }
       }
     }
 
-    if (!user) {
-      return json({ found: false, needs_activation: false, forgot_password_allowed: false });
-    }
+    // Uniform non-enumerating response: never return 403 suspended or raw email
+    const isActiveStudentNeedingActivation = Boolean(
+      user &&
+        user.is_active !== false &&
+        String(user.role ?? '').trim().toLowerCase() === 'student' &&
+        !(user.is_password_set || user.first_login_completed),
+    );
 
-    const needsActivation = user.role === 'student' && !(user.is_password_set || user.first_login_completed);
-    const resolvedEmail = (user.email || email).trim().toLowerCase();
-
-    return json({
-      found: true,
-      needs_activation: needsActivation,
-      forgot_password_allowed: !needsActivation,
-      email: resolvedEmail,
-    });
-  } catch (e) {
-    return json({ error: 'Unable to check account status.' }, 500);
+    return jsonResponse(
+      {
+        eligible: true,
+        needs_activation: isActiveStudentNeedingActivation,
+        forgot_password_allowed: !isActiveStudentNeedingActivation,
+      },
+      200,
+      corsHeaders,
+    );
+  } catch {
+    return safeErrorResponse('Unable to check account status.', 500, corsHeaders);
   }
 });

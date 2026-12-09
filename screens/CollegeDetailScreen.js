@@ -15,7 +15,7 @@ import { isSafeHttpUrl } from '@/utils/googleDrive';
 
 const InfoPill = ({ icon, label, value, colors }) => (
   <View style={[styles.infoPill, { backgroundColor: colors.card, borderColor: colors.border }]}>
-    <MaterialCommunityIcons name={icon} size={18} color="#3B82F6" />
+    <MaterialCommunityIcons name={icon} size={18} color="#0055FF" />
     <View style={{ marginLeft: 8 }}>
       <Text style={[styles.pillLabel, { color: colors.textMuted }]}>{label}</Text>
       <Text style={[styles.pillValue, { color: colors.textPrimary }]}>{value}</Text>
@@ -35,8 +35,8 @@ export default function CollegeDetailScreen() {
   useEffect(() => {
     const cleanId = Array.isArray(id) ? id[0] : id;
     if (!cleanId) {
-      setLoading(false);
-      return;
+      const t = setTimeout(() => setLoading(false), 0);
+      return () => clearTimeout(t);
     }
     let mounted = true;
     (async () => {
@@ -115,7 +115,7 @@ export default function CollegeDetailScreen() {
              </View>
              <Text style={[styles.name, { color: colors.textPrimary }]}>{college.name}</Text>
              <View style={styles.locationRow}>
-                <Feather name="map-pin" size={14} color="#3B82F6" />
+                <Feather name="map-pin" size={14} color="#0055FF" />
                 <Text style={[styles.locationText, { color: colors.textSecondary }]}>{college.location}</Text>
              </View>
           </View>
@@ -154,7 +154,7 @@ export default function CollegeDetailScreen() {
                    <View style={styles.highlightsGrid}>
                       {['Practical Training', 'Industry Experts', 'Campus Placements', 'Sports Complex'].map(h => (
                         <View key={h} style={styles.highlightItem}>
-                           <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                           <Ionicons name="checkmark-circle" size={16} color="#0055FF" />
                            <Text style={[styles.highlightText, { color: colors.textSecondary }]}>{h}</Text>
                         </View>
                       ))}
@@ -204,7 +204,7 @@ export default function CollegeDetailScreen() {
         <View style={styles.actions}>
            {college.brochure_url && isSafeHttpUrl(college.brochure_url) ? (
              <TouchableOpacity style={styles.applyBtn} onPress={() => Linking.openURL(college.brochure_url).catch(() => {})}>
-                <LinearGradient colors={['#3B82F6', '#2563EB']} style={styles.btnGradient}>
+                <LinearGradient colors={['#0055FF', '#0055FF']} style={styles.btnGradient}>
                    <Feather name="download" size={18} color="#FFF" />
                    <Text style={styles.btnText}>Download Brochure</Text>
                 </LinearGradient>
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   backBtn: { position: 'absolute', top: 60, left: 24, zIndex: 10 },
   iconCircle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   collegeInfo: { position: 'absolute', bottom: 30, left: 24, right: 24 },
-  rankPill: { backgroundColor: '#F59E0B', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, alignSelf: 'flex-start', marginBottom: 12 },
+  rankPill: { backgroundColor: '#FF8000', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, alignSelf: 'flex-start', marginBottom: 12 },
   rankText: { color: '#FFF', fontSize: 10, fontWeight: '900', textTransform: 'uppercase' },
   name: { fontSize: 28, fontWeight: '900', color: '#FFF' },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
@@ -241,8 +241,8 @@ const styles = StyleSheet.create({
   tabList: { paddingHorizontal: 24, gap: 24 },
   tabItem: { paddingBottom: 16, alignItems: 'center' },
   tabText: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.4)' },
-  tabTextActive: { color: '#3B82F6' },
-  tabLine: { position: 'absolute', bottom: 0, width: '100%', height: 3, backgroundColor: '#3B82F6', borderRadius: 2 },
+  tabTextActive: { color: '#0055FF' },
+  tabLine: { position: 'absolute', bottom: 0, width: '100%', height: 3, backgroundColor: '#0055FF', borderRadius: 2 },
   content: { padding: 24 },
   statsRow: { flexDirection: 'row', gap: 12, marginBottom: 32 },
   infoPill: { flex: 1, backgroundColor: 'rgba(255,255,255,0.03)', padding: 12, borderRadius: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
@@ -254,9 +254,9 @@ const styles = StyleSheet.create({
   highlightsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
   highlightItem: { flexDirection: 'row', alignItems: 'center', gap: 8, flexBasis: '46%', minWidth: 130, flexGrow: 1 },
   highlightText: { fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: '600' },
-  placementBox: { flexDirection: 'row', backgroundColor: 'rgba(16, 185, 129, 0.05)', borderRadius: 20, padding: 20, gap: 20, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.1)' },
+  placementBox: { flexDirection: 'row', backgroundColor: 'rgba(0, 85, 255, 0.05)', borderRadius: 20, padding: 20, gap: 20, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(0, 85, 255, 0.1)' },
   placementStat: { flex: 1, alignItems: 'center' },
-  statLarge: { fontSize: 24, fontWeight: '900', color: '#10B981' },
+  statLarge: { fontSize: 24, fontWeight: '900', color: '#0055FF' },
   statSmall: { fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: '700', marginTop: 4 },
   statDivider: { width: 1, height: '100%', backgroundColor: 'rgba(255,255,255,0.1)' },
   actions: { paddingHorizontal: 24, gap: 12 },
@@ -264,5 +264,5 @@ const styles = StyleSheet.create({
   btnGradient: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   btnText: { color: '#FFF', fontWeight: '800', fontSize: 16 },
   visitBtn: { height: 56, alignItems: 'center', justifyContent: 'center' },
-  visitText: { color: '#3B82F6', fontWeight: '700', fontSize: 14 }
+  visitText: { color: '#0055FF', fontWeight: '700', fontSize: 14 }
 });

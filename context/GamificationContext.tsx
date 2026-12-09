@@ -492,8 +492,26 @@ export const GamificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const latestTodayPoints = todayPointsRef.current;
       const latestStreak = streakRef.current;
 
-      if (actRes.already_earned && !params.forcePopup) {
+      if (!actRes.success) {
         return {
+          success: false,
+          pointsAwarded: 0,
+          previousPoints: latestTodayPoints,
+          newPoints: latestTodayPoints,
+          dailyGoal: DAILY_TARGET_TOKENS,
+          dailyGoalReached: latestTodayPoints >= DAILY_TARGET_TOKENS,
+          streakMaintained: false,
+          currentStreak: actRes.current_streak ?? latestStreak?.current_streak ?? 0,
+          alreadyEarned: Boolean(actRes.already_earned),
+          tier: config.tier,
+          sourceLabel: config.sourceLabel,
+          activityName: config.activityName,
+          errorMessage: 'Reward verification failed.',
+        };
+      }
+
+      if (actRes.already_earned) {
+        const alreadyResult: AwardRewardResult = {
           success: true,
           pointsAwarded: 0,
           previousPoints: latestTodayPoints,
@@ -505,11 +523,16 @@ export const GamificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
           alreadyEarned: true,
           tier: config.tier,
           sourceLabel: config.sourceLabel,
-          activityName: config.activityName,
+          activityName: params.activityName || config.activityName,
+          scoreText: params.scoreText,
         };
+        if (params.forcePopup && !params.skipPopup) {
+          rewardNotificationManager.enqueue(alreadyResult);
+        }
+        return alreadyResult;
       }
 
-      const pointsAwarded = actRes.tokens_awarded || pts;
+      const pointsAwarded = actRes.tokens_awarded ?? 0;
       const currentStreak = actRes.current_streak ?? latestStreak?.current_streak ?? 1;
       const updatedTodayPoints = latestTodayPoints + pointsAwarded;
 

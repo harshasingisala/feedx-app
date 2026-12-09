@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  Alert,
-  Dimensions,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, TouchableOpacity, TextInput, ScrollView, Dimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
@@ -35,19 +27,19 @@ export default function EventFeedbackScreen() {
 
   const handleSubmit = async () => {
     if (rating === 0) {
-      Alert.alert('Required', 'Please select a star rating.');
+      FeedxAlert.alert('Required', 'Please select a star rating.');
       return;
     }
     setSubmitting(true);
     try {
       await submitEventFeedback(eventId, rating, favoriteSession, suggestions, comments, user?.id);
-      Alert.alert(
+      FeedxAlert.alert(
         'Feedback Submitted',
         'Thank you for your feedback! Your digital certificate has been unlocked and dispatched.',
         [{ text: 'Great', onPress: () => router.push('/(tabs)/updates') }]
       );
     } catch (e) {
-      Alert.alert('Error', e.message || 'Unable to submit feedback.');
+      FeedxAlert.alert('Error', e.message || 'Unable to submit feedback.');
     } finally {
       setSubmitting(false);
     }
@@ -183,7 +175,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 16, fontFamily: FONT_FAMILY.heading, flex: 1, textAlign: 'center' },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 60 },
   heroSection: { alignItems: 'center', marginTop: 24, marginBottom: 24, gap: 10 },
-  iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#DCE9FF' },
+  iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#EDF3FF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#DCE9FF' },
   heroTitle: { fontSize: 20, fontFamily: FONT_FAMILY.display },
   heroSub: { fontSize: 12, fontFamily: FONT_FAMILY.body, textAlign: 'center', lineHeight: 18 },
   formSection: { gap: 14 },
@@ -191,7 +183,7 @@ const styles = StyleSheet.create({
   questionTitle: { fontSize: 13, fontFamily: FONT_FAMILY.heading },
   starsRow: { flexDirection: 'row', justifyContent: 'center', gap: 14, paddingVertical: 10 },
   starIcon: { marginHorizontal: 2 },
-  ratingText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, color: '#FF963D', textAlign: 'center' },
+  ratingText: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, color: '#FF8000', textAlign: 'center' },
   textInput: { borderWidth: 1, borderRadius: RADIUS.input, paddingHorizontal: 14, height: 48, fontSize: 13, fontFamily: FONT_FAMILY.bodyMedium },
   textArea: { height: 100, textAlignVertical: 'top', paddingVertical: 12 },
   submitBtn: { borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 10 },

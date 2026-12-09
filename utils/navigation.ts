@@ -6,12 +6,6 @@ import { router } from 'expo-router';
  */
 export function replaceRoot(target: string) {
   try {
-    if (typeof (router as any).canDismiss === 'function' && (router as any).canDismiss()) {
-      (router as any).dismissAll();
-    }
-  } catch (_) {}
-
-  try {
     router.replace(target as any);
   } catch (err) {
     console.warn('[replaceRoot] Navigation error:', err);

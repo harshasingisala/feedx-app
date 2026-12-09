@@ -20,15 +20,15 @@ export function PriorityAlerts({ notifications = [] }: PriorityAlertsProps) {
   const getPriorityTag = (item: any) => {
     const p = String(item.priority || item.type || 'Normal').toLowerCase();
     if (p.includes('critical') || p.includes('exam') || p.includes('urgent')) {
-      return { label: 'CRITICAL', color: '#EF4444', bg: 'rgba(239, 68, 68, 0.15)', icon: 'alert-triangle' };
+      return { label: 'CRITICAL', color: '#FF8000', bg: 'rgba(255, 128, 0, 0.15)', icon: 'alert-triangle' };
     }
     if (p.includes('important') || p.includes('job') || p.includes('deadline')) {
-      return { label: 'IMPORTANT', color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.15)', icon: 'bell' };
+      return { label: 'IMPORTANT', color: '#FF8000', bg: 'rgba(255, 128, 0, 0.15)', icon: 'bell' };
     }
     if (p.includes('event')) {
-      return { label: 'EVENT', color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.15)', icon: 'calendar' };
+      return { label: 'EVENT', color: '#0055FF', bg: 'rgba(0, 85, 255, 0.15)', icon: 'calendar' };
     }
-    return { label: 'INFO', color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.15)', icon: 'info' };
+    return { label: 'INFO', color: '#0055FF', bg: 'rgba(0, 85, 255, 0.15)', icon: 'info' };
   };
 
   if (!activeAlerts || activeAlerts.length === 0) {
@@ -38,7 +38,7 @@ export function PriorityAlerts({ notifications = [] }: PriorityAlertsProps) {
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Priority Alerts</Text>
         </View>
         <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <Feather name="check-circle" size={22} color="#10B981" />
+          <Feather name="check-circle" size={22} color="#0055FF" />
           <Text style={[styles.emptyText, { color: colors.textPrimary }]}>You&apos;re all caught up!</Text>
           <Text style={[styles.emptySub, { color: colors.textMuted }]}>No urgent alerts or pending actions right now.</Text>
         </View>
@@ -50,7 +50,7 @@ export function PriorityAlerts({ notifications = [] }: PriorityAlertsProps) {
     <Animated.View entering={FadeInUp.duration(400).delay(250).springify()} style={styles.container}>
       <View style={styles.header}>
         <View style={styles.titleGroup}>
-          <Feather name="alert-triangle" size={18} color="#F59E0B" />
+          <Feather name="alert-triangle" size={18} color="#FF8000" />
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Priority Alerts</Text>
         </View>
         <TouchableOpacity onPress={() => router.push('/(tabs)/updates')}>

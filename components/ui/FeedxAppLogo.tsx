@@ -46,7 +46,7 @@ export function FeedxAppLogo({
   const innerSize = Math.max(8, size - borderWidth * 2 - padding * 2);
   const resolvedBg =
     backgroundColor ??
-    (source ? 'transparent' : isDark ? '#162033' : '#FFFFFF');
+    (source ? 'transparent' : isDark ? '#242424' : '#FFFFFF');
 
   return (
     <View
@@ -62,8 +62,8 @@ export function FeedxAppLogo({
         borderWidth > 0 && {
           borderWidth,
           borderColor: isDark
-            ? 'rgba(11, 99, 246, 0.42)'
-            : 'rgba(11, 99, 246, 0.20)',
+            ? 'rgba(0, 85, 255, 0.42)'
+            : 'rgba(0, 85, 255, 0.20)',
         },
         glow && {
           shadowColor: primaryColor,

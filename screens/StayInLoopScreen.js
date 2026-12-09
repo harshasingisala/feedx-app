@@ -175,12 +175,12 @@ const styles = StyleSheet.create({
   linkSubtitle: { fontSize: 12, color: COLORS.primary, fontWeight: '700', marginTop: 2, marginBottom: 4 },
   linkDesc: { fontSize: 13, color: 'rgba(255,255,255,0.5)', lineHeight: 18 },
   badgeWrapper: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.25)',
+    borderColor: 'rgba(0, 85, 255, 0.25)',
   },
   badgeText: {
     color: COLORS.primary,

@@ -18,3 +18,8 @@ export function isSuperAdminRole(userOrRole: any): boolean {
 export function isAdminRole(userOrRole: any): boolean {
   return (ADMIN_ROLES as readonly string[]).includes(normalizeRole(userOrRole));
 }
+
+export function isCollegeAdminRole(userOrRole: any): boolean {
+  const role = normalizeRole(userOrRole);
+  return role !== 'super_admin' && (ADMIN_ROLES as readonly string[]).includes(role);
+}

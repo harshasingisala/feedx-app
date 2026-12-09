@@ -181,7 +181,7 @@ export function DailyTasks({ tasks = [], userId, onTaskToggle }: DailyTasksProps
 
         {tasks.length === 0 ? (
           <View style={styles.emptyWrap}>
-            <MaterialCommunityIcons name="check-all" size={28} color="#10B981" />
+            <MaterialCommunityIcons name="check-all" size={28} color={colors.primary} />
             <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No tasks assigned for today</Text>
             <Text style={[styles.emptySub, { color: colors.textMuted }]}>
               You&apos;re all caught up! Explore new career opportunities or continue your learning roadmap.
@@ -196,12 +196,12 @@ export function DailyTasks({ tasks = [], userId, onTaskToggle }: DailyTasksProps
                   key={task.id}
                   style={[
                     styles.taskItemRow,
-                    { 
-                      borderColor: isCompleted 
-                        ? (isDark ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.2)')
-                        : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'),
+                    {
+                      borderColor: isCompleted
+                        ? colors.activeBlueLens
+                        : (isDark ? 'rgba(255,255,255,0.06)' : '#E2E5EB'),
                       backgroundColor: isCompleted
-                        ? (isDark ? 'rgba(16, 185, 129, 0.05)' : 'rgba(16, 185, 129, 0.03)')
+                        ? colors.blueTint
                         : 'transparent'
                     }
                   ]}
@@ -213,14 +213,14 @@ export function DailyTasks({ tasks = [], userId, onTaskToggle }: DailyTasksProps
                     <MaterialCommunityIcons
                       name={isCompleted ? "checkbox-marked-circle" : "checkbox-blank-circle-outline"}
                       size={20}
-                      color={isCompleted ? "#10B981" : colors.textMuted}
+                      color={isCompleted ? colors.primary : colors.textMuted}
                     />
                   </View>
 
                   <View style={styles.taskTextWrap}>
                     <Text style={[
-                      styles.taskTitle, 
-                      { 
+                      styles.taskTitle,
+                      {
                         color: isCompleted ? colors.textMuted : colors.textPrimary,
                         opacity: isCompleted ? 0.8 : 1,
                         textDecorationLine: isCompleted ? 'line-through' : 'none',
@@ -228,7 +228,7 @@ export function DailyTasks({ tasks = [], userId, onTaskToggle }: DailyTasksProps
                     ]}>
                       {task.title}
                     </Text>
-                    <Text style={[styles.taskCategory, { color: isCompleted ? '#10B981' : colors.textMuted }]}>
+                    <Text style={[styles.taskCategory, { color: isCompleted ? colors.primary : colors.textMuted }]}>
                       {task.category || 'Personal Task'}{isCompleted ? ' • ✓ Completed' : ''}
                     </Text>
                   </View>
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   progressPill: {
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,

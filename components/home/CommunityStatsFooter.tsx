@@ -80,14 +80,14 @@ export function CommunityStatsFooter({ studentCount }: CommunityStatsFooterProps
           <View style={styles.dividerV} />
 
           <View style={styles.metricItem}>
-            <Text style={[styles.metricNumber, { color: '#10B981' }]}>{formattedColleges}</Text>
+            <Text style={[styles.metricNumber, { color: '#0055FF' }]}>{formattedColleges}</Text>
             <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Partner Campuses</Text>
           </View>
 
           <View style={styles.dividerV} />
 
           <View style={styles.metricItem}>
-            <Text style={[styles.metricNumber, { color: '#8B5CF6' }]}>{formattedPosts}</Text>
+            <Text style={[styles.metricNumber, { color: '#0055FF' }]}>{formattedPosts}</Text>
             <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Posts & Debates</Text>
           </View>
         </View>
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,14 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  Alert,
-  ActivityIndicator
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
@@ -46,13 +38,11 @@ export default function AdminQuizManagerScreen() {
       if (quiz) {
         setQuizId(quiz.id);
         setQuizStatus(quiz.status);
-        const { data: qData } = await supabase
-          .from('daily_quiz_questions')
-          .select('*')
-          .eq('quiz_id', quiz.id)
-          .order('question_number', { ascending: true });
-
-        setQuestions(qData || []);
+        const { data: qData, error: qLoadErr } = await supabase.rpc('get_admin_quiz_questions', {
+          p_quiz_id: quiz.id,
+        });
+        if (qLoadErr) throw qLoadErr;
+        setQuestions(Array.isArray(qData) ? qData : []);
       } else {
         setQuizId(null);
         setQuizStatus('published');
@@ -83,14 +73,17 @@ export default function AdminQuizManagerScreen() {
       return;
     }
     if (!isSuperAdmin) {
-      Alert.alert('Access Denied', 'Super admin privileges required.');
+      FeedxAlert.alert('Access Denied', 'Super admin privileges required.');
       router.replace(isAdminRole(user) ? '/(tabs)/admin' : '/(tabs)');
     }
   }, [booting, user, isSuperAdmin, router]);
 
   useEffect(() => {
     if (!booting && user && isSuperAdmin) {
-      loadQuizForDate(quizDate);
+      const t = setTimeout(() => {
+        void loadQuizForDate(quizDate);
+      }, 0);
+      return () => clearTimeout(t);
     }
   }, [booting, user, isSuperAdmin, quizDate, loadQuizForDate]);
 
@@ -107,14 +100,14 @@ export default function AdminQuizManagerScreen() {
   const handleSaveAndPublish = async () => {
     // Validate exactly 10 complete questions
     if (questions.length !== 10) {
-      Alert.alert('Publish Error', 'Daily Quiz must contain exactly 10 questions before it can be published.');
+      FeedxAlert.alert('Publish Error', 'Daily Quiz must contain exactly 10 questions before it can be published.');
       return;
     }
 
     for (let i = 0; i < 10; i++) {
       const q = questions[i];
       if (!q.question_text || !q.option_a || !q.option_b || !q.option_c || !q.option_d) {
-        Alert.alert('Validation Error', `Question #${i + 1} has empty fields. All text and 4 options are required.`);
+        FeedxAlert.alert('Validation Error', `Question #${i + 1} has empty fields. All text and 4 options are required.`);
         return;
       }
     }
@@ -158,9 +151,9 @@ export default function AdminQuizManagerScreen() {
         .upsert(payloads, { onConflict: 'quiz_id,question_number' });
       if (upsertErr) throw upsertErr;
 
-      Alert.alert('🎉 Published Successfully!', `Today's 10-MCQ Daily Quiz for ${quizDate} is now live for students!`);
+      FeedxAlert.alert('🎉 Published Successfully!', `Today's 10-MCQ Daily Quiz for ${quizDate} is now live for students!`);
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to publish quiz.');
+      FeedxAlert.alert('Error', err.message || 'Failed to publish quiz.');
     } finally {
       setSaving(false);
     }

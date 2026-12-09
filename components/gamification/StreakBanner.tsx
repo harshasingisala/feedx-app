@@ -20,7 +20,7 @@ export default function StreakBanner() {
       <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
         {/* Streak Pill */}
         <TouchableOpacity
-          style={[styles.pill, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7', borderColor: '#F59E0B' }]}
+          style={[styles.pill, { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.15)' : '#FFF1E2', borderColor: '#FF8000' }]}
           onPress={() => setModalVisible(true)}
           activeOpacity={0.8}
         >
@@ -33,13 +33,13 @@ export default function StreakBanner() {
 
         {/* Gold Coins Wallet Pill */}
         <TouchableOpacity
-          style={[styles.pill, { backgroundColor: isDark ? 'rgba(234, 179, 8, 0.15)' : '#FEF08A', borderColor: '#EAB308' }]}
+          style={[styles.pill, { backgroundColor: isDark ? 'rgba(234, 179, 8, 0.15)' : '#FEF08A', borderColor: '#FF8000' }]}
           onPress={() => router.push('/rewards' as any)}
           activeOpacity={0.8}
         >
-          <FontAwesome5 name="coins" size={14} color="#D97706" style={{ marginRight: 5 }} />
+          <FontAwesome5 name="coins" size={14} color="#FF8000" style={{ marginRight: 5 }} />
           <Text style={styles.coinsText}>{coins} Coins</Text>
-          <Ionicons name="chevron-forward" size={12} color="#D97706" style={{ marginLeft: 2 }} />
+          <Ionicons name="chevron-forward" size={12} color="#FF8000" style={{ marginLeft: 2 }} />
         </TouchableOpacity>
       </View>
 
@@ -75,10 +75,10 @@ const styles = StyleSheet.create({
   streakText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#D97706',
+    color: '#FF8000',
   },
   multiplierBadge: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: '#FF8000',
     borderRadius: 8,
     paddingHorizontal: 4,
     paddingVertical: 1,
@@ -92,6 +92,6 @@ const styles = StyleSheet.create({
   coinsText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#B45309',
+    color: '#A94300',
   },
 });

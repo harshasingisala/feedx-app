@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,149 +6,229 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  ActivityIndicator,
+  ScrollView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import { FONT_FAMILY } from '@/constants/theme';
 
-export type AlertType = 'success' | 'info' | 'warning' | 'error';
+export type AlertType = 'success' | 'info' | 'warning' | 'error' | 'danger';
 
 export interface AlertButton {
   text: string;
-  onPress?: () => void;
+  onPress?: () => void | Promise<void>;
   style?: 'default' | 'cancel' | 'destructive';
 }
 
 export interface FeedxAlertModalProps {
   visible: boolean;
   title: string;
-  message: string;
+  message?: string;
   type?: AlertType;
   buttons?: AlertButton[];
+  cancelable?: boolean;
+  onDismiss?: () => void;
   onClose: () => void;
 }
 
 const TYPE_CONFIG = {
   success: {
     icon: 'check-circle',
-    iconColor: '#0B63F6',
-    badgeBg: '#F0F5FF',
-    borderGlow: '#DCE9FF',
-    gradient: ['#0B63F6', '#064CC4'],
+    iconColor: '#16A34A',
+    badgeBg: '#E8F8ED',
+    darkBadgeBg: 'rgba(22, 163, 74, 0.16)',
+    borderColor: '#BBF7D0',
   },
   info: {
     icon: 'info',
-    iconColor: '#0B63F6',
-    badgeBg: '#F0F5FF',
-    borderGlow: '#DCE9FF',
-    gradient: ['#0B63F6', '#064CC4'],
+    iconColor: '#0055FF',
+    badgeBg: '#EDF3FF',
+    darkBadgeBg: 'rgba(0, 85, 255, 0.16)',
+    borderColor: '#DCE9FF',
   },
   warning: {
     icon: 'alert-triangle',
-    iconColor: '#A94300',
-    badgeBg: '#FFF1E5',
-    borderGlow: '#FFDDC1',
-    gradient: ['#FF963D', '#A94300'],
+    iconColor: '#FF8000',
+    badgeBg: '#FFF1E2',
+    darkBadgeBg: 'rgba(255, 128, 0, 0.16)',
+    borderColor: '#FED7AA',
   },
   error: {
     icon: 'alert-octagon',
     iconColor: '#DC2626',
-    badgeBg: '#FEF2F2',
-    borderGlow: '#FECACA',
-    gradient: ['#DC2626', '#B91C1C'],
+    badgeBg: '#FEECEC',
+    darkBadgeBg: 'rgba(220, 38, 38, 0.16)',
+    borderColor: '#FECACA',
   },
-};
+  danger: {
+    icon: 'alert-octagon',
+    iconColor: '#DC2626',
+    badgeBg: '#FEECEC',
+    darkBadgeBg: 'rgba(220, 38, 38, 0.16)',
+    borderColor: '#FECACA',
+  },
+} as const;
 
 export function FeedxAlertModal({
   visible,
   title,
-  message,
+  message = '',
   type = 'info',
   buttons = [{ text: 'OK', style: 'default' }],
+  cancelable = true,
+  onDismiss,
   onClose,
 }: FeedxAlertModalProps) {
   const { colors, isDark } = useTheme();
+  const [pendingIdx, setPendingIdx] = useState<number | null>(null);
+  const mountedRef = useRef(true);
   const config = TYPE_CONFIG[type] || TYPE_CONFIG.info;
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   if (!visible) return null;
+
+  const isBusy = pendingIdx !== null;
+  const resolvedButtons = buttons.length > 0 ? buttons : [{ text: 'OK', style: 'default' as const }];
+
+  const handleBackdropPress = () => {
+    if (!cancelable || isBusy) return;
+    onDismiss?.();
+    onClose();
+  };
+
+  const handleButtonPress = async (btn: AlertButton, idx: number) => {
+    if (isBusy) return;
+    if (!btn.onPress) {
+      onClose();
+      return;
+    }
+    try {
+      const result = btn.onPress();
+      if (result && typeof (result as Promise<void>).then === 'function') {
+        setPendingIdx(idx);
+        await result;
+      }
+      if (mountedRef.current) {
+        onClose();
+      }
+    } catch (e) {
+      console.warn('FeedxAlertModal button action failed:', e);
+    } finally {
+      if (mountedRef.current) {
+        setPendingIdx(null);
+      }
+    }
+  };
 
   return (
     <Modal
       transparent
       visible={visible}
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={handleBackdropPress}
       statusBarTranslucent
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.backdrop}>
+      <TouchableWithoutFeedback onPress={handleBackdropPress}>
+        <View style={[styles.backdrop, { backgroundColor: isDark ? 'rgba(0, 0, 0, 0.62)' : 'rgba(17, 17, 17, 0.42)' }]}>
           <TouchableWithoutFeedback>
             <View
+              accessibilityViewIsModal
+              accessibilityRole="alert"
               style={[
                 styles.modalCard,
                 {
-                  backgroundColor: isDark ? '#111827' : '#FFFFFF',
-                  borderColor: isDark ? 'rgba(255,255,255,0.1)' : config.borderGlow,
+                  backgroundColor: isDark ? colors.surface : '#FFFFFF',
+                  borderColor: isDark ? colors.border : config.borderColor,
                 },
               ]}
             >
-              {/* Top Accent Line */}
-              <LinearGradient
-                colors={config.gradient as any}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.topAccentBar}
-              />
-
-              {/* Status Badge Icon */}
-              <View style={[styles.badgeWrap, { backgroundColor: config.badgeBg }]}>
-                <Feather name={config.icon as any} size={28} color={config.iconColor} />
+              {/* Semantic Icon Badge */}
+              <View
+                style={[
+                  styles.badgeWrap,
+                  { backgroundColor: isDark ? config.darkBadgeBg : config.badgeBg },
+                ]}
+              >
+                <Feather name={config.icon as any} size={26} color={config.iconColor} />
               </View>
 
-              {/* Content */}
+              {/* Title & Scrollable Message */}
               <Text style={[styles.titleText, { color: colors.textPrimary }]}>{title}</Text>
-              <Text style={[styles.messageText, { color: colors.textSecondary }]}>{message}</Text>
+              {!!message && (
+                <ScrollView
+                  style={styles.messageScroll}
+                  contentContainerStyle={styles.messageScrollContent}
+                  showsVerticalScrollIndicator={false}
+                >
+                  <Text style={[styles.messageText, { color: colors.textSecondary }]}>
+                    {message}
+                  </Text>
+                </ScrollView>
+              )}
 
-              {/* Action Buttons */}
-              <View style={styles.buttonContainer}>
-                {buttons.map((btn, idx) => {
+              {/* Capsule Action Buttons */}
+              <View
+                style={[
+                  styles.buttonContainer,
+                  resolvedButtons.length > 2 && styles.buttonContainerStacked,
+                ]}
+              >
+                {resolvedButtons.map((btn, idx) => {
                   const isCancel = btn.style === 'cancel';
                   const isDestructive = btn.style === 'destructive';
+                  const isLoading = pendingIdx === idx;
 
                   return (
                     <TouchableOpacity
-                      key={idx}
-                      activeOpacity={0.8}
-                      onPress={() => {
-                        btn.onPress?.();
-                        onClose();
-                      }}
+                      key={`${btn.text}-${idx}`}
+                      activeOpacity={0.82}
+                      disabled={isBusy}
+                      accessibilityRole="button"
+                      accessibilityLabel={btn.text}
+                      accessibilityState={{ disabled: isBusy, busy: isLoading }}
+                      onPress={() => handleButtonPress(btn, idx)}
                       style={[
                         styles.btn,
+                        resolvedButtons.length > 2 && styles.btnFullWidth,
                         isCancel
                           ? [
-                            styles.btnCancel,
-                            {
-                              backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9',
-                              borderColor: colors.border,
-                            },
-                          ]
+                              styles.btnCancel,
+                              {
+                                backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#FFFFFF',
+                                borderColor: colors.borderStrong,
+                              },
+                            ]
                           : isDestructive
                             ? [styles.btnPrimary, { backgroundColor: colors.danger }]
-                            : [styles.btnPrimary, { backgroundColor: colors.primary }],
+                            : [styles.btnPrimary, { backgroundColor: '#0055FF' }],
+                        isBusy && !isLoading && { opacity: 0.5 },
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.btnText,
-                          isCancel
-                            ? { color: colors.textPrimary }
-                            : { color: '#FFFFFF', fontFamily: FONT_FAMILY.bodySemiBold },
-                        ]}
-                      >
-                        {btn.text}
-                      </Text>
+                      {isLoading ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={isCancel ? colors.textPrimary : '#FFFFFF'}
+                        />
+                      ) : (
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            styles.btnText,
+                            isCancel
+                              ? { color: colors.textPrimary }
+                              : { color: '#FFFFFF', fontFamily: FONT_FAMILY.bodySemiBold },
+                          ]}
+                        >
+                          {btn.text}
+                        </Text>
+                      )}
                     </TouchableOpacity>
                   );
                 })}
@@ -164,37 +244,28 @@ export function FeedxAlertModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(16, 22, 38, 0.56)',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
   },
   modalCard: {
     width: '100%',
-    maxWidth: 400,
-    maxHeight: '88%',
+    maxWidth: 360,
+    maxHeight: '85%',
     borderRadius: 24,
     paddingHorizontal: 24,
-    paddingTop: 28,
+    paddingTop: 24,
     paddingBottom: 22,
     alignItems: 'center',
     borderWidth: 1,
-    overflow: 'hidden',
-  },
-  topAccentBar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 4,
   },
   badgeWrap: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   titleText: {
     fontFamily: FONT_FAMILY.heading,
@@ -203,17 +274,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 8,
   },
+  messageScroll: {
+    maxHeight: 220,
+    width: '100%',
+    marginBottom: 20,
+  },
+  messageScrollContent: {
+    alignItems: 'center',
+  },
   messageText: {
     fontFamily: FONT_FAMILY.body,
     fontSize: 14,
     lineHeight: 21,
     textAlign: 'center',
-    marginBottom: 22,
   },
   buttonContainer: {
     flexDirection: 'row',
     gap: 10,
     width: '100%',
+  },
+  buttonContainerStacked: {
+    flexDirection: 'column',
   },
   btn: {
     flex: 1,
@@ -221,7 +302,11 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
+  },
+  btnFullWidth: {
+    flex: undefined,
+    width: '100%',
   },
   btnCancel: {
     borderWidth: 1,

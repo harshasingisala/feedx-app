@@ -1,18 +1,6 @@
 import { useEffect, useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  FlatList,
-  TouchableOpacity,
-  Platform,
-  RefreshControl,
-  Modal,
-  TextInput,
-  ScrollView,
-  Alert,
-  ActivityIndicator
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, FlatList, TouchableOpacity, Platform, RefreshControl, Modal, TextInput, ScrollView, ActivityIndicator } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { saListColleges, saCreateAdmin, saDeleteAdmin } from '@/services/supabaseService';
 import { supabase } from '@/lib/supabase';
@@ -92,7 +80,10 @@ export default function CollegesManager() {
   };
 
   useEffect(() => {
-    fetchColleges();
+    const timer = setTimeout(() => {
+      fetchColleges();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleOpenActionMenu = (college: any) => {
@@ -140,7 +131,7 @@ export default function CollegesManager() {
 
   const handleSaveCollege = async () => {
     if (!formName.trim() || !formCode.trim()) {
-      return Alert.alert('Error', 'College Name and Code are required.');
+      return FeedxAlert.alert('Error', 'College Name and Code are required.');
     }
     setActionLoading(true);
     const payload = {
@@ -166,7 +157,7 @@ export default function CollegesManager() {
           .update(payload)
           .eq('id', selectedCollege.id);
         if (error) throw error;
-        Alert.alert('Success', 'College updated successfully.');
+        FeedxAlert.alert('Success', 'College updated successfully.');
       } else {
         const { error } = await supabase
           .from('colleges')
@@ -175,12 +166,12 @@ export default function CollegesManager() {
             is_active: true
           });
         if (error) throw error;
-        Alert.alert('Success', 'College registered successfully.');
+        FeedxAlert.alert('Success', 'College registered successfully.');
       }
       setFormModalVisible(false);
       fetchColleges();
     } catch (e: any) {
-      Alert.alert('Save Failed', e.message);
+      FeedxAlert.alert('Save Failed', e.message);
     } finally {
       setActionLoading(false);
     }
@@ -188,7 +179,7 @@ export default function CollegesManager() {
 
   const handleDeleteCollege = async () => {
     setActionMenuVisible(false);
-    Alert.alert(
+    FeedxAlert.alert(
       'Confirm Deletion',
       `Are you sure you want to delete ${selectedCollege.college_name}? All linked students, branches, and schedules will be permanently lost.`,
       [
@@ -201,10 +192,10 @@ export default function CollegesManager() {
             try {
               const { error } = await supabase.from('colleges').delete().eq('id', selectedCollege.id);
               if (error) throw error;
-              Alert.alert('Success', 'College deleted successfully.');
+              FeedxAlert.alert('Success', 'College deleted successfully.');
               fetchColleges();
             } catch (err: any) {
-              Alert.alert('Deletion Failed', err.message);
+              FeedxAlert.alert('Deletion Failed', err.message);
             } finally {
               setLoading(false);
             }
@@ -224,10 +215,10 @@ export default function CollegesManager() {
         .update({ is_active: newStatus })
         .eq('id', selectedCollege.id);
       if (error) throw error;
-      Alert.alert('Success', `College status set to: ${newStatus ? 'Active' : 'Inactive'}`);
+      FeedxAlert.alert('Success', `College status set to: ${newStatus ? 'Active' : 'Inactive'}`);
       fetchColleges();
     } catch (err: any) {
-      Alert.alert('Status Toggle Failed', err.message);
+      FeedxAlert.alert('Status Toggle Failed', err.message);
     } finally {
       setLoading(false);
     }
@@ -289,7 +280,7 @@ export default function CollegesManager() {
 
   const handleAddAdmin = async () => {
     if (!newAdminName || !newAdminEmail || !newAdminPassword) {
-      return Alert.alert('Error', 'Please fill all fields');
+      return FeedxAlert.alert('Error', 'Please fill all fields');
     }
     try {
       setAdminActionLoading(true);
@@ -297,17 +288,17 @@ export default function CollegesManager() {
       setNewAdminName('');
       setNewAdminEmail('');
       setNewAdminPassword('');
-      Alert.alert('Success', 'Admin created successfully');
+      FeedxAlert.alert('Success', 'Admin created successfully');
       handleFetchAdmins(); // Refresh
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Failed to create admin');
+      FeedxAlert.alert('Error', e.message || 'Failed to create admin');
     } finally {
       setAdminActionLoading(false);
     }
   };
 
   const handleDeleteAdmin = (adminId: string) => {
-    Alert.alert('Confirm Delete', 'Are you sure you want to delete this admin account permanently?', [
+    FeedxAlert.alert('Confirm Delete', 'Are you sure you want to delete this admin account permanently?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -315,10 +306,10 @@ export default function CollegesManager() {
         onPress: async () => {
           try {
             await saDeleteAdmin(adminId);
-            Alert.alert('Success', 'Admin deleted');
+            FeedxAlert.alert('Success', 'Admin deleted');
             handleFetchAdmins();
           } catch (e: any) {
-            Alert.alert('Error', e.message || 'Failed to delete admin');
+            FeedxAlert.alert('Error', e.message || 'Failed to delete admin');
           }
         }
       }
@@ -352,7 +343,7 @@ export default function CollegesManager() {
 
   const handleAddBranch = async () => {
     if (!newBranchName.trim() || !newBranchCode.trim()) {
-      return Alert.alert('Required Fields', 'Please fill in Branch Name and Code.');
+      return FeedxAlert.alert('Required Fields', 'Please fill in Branch Name and Code.');
     }
     try {
       const { error } = await supabase
@@ -370,12 +361,12 @@ export default function CollegesManager() {
       setNewBranchHOD('');
       fetchBranches();
     } catch (err: any) {
-      Alert.alert('Failed to add branch', err.message);
+      FeedxAlert.alert('Failed to add branch', err.message);
     }
   };
 
   const handleDeleteBranch = async (branchId: string) => {
-    Alert.alert(
+    FeedxAlert.alert(
       'Delete Branch',
       'Are you sure you want to delete this branch? All academic years and timetables for this branch will be removed.',
       [
@@ -389,7 +380,7 @@ export default function CollegesManager() {
               if (error) throw error;
               fetchBranches();
             } catch (err: any) {
-              Alert.alert('Delete failed', err.message);
+              FeedxAlert.alert('Delete failed', err.message);
             }
           }
         }
@@ -429,7 +420,7 @@ export default function CollegesManager() {
 
   const handleAddAcademicYear = async () => {
     if (!newYearName.trim()) {
-      return Alert.alert('Required Fields', 'Year name (e.g. 1st Year) is required.');
+      return FeedxAlert.alert('Required Fields', 'Year name (e.g. 1st Year) is required.');
     }
     try {
       const { error } = await supabase
@@ -444,12 +435,12 @@ export default function CollegesManager() {
       setNewYearSemester('');
       fetchAcademicYears(selectedBranch.id);
     } catch (err: any) {
-      Alert.alert('Failed to add year', err.message);
+      FeedxAlert.alert('Failed to add year', err.message);
     }
   };
 
   const handleDeleteAcademicYear = async (yearId: string) => {
-    Alert.alert(
+    FeedxAlert.alert(
       'Delete Academic Year',
       'Are you sure you want to delete this Academic Year?',
       [
@@ -463,7 +454,7 @@ export default function CollegesManager() {
               if (error) throw error;
               fetchAcademicYears(selectedBranch.id);
             } catch (err: any) {
-              Alert.alert('Delete failed', err.message);
+              FeedxAlert.alert('Delete failed', err.message);
             }
           }
         }
@@ -501,7 +492,7 @@ export default function CollegesManager() {
               styles.badge,
               {
                 backgroundColor: item.is_active
-                  ? (isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5')
+                  ? (isDark ? 'rgba(0, 85, 255, 0.14)' : '#EDF3FF')
                   : colors.dangerTint,
               },
             ]}

@@ -59,7 +59,7 @@ function ActionItem({ item, cols = 4 }: { item: QuickActionItem; cols?: number }
       case 'support':
         return {
           bg: colors.orangeTint,
-          border: isDark ? 'rgba(250, 116, 22, 0.35)' : 'rgba(250, 116, 22, 0.18)',
+          border: isDark ? 'rgba(255, 128, 0, 0.35)' : 'rgba(255, 128, 0, 0.18)',
           iconColor: colors.orange,
         };
       default:
@@ -101,16 +101,16 @@ function ActionItem({ item, cols = 4 }: { item: QuickActionItem; cols?: number }
       <TouchableOpacity
         onPress={handlePress}
         onPressIn={() => {
-          scale.value = withTiming(MOTION_SCALE.cardPress, {
+          scale.set(withTiming(MOTION_SCALE.cardPress, {
             duration: MOTION_DURATIONS.micro,
             easing: MOTION_EASINGS.press,
-          });
+          }));
         }}
         onPressOut={() => {
-          scale.value = withTiming(1, {
+          scale.set(withTiming(1, {
             duration: MOTION_DURATIONS.micro,
             easing: MOTION_EASINGS.standard,
-          });
+          }));
         }}
         delayPressIn={0}
         activeOpacity={0.75}
@@ -145,37 +145,37 @@ export function QuickActionsGrid({ isAdmin = false, onCustomAction }: { isAdmin?
       id: 'events',
       label: 'Events',
       iconName: 'calendar-star',
-      iconColor: '#FF2E63',
+      iconColor: '#FF8000',
       route: '/(tabs)/events',
     },
     {
       id: 'opportunities',
       label: 'Opportunities',
       iconName: 'briefcase-outline',
-      iconColor: '#FF9F1C',
+      iconColor: '#0055FF',
       route: '/(tabs)/opportunities',
     },
     {
       id: 'resources',
       label: 'Resources',
       iconName: 'book-open-page-variant-outline',
-      iconColor: '#3B82F6',
+      iconColor: '#0055FF',
       route: '/(tabs)/explore?tab=resources',
     },
     {
       id: 'roadmap',
       label: 'Roadmaps',
       iconName: 'map-marker-path',
-      iconColor: '#38BDF8',
+      iconColor: '#FF8000',
       route: '/roadmap',
     },
   ];
 
   const adminActions: QuickActionItem[] = [
-    { id: 'registry', label: 'Registry', iconName: 'account-group-outline', iconColor: '#A855F7', route: '/(tabs)/admin/students' },
-    { id: 'control', label: 'Control', iconName: 'cog-outline', iconColor: '#06B6D4', route: '/(tabs)/admin/' },
-    { id: 'broadcast', label: 'Broadcast', iconName: 'send-outline', iconColor: '#EC4899', route: '/(tabs)/admin/notifications' },
-    { id: 'support', label: 'Support Desk', iconName: 'forum-outline', iconColor: '#FF963D', route: '/(tabs)/admin/issues' },
+    { id: 'registry', label: 'Registry', iconName: 'account-group-outline', iconColor: '#0055FF', route: '/(tabs)/admin/students' },
+    { id: 'control', label: 'Control', iconName: 'cog-outline', iconColor: '#0055FF', route: '/(tabs)/admin/' },
+    { id: 'broadcast', label: 'Broadcast', iconName: 'send-outline', iconColor: '#0055FF', route: '/(tabs)/admin/notifications' },
+    { id: 'support', label: 'Support Desk', iconName: 'forum-outline', iconColor: '#FF8000', route: '/(tabs)/admin/issues' },
   ];
 
   const actions = isAdmin ? adminActions : studentActions;
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: RADIUS.card,
     borderWidth: 1,
-    shadowColor: '#101626',
+    shadowColor: '#111111',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,

@@ -17,7 +17,6 @@ import Animated, {
   withSpring,
   withDelay,
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, Feather, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -203,17 +202,14 @@ export default function RewardEarnedPopup({
             styles.card,
             animatedCardStyle,
             {
-              backgroundColor: isDark ? '#0B101D' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(245, 158, 11, 0.4)' : 'rgba(245, 158, 11, 0.28)',
+              backgroundColor: colors.card,
+              borderColor: isDark ? 'rgba(255, 128, 0, 0.4)' : 'rgba(255, 128, 0, 0.28)',
             },
           ]}
         >
-          {/* Top Accent Gradient Ribbon */}
-          <LinearGradient
-            colors={isGoalCompleted ? ['#10B981', '#059669', '#0EA5E9'] : ['#F59E0B', '#EA580C', '#3B82F6']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.topGradientBar}
+          {/* Top Accent Ribbon */}
+          <View
+            style={[styles.topGradientBar, { backgroundColor: isGoalCompleted ? colors.primary : colors.orange }]}
           />
 
           {/* Top Dismiss Button */}
@@ -226,15 +222,15 @@ export default function RewardEarnedPopup({
             activeOpacity={0.7}
             accessibilityLabel="Close reward modal"
           >
-            <View style={[styles.closeIconCircle, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9' }]}>
-              <Ionicons name="close" size={18} color={isDark ? '#94A3B8' : '#64748B'} />
+            <View style={[styles.closeIconCircle, { backgroundColor: colors.surface }]}>
+              <Ionicons name="close" size={18} color={colors.textMuted} />
             </View>
           </TouchableOpacity>
 
           {/* LOADING STATE */}
           {loading && (
             <View style={styles.stateCenterBox}>
-              <ActivityIndicator size="large" color="#F59E0B" />
+              <ActivityIndicator size="large" color="#FF8000" />
               <Text style={[styles.stateTitle, { color: colors.textPrimary }]}>Crediting Rewards...</Text>
               <Text style={[styles.stateSub, { color: colors.textMuted }]}>
                 Synchronizing your FEEDX wallet and streak ledger.
@@ -245,15 +241,15 @@ export default function RewardEarnedPopup({
           {/* ERROR STATE */}
           {!loading && (error || !data?.success) && (
             <View style={styles.stateCenterBox}>
-              <View style={[styles.statusIconBox, { backgroundColor: 'rgba(239, 68, 68, 0.12)', borderColor: '#EF4444' }]}>
-                <Ionicons name="alert-circle-outline" size={32} color="#EF4444" />
+              <View style={[styles.statusIconBox, { backgroundColor: 'rgba(255, 128, 0, 0.12)', borderColor: '#FF8000' }]}>
+                <Ionicons name="alert-circle-outline" size={32} color="#FF8000" />
               </View>
               <Text style={[styles.stateTitle, { color: colors.textPrimary }]}>Notice</Text>
               <Text style={[styles.stateSub, { color: colors.textMuted }]}>
                 {error || data?.errorMessage || 'Unable to register reward points at this time.'}
               </Text>
               {onRetry ? (
-                <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#EF4444' }]} onPress={onRetry} activeOpacity={0.85}>
+                <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#FF8000' }]} onPress={onRetry} activeOpacity={0.85}>
                   <Text style={styles.actionBtnText}>Retry Sync</Text>
                 </TouchableOpacity>
               ) : (
@@ -267,15 +263,15 @@ export default function RewardEarnedPopup({
           {/* ALREADY CLAIMED STATE */}
           {!loading && !error && data?.success && isAlreadyEarned && (
             <View style={styles.stateCenterBox}>
-              <View style={[styles.statusIconBox, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5', borderColor: '#10B981' }]}>
-                <Ionicons name="checkmark-done" size={30} color="#10B981" />
+              <View style={[styles.statusIconBox, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.12)' : '#EDF3FF', borderColor: '#0055FF' }]}>
+                <Ionicons name="checkmark-done" size={30} color="#0055FF" />
               </View>
               <Text style={[styles.stateTitle, { color: colors.textPrimary }]}>Tokens Already Credited</Text>
               <Text style={[styles.stateSub, { color: colors.textMuted }]}>
                 Your rewards for this activity were already safely credited to your wallet today.
               </Text>
               <TouchableOpacity
-                style={[styles.primaryActionBtn, { backgroundColor: '#10B981', marginTop: 12 }]}
+                style={[styles.primaryActionBtn, { backgroundColor: '#0055FF', marginTop: 12 }]}
                 onPress={() => handleCloseAndNavigateBack(Haptics.ImpactFeedbackStyle.Light)}
                 activeOpacity={0.85}
               >
@@ -291,24 +287,21 @@ export default function RewardEarnedPopup({
               <Animated.View style={[styles.emblemContainer, animatedBadgeStyle]}>
                 <View style={styles.emblemGlowHalo} />
                 <View style={styles.sparkleOrbLeft}>
-                  <Ionicons name="sparkles" size={14} color="#FBBF24" />
+                  <Ionicons name="sparkles" size={14} color="#FF8000" />
                 </View>
                 <View style={styles.sparkleOrbRight}>
-                  <Ionicons name="star" size={12} color="#38BDF8" />
+                  <Ionicons name="star" size={12} color="#0055FF" />
                 </View>
-                <LinearGradient
-                  colors={isGoalCompleted ? ['#10B981', '#059669', '#047857'] : ['#FBBF24', '#F59E0B', '#D97706']}
-                  style={styles.emblemGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
+                <View
+                  style={[styles.emblemGradient, { backgroundColor: isGoalCompleted ? colors.primary : colors.orange }]}
                 >
                   <FontAwesome5 name={isGoalCompleted ? 'trophy' : 'coins'} size={28} color="#FFFFFF" />
-                </LinearGradient>
+                </View>
               </Animated.View>
 
               {/* Upper Kicker Badge */}
-              <View style={[styles.kickerBadge, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.14)' : '#FEF3C7', borderColor: 'rgba(245, 158, 11, 0.35)' }]}>
-                <Ionicons name="sparkles" size={12} color="#F59E0B" />
+              <View style={[styles.kickerBadge, { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.14)' : '#FFF1E2', borderColor: 'rgba(255, 128, 0, 0.35)' }]}>
+                <Ionicons name="sparkles" size={12} color="#FF8000" />
                 <Text style={styles.kickerBadgeText}>
                   {isGoalCompleted
                     ? 'DAILY ACHIEVEMENT UNLOCKED'
@@ -327,61 +320,58 @@ export default function RewardEarnedPopup({
               </Text>
 
               {/* Central Token Credited Pill */}
-              <LinearGradient
-                colors={isDark ? ['#161F33', '#0F172A'] : ['#FFFBEB', '#FEF3C7']}
-                style={[styles.tokenHeroBox, { borderColor: isDark ? 'rgba(245, 158, 11, 0.38)' : '#FCD34D' }]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+              <View
+                style={[styles.tokenHeroBox, { borderColor: isDark ? 'rgba(255, 128, 0, 0.38)' : colors.orange, backgroundColor: colors.orangeTint }]}
               >
                 <View style={styles.tokenAmountRow}>
-                  <MaterialCommunityIcons name="flash" size={26} color="#F59E0B" />
+                  <MaterialCommunityIcons name="flash" size={26} color={colors.orange} />
                   <Text style={styles.tokenHeroAmount}>+{data.pointsAwarded}</Text>
                   <Text style={styles.tokenHeroUnit}>FEEDX TOKENS</Text>
                 </View>
-                <Text style={[styles.tokenHeroSub, { color: isDark ? '#94A3B8' : '#92400E' }]}>
+                <Text style={[styles.tokenHeroSub, { color: isDark ? colors.textMuted : colors.orangeDark }]}>
                   CREDITED TO YOUR STUDENT WALLET
                 </Text>
-              </LinearGradient>
+              </View>
 
               {/* Stat Badges Row: Streak & Accuracy Score */}
               <View style={styles.statsRow}>
-                <View style={[styles.statPill, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.12)' : '#FEF2F2', borderColor: isDark ? 'rgba(239, 68, 68, 0.25)' : '#FECACA' }]}>
+                <View style={[styles.statPill, { backgroundColor: colors.orangeTint, borderColor: 'rgba(255, 128, 0, 0.3)' }]}>
                   <Text style={{ fontSize: 13 }}>🔥</Text>
-                  <Text style={[styles.statPillText, { color: '#EF4444' }]}>
+                  <Text style={[styles.statPillText, { color: colors.orange }]}>
                     {data.currentStreak > 1 ? `${data.currentStreak}-Day Streak` : 'Streak Active'}
                   </Text>
                 </View>
 
                 {data.scoreText ? (
-                  <View style={[styles.statPill, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5', borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A7F3D0' }]}>
-                    <Ionicons name="checkmark-circle" size={13} color="#10B981" />
-                    <Text style={[styles.statPillText, { color: '#10B981' }]}>{data.scoreText}</Text>
+                  <View style={[styles.statPill, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                    <Ionicons name="checkmark-circle" size={13} color={colors.primary} />
+                    <Text style={[styles.statPillText, { color: colors.primaryText }]}>{data.scoreText}</Text>
                   </View>
                 ) : (
-                  <View style={[styles.statPill, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : '#EFF6FF', borderColor: isDark ? 'rgba(59, 130, 246, 0.25)' : '#BFDBFE' }]}>
-                    <Ionicons name="trophy-outline" size={13} color="#3B82F6" />
-                    <Text style={[styles.statPillText, { color: '#3B82F6' }]}>{clampedProgressPct}% Daily Goal</Text>
+                  <View style={[styles.statPill, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
+                    <Ionicons name="trophy-outline" size={13} color={colors.primary} />
+                    <Text style={[styles.statPillText, { color: colors.primaryText }]}>{clampedProgressPct}% Daily Goal</Text>
                   </View>
                 )}
               </View>
 
               {/* Daily Progress Gauge */}
-              <View style={[styles.progressCard, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F8FAFC', borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E2E8F0' }]}>
+              <View style={[styles.progressCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <View style={styles.progressHeaderRow}>
                   <Text style={[styles.progressLabel, { color: colors.textMuted }]}>Today&apos;s Target Progress</Text>
                   <Text style={[styles.progressNumbers, { color: colors.textPrimary }]}>
-                    <Text style={{ fontWeight: '900', color: isGoalCompleted ? '#10B981' : '#F59E0B' }}>
+                    <Text style={{ fontWeight: '900', color: isGoalCompleted ? colors.primary : colors.orange }}>
                       {data.newPoints}
                     </Text>{' '}
                     / {dailyGoalVal} Tokens
                   </Text>
                 </View>
 
-                <View style={[styles.progressTrack, { backgroundColor: isDark ? '#1E293B' : '#E2E8F0' }]}>
+                <View style={[styles.progressTrack, { backgroundColor: colors.border }]}>
                   <Animated.View
                     style={[
                       styles.progressFill,
-                      { backgroundColor: isGoalCompleted ? '#10B981' : '#F59E0B' },
+                      { backgroundColor: isGoalCompleted ? '#0055FF' : '#FF8000' },
                       animatedProgressStyle,
                     ]}
                   />
@@ -391,7 +381,7 @@ export default function RewardEarnedPopup({
                   <Ionicons
                     name={isGoalCompleted ? 'checkmark-done-circle' : 'trending-up'}
                     size={14}
-                    color={isGoalCompleted ? '#10B981' : '#3B82F6'}
+                    color={isGoalCompleted ? '#0055FF' : '#0055FF'}
                   />
                   <Text style={[styles.goalBannerText, !isGoalCompleted && { color: colors.textSecondary }]}>
                     {isGoalCompleted
@@ -407,17 +397,14 @@ export default function RewardEarnedPopup({
                 onPress={() => handleCloseAndNavigateBack(Haptics.ImpactFeedbackStyle.Medium)}
                 activeOpacity={0.88}
               >
-                <LinearGradient
-                  colors={isGoalCompleted ? ['#10B981', '#059669'] : ['#2563EB', '#1D4ED8']}
-                  style={styles.btnGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
+                <View
+                  style={[styles.btnGradient, { backgroundColor: colors.primary }]}
                 >
                   <Ionicons name="rocket-outline" size={17} color="#FFFFFF" style={{ marginRight: 6 }} />
                   <Text style={styles.actionBtnText}>
                     {isGoalCompleted ? 'Celebrate & Continue' : 'Awesome, Keep Going!'}
                   </Text>
-                </LinearGradient>
+                </View>
               </TouchableOpacity>
 
               {/* Secondary Rewards Ledger Link */}
@@ -442,7 +429,7 @@ export default function RewardEarnedPopup({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(2, 6, 23, 0.78)',
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -458,7 +445,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
     elevation: 16,
-    shadowColor: '#F59E0B',
+    shadowColor: '#FF8000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 24,
@@ -547,7 +534,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 8,
-    shadowColor: '#F59E0B',
+    shadowColor: '#FF8000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 10,
@@ -557,7 +544,7 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: 'rgba(245, 158, 11, 0.18)',
+    backgroundColor: 'rgba(255, 128, 0, 0.18)',
     zIndex: -1,
   },
   kickerBadge: {
@@ -573,7 +560,7 @@ const styles = StyleSheet.create({
   kickerBadgeText: {
     fontSize: 10,
     fontWeight: '900',
-    color: '#F59E0B',
+    color: '#FF8000',
     letterSpacing: 0.7,
   },
   tokenHeroBox: {
@@ -593,13 +580,13 @@ const styles = StyleSheet.create({
   tokenHeroAmount: {
     fontSize: 34,
     fontWeight: '900',
-    color: '#F59E0B',
+    color: '#FF8000',
     letterSpacing: -0.5,
   },
   tokenHeroUnit: {
     fontSize: 13,
     fontWeight: '900',
-    color: '#F59E0B',
+    color: '#FF8000',
     marginLeft: 4,
     letterSpacing: 0.4,
   },
@@ -672,19 +659,19 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(16, 185, 129, 0.2)',
+    borderTopColor: 'rgba(0, 85, 255, 0.2)',
   },
   goalBannerText: {
     fontSize: 11.5,
     fontWeight: '800',
-    color: '#10B981',
+    color: '#0055FF',
   },
   primaryActionBtn: {
     width: '100%',
     borderRadius: 16,
     overflow: 'hidden',
     elevation: 4,
-    shadowColor: '#2563EB',
+    shadowColor: '#0055FF',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -717,6 +704,6 @@ const styles = StyleSheet.create({
   secondaryLinkText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
 });

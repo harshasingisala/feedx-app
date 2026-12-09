@@ -8,7 +8,6 @@ import {
   View,
 } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '@/context/ThemeContext';
 import { FONT_FAMILY } from '@/constants/theme';
 import SuccessCheckmark from '@/components/ui/SuccessCheckmark';
@@ -44,10 +43,7 @@ export default function FeedbackModal({
   if (!visible) return null;
 
   const isSuccess = type === 'success';
-  const accentColor = isSuccess ? colors.primary : colors.danger;
-  const accentGradient: [string, string] = isSuccess
-    ? [colors.primary, colors.pressedBlue]
-    : [colors.danger, '#B91C1C'];
+  const accentColor = isSuccess ? colors.success : colors.danger;
   const handleDismiss = onRequestClose || onCancel || onConfirm;
 
   return (
@@ -65,25 +61,17 @@ export default function FeedbackModal({
               style={[
                 styles.card,
                 {
-                  backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-                  borderColor: isDark ? `${accentColor}40` : `${accentColor}30`,
+                  backgroundColor: isDark ? colors.surface : '#FFFFFF',
+                  borderColor: isDark ? colors.border : `${accentColor}30`,
                 },
               ]}
             >
-              {/* Top Status Gradient Strip */}
-              <LinearGradient
-                colors={accentGradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.topStrip}
-              />
-
               {/* Dismiss Icon Button */}
               {handleDismiss ? (
                 <TouchableOpacity
                   style={[
                     styles.closeBtn,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9' },
+                    { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F5F6F8' },
                   ]}
                   onPress={handleDismiss}
                   activeOpacity={0.75}
@@ -95,13 +83,13 @@ export default function FeedbackModal({
 
               {/* Status Emblem with Soft Halo */}
               {isSuccess ? (
-                <View style={[styles.iconHalo, { backgroundColor: colors.blueTint }]}>
-                  <SuccessCheckmark size={64} color={colors.primary} />
+                <View style={[styles.iconHalo, { backgroundColor: colors.successTint }]}>
+                  <SuccessCheckmark size={64} color={colors.success} backgroundColor={colors.successTint} />
                 </View>
               ) : (
-                <View style={[styles.iconHalo, { backgroundColor: 'rgba(239, 68, 68, 0.1)' }]}>
+                <View style={[styles.iconHalo, { backgroundColor: 'rgba(255, 128, 0, 0.1)' }]}>
                   <View style={[styles.iconCircle, styles.errorBg]}>
-                    <Feather name="alert-circle" size={34} color="#EF4444" />
+                    <Feather name="alert-circle" size={34} color="#FF8000" />
                   </View>
                 </View>
               )}
@@ -112,8 +100,8 @@ export default function FeedbackModal({
                   styles.statusPill,
                   {
                     backgroundColor: isSuccess
-                      ? isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5'
-                      : isDark ? 'rgba(239, 68, 68, 0.14)' : '#FEF2F2',
+                      ? isDark ? 'rgba(0, 85, 255, 0.14)' : '#EDF3FF'
+                      : isDark ? 'rgba(255, 128, 0, 0.14)' : '#FFF1E2',
                   },
                 ]}
               >
@@ -130,8 +118,8 @@ export default function FeedbackModal({
                   style={[
                     styles.ticketBox,
                     {
-                      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8FAFC',
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E8F0',
+                      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#F5F6F8',
+                      borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#E2E5EB',
                     },
                   ]}
                 >
@@ -146,15 +134,12 @@ export default function FeedbackModal({
                   onPress={onConfirm || onRequestClose}
                   activeOpacity={0.88}
                 >
-                  <LinearGradient
-                    colors={accentGradient}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.btnGradient}
+                  <View
+                    style={[styles.btnGradient, { backgroundColor: colors.success }]}
                   >
                     <Feather name="check" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
                     <Text style={styles.primaryBtnText}>{confirmText}</Text>
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
               ) : (
                 <View style={styles.errorActionsRow}>
@@ -189,9 +174,9 @@ export default function FeedbackModal({
                     style={[
                       styles.actionBtn,
                       {
-                        backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : '#FEF2F2',
+                        backgroundColor: isDark ? 'rgba(255, 128, 0, 0.15)' : '#FFF1E2',
                         borderWidth: 1,
-                        borderColor: isDark ? 'rgba(239, 68, 68, 0.35)' : '#FECACA',
+                        borderColor: isDark ? 'rgba(255, 128, 0, 0.35)' : '#FECACA',
                       },
                     ]}
                     onPress={onCancel || onRequestClose}
@@ -269,8 +254,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   errorBg: {
-    backgroundColor: 'rgba(239, 68, 68, 0.14)',
-    borderColor: 'rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(255, 128, 0, 0.14)',
+    borderColor: 'rgba(255, 128, 0, 0.35)',
   },
   statusPill: {
     paddingHorizontal: 10,
@@ -309,14 +294,14 @@ const styles = StyleSheet.create({
   ticketLabel: {
     fontSize: 9.5,
     fontWeight: '800',
-    color: '#3B82F6',
+    color: '#0055FF',
     letterSpacing: 1,
     marginBottom: 4,
   },
   ticketValue: {
     fontSize: 15,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
     letterSpacing: 0.8,
   },
   primaryBtn: {
@@ -325,7 +310,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 4,
     elevation: 4,
-    shadowColor: '#10B981',
+    shadowColor: '#0055FF',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -358,7 +343,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   retryBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0055FF',
   },
   retryBtnText: {
     color: '#FFFFFF',
@@ -370,7 +355,7 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
   },
   cancelBtnText: {
-    color: '#EF4444',
+    color: '#FF8000',
     fontWeight: '800',
     fontSize: 13.5,
   },

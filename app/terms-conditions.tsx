@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -6,7 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
-  Platform,
+  Switch,
+  ActivityIndicator,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -15,11 +16,31 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/context/ThemeContext';
 import { useUser } from '@/context/UserContext';
+import { supabase } from '@/lib/supabase';
 import { storage } from '@/store/storage';
 import { safeBack } from '@/utils/navigation';
 import { isAdminRole, isSuperAdminRole } from '@/utils/roles';
 import { useResponsive } from '@/constants/responsive';
-import { FONT_FAMILY, RADIUS } from '@/constants/theme';
+import { COLORS, FONT_FAMILY, RADIUS } from '@/constants/theme';
+import {
+  LEGAL_CONSENT_STORAGE_KEY,
+  LEGACY_TERMS_STORAGE_KEY,
+  LEGAL_URLS,
+  LEGAL_VERSION,
+  LegalConsentRecord,
+  openLegalUrl,
+} from '@/components/legal/legalLinks';
+
+function loadInitialConsent(): Partial<LegalConsentRecord> | null {
+  try {
+    const raw = storage.getString(LEGAL_CONSENT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LegalConsentRecord>;
+    return parsed.version === LEGAL_VERSION ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function TermsConditionsScreen() {
   const router = useRouter();
@@ -27,30 +48,72 @@ export default function TermsConditionsScreen() {
   const { colors, isDark } = useTheme();
   const { user } = useUser();
   const { safeTop, safeBottom, horizontalPadding, isTabletOrLarger } = useResponsive();
-  const [accepted, setAccepted] = useState(false);
+  const [initialConsent] = useState<Partial<LegalConsentRecord> | null>(() => loadInitialConsent());
+  const [termsAccepted, setTermsAccepted] = useState(() => Boolean(initialConsent?.termsAccepted));
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(() => Boolean(initialConsent?.privacyAcknowledged));
+  const [optionalAnalytics, setOptionalAnalytics] = useState(() => Boolean(initialConsent?.optionalAnalytics));
+  const [optionalCareerUpdates, setOptionalCareerUpdates] = useState(() => Boolean(initialConsent?.optionalCareerUpdates));
+  const [submitting, setSubmitting] = useState(false);
+  const [savedTimestamp, setSavedTimestamp] = useState<string | null>(() => initialConsent?.acceptedAt || null);
 
   const isViewOnly = params.viewOnly === 'true';
+  const canContinue = termsAccepted && privacyAcknowledged && !submitting;
 
-  useEffect(() => {
-    const isAlreadyAccepted = storage.getString('terms_accepted_v1') === 'true';
-    if (isAlreadyAccepted) {
-      setAccepted(true);
-    }
-  }, []);
-
-  const handleToggle = () => {
+  const triggerSelectionHaptic = () => {
     try {
       Haptics.selectionAsync().catch(() => {});
     } catch (_) {}
-    setAccepted((prev) => !prev);
   };
 
-  const handleAcceptAndContinue = () => {
-    if (!accepted) return;
+  const handleAcceptAndContinue = async () => {
+    if (!canContinue) return;
+    setSubmitting(true);
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     } catch (_) {}
-    storage.set('terms_accepted_v1', 'true');
+
+    const record: LegalConsentRecord = {
+      version: LEGAL_VERSION,
+      acceptedAt: new Date().toISOString(),
+      termsAccepted: true,
+      privacyAcknowledged: true,
+      optionalAnalytics,
+      optionalCareerUpdates,
+    };
+
+    try {
+      storage.set(LEGAL_CONSENT_STORAGE_KEY, JSON.stringify(record));
+      storage.set(LEGACY_TERMS_STORAGE_KEY, 'true');
+      setSavedTimestamp(record.acceptedAt);
+    } catch (_) {}
+
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session?.user?.id || user?.id) {
+        const docs = [
+          { docType: 'terms_of_service', consentType: 'required', accepted: true },
+          { docType: 'privacy_notice', consentType: 'required', accepted: true },
+          { docType: 'community_guidelines', consentType: 'required', accepted: true },
+          { docType: 'optional_analytics', consentType: 'optional', accepted: optionalAnalytics },
+          { docType: 'optional_notifications', consentType: 'optional', accepted: optionalCareerUpdates },
+        ];
+        await Promise.all(
+          docs.map((d) =>
+            supabase.rpc('record_legal_acceptance', {
+              p_document_type: d.docType,
+              p_document_version: LEGAL_VERSION,
+              p_consent_type: d.consentType,
+              p_accepted: d.accepted,
+            })
+          )
+        );
+      }
+    } catch (rpcErr) {
+      console.warn('[LegalConsent] Remote record_legal_acceptance notice:', rpcErr);
+    } finally {
+      setSubmitting(false);
+    }
+
     if (user?.id) {
       if (isSuperAdminRole(user)) safeBack('/super-admin');
       else if (isAdminRole(user)) safeBack('/(tabs)/admin');
@@ -108,12 +171,14 @@ export default function TermsConditionsScreen() {
           <View style={styles.badgeRow}>
             <View style={[styles.badge, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
               <MaterialCommunityIcons name="shield-check" size={14} color={colors.primary} />
-              <Text style={[styles.badgeText, { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>OFFICIAL INSTITUTIONAL PORTAL</Text>
+              <Text style={[styles.badgeText, { color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }]}>
+                LEGAL & PRIVACY • {LEGAL_VERSION}
+              </Text>
             </View>
           </View>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Terms & Conditions</Text>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Terms & Privacy Consent</Text>
           <Text style={[styles.subtitle, { color: colors.textMuted, fontFamily: FONT_FAMILY.body }]}>
-            Official academic usage terms, data privacy guidelines, and conduct policies for the FEEDX Student Platform.
+            Review FEEDX institutional terms, community conduct standards, and how your data is handled before continuing.
           </Text>
         </Animated.View>
 
@@ -172,56 +237,220 @@ export default function TermsConditionsScreen() {
           </View>
         </Animated.View>
 
-        {/* Informational Footer when viewing from login / settings */}
+        {/* Official Public Legal Documents */}
+        <Animated.View entering={FadeInDown.delay(130).duration(450)}>
+          <View style={[styles.docCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.groupEyebrow, { color: colors.textMuted }]}>OFFICIAL PUBLIC DOCUMENTS</Text>
+            <View style={styles.publicLinksGrid}>
+              <TouchableOpacity
+                style={[styles.publicLinkChip, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}
+                onPress={() => openLegalUrl(LEGAL_URLS.termsAndConditions)}
+                activeOpacity={0.75}
+              >
+                <Feather name="file-text" size={14} color={colors.primary} />
+                <Text style={[styles.publicLinkText, { color: colors.primary }]}>Terms & Conditions</Text>
+                <Feather name="external-link" size={12} color={colors.primary} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.publicLinkChip, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}
+                onPress={() => openLegalUrl(LEGAL_URLS.privacyPolicy)}
+                activeOpacity={0.75}
+              >
+                <Feather name="lock" size={14} color={colors.primary} />
+                <Text style={[styles.publicLinkText, { color: colors.primary }]}>Privacy Policy</Text>
+                <Feather name="external-link" size={12} color={colors.primary} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.publicLinkChip, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}
+                onPress={() => openLegalUrl(LEGAL_URLS.communityGuidelines)}
+                activeOpacity={0.75}
+              >
+                <Feather name="users" size={14} color={colors.orangeDark} />
+                <Text style={[styles.publicLinkText, { color: colors.orangeDark }]}>Community Guidelines</Text>
+                <Feather name="external-link" size={12} color={colors.orangeDark} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.publicLinkChip, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}
+                onPress={() => openLegalUrl(LEGAL_URLS.childSafety)}
+                activeOpacity={0.75}
+              >
+                <Feather name="shield" size={14} color={colors.orangeDark} />
+                <Text style={[styles.publicLinkText, { color: colors.orangeDark }]}>Child Safety</Text>
+                <Feather name="external-link" size={12} color={colors.orangeDark} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Animated.View>
+
+        {/* Explicit Versioned Consent & Optional Toggles */}
         {isViewOnly ? (
           <Animated.View entering={FadeInDown.delay(150).duration(450)}>
             <View style={[styles.footerInfoBox, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
-              <Feather name="info" size={16} color={colors.primary} style={{ marginRight: 8 }} />
-              <Text style={[styles.footerInfoText, { color: colors.textMuted }]}>
-                These terms apply automatically to all authenticated FEEDX users. If you have questions, please reach out to your campus coordinator.
+              <Feather name="info" size={16} color={colors.primary} style={{ marginRight: 8, marginTop: 2 }} />
+              <Text style={[styles.footerInfoText, { color: colors.textSecondary }]}>
+                Version {LEGAL_VERSION}
+                {savedTimestamp ? ` • Accepted on ${new Date(savedTimestamp).toLocaleDateString()}` : ''}. You can review our full Privacy Policy, Community Guidelines, and Child Safety standards using the links above.
               </Text>
             </View>
           </Animated.View>
         ) : (
           <>
-            {/* Checkbox Section for First-Time App Terms Agreement */}
+            {/* (a) Mandatory Terms & Community Guidelines Contractual Acceptance */}
             <Animated.View entering={FadeInDown.delay(150).duration(450)}>
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={[
-                  styles.checkboxContainer, 
-                  { 
-                    backgroundColor: colors.card, 
-                    borderColor: accepted ? colors.primary : colors.border 
-                  }
+                  styles.checkboxContainer,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: termsAccepted ? colors.primary : colors.border,
+                  },
                 ]}
-                onPress={handleToggle}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setTermsAccepted((prev) => !prev);
+                }}
                 activeOpacity={0.8}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: termsAccepted }}
               >
-                <View style={[styles.customCheckbox, { borderColor: colors.primary }, accepted && { backgroundColor: colors.primary }]}>
-                  {accepted && <Feather name="check" size={16} color="#FFFFFF" />}
+                <View style={[styles.customCheckbox, { borderColor: colors.primary }, termsAccepted && { backgroundColor: colors.primary }]}>
+                  {termsAccepted && <Feather name="check" size={16} color="#FFFFFF" />}
                 </View>
-                <Text style={[styles.checkboxLabel, { color: colors.textPrimary }]}>
-                  I have read, understood, and agree to the <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }}>Terms & Conditions</Text> and <Text style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold }}>Privacy Policy</Text>.
-                </Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.consentBadge, { color: colors.primary }]}>REQUIRED • CONTRACTUAL ACCEPTANCE</Text>
+                  <Text style={[styles.checkboxLabel, { color: colors.textPrimary }]}>
+                    I agree to the{' '}
+                    <Text
+                      style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold, textDecorationLine: 'underline' }}
+                      onPress={() => openLegalUrl(LEGAL_URLS.termsAndConditions)}
+                    >
+                      Terms & Conditions
+                    </Text>{' '}
+                    and{' '}
+                    <Text
+                      style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold, textDecorationLine: 'underline' }}
+                      onPress={() => openLegalUrl(LEGAL_URLS.communityGuidelines)}
+                    >
+                      Community Guidelines
+                    </Text>{' '}
+                    ({LEGAL_VERSION}).
+                  </Text>
+                </View>
               </TouchableOpacity>
             </Animated.View>
 
-            {/* Accept & Continue Button */}
-            <Animated.View entering={FadeInDown.delay(200).duration(450)}>
+            {/* (b) Mandatory Privacy Policy Acknowledgment */}
+            <Animated.View entering={FadeInDown.delay(175).duration(450)}>
               <TouchableOpacity
-                style={[styles.acceptBtn, !accepted && styles.acceptBtnDisabled]}
+                style={[
+                  styles.checkboxContainer,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: privacyAcknowledged ? colors.primary : colors.border,
+                  },
+                ]}
+                onPress={() => {
+                  triggerSelectionHaptic();
+                  setPrivacyAcknowledged((prev) => !prev);
+                }}
+                activeOpacity={0.8}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: privacyAcknowledged }}
+              >
+                <View style={[styles.customCheckbox, { borderColor: colors.primary }, privacyAcknowledged && { backgroundColor: colors.primary }]}>
+                  {privacyAcknowledged && <Feather name="check" size={16} color="#FFFFFF" />}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.consentBadge, { color: colors.primary }]}>REQUIRED • PRIVACY ACKNOWLEDGMENT</Text>
+                  <Text style={[styles.checkboxLabel, { color: colors.textPrimary }]}>
+                    I acknowledge that I have read the{' '}
+                    <Text
+                      style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold, textDecorationLine: 'underline' }}
+                      onPress={() => openLegalUrl(LEGAL_URLS.privacyPolicy)}
+                    >
+                      Privacy Policy
+                    </Text>{' '}
+                    and{' '}
+                    <Text
+                      style={{ color: colors.primary, fontFamily: FONT_FAMILY.bodyBold, textDecorationLine: 'underline' }}
+                      onPress={() => openLegalUrl(LEGAL_URLS.childSafety)}
+                    >
+                      Child Safety Standards
+                    </Text>.
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </Animated.View>
+
+            {/* (c) Optional Processing Consent Toggles (never pre-ticked) */}
+            <Animated.View entering={FadeInDown.delay(200).duration(450)}>
+              <View style={[styles.docCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.groupEyebrow, { color: colors.textMuted }]}>OPTIONAL PREFERENCES (OFF BY DEFAULT)</Text>
+
+                <View style={styles.optionalRow}>
+                  <View style={{ flex: 1, paddingRight: 12 }}>
+                    <Text style={[styles.optionalTitle, { color: colors.textPrimary }]}>Product Analytics & Diagnostics</Text>
+                    <Text style={[styles.optionalSub, { color: colors.textMuted }]}>
+                      Allow anonymized usage insights to improve app reliability and learning tools.
+                    </Text>
+                  </View>
+                  <Switch
+                    value={optionalAnalytics}
+                    onValueChange={(val) => {
+                      triggerSelectionHaptic();
+                      setOptionalAnalytics(val);
+                    }}
+                    trackColor={{ false: colors.borderStrong, true: colors.primary }}
+                    thumbColor="#FFFFFF"
+                  />
+                </View>
+
+                <View style={[styles.divider, { backgroundColor: colors.border, marginVertical: 12 }]} />
+
+                <View style={styles.optionalRow}>
+                  <View style={{ flex: 1, paddingRight: 12 }}>
+                    <Text style={[styles.optionalTitle, { color: colors.textPrimary }]}>Career & Internship Updates</Text>
+                    <Text style={[styles.optionalSub, { color: colors.textMuted }]}>
+                      Receive optional updates about polytechnic drives, hackathons, and skill workshops.
+                    </Text>
+                  </View>
+                  <Switch
+                    value={optionalCareerUpdates}
+                    onValueChange={(val) => {
+                      triggerSelectionHaptic();
+                      setOptionalCareerUpdates(val);
+                    }}
+                    trackColor={{ false: colors.borderStrong, true: colors.primary }}
+                    thumbColor="#FFFFFF"
+                  />
+                </View>
+              </View>
+            </Animated.View>
+
+            {/* Accept & Continue Button */}
+            <Animated.View entering={FadeInDown.delay(225).duration(450)}>
+              <TouchableOpacity
+                style={[styles.acceptBtn, !canContinue && styles.acceptBtnDisabled]}
                 onPress={handleAcceptAndContinue}
-                disabled={!accepted}
+                disabled={!canContinue}
                 activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel="Accept and Continue"
               >
                 <LinearGradient
-                  colors={accepted ? ['#2563EB', '#1D4ED8'] : ['#64748B', '#475569']}
+                  colors={canContinue ? COLORS.gradientPrimary : ['#64748B', '#475569']}
                   style={styles.btnGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                 >
-                  <Text style={styles.acceptBtnText}>Accept & Continue</Text>
-                  <Feather name="arrow-right" size={18} color="#FFFFFF" style={{ marginLeft: 8 }} />
+                  {submitting ? (
+                    <ActivityIndicator color="#FFFFFF" size="small" />
+                  ) : (
+                    <>
+                      <Text style={styles.acceptBtnText}>Accept & Continue</Text>
+                      <Feather name="arrow-right" size={18} color="#FFFFFF" style={{ marginLeft: 8 }} />
+                    </>
+                  )}
                 </LinearGradient>
               </TouchableOpacity>
             </Animated.View>
@@ -281,7 +510,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   badgeText: {
-    color: '#2563EB',
+    color: '#0055FF',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -302,7 +531,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.card,
     borderWidth: 1,
     marginBottom: 16,
-    shadowColor: '#101626',
+    shadowColor: '#111111',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
@@ -339,7 +568,7 @@ const styles = StyleSheet.create({
   footerInfoBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     padding: 14,
     borderRadius: RADIUS.tile,
     borderWidth: 1,
@@ -373,13 +602,13 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#0B63F6',
+    borderColor: '#0055FF',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
   },
   customCheckboxChecked: {
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
   },
   checkboxLabel: {
     flex: 1,
@@ -387,12 +616,57 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     fontFamily: FONT_FAMILY.bodySemiBold,
   },
+  groupEyebrow: {
+    fontSize: 10.5,
+    fontFamily: FONT_FAMILY.bodyBold,
+    letterSpacing: 1,
+    marginBottom: 12,
+  },
+  publicLinksGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  publicLinkChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  publicLinkText: {
+    fontSize: 12,
+    fontFamily: FONT_FAMILY.bodySemiBold,
+  },
+  consentBadge: {
+    fontSize: 10,
+    fontFamily: FONT_FAMILY.bodyBold,
+    letterSpacing: 0.7,
+    marginBottom: 4,
+  },
+  optionalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  optionalTitle: {
+    fontSize: 13.5,
+    fontFamily: FONT_FAMILY.bodySemiBold,
+    marginBottom: 2,
+  },
+  optionalSub: {
+    fontSize: 11.5,
+    fontFamily: FONT_FAMILY.body,
+    lineHeight: 16,
+  },
   acceptBtn: {
-    height: 52,
+    height: 50,
     borderRadius: RADIUS.button,
     overflow: 'hidden',
     marginBottom: 16,
-    shadowColor: '#0B63F6',
+    shadowColor: '#0055FF',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,

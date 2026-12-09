@@ -26,8 +26,8 @@ const CollegeCard = React.memo(function CollegeCard({ item, index, router }) {
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={() => router.push(`/college-detail?id=${item.id}`)}
-        onPressIn={() => { scale.value = withSpring(0.98); }}
-        onPressOut={() => { scale.value = withSpring(1); }}
+        onPressIn={() => { scale.set(withSpring(0.98)); }}
+        onPressOut={() => { scale.set(withSpring(1)); }}
       >
         <Animated.View style={[styles.collegeCard, animStyle]}>
           <OptimizedImage
@@ -64,7 +64,7 @@ const CollegeCard = React.memo(function CollegeCard({ item, index, router }) {
                      <Text style={styles.statText}>{item.type}</Text>
                   </View>
                   <View style={styles.statItem}>
-                     <MaterialCommunityIcons name="star" size={14} color="#F59E0B" />
+                     <MaterialCommunityIcons name="star" size={14} color="#FF8000" />
                      <Text style={styles.statText}>4.8</Text>
                   </View>
                </View>

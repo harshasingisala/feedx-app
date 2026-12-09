@@ -3,7 +3,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 export function validateImage(uri) {
   if (!uri) return false;
-  const ext = uri.split('.').pop().toLowerCase();
+  const cleanUri = String(uri).split('?')[0].split('#')[0];
+  const ext = (cleanUri.split('.').pop() || '').toLowerCase();
   const validExtensions = ['jpg', 'jpeg', 'png', 'webp'];
   if (!validExtensions.includes(ext)) {
     throw new Error(`Invalid file type. Only ${validExtensions.join(', ')} are allowed.`);
@@ -14,9 +15,9 @@ export function validateImage(uri) {
 export async function compressImage(uri) {
   try {
     
-    // Cloudinary target settings
+    // Normalized image compression target settings
     let compression = 0.8;
-    let width = 1080; // Max width for Cloudinary
+    let width = 1080;
 
     let result = await ImageManipulator.manipulateAsync(
       uri,

@@ -31,15 +31,15 @@ export function ProfileQuickActions({
 
       {/* Item 1: My Career Roadmap */}
       <TouchableOpacity
-        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
         onPress={() => {
           try { Haptics.selectionAsync(); } catch (_) {}
           router.push('/roadmap');
         }}
         activeOpacity={0.85}
       >
-        <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF' }]}>
-          <MaterialCommunityIcons name="source-branch" size={19} color="#2563EB" />
+        <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF' }]}>
+          <MaterialCommunityIcons name="source-branch" size={19} color="#0055FF" />
         </View>
         <View style={styles.contentCol}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>My Career Roadmap</Text>
@@ -48,7 +48,7 @@ export function ProfileQuickActions({
           </Text>
         </View>
         <View style={styles.rightGroup}>
-          <View style={[styles.pillBadge, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF' }]}>
+          <View style={[styles.pillBadge, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF' }]}>
             <Text style={styles.pillBadgeText}>Step {currentStep}/{totalSteps}</Text>
           </View>
           <Feather name="chevron-right" size={16} color="#94A3B8" />
@@ -57,15 +57,15 @@ export function ProfileQuickActions({
 
       {/* Item 2: My Applications */}
       <TouchableOpacity
-        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
         onPress={() => {
           try { Haptics.selectionAsync(); } catch (_) {}
           router.push('/(tabs)/opportunities');
         }}
         activeOpacity={0.85}
       >
-        <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF' }]}>
-          <Feather name="clipboard" size={18} color="#2563EB" />
+        <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF' }]}>
+          <Feather name="clipboard" size={18} color="#0055FF" />
         </View>
         <View style={styles.contentCol}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>My Applications</Text>
@@ -74,7 +74,7 @@ export function ProfileQuickActions({
           </Text>
         </View>
         <View style={styles.rightGroup}>
-          <View style={[styles.pillBadge, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF' }]}>
+          <View style={[styles.pillBadge, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF' }]}>
             <Text style={styles.pillBadgeText}>{activeApps} Active</Text>
           </View>
           <Feather name="chevron-right" size={16} color="#94A3B8" />
@@ -83,15 +83,15 @@ export function ProfileQuickActions({
 
       {/* Item 3: Saved Opportunities */}
       <TouchableOpacity
-        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
         onPress={() => {
           try { Haptics.selectionAsync(); } catch (_) {}
           router.push('/bookmarks');
         }}
         activeOpacity={0.85}
       >
-        <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF' }]}>
-          <Feather name="bookmark" size={18} color="#2563EB" />
+        <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF' }]}>
+          <Feather name="bookmark" size={18} color="#0055FF" />
         </View>
         <View style={styles.contentCol}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>Saved Opportunities</Text>
@@ -104,12 +104,12 @@ export function ProfileQuickActions({
 
       {/* Item 4: FEEDX Digital ID QR */}
       <TouchableOpacity
-        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
         onPress={onOpenQrModal}
         activeOpacity={0.85}
       >
-        <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF' }]}>
-          <MaterialCommunityIcons name="qrcode-scan" size={19} color="#2563EB" />
+        <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF' }]}>
+          <MaterialCommunityIcons name="qrcode-scan" size={19} color="#0055FF" />
         </View>
         <View style={styles.contentCol}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>FEEDX Digital ID QR</Text>
@@ -122,15 +122,15 @@ export function ProfileQuickActions({
 
       {/* Item 5: Sign Out */}
       <TouchableOpacity
-        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+        style={[styles.actionCard, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
         onPress={onLogout}
         activeOpacity={0.85}
       >
-        <View style={[styles.iconBox, { backgroundColor: 'rgba(239, 68, 68, 0.12)' }]}>
-          <Feather name="log-out" size={18} color="#EF4444" />
+        <View style={[styles.iconBox, { backgroundColor: 'rgba(255, 128, 0, 0.12)' }]}>
+          <Feather name="log-out" size={18} color="#FF8000" />
         </View>
         <View style={styles.contentCol}>
-          <Text style={[styles.title, { color: '#EF4444' }]}>Sign Out</Text>
+          <Text style={[styles.title, { color: '#FF8000' }]}>Sign Out</Text>
           <Text style={[styles.subtitle, { color: colors.textMuted }]} numberOfLines={1}>
             Log out of your FEEDX session
           </Text>
@@ -197,6 +197,6 @@ const styles = StyleSheet.create({
   pillBadgeText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#2563EB',
+    color: '#0055FF',
   },
 });

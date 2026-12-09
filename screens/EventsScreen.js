@@ -15,19 +15,19 @@ const UPCOMING_PILLARS = [
     icon: 'calendar-star',
     title: 'Workshops & Hackathons',
     desc: 'Discover Polytechnic hackathons, coding contests, and inter-college symposiums.',
-    accent: '#0B63F6',
+    accent: '#0055FF',
   },
   {
     icon: 'qrcode-scan',
     title: 'Digital Pass & Check-In',
     desc: 'One-tap registration with instant QR entry passes and verified attendance.',
-    accent: '#FF963D',
+    accent: '#FF8000',
   },
   {
     icon: 'certificate-outline',
     title: 'Verified Certificates',
     desc: 'Unlock participation credentials directly into your FEEDX portfolio after check-in.',
-    accent: '#0B63F6',
+    accent: '#0055FF',
   },
 ];
 
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: RADIUS.full,
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     borderWidth: 1,
     borderColor: '#FFB36B',
   },
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#FF963D',
+    backgroundColor: '#FF8000',
   },
   comingSoonBadgeText: {
     fontSize: 11,

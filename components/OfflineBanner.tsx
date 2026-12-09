@@ -27,7 +27,7 @@ export function OfflineBanner() {
     visible: false,
     type: 'offline',
     message: '',
-    color: '#EF4444',
+    color: '#FF8000',
     icon: 'wifi-off'
   });
 
@@ -39,6 +39,65 @@ export function OfflineBanner() {
   useEffect(() => {
     bannerVisibleRef.current = bannerConfig.visible;
   }, [bannerConfig.visible]);
+
+  const showBanner = () => {
+    translateY.value = withSpring(0, { damping: 15, stiffness: 100 });
+  };
+
+  const hideBanner = () => {
+    translateY.value = withTiming(-150, { duration: 300, easing: Easing.inOut(Easing.ease) }, (finished) => {
+      if (finished) {
+        runOnJS(setBannerConfig)(prev => ({ ...prev, visible: false }));
+      }
+    });
+  };
+
+  const handleNetworkChange = (isOffline: boolean, quality: NetworkQuality) => {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+      hideTimeoutRef.current = null;
+    }
+
+    if (isOffline) {
+      setBannerConfig({
+        visible: true,
+        type: 'offline',
+        message: 'No internet connection.',
+        subMessage: 'Showing cached data.',
+        color: '#FF8000',
+        icon: 'wifi-off'
+      });
+      showBanner();
+    } else if (quality === 'Slow' || quality === 'Very Slow') {
+      setBannerConfig({
+        visible: true,
+        type: 'slow',
+        message: '⚠ Slow Internet Connection',
+        subMessage: "We're still fetching your data. Please wait...",
+        color: '#FF8000',
+        icon: 'alert-triangle'
+      });
+      showBanner();
+    } else if (bannerVisibleRef.current && (quality === 'Good' || quality === 'Excellent')) {
+      // It was showing offline/slow, now restored
+      setBannerConfig(prev => ({
+        ...prev,
+        type: 'restored',
+        message: 'Back online!',
+        subMessage: undefined,
+        color: '#0055FF',
+        icon: 'wifi'
+      }));
+      showBanner();
+      
+      // Auto hide after 3 seconds
+      hideTimeoutRef.current = setTimeout(() => {
+        hideBanner();
+      }, 3000);
+    } else {
+      hideBanner();
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -75,65 +134,6 @@ export function OfflineBanner() {
       }
     };
   }, []);
-
-  const handleNetworkChange = (isOffline: boolean, quality: NetworkQuality) => {
-    if (hideTimeoutRef.current) {
-      clearTimeout(hideTimeoutRef.current);
-      hideTimeoutRef.current = null;
-    }
-
-    if (isOffline) {
-      setBannerConfig({
-        visible: true,
-        type: 'offline',
-        message: 'No internet connection.',
-        subMessage: 'Showing cached data.',
-        color: '#EF4444',
-        icon: 'wifi-off'
-      });
-      showBanner();
-    } else if (quality === 'Slow' || quality === 'Very Slow') {
-      setBannerConfig({
-        visible: true,
-        type: 'slow',
-        message: '⚠ Slow Internet Connection',
-        subMessage: "We're still fetching your data. Please wait...",
-        color: '#F59E0B',
-        icon: 'alert-triangle'
-      });
-      showBanner();
-    } else if (bannerVisibleRef.current && (quality === 'Good' || quality === 'Excellent')) {
-      // It was showing offline/slow, now restored
-      setBannerConfig(prev => ({
-        ...prev,
-        type: 'restored',
-        message: 'Back online!',
-        subMessage: undefined,
-        color: '#10B981',
-        icon: 'wifi'
-      }));
-      showBanner();
-      
-      // Auto hide after 3 seconds
-      hideTimeoutRef.current = setTimeout(() => {
-        hideBanner();
-      }, 3000);
-    } else {
-      hideBanner();
-    }
-  };
-
-  const showBanner = () => {
-    translateY.value = withSpring(0, { damping: 15, stiffness: 100 });
-  };
-
-  const hideBanner = () => {
-    translateY.value = withTiming(-150, { duration: 300, easing: Easing.inOut(Easing.ease) }, (finished) => {
-      if (finished) {
-        runOnJS(setBannerConfig)(prev => ({ ...prev, visible: false }));
-      }
-    });
-  };
 
   const bannerStyle = useAnimatedStyle(() => {
     return {

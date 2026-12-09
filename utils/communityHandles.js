@@ -1,4 +1,5 @@
-import { Alert, Linking } from 'react-native';
+import { Linking } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
 import * as WebBrowser from 'expo-web-browser';
 
 export const FEEDX_HANDLES_TEXT = `Stay updated with the latest student opportunities, announcements, educational resources, and community initiatives.
@@ -25,7 +26,7 @@ Built by Students, for Students
 Listen • Respond • Resolve`;
 
 export function showCommunityHandlesAlert() {
-  Alert.alert(
+  FeedxAlert.alert(
     '📲 Connect With FEEDX Polytechnic Community',
     FEEDX_HANDLES_TEXT,
     [

@@ -22,6 +22,7 @@ import FeedxAppLogo from '@/components/ui/FeedxAppLogo';
 import { useTheme } from '@/context/ThemeContext';
 import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { safeBack } from '@/utils/navigation';
+import { LEGAL_URLS, openLegalUrl } from '@/components/legal/legalLinks';
 
 const METRICS = [
   { value: '5+', label: 'Partner Colleges' },
@@ -37,7 +38,7 @@ const SOCIAL_CHANNELS = [
     url: 'https://feedxpolytechnic.com',
     icon: 'globe',
     iconFamily: 'Feather',
-    colors: ['#2563EB', '#1D4ED8'],
+    colors: ['#0055FF', '#064CC4'],
     badge: 'Web Portal',
     desc: 'Updates, study notes, and student services in one hub.',
   },
@@ -47,7 +48,7 @@ const SOCIAL_CHANNELS = [
     url: 'https://whatsapp.com/channel/0029Vaqm8e4IN9iqTfXumX1r',
     icon: 'whatsapp',
     iconFamily: 'FontAwesome5',
-    colors: ['#16A34A', '#15803D'],
+    colors: ['#0055FF', '#064CC4'],
     badge: 'Live Updates',
     desc: 'Instant alerts for scholarships, exams, and internships.',
   },
@@ -77,7 +78,7 @@ const SOCIAL_CHANNELS = [
     url: 'https://youtube.com/@feedx_official',
     icon: 'youtube',
     iconFamily: 'FontAwesome5',
-    colors: ['#DC2626', '#991B1B'],
+    colors: ['#A94300', '#A94300'],
     badge: 'Learning',
     desc: 'Tutorials, project demos, and placement prep videos.',
   },
@@ -89,21 +90,21 @@ const CORE_PILLARS = [
     tagline: '💡 Practical & Technical',
     desc: 'Build practical, technical, and career-ready skills.',
     icon: 'award',
-    color: '#0B63F6',
+    color: '#0055FF',
   },
   {
     title: 'Opportunities',
     tagline: '🚀 Career-Defining Pathway',
     desc: 'Explore internships, scholarships, jobs, and hackathons.',
     icon: 'briefcase',
-    color: '#FF963D',
+    color: '#FF8000',
   },
   {
     title: 'Knowledge',
     tagline: '📚 Information & Resources',
     desc: 'Access curated study notes, guides, and mentorship.',
     icon: 'book-open',
-    color: '#0B63F6',
+    color: '#0055FF',
   },
 ];
 
@@ -116,11 +117,7 @@ export default function AboutFeedXScreen() {
   const isSmallScreen = width < 375;
 
   const handleOpenLink = async (url: string) => {
-    try {
-      await Linking.openURL(url);
-    } catch {
-      console.warn(`Failed to open URL: ${url}`);
-    }
+    await openLegalUrl(url);
   };
 
   return (
@@ -202,63 +199,17 @@ export default function AboutFeedXScreen() {
           </GlassCard>
         </Animated.View>
 
-        {/* Leadership & Mentorship */}
+        {/* Independent Governance & Institutional Network */}
         <View style={styles.sectionGroup}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTag, { color: colors.primary }]}>LEADERSHIP & MENTORSHIP</Text>
-            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Departmental Guidance</Text>
+            <Text style={[styles.sectionTag, { color: colors.primary }]}>GOVERNANCE & INDEPENDENCE</Text>
+            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Independent Polytechnic Platform</Text>
           </View>
 
           <GlassCard style={[styles.mentorCard, { borderColor: colors.border }]}>
-            <View style={styles.mentorRow}>
-              <View style={styles.mentorImageWrap}>
-                <View style={[styles.mentorGlowRing, { borderColor: colors.activeBlueLens }]} />
-                <Image
-                  source={require('../assets/images/yogitha_rana.png')}
-                  style={[styles.mentorImage, { borderColor: colors.borderStrong }]}
-                  contentFit="cover"
-                />
-              </View>
-              <View style={styles.mentorDetails}>
-                <View style={[styles.mentorBadge, { backgroundColor: colors.blueTint, borderColor: colors.activeBlueLens }]}>
-                  <Text style={[styles.mentorBadgeText, { color: colors.primary }]}>PRINCIPAL SECRETARY</Text>
-                </View>
-                <Text style={[styles.mentorName, { color: colors.textPrimary }]} numberOfLines={2}>Dr. Yogitha Rana, IAS</Text>
-                <Text style={[styles.mentorTitle, { color: colors.textSecondary }]}>Principal Secretary, Education Department</Text>
-                <Text style={[styles.mentorState, { color: colors.textMuted }]}>Government of Telangana</Text>
-              </View>
-            </View>
-            <View style={[styles.mentorQuoteContainer, { borderTopColor: colors.border }]}>
-              <Text style={[styles.mentorQuote, { color: colors.textSecondary }]} allowFontScaling={true}>
-                Guiding FEEDX to strengthen technical education and student growth across Telangana.
-              </Text>
-            </View>
-          </GlassCard>
-
-          <GlassCard style={[styles.mentorCard, { marginTop: 14, borderColor: colors.border }]}>
-            <View style={styles.mentorRow}>
-              <View style={styles.mentorImageWrap}>
-                <View style={[styles.mentorGlowRing, { borderColor: colors.orangeTint }]} />
-                <Image
-                  source={require('../assets/images/sri_devasena.png')}
-                  style={[styles.mentorImage, { borderColor: colors.borderStrong }]}
-                  contentFit="cover"
-                />
-              </View>
-              <View style={styles.mentorDetails}>
-                <View style={[styles.mentorBadge, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
-                  <Text style={[styles.mentorBadgeText, { color: colors.orangeDark }]}>COMMISSIONER</Text>
-                </View>
-                <Text style={[styles.mentorName, { color: colors.textPrimary }]} numberOfLines={2}>Smt. A. Sri Devasena, IAS</Text>
-                <Text style={[styles.mentorTitle, { color: colors.textSecondary }]}>Commissioner of Collegiate & Technical Education</Text>
-                <Text style={[styles.mentorState, { color: colors.textMuted }]}>Government of Telangana</Text>
-              </View>
-            </View>
-            <View style={[styles.mentorQuoteContainer, { borderTopColor: colors.border }]}>
-              <Text style={[styles.mentorQuote, { color: colors.textSecondary }]} allowFontScaling={true}>
-                Promoting academic quality, modern skills, and industry readiness across technical colleges.
-              </Text>
-            </View>
+            <Text style={[styles.bodyParagraph, { color: colors.textSecondary }]} allowFontScaling={true}>
+              FEEDX Polytechnic Community is an independent, non-government educational platform operated by FEEDX POLYTECHNIC in collaboration with participating polytechnic institutions. Student academic records are verified by participating colleges, and FEEDX is not affiliated with or endorsed by any government entity.
+            </Text>
           </GlassCard>
         </View>
 
@@ -281,7 +232,7 @@ export default function AboutFeedXScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.pillarTitle, { color: colors.textPrimary }]}>{item.title}</Text>
-                    <Text style={[styles.pillarTagline, { color: item.color === '#FF963D' ? colors.orangeDark : colors.primary }]}>{item.tagline}</Text>
+                    <Text style={[styles.pillarTagline, { color: item.color === '#FF8000' ? colors.orangeDark : colors.primary }]}>{item.tagline}</Text>
                   </View>
                 </View>
                 <Text style={[styles.pillarDesc, { color: colors.textSecondary }]} allowFontScaling={true}>{item.desc}</Text>
@@ -334,6 +285,40 @@ export default function AboutFeedXScreen() {
           </View>
         </Animated.View>
 
+        {/* Legal, Privacy & Safety */}
+        <Animated.View entering={FadeInUp.delay(310).duration(450)} style={styles.sectionGroup}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTag, { color: colors.primary }]}>GOVERNANCE & TRUST</Text>
+            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Legal, Privacy & Safety</Text>
+          </View>
+
+          <GlassCard style={{ padding: 6, borderRadius: RADIUS.card }}>
+            {[
+              { title: 'Privacy Policy', url: LEGAL_URLS.privacyPolicy, icon: 'lock' },
+              { title: 'Terms & Conditions', url: LEGAL_URLS.termsAndConditions, icon: 'file-text' },
+              { title: 'Community Guidelines', url: LEGAL_URLS.communityGuidelines, icon: 'users' },
+              { title: 'Child Safety Standards', url: LEGAL_URLS.childSafety, icon: 'shield' },
+              { title: 'Account & Data Deletion', url: LEGAL_URLS.accountDeletion, icon: 'trash-2' },
+            ].map((item, idx, arr) => (
+              <TouchableOpacity
+                key={item.title}
+                style={[
+                  styles.legalRow,
+                  idx < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
+                ]}
+                onPress={() => openLegalUrl(item.url)}
+                activeOpacity={0.75}
+              >
+                <View style={[styles.legalIconBox, { backgroundColor: colors.blueTint }]}>
+                  <Feather name={item.icon as any} size={15} color={colors.primary} />
+                </View>
+                <Text style={[styles.legalRowText, { color: colors.textPrimary }]}>{item.title}</Text>
+                <Feather name="external-link" size={15} color={colors.textMuted} />
+              </TouchableOpacity>
+            ))}
+          </GlassCard>
+        </Animated.View>
+
         {/* Executive Footer Banner */}
         <Animated.View entering={FadeInUp.delay(340).duration(450)} style={styles.footerWrap}>
           <LinearGradient
@@ -382,8 +367,8 @@ const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: 16, paddingTop: 16 },
   heroSection: { alignItems: 'center', marginTop: 12, marginBottom: 20 },
   logoBadgeWrap: { width: 92, height: 92, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 16, position: 'relative' },
-  logoGlowRing: { position: 'absolute', width: 104, height: 104, borderRadius: 52, backgroundColor: 'rgba(11, 99, 246, 0.2)', borderWidth: 1, borderColor: 'rgba(11, 99, 246, 0.3)' },
-  logoImage: { width: 88, height: 88, borderRadius: 22, backgroundColor: 'transparent', borderWidth: 2, borderColor: 'rgba(11, 99, 246, 0.35)', overflow: 'hidden' },
+  logoGlowRing: { position: 'absolute', width: 104, height: 104, borderRadius: 52, backgroundColor: 'rgba(0, 85, 255, 0.2)', borderWidth: 1, borderColor: 'rgba(0, 85, 255, 0.3)' },
+  logoImage: { width: 88, height: 88, borderRadius: 22, backgroundColor: 'transparent', borderWidth: 2, borderColor: 'rgba(0, 85, 255, 0.35)', overflow: 'hidden' },
   verifiedTag: { position: 'absolute', bottom: -4, right: -4, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 2 },
   appName: { fontFamily: FONT_FAMILY.display, fontSize: 20, color: '#FFF', letterSpacing: 0.5, textAlign: 'center' },
   appSubtitle: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: 12.5, color: 'rgba(255,255,255,0.6)', marginTop: 4, textAlign: 'center', lineHeight: 18, paddingHorizontal: 12 },
@@ -399,28 +384,28 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
   },
-  mottoDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#0B63F6' },
+  mottoDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#0055FF' },
   mottoText: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 11.5, color: 'rgba(255,255,255,0.85)', letterSpacing: 0.3 },
   metricsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', marginBottom: 20 },
   metricCard: { width: '48%', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.tile, paddingVertical: 14, paddingHorizontal: 8, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 4 },
-  metricValue: { fontFamily: FONT_FAMILY.display, fontSize: 20, color: '#0B63F6' },
+  metricValue: { fontFamily: FONT_FAMILY.display, fontSize: 20, color: '#0055FF' },
   metricLabel: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: 10.5, color: 'rgba(255,255,255,0.5)', marginTop: 3, textAlign: 'center' },
   sectionCard: { padding: 18, borderRadius: RADIUS.card, marginBottom: 24, gap: 12 },
   cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  titleIconBox: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#DCE9FF' },
+  titleIconBox: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#EDF3FF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#DCE9FF' },
   cardTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 16, color: '#FFF' },
   cardSubtitle: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: 11.5, color: 'rgba(255,255,255,0.5)', marginTop: 1 },
   bodyParagraph: { fontFamily: FONT_FAMILY.body, fontSize: 13.5, color: 'rgba(255,255,255,0.8)', lineHeight: 21 },
   sectionGroup: { marginBottom: 24 },
   sectionHeader: { marginBottom: 12 },
-  sectionTag: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 10, color: '#0B63F6', letterSpacing: 1, marginBottom: 2 },
+  sectionTag: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 10, color: '#0055FF', letterSpacing: 1, marginBottom: 2 },
   sectionHeading: { fontFamily: FONT_FAMILY.heading, fontSize: 18, color: '#FFF' },
   sectionSubheading: { fontFamily: FONT_FAMILY.body, fontSize: 12.5, color: 'rgba(255,255,255,0.5)', marginTop: 4, lineHeight: 18 },
   mentorCard: {
     padding: 16,
     borderRadius: RADIUS.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
   },
   mentorRow: {
     flexDirection: 'row',
@@ -462,7 +447,7 @@ const styles = StyleSheet.create({
   },
   mentorBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     borderColor: '#DCE9FF',
     borderWidth: 1,
     paddingHorizontal: 8,
@@ -473,7 +458,7 @@ const styles = StyleSheet.create({
   mentorBadgeText: {
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9,
-    color: '#0B63F6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   mentorName: {
@@ -532,9 +517,28 @@ const styles = StyleSheet.create({
   channelHandle: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: 11, color: 'rgba(255,255,255,0.5)' },
   channelDesc: { fontFamily: FONT_FAMILY.body, fontSize: 11.5, color: 'rgba(255,255,255,0.7)', lineHeight: 17, marginTop: 2 },
   arrowBox: { width: 28, height: 28, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  legalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    gap: 12,
+  },
+  legalIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  legalRowText: {
+    flex: 1,
+    fontFamily: FONT_FAMILY.bodySemiBold,
+    fontSize: 13.5,
+  },
   footerWrap: { marginTop: 8 },
-  footerCard: { padding: 20, borderRadius: RADIUS.card, alignItems: 'center', textAlign: 'center', gap: 8, borderWidth: 1, borderColor: 'rgba(11, 99, 246, 0.25)' },
-  footerIconCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  footerCard: { padding: 20, borderRadius: RADIUS.card, alignItems: 'center', textAlign: 'center', gap: 8, borderWidth: 1, borderColor: 'rgba(0, 85, 255, 0.25)' },
+  footerIconCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#EDF3FF', alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   footerTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 16, color: '#FFF', textAlign: 'center' },
   footerText: { fontFamily: FONT_FAMILY.body, fontSize: 12.5, color: 'rgba(255,255,255,0.65)', textAlign: 'center', lineHeight: 18, paddingHorizontal: 12 },
   divider: { height: 1, width: '80%', backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 8 },

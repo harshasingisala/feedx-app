@@ -8,14 +8,15 @@ const GlassCard = ({ children, style }) => {
   const { colors, isDark } = useTheme();
 
   return (
-    <View style={[styles.cardContainer, { backgroundColor: colors.card, borderColor: colors.cardBorder }, style]}>
+    <View style={[styles.cardContainer, { backgroundColor: colors.glassBg, borderColor: colors.cardBorder }, style]}>
       {Platform.OS === 'web' ? (
-        <View style={[styles.absolute, { backgroundColor: isDark ? 'rgba(30, 41, 59, 0.85)' : 'rgba(241, 245, 249, 0.85)' }]} />
+        <View style={[styles.absolute, { backgroundColor: colors.glassBg }]} />
       ) : (
         <BlurView
           style={styles.absolute}
           tint={isDark ? 'dark' : 'light'}
-          intensity={20}
+          intensity={35}
+          experimentalBlurMethod="dimezisBlurView"
         />
       )}
       {children}
@@ -25,11 +26,10 @@ const GlassCard = ({ children, style }) => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    borderRadius: 20,
+    borderRadius: 22,
     overflow: 'hidden',
     padding: 16,
     borderWidth: 1,
-    ...SHADOWS.medium,
   },
   absolute: {
     position: 'absolute',

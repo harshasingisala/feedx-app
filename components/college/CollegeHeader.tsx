@@ -42,7 +42,7 @@ export function CollegeHeader({ collegeName, location, onNotificationPress }: Co
             <View style={styles.verifiedRow}>
               <Text style={[styles.campusLabel, { color: colors.textSecondary }]}>Your college</Text>
               <View style={styles.verifiedTag}>
-                <CheckCircle2 size={11} color="#10B981" strokeWidth={2} />
+                <CheckCircle2 size={11} color="#0055FF" strokeWidth={2} />
                 <Text style={styles.verifiedTagText}>Verified</Text>
               </View>
             </View>
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 6,
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   verifiedTagText: {
     fontSize: 8,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
   },
   collegeName: {
     fontSize: 16,
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#FF8000',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,

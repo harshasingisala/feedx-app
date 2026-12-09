@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Dimensions, Linking, Alert, Image, AppState, Modal } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Dimensions, Linking, Image, AppState, Modal } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SkeletonLoader } from '@/components/ui/Loaders';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -50,14 +51,6 @@ export default function OpportunityDetailScreen() {
     setTimeout(() => setIsNavigating(false), 500);
   };
 
-  useEffect(() => {
-    if (!id) {
-      setLoading(false);
-      return;
-    }
-    fetchDetails();
-  }, [id, user?.id]);
-
   const fetchDetails = async () => {
     setLoading(true);
     try {
@@ -83,6 +76,17 @@ export default function OpportunityDetailScreen() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!id) {
+        setLoading(false);
+        return;
+      }
+      fetchDetails();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [id, user?.id]);
 
   const handleBookmark = async () => {
     if (!user?.id || !opportunity) return;
@@ -114,10 +118,10 @@ export default function OpportunityDetailScreen() {
     if (link && isSafeHttpUrl(link)) {
       setAwaitingReturn(true);
       Linking.openURL(String(link).trim()).catch(() => {
-        Alert.alert('Apply', 'Unable to open the application link.');
+        FeedxAlert.alert('Apply', 'Unable to open the application link.');
       });
     } else {
-      Alert.alert('Apply', 'Application link not available yet.');
+      FeedxAlert.alert('Apply', 'Application link not available yet.');
     }
   };
 
@@ -133,7 +137,7 @@ export default function OpportunityDetailScreen() {
       setHasApplied(true);
       setShowSuccessModal(true);
     } catch (e) {
-      Alert.alert('Sync Failed', e?.message || 'Could not record application right now.');
+      FeedxAlert.alert('Sync Failed', e?.message || 'Could not record application right now.');
     }
   };
 
@@ -369,13 +373,13 @@ export default function OpportunityDetailScreen() {
 
 const modalStyles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(16,22,38,0.8)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  card: { width: '100%', maxWidth: 400, maxHeight: '88%', backgroundColor: '#FFFFFF', borderRadius: RADIUS.hero, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' },
-  iconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  title: { fontSize: 18, fontFamily: FONT_FAMILY.display, color: '#101626', textAlign: 'center', marginBottom: 8 },
+  card: { width: '100%', maxWidth: 400, maxHeight: '88%', backgroundColor: '#FFFFFF', borderRadius: RADIUS.hero, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: '#E2E5EB' },
+  iconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#EDF3FF', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  title: { fontSize: 18, fontFamily: FONT_FAMILY.display, color: '#111111', textAlign: 'center', marginBottom: 8 },
   message: { fontSize: 13, fontFamily: FONT_FAMILY.body, color: '#525866', textAlign: 'center', lineHeight: 18, marginBottom: 20 },
   btnRow: { gap: 10, width: '100%' },
   btn: { minHeight: 48, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center' },
-  yesBtn: { backgroundColor: '#0B63F6' },
+  yesBtn: { backgroundColor: '#0055FF' },
   yesBtnText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 14 },
   noBtn: { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   noBtnText: { color: '#525866', fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 14 },
@@ -455,9 +459,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: RADIUS.button,
     borderWidth: 1,
-    borderColor: '#0B63F6',
-    backgroundColor: '#F0F5FF',
+    borderColor: '#0055FF',
+    backgroundColor: '#EDF3FF',
   },
-  markAppliedBtnText: { color: '#0B63F6', fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
+  markAppliedBtnText: { color: '#0055FF', fontSize: 13, fontFamily: FONT_FAMILY.bodyBold },
 });
 

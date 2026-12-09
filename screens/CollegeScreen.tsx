@@ -37,7 +37,8 @@ export default function CollegeScreen() {
 
   useEffect(() => {
     if (params.tab && ['notices', 'events', 'support'].includes(params.tab)) {
-      setActiveTab(params.tab as any);
+      const t = setTimeout(() => setActiveTab(params.tab as any), 0);
+      return () => clearTimeout(t);
     }
   }, [params.tab]);
 

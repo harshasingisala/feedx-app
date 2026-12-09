@@ -6,10 +6,10 @@ import {
   TouchableOpacity,
   ScrollView,
   Modal,
-  Alert,
   ActivityIndicator,
   Platform,
 } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
 import { useRouter } from 'expo-router';
 import { safeBack } from '@/utils/navigation';
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -187,9 +187,11 @@ export default function RewardsScreen() {
 
   const handleConvertSpecific = async (tokensToConvert: number) => {
     if (tokens < 1000) {
-      Alert.alert(
+      FeedxAlert.alert(
         'Insufficient Tokens',
-        `You need at least 1,000 tokens to exchange for a Gold Coin.\n\nYour Current Balance: ${tokens.toLocaleString()} Tokens.`
+        `You need at least 1,000 tokens to exchange for a Gold Coin.\n\nYour Current Balance: ${tokens.toLocaleString()} Tokens.`,
+        undefined,
+        { type: 'warning' }
       );
       return;
     }
@@ -197,7 +199,7 @@ export default function RewardsScreen() {
     const coinsToGet = Math.floor(tokensToConvert / 1000);
     const usedTokens = coinsToGet * 1000;
 
-    Alert.alert(
+    FeedxAlert.alert(
       'Exchange Tokens',
       `Exchange ${usedTokens.toLocaleString()} Tokens for ${coinsToGet} Gold Coin(s)?\n\nRate: 1,000 Tokens = 1 Gold Coin`,
       [
@@ -210,12 +212,12 @@ export default function RewardsScreen() {
               const res = await convertTokensToGoldCoins(user?.id || '', usedTokens);
               if (res.success) {
                 await refreshGamification();
-                Alert.alert('Success', res.message);
+                FeedxAlert.alert('Exchange Complete', res.message, undefined, { type: 'success' });
               } else {
-                Alert.alert('Notice', res.message);
+                FeedxAlert.alert('Exchange Unavailable', res.message, undefined, { type: 'warning' });
               }
             } catch (err: any) {
-              Alert.alert('Error', err.message || 'Failed to convert tokens.');
+              FeedxAlert.alert('Exchange Failed', err.message || 'Failed to convert tokens.', undefined, { type: 'error' });
             } finally {
               setConverting(false);
             }
@@ -242,8 +244,8 @@ export default function RewardsScreen() {
     );
     const isAlreadyRedeemed = Boolean(existingRedemption || isTxRedeemed);
 
-    // If it's a certificate and already redeemed OR user has sufficient coin balance, show certificate directly!
-    if (isCert && (isAlreadyRedeemed || coins >= coinCost)) {
+    // If it's a certificate and already redeemed, show certificate directly
+    if (isCert && isAlreadyRedeemed) {
       const type = item.coin_cost >= 10 || item.title.toLowerCase().includes('excellence')
         ? 'excellence'
         : 'verified_learner';
@@ -255,10 +257,11 @@ export default function RewardsScreen() {
 
     // If user has insufficient balance to unlock
     if (coins < coinCost && effectiveTotalTokens < tokenCost) {
-      Alert.alert(
-        'Certificate Locked 🔒',
+      FeedxAlert.alert(
+        'Certificate Locked',
         `The "${item.title}" requires ${coinCost} Gold Coins (${tokenCost.toLocaleString()} Task Tokens).\n\n• Your Balance: ${coins} Gold Coins & ${tokens.toLocaleString()} Tokens\n• Tokens Needed: ${(tokenCost - effectiveTotalTokens).toLocaleString()} more Tokens.\n\nEarn tokens by completing daily missions, quizzes and tasks to unlock this reward!`,
-        [{ text: 'Got It', style: 'default' }]
+        [{ text: 'Got It', style: 'default' }],
+        { type: 'warning' }
       );
       return;
     }
@@ -275,9 +278,11 @@ export default function RewardsScreen() {
     const effectiveTotalTokens = (coins * 1000) + tokens;
 
     if (coins < coinCost && effectiveTotalTokens < tokenCost) {
-      Alert.alert(
+      FeedxAlert.alert(
         'Insufficient Balance',
-        `You do not have enough tokens or gold coins to redeem "${selectedItem.title}".\n\n• Required: ${coinCost} Gold Coins (${tokenCost.toLocaleString()} Tokens)\n• Your Balance: ${coins} Gold Coins & ${tokens.toLocaleString()} Tokens`
+        `You do not have enough tokens or gold coins to redeem "${selectedItem.title}".\n\n• Required: ${coinCost} Gold Coins (${tokenCost.toLocaleString()} Tokens)\n• Your Balance: ${coins} Gold Coins & ${tokens.toLocaleString()} Tokens`,
+        undefined,
+        { type: 'error' }
       );
       setSelectedItem(null);
       return;
@@ -290,7 +295,7 @@ export default function RewardsScreen() {
         const tokensToExchange = neededCoins * 1000;
         const convRes = await convertTokensToGoldCoins(user?.id || '', tokensToExchange);
         if (!convRes.success) {
-          Alert.alert('Exchange Failed', convRes.message || 'Unable to exchange tokens.');
+          FeedxAlert.alert('Exchange Failed', convRes.message || 'Unable to exchange tokens.', undefined, { type: 'error' });
           setRedeeming(false);
           return;
         }
@@ -311,13 +316,13 @@ export default function RewardsScreen() {
           setActiveCertId(res.certificate_id || '');
           setCertModalVisible(true);
         } else {
-          Alert.alert('Congratulations! 🎉', `You successfully redeemed ${selectedItem.title}!`);
+          FeedxAlert.alert('Reward Redeemed', `You successfully redeemed ${selectedItem.title}.`, undefined, { type: 'success' });
         }
       } else {
-        Alert.alert('Redemption Failed', res.message || 'Unable to redeem item.');
+        FeedxAlert.alert('Redemption Failed', res.message || 'Unable to redeem item.', undefined, { type: 'error' });
       }
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Something went wrong.');
+      FeedxAlert.alert('Error', err.message || 'Something went wrong.', undefined, { type: 'error' });
     } finally {
       setRedeeming(false);
     }
@@ -426,7 +431,7 @@ export default function RewardsScreen() {
           </View>
 
           <Text style={[styles.exchangeDesc, { color: colors.textSecondary }]}>
-            Convert your collected Task Tokens into Gold Coins to redeem certificates and rewards!
+            Convert your earned Task Tokens into Gold Coins to unlock digital certificates and in-app recognition. Rewards are earn-only, non-transferable, and not convertible to cash.
           </Text>
 
           <TouchableOpacity
@@ -544,9 +549,9 @@ export default function RewardsScreen() {
 
         {/* 6. Footer Note Banner */}
         <View style={[styles.noteBanner, { backgroundColor: colors.orangeTint, borderColor: colors.orange }]}>
-          <Text style={[styles.noteTitle, { color: colors.orangeDark }]}>📍 NOTE :</Text>
+          <Text style={[styles.noteTitle, { color: colors.orangeDark }]}>📍 REWARDS POLICY :</Text>
           <Text style={[styles.noteText, { color: colors.textSecondary }]}>
-            Completing tasks earns you Task Tokens. Exchange 1,000 Tokens to get 1 Gold Coin. Use your Gold Coins to redeem exclusive certificates and rewards in the store!
+            FX Points, Task Tokens, and Gold Coins are earn-only, non-transferable, not convertible to cash, and redeemable for digital rewards only (such as verified FEEDX certificates and in-app recognition).
           </Text>
         </View>
       </ScrollView>
@@ -611,7 +616,7 @@ export default function RewardsScreen() {
                       <Text style={[styles.txDesc, { color: colors.textPrimary }]}>{tx.description}</Text>
                       <Text style={[styles.txDate, { color: colors.textMuted }]}>{new Date(tx.created_at).toLocaleDateString()}</Text>
                     </View>
-                    <Text style={[styles.txAmount, { color: tx.amount > 0 ? colors.primary : colors.danger }]}>
+                    <Text style={[styles.txAmount, { color: tx.amount > 0 ? colors.success : colors.orangeDark }]}>
                       {tx.amount > 0 ? `+${tx.amount}` : tx.amount} {tx.activity_type?.includes('token') ? 'Tokens' : 'Coins'}
                     </Text>
                   </View>
@@ -645,7 +650,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#E2E5EB',
   },
   backBtn: {
     padding: 4,
@@ -653,7 +658,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: FONT_FAMILY.heading,
     fontSize: 17,
-    color: '#101626',
+    color: '#111111',
     flex: 1,
     marginHorizontal: 12,
   },
@@ -670,7 +675,7 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
   },
   walletHeader: {
     flexDirection: 'row',
@@ -679,13 +684,13 @@ const styles = StyleSheet.create({
   },
   walletLabel: {
     fontFamily: FONT_FAMILY.heading,
-    color: '#101626',
+    color: '#111111',
     fontSize: 15,
   },
   goldBadge: {
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     borderWidth: 1,
-    borderColor: '#FF963D',
+    borderColor: '#FF8000',
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 999,
@@ -702,7 +707,7 @@ const styles = StyleSheet.create({
   },
   tokenBox: {
     flex: 1,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     padding: 14,
     borderRadius: RADIUS.tile,
     borderWidth: 1,
@@ -717,12 +722,12 @@ const styles = StyleSheet.create({
   tokenBoxTitle: {
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    color: '#0B63F6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   currencyNumber: {
     fontFamily: FONT_FAMILY.display,
-    color: '#101626',
+    color: '#111111',
     fontSize: 28,
     marginVertical: 2,
   },
@@ -734,11 +739,11 @@ const styles = StyleSheet.create({
   },
   coinBox: {
     flex: 1,
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     padding: 14,
     borderRadius: RADIUS.tile,
     borderWidth: 1,
-    borderColor: '#FF963D',
+    borderColor: '#FF8000',
   },
   coinBoxTitle: {
     fontFamily: FONT_FAMILY.bodyBold,
@@ -755,11 +760,11 @@ const styles = StyleSheet.create({
 
   // Progress Box
   progressBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F5F6F8',
     borderRadius: RADIUS.tile,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
   },
   progressHeaderRow: {
     flexDirection: 'row',
@@ -770,10 +775,10 @@ const styles = StyleSheet.create({
   progressTitle: {
     fontFamily: FONT_FAMILY.subheading,
     fontSize: 13,
-    color: '#101626',
+    color: '#111111',
   },
   progressPill: {
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 999,
@@ -781,18 +786,18 @@ const styles = StyleSheet.create({
   progressPillText: {
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    color: '#0B63F6',
+    color: '#0055FF',
   },
   tokenProgressTrack: {
     height: 6,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#E2E5EB',
     borderRadius: 3,
     overflow: 'hidden',
     marginBottom: 12,
   },
   tokenProgressFill: {
     height: '100%',
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     borderRadius: 3,
   },
   statsThreeRow: {
@@ -816,12 +821,12 @@ const styles = StyleSheet.create({
   miniStatValueWhite: {
     fontFamily: FONT_FAMILY.heading,
     fontSize: 14,
-    color: '#101626',
+    color: '#111111',
     marginTop: 2,
   },
   miniStatCardGold: {
     flex: 1,
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     padding: 8,
     borderRadius: 12,
     alignItems: 'center',
@@ -840,7 +845,7 @@ const styles = StyleSheet.create({
   },
   miniStatCardGreen: {
     flex: 1,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     padding: 8,
     borderRadius: 12,
     alignItems: 'center',
@@ -848,13 +853,13 @@ const styles = StyleSheet.create({
   miniStatLabelGreen: {
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 9,
-    color: '#0B63F6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   miniStatValueGreen: {
     fontFamily: FONT_FAMILY.heading,
     fontSize: 14,
-    color: '#0B63F6',
+    color: '#0055FF',
     marginTop: 2,
   },
   progressFooterSubtext: {
@@ -874,7 +879,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.card,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
     gap: 10,
   },
   exchangeHeaderRow: {
@@ -886,17 +891,17 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     alignItems: 'center',
     justifyContent: 'center',
   },
   exchangeTitle: {
     fontFamily: FONT_FAMILY.heading,
     fontSize: 14,
-    color: '#101626',
+    color: '#111111',
   },
   ratePill: {
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
@@ -904,7 +909,7 @@ const styles = StyleSheet.create({
   ratePillText: {
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 10,
-    color: '#0B63F6',
+    color: '#0055FF',
   },
   exchangeDesc: {
     fontFamily: FONT_FAMILY.body,
@@ -933,7 +938,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: FONT_FAMILY.heading,
     fontSize: 16,
-    color: '#101626',
+    color: '#111111',
   },
   milestonesScroll: {
     gap: 12,
@@ -945,13 +950,13 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.tile,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#FF963D',
+    borderColor: '#FF8000',
   },
   milestoneIconWrap: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -996,7 +1001,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.card,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
   },
   itemMetaRow: {
     flexDirection: 'row',
@@ -1014,7 +1019,7 @@ const styles = StyleSheet.create({
   costBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 999,
@@ -1027,7 +1032,7 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontFamily: FONT_FAMILY.heading,
     fontSize: 15,
-    color: '#101626',
+    color: '#111111',
     marginTop: 4,
     marginBottom: 4,
   },
@@ -1039,7 +1044,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   viewCertBtn: {
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     minHeight: 48,
     borderRadius: RADIUS.button,
     flexDirection: 'row',
@@ -1055,7 +1060,7 @@ const styles = StyleSheet.create({
   // Top Graphic Visual Box
   graphicBox: {
     height: 94,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     borderRadius: RADIUS.tile,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1070,7 +1075,7 @@ const styles = StyleSheet.create({
   badgeCostText: {
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    color: '#101626',
+    color: '#111111',
     marginTop: 4,
   },
   certCardGraphic: {
@@ -1079,7 +1084,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#FF963D',
+    borderColor: '#FF8000',
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 150,
@@ -1087,7 +1092,7 @@ const styles = StyleSheet.create({
   certBrand: {
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 8,
-    color: '#101626',
+    color: '#111111',
     letterSpacing: 1,
   },
   certTitleGraphic: {
@@ -1130,9 +1135,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     padding: 16,
     borderRadius: RADIUS.card,
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     borderWidth: 1.5,
-    borderColor: '#FF963D',
+    borderColor: '#FF8000',
   },
   noteTitle: {
     fontFamily: FONT_FAMILY.heading,
@@ -1158,12 +1163,12 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sheet,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
   },
   modalTitle: {
     fontFamily: FONT_FAMILY.heading,
     fontSize: 17,
-    color: '#101626',
+    color: '#111111',
     marginBottom: 10,
   },
   modalSub: {
@@ -1189,12 +1194,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#E2E5EB',
   },
   txDesc: {
     fontFamily: FONT_FAMILY.bodySemiBold,
     fontSize: 13,
-    color: '#101626',
+    color: '#111111',
   },
   txDate: {
     fontFamily: FONT_FAMILY.body,

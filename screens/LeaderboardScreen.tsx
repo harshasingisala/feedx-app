@@ -108,7 +108,7 @@ export default function LeaderboardScreen() {
                   <Text style={[styles.podiumName, { color: colors.textPrimary }]} numberOfLines={1}>{top3[1].full_name}</Text>
                   <Text style={styles.podiumBranch}>{top3[1].branch}</Text>
                   <View style={styles.coinPill}>
-                    <FontAwesome5 name="coins" size={10} color="#D97706" style={{ marginRight: 4 }} />
+                    <FontAwesome5 name="coins" size={10} color="#FF8000" style={{ marginRight: 4 }} />
                     <Text style={styles.coinPillText}>{top3[1].gold_coins}</Text>
                   </View>
                 </View>
@@ -121,7 +121,7 @@ export default function LeaderboardScreen() {
                   <Text style={[styles.podiumName, { color: colors.textPrimary, fontSize: 14 }]} numberOfLines={1}>{top3[0].full_name}</Text>
                   <Text style={styles.podiumBranch}>{top3[0].branch}</Text>
                   <View style={[styles.coinPill, { backgroundColor: '#FEF08A' }]}>
-                    <FontAwesome5 name="coins" size={12} color="#D97706" style={{ marginRight: 4 }} />
+                    <FontAwesome5 name="coins" size={12} color="#FF8000" style={{ marginRight: 4 }} />
                     <Text style={[styles.coinPillText, { fontSize: 13 }]}>{top3[0].gold_coins}</Text>
                   </View>
                 </View>
@@ -134,7 +134,7 @@ export default function LeaderboardScreen() {
                   <Text style={[styles.podiumName, { color: colors.textPrimary }]} numberOfLines={1}>{top3[2].full_name}</Text>
                   <Text style={styles.podiumBranch}>{top3[2].branch}</Text>
                   <View style={styles.coinPill}>
-                    <FontAwesome5 name="coins" size={10} color="#D97706" style={{ marginRight: 4 }} />
+                    <FontAwesome5 name="coins" size={10} color="#FF8000" style={{ marginRight: 4 }} />
                     <Text style={styles.coinPillText}>{top3[2].gold_coins}</Text>
                   </View>
                 </View>
@@ -151,7 +151,7 @@ export default function LeaderboardScreen() {
                   styles.rankRow,
                   {
                     backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
-                    borderColor: isDark ? '#334155' : '#E2E8F0',
+                    borderColor: isDark ? '#334155' : '#E2E5EB',
                   },
                 ]}
               >
@@ -164,7 +164,7 @@ export default function LeaderboardScreen() {
                   <Text style={styles.rankBranch}>{user.branch}</Text>
                 </View>
                 <View style={styles.rankCoins}>
-                  <FontAwesome5 name="coins" size={12} color="#D97706" style={{ marginRight: 4 }} />
+                  <FontAwesome5 name="coins" size={12} color="#FF8000" style={{ marginRight: 4 }} />
                   <Text style={styles.rankCoinsText}>{user.gold_coins} Coins</Text>
                 </View>
               </View>
@@ -217,16 +217,16 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.card,
     elevation: 3,
   },
-  podium1st: { height: 160, borderWidth: 2, borderColor: '#0B63F6' },
+  podium1st: { height: 160, borderWidth: 2, borderColor: '#0055FF' },
   podium2nd: { height: 140, borderWidth: 1, borderColor: '#CBD5E1' },
-  podium3rd: { height: 130, borderWidth: 1, borderColor: '#FF963D' },
+  podium3rd: { height: 130, borderWidth: 1, borderColor: '#FF8000' },
   podiumRankEmoji: { fontSize: 24, marginBottom: 4 },
   podiumName: { fontFamily: FONT_FAMILY.subheading, fontSize: 12, textAlign: 'center' },
   podiumBranch: { fontFamily: FONT_FAMILY.body, fontSize: 10, color: '#6B7280', marginBottom: 8 },
   coinPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -254,5 +254,5 @@ const styles = StyleSheet.create({
   rankName: { fontSize: 13, fontWeight: '700' },
   rankBranch: { fontSize: 11, color: '#64748B' },
   rankCoins: { flexDirection: 'row', alignItems: 'center' },
-  rankCoinsText: { fontSize: 12, fontWeight: '800', color: '#D97706' },
+  rankCoinsText: { fontSize: 12, fontWeight: '800', color: '#FF8000' },
 });

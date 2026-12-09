@@ -6,15 +6,20 @@ import {
   View,
   ScrollView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
-import { COLORS, FONT_FAMILY, RADIUS, SHADOWS } from '@/constants/theme';
+import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useResponsive } from '@/constants/responsive';
 import { storage } from '@/store/storage';
-import FeedxAppLogo from '@/components/ui/FeedxAppLogo';
+import { FeedxBrandMark } from '@/components/ui/FeedxBrandMark';
+import {
+  LEGAL_CONSENT_STORAGE_KEY,
+  LEGAL_URLS,
+  LEGAL_VERSION,
+  openLegalUrl,
+} from '@/components/legal/legalLinks';
 
 const PILLARS = [
   {
@@ -23,7 +28,7 @@ const PILLARS = [
     subtitle: 'Attendance, timetables & verified student credentials',
     tag: 'ID + Docs',
     icon: 'shield-check-outline',
-    accent: '#0B63F6',
+    accent: '#0055FF',
   },
   {
     id: 'career',
@@ -31,7 +36,7 @@ const PILLARS = [
     subtitle: 'Polytechnic pathways, internships, fests & daily quizzes',
     tag: '10 Tracks',
     icon: 'compass-outline',
-    accent: '#FF963D',
+    accent: '#FF8000',
   },
   {
     id: 'community',
@@ -39,7 +44,7 @@ const PILLARS = [
     subtitle: 'Official notices, peer polls & real-time updates',
     tag: 'Live',
     icon: 'account-group-outline',
-    accent: '#0B63F6',
+    accent: '#0055FF',
   },
 ] as const;
 
@@ -62,43 +67,28 @@ export default function WelcomeScreen() {
   const maxContainerWidth = isTabletOrLarger ? Math.min(formMaxWidth ?? 540, 540) : width;
 
   const handleGetStarted = () => {
+    let hasExplicitConsent = false;
     try {
-      storage.set('terms_accepted_v1', 'true');
+      const raw = storage.getString(LEGAL_CONSENT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        hasExplicitConsent = Boolean(
+          parsed?.version === LEGAL_VERSION &&
+            parsed?.termsAccepted &&
+            parsed?.privacyAcknowledged
+        );
+      }
     } catch (_) {}
-    router.push('/login');
+
+    if (hasExplicitConsent) {
+      router.push('/login');
+    } else {
+      router.push('/terms-conditions');
+    }
   };
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <LinearGradient
-        colors={
-          isDark
-            ? [colors.background, colors.surface, colors.background]
-            : [colors.blueTint, colors.surface, colors.background]
-        }
-        style={StyleSheet.absoluteFill}
-      />
-
-      {/* Subtle architectural top-right radial wash */}
-      <View
-        pointerEvents="none"
-        style={[
-          styles.ambientWashTop,
-          {
-            backgroundColor: colors.blueTint,
-          },
-        ]}
-      />
-      <View
-        pointerEvents="none"
-        style={[
-          styles.ambientWashBottom,
-          {
-            backgroundColor: colors.orangeTint,
-          },
-        ]}
-      />
-
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -116,32 +106,7 @@ export default function WelcomeScreen() {
       >
         {/* Top Brand Bar */}
         <Animated.View entering={FadeInDown.duration(300)} style={styles.topBar}>
-          <View style={styles.brandRow}>
-            <FeedxAppLogo size={isSmallPhone ? 34 : 38} />
-            <View>
-              <Text style={[styles.brandName, { color: colors.textPrimary, fontSize: rf(17) }]}>
-                FEEDX
-              </Text>
-              <Text style={[styles.brandSub, { color: colors.textMuted }]}>
-                CAMPUS OPERATING SYSTEM
-              </Text>
-            </View>
-          </View>
-
-          <View
-            style={[
-              styles.editionBadge,
-              {
-                backgroundColor: colors.orangeTint,
-                borderColor: colors.orangeSecondary,
-              },
-            ]}
-          >
-            <View style={[styles.liveDot, { backgroundColor: colors.orange }]} />
-            <Text style={[styles.editionText, { color: colors.orangeDark }]}>
-              Polytechnic Hub
-            </Text>
-          </View>
+          <FeedxBrandMark variant="horizontal" tone="auto" height={isSmallPhone ? 28 : 34} />
         </Animated.View>
 
         {/* Editorial Hero Section */}
@@ -155,8 +120,8 @@ export default function WelcomeScreen() {
               },
             ]}
           >
-            <MaterialCommunityIcons name="school-outline" size={14} color={colors.primary} />
-            <Text style={[styles.eyebrowText, { color: colors.primary }]}>
+            <MaterialCommunityIcons name="school-outline" size={14} color={colors.primaryText} />
+            <Text style={[styles.eyebrowText, { color: colors.primaryText }]}>
               ALL-IN-ONE STUDENT PORTAL
             </Text>
           </View>
@@ -166,12 +131,23 @@ export default function WelcomeScreen() {
               styles.heroTitle,
               {
                 color: colors.textPrimary,
-                fontSize: isCompact ? rf(28) : rf(33),
-                lineHeight: isCompact ? 35 : 41,
+                fontSize: isCompact ? rf(30) : rf(36),
+                lineHeight: isCompact ? 36 : 42,
               },
             ]}
           >
-            Your Campus.{'\n'}One Unified Platform.
+            Telangana&apos;s first{'\n'}digital student{'\n'}community.
+          </Text>
+
+          <Text
+            style={{
+              color: colors.primaryText,
+              fontSize: rf(15),
+              fontFamily: FONT_FAMILY.heading,
+              marginBottom: 8,
+            }}
+          >
+            Built by students, for students.
           </Text>
 
           <Text
@@ -222,7 +198,7 @@ export default function WelcomeScreen() {
                     <View
                       style={[
                         styles.pillarTag,
-                        { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9' },
+                        { backgroundColor: colors.surface },
                       ]}
                     >
                       <Text style={[styles.pillarTagText, { color: colors.textMuted }]}>
@@ -240,11 +216,7 @@ export default function WelcomeScreen() {
                 <View
                   style={[
                     styles.rowDivider,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(148, 163, 184, 0.12)'
-                        : 'rgba(15, 23, 42, 0.06)',
-                    },
+                    { backgroundColor: colors.border },
                   ]}
                 />
               )}
@@ -254,45 +226,51 @@ export default function WelcomeScreen() {
 
         {/* Bottom Primary CTA & Legal */}
         <Animated.View entering={FadeInUp.delay(160).duration(360)} style={styles.footerSection}>
-          <View style={styles.trustRow}>
-            <Feather name="lock" size={12} color={colors.textMuted} />
-            <Text style={[styles.trustText, { color: colors.textMuted }]}>
-              Institutional SSO & Verified Roll Number Sign-In
-            </Text>
-          </View>
-
           <TouchableOpacity
-            style={styles.ctaButton}
+            style={[styles.ctaButton, { backgroundColor: colors.primary }]}
             onPress={handleGetStarted}
             activeOpacity={0.86}
             accessibilityRole="button"
             accessibilityLabel="Get Started and open Sign In"
           >
-            <LinearGradient
-              colors={COLORS.gradientPrimary}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0.8 }}
-              style={styles.ctaGradient}
-            >
+            <View style={styles.ctaGradient}>
               <Text style={styles.ctaText}>Get Started</Text>
               <View style={styles.ctaArrowWrap}>
                 <Feather name="arrow-right" size={17} color="#FFFFFF" />
               </View>
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.legalTouchable}
-            onPress={() => router.push({ pathname: '/terms-conditions', params: { viewOnly: 'true' } })}
-            activeOpacity={0.7}
-          >
-            <Text style={[styles.legalText, { color: colors.textMuted }]}>
-              By continuing, you agree to our{' '}
-              <Text style={[styles.legalLink, { color: colors.primary }]}>
-                Terms & Privacy Policy
+          <View style={styles.legalLinksWrap}>
+            <TouchableOpacity
+              onPress={() => router.push('/terms-conditions')}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.legalText, { color: colors.textMuted }]}>
+                You will be asked to review & accept our{' '}
+                <Text style={[styles.legalLink, { color: colors.primary }]}>
+                  Terms & Privacy Consent ({LEGAL_VERSION})
+                </Text>
               </Text>
-            </Text>
-          </TouchableOpacity>
+            </TouchableOpacity>
+            <View style={styles.legalPillRow}>
+              <TouchableOpacity onPress={() => openLegalUrl(LEGAL_URLS.termsAndConditions)} activeOpacity={0.7}>
+                <Text style={[styles.legalSmallLink, { color: colors.primary }]}>Terms</Text>
+              </TouchableOpacity>
+              <Text style={[styles.legalDot, { color: colors.textMuted }]}>•</Text>
+              <TouchableOpacity onPress={() => openLegalUrl(LEGAL_URLS.privacyPolicy)} activeOpacity={0.7}>
+                <Text style={[styles.legalSmallLink, { color: colors.primary }]}>Privacy Policy</Text>
+              </TouchableOpacity>
+              <Text style={[styles.legalDot, { color: colors.textMuted }]}>•</Text>
+              <TouchableOpacity onPress={() => openLegalUrl(LEGAL_URLS.communityGuidelines)} activeOpacity={0.7}>
+                <Text style={[styles.legalSmallLink, { color: colors.primary }]}>Guidelines</Text>
+              </TouchableOpacity>
+              <Text style={[styles.legalDot, { color: colors.textMuted }]}>•</Text>
+              <TouchableOpacity onPress={() => openLegalUrl(LEGAL_URLS.childSafety)} activeOpacity={0.7}>
+                <Text style={[styles.legalSmallLink, { color: colors.primary }]}>Child Safety</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </Animated.View>
       </ScrollView>
     </View>
@@ -302,22 +280,6 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  ambientWashTop: {
-    position: 'absolute',
-    top: -120,
-    right: -80,
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-  },
-  ambientWashBottom: {
-    position: 'absolute',
-    bottom: -90,
-    left: -90,
-    width: 260,
-    height: 260,
-    borderRadius: 130,
   },
   scrollContent: {
     flexGrow: 1,
@@ -329,42 +291,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flexShrink: 1,
-  },
-  brandName: {
-    fontFamily: FONT_FAMILY.display,
-    letterSpacing: 0.6,
-  },
-  brandSub: {
-    fontSize: 9.5,
-    fontFamily: FONT_FAMILY.bodyBold,
-    letterSpacing: 1.1,
-    marginTop: 1,
-  },
-  editionBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: RADIUS.full,
-    borderWidth: 1,
-    flexShrink: 0,
-  },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#FF963D',
-  },
-  editionText: {
-    fontSize: 11,
-    fontFamily: FONT_FAMILY.bodyBold,
   },
   heroSection: {
     gap: 12,
@@ -398,7 +324,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingVertical: 6,
     paddingHorizontal: 16,
-    shadowColor: '#101626',
+    shadowColor: '#111111',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.08,
     shadowRadius: 18,
@@ -459,21 +385,10 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 4,
   },
-  trustRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  trustText: {
-    fontSize: 11.5,
-    fontFamily: FONT_FAMILY.bodySemiBold,
-  },
   ctaButton: {
     borderRadius: RADIUS.button,
     overflow: 'hidden',
     minHeight: 52,
-    ...SHADOWS.glow('#0B63F6'),
   },
   ctaGradient: {
     height: 52,
@@ -497,10 +412,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  legalTouchable: {
-    minHeight: 36,
-    justifyContent: 'center',
+  legalLinksWrap: {
     alignItems: 'center',
+    gap: 6,
+    paddingTop: 4,
+  },
+  legalPillRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  legalSmallLink: {
+    fontSize: 11.5,
+    fontFamily: FONT_FAMILY.bodySemiBold,
+  },
+  legalDot: {
+    fontSize: 11,
   },
   legalText: {
     fontSize: 12,

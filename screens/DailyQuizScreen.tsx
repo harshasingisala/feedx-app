@@ -1,14 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { FeedxAlert } from '@/context/DialogContext';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  Alert
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { useUser } from '@/context/UserContext';
@@ -113,7 +106,7 @@ export default function DailyQuizScreen() {
     return (
       <View style={[styles.container, styles.center, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading Today's 10-MCQ Daily Quiz...</Text>
+        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading Today&apos;s 10-MCQ Daily Quiz...</Text>
       </View>
     );
   }
@@ -123,7 +116,7 @@ export default function DailyQuizScreen() {
       <View style={[styles.container, styles.center, { backgroundColor: colors.background, padding: 20 }]}>
         <Ionicons name="calendar-outline" size={48} color={colors.textMuted} />
         <Text style={[styles.noQuizTitle, { color: colors.textPrimary }]}>No Quiz Published Today</Text>
-        <Text style={[styles.noQuizSub, { color: colors.textSecondary }]}>Check back later! Today's Daily Quiz is being prepared by FEEDX admins.</Text>
+        <Text style={[styles.noQuizSub, { color: colors.textSecondary }]}>Check back later! Today&apos;s Daily Quiz is being prepared by FEEDX admins.</Text>
         <TouchableOpacity style={[styles.backBtnAction, { backgroundColor: colors.primary }]} onPress={() => safeBack('/(tabs)')}>
           <Text style={styles.backBtnText}>Back to Home</Text>
         </TouchableOpacity>
@@ -160,7 +153,7 @@ export default function DailyQuizScreen() {
   const handleSubmitQuiz = async () => {
     if (!attempt) return;
     if (Object.keys(answers).length < questions.length) {
-      Alert.alert(
+      FeedxAlert.alert(
         'Unanswered Questions',
         `You have answered ${Object.keys(answers).length} out of ${questions.length} questions. Do you want to submit anyway?`,
         [
@@ -357,7 +350,7 @@ const styles = StyleSheet.create({
   loadingText: { fontFamily: FONT_FAMILY.bodyMedium, fontSize: 13, marginTop: 12 },
   noQuizTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 18, marginTop: 12 },
   noQuizSub: { fontFamily: FONT_FAMILY.body, fontSize: 13, color: '#64748B', textAlign: 'center', marginTop: 4, paddingHorizontal: 20 },
-  backBtnAction: { marginTop: 20, backgroundColor: '#0B63F6', paddingHorizontal: 24, minHeight: 48, justifyContent: 'center', borderRadius: RADIUS.button },
+  backBtnAction: { marginTop: 20, backgroundColor: '#0055FF', paddingHorizontal: 24, minHeight: 48, justifyContent: 'center', borderRadius: RADIUS.button },
   backBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, color: '#FFFFFF' },
   header: {
     flexDirection: 'row',
@@ -371,7 +364,7 @@ const styles = StyleSheet.create({
   coinBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
@@ -380,9 +373,9 @@ const styles = StyleSheet.create({
   progressContainer: { paddingHorizontal: 20, paddingTop: 16 },
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   progressCounter: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 13 },
-  percentText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 12, color: '#0B63F6' },
+  percentText: { fontFamily: FONT_FAMILY.bodyBold, fontSize: 12, color: '#0055FF' },
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: '#0B63F6', borderRadius: 4 },
+  fill: { height: '100%', backgroundColor: '#0055FF', borderRadius: 4 },
   qCard: { padding: 20, borderRadius: RADIUS.card, borderWidth: 1 },
   qText: { fontFamily: FONT_FAMILY.heading, fontSize: 16, lineHeight: 24, marginBottom: 20 },
   optionBox: {
@@ -412,7 +405,7 @@ const styles = StyleSheet.create({
   },
   navBtnText: { fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 14 },
   submitBtn: {
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     paddingHorizontal: 24,
     minHeight: 48,
     borderRadius: RADIUS.button,

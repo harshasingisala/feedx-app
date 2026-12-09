@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Alert, View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Linking } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Linking } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -34,8 +35,8 @@ function ToolCard({ title, description, icon, color, route, action, index, isExt
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={handlePress}
-        onPressIn={() => { scale.value = withSpring(0.96); }}
-        onPressOut={() => { scale.value = withSpring(1); }}
+        onPressIn={() => { scale.set(withSpring(0.96)); }}
+        onPressOut={() => { scale.set(withSpring(1)); }}
       >
         <Animated.View style={[styles.toolCard, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: 1 }, animStyle]}>
           <View style={[styles.iconCircle, { backgroundColor: `${color}15` }]}>
@@ -60,20 +61,23 @@ function ComingSoonCard({ title, description, featureKey, index, userId }) {
 
   React.useEffect(() => {
     const isNotified = storage.getBoolean(`waitlist_${featureKey}_${userId || 'anon'}`);
-    if (isNotified) setNotified(true);
+    if (isNotified) {
+      const t = setTimeout(() => setNotified(true), 0);
+      return () => clearTimeout(t);
+    }
   }, [featureKey, userId]);
 
   const handleNotify = async () => {
-    if (!userId) return Alert.alert('Sign in required', 'Please log in to get notified.');
+    if (!userId) return FeedxAlert.alert('Sign in required', 'Please log in to get notified.');
     try {
       await joinFeatureWaitlist(userId, featureKey);
       storage.set(`waitlist_${featureKey}_${userId}`, true);
       setNotified(true);
-      Alert.alert('Saved', 'We will notify you when this feature launches.');
+      FeedxAlert.alert('Saved', 'We will notify you when this feature launches.');
     } catch {
       storage.set(`waitlist_${featureKey}_${userId}`, true);
       setNotified(true);
-      Alert.alert('Saved', 'We will notify you when this feature launches.');
+      FeedxAlert.alert('Saved', 'We will notify you when this feature launches.');
     }
   };
 
@@ -193,11 +197,11 @@ const styles = StyleSheet.create({
   comingSection: { paddingHorizontal: 20, marginTop: 24 },
   comingSectionTitle: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold, color: 'rgba(255,255,255,0.35)', letterSpacing: 1, marginBottom: 12, textTransform: 'uppercase' },
   comingCard: { borderRadius: RADIUS.card, padding: 16, marginBottom: 12, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  comingBadge: { alignSelf: 'flex-start', backgroundColor: '#FFF1E5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: RADIUS.full, marginBottom: 8 },
+  comingBadge: { alignSelf: 'flex-start', backgroundColor: '#FFF1E2', paddingHorizontal: 8, paddingVertical: 4, borderRadius: RADIUS.full, marginBottom: 8 },
   comingBadgeText: { color: '#A94300', fontSize: 10, fontFamily: FONT_FAMILY.bodyBold },
   comingTitle: { color: '#FFF', fontSize: 16, fontFamily: FONT_FAMILY.heading },
   comingDesc: { color: 'rgba(255,255,255,0.45)', fontSize: 13, fontFamily: FONT_FAMILY.body, marginTop: 4, lineHeight: 18 },
-  notifyBtn: { marginTop: 12, alignSelf: 'flex-start', backgroundColor: '#F0F5FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button },
+  notifyBtn: { marginTop: 12, alignSelf: 'flex-start', backgroundColor: '#EDF3FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.button },
   notifyBtnText: { color: COLORS.primary, fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 },
   footer: { marginTop: 40, alignItems: 'center' },
   footerText: { fontSize: 9, color: 'rgba(255,255,255,0.2)', fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 2 }

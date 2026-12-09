@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { StyleSheet, Text, View, FlatList, TouchableOpacity, Alert, ActivityIndicator, Modal, ScrollView, TextInput, Platform, Image } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, FlatList, TouchableOpacity, ActivityIndicator, Modal, ScrollView, TextInput, Platform, Image } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
@@ -70,19 +71,19 @@ interface ChatMessage {
 
 const TriageBadge = ({ triageStatus, status }: { triageStatus?: string; status: string }) => {
   const config: Record<string, { color: string; label: string }> = {
-    'pending_review': { color: '#F59E0B', label: 'SUPER ADMIN TRIAGE' },
-    'approved': { color: '#3B82F6', label: 'COLLEGE DESK' },
-    'rejected': { color: '#EF4444', label: 'REJECTED' },
-    'merged': { color: '#8B5CF6', label: 'MERGED' },
-    'in_progress': { color: '#6366F1', label: 'IN PROGRESS' },
-    'resolved': { color: '#10B981', label: 'RESOLVED' },
+    'pending_review': { color: '#FF8000', label: 'SUPER ADMIN TRIAGE' },
+    'approved': { color: '#0055FF', label: 'COLLEGE DESK' },
+    'rejected': { color: '#FF8000', label: 'REJECTED' },
+    'merged': { color: '#0055FF', label: 'MERGED' },
+    'in_progress': { color: '#0055FF', label: 'IN PROGRESS' },
+    'resolved': { color: '#0055FF', label: 'RESOLVED' },
   };
 
   const key = (triageStatus === 'pending_review' || triageStatus === 'rejected' || triageStatus === 'merged')
     ? triageStatus
     : (status === 'resolved' ? 'resolved' : status === 'in_progress' ? 'in_progress' : 'approved');
 
-  const current = config[key] || { color: '#F59E0B', label: 'TRIAGE' };
+  const current = config[key] || { color: '#FF8000', label: 'TRIAGE' };
 
   return (
     <View style={[styles.badge, { backgroundColor: current.color + '20', borderColor: current.color + '40' }]}>
@@ -100,12 +101,12 @@ export default function AdminIssuesConsole() {
 
   useEffect(() => {
     if (booting) return;
-    if (!user || !user.id) {
+    if (!user || !user.id || user.is_active === false) {
       router.replace('/login');
       return;
     }
     if (!isAdmin) {
-      Alert.alert('Access Denied', 'Administrative privileges are required to access the Grievance Console.');
+      FeedxAlert.alert('Access Denied', 'Administrative privileges are required to access the Grievance Console.');
       router.replace('/(tabs)');
     }
   }, [booting, user, isAdmin, router]);
@@ -142,7 +143,7 @@ export default function AdminIssuesConsole() {
       setExportingReport(true);
       if (reportType === 'issues') {
         if (issues.length === 0) {
-          Alert.alert('No Grievances', 'There are no grievance records to export.');
+          FeedxAlert.alert('No Grievances', 'There are no grievance records to export.');
           return;
         }
         const headers = [
@@ -191,7 +192,7 @@ export default function AdminIssuesConsole() {
         );
       } else if (reportType === 'suggestions') {
         if (suggestions.length === 0) {
-          Alert.alert('No Suggestions', 'There are no suggestion records to export.');
+          FeedxAlert.alert('No Suggestions', 'There are no suggestion records to export.');
           return;
         }
         const headers = ['Suggestion ID', 'Category', 'Title', 'Description', 'Expected Benefits', 'Submitted Date'];
@@ -211,7 +212,7 @@ export default function AdminIssuesConsole() {
         );
       } else {
         if (feedbacks.length === 0) {
-          Alert.alert('No Feedback', 'There are no feedback records to export.');
+          FeedxAlert.alert('No Feedback', 'There are no feedback records to export.');
           return;
         }
         const headers = ['Feedback ID', 'Category', 'Rating (Stars)', 'Feedback Content', 'Submitted Date'];
@@ -230,7 +231,7 @@ export default function AdminIssuesConsole() {
         );
       }
     } catch (e: any) {
-      Alert.alert('Export Error', e.message || 'Failed to export report.');
+      FeedxAlert.alert('Export Error', e.message || 'Failed to export report.');
     } finally {
       setExportingReport(false);
     }
@@ -267,7 +268,7 @@ export default function AdminIssuesConsole() {
         rows
       );
     } catch (e: any) {
-      Alert.alert('Export Error', e.message || 'Failed to download ticket summary.');
+      FeedxAlert.alert('Export Error', e.message || 'Failed to download ticket summary.');
     }
   };
 
@@ -290,17 +291,20 @@ export default function AdminIssuesConsole() {
           ),
           colleges(id, college_name)
         `)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(200);
 
       let suggQuery = supabase
         .from('support_suggestions')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(200);
 
       let fbQuery = supabase
         .from('support_feedbacks')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(200);
 
       // Role-based College isolation: strictly scope grievances to their own assigned college
       const effectiveCollegeId = user?.college_id || null;
@@ -321,25 +325,53 @@ export default function AdminIssuesConsole() {
         }
       }
 
+      let loadedIssues: any[] = [];
+      let usedAnonymizedSource = false;
+
+      // Prefer anonymized admin grievance RPCs (confidential identity protection + college scoping)
+      try {
+        const rpcRes = isSuperAdmin
+          ? await supabase.rpc('get_admin_grievances', { p_college_id: null, p_status: null })
+          : await supabase.rpc('get_approved_campus_issues');
+        if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+          loadedIssues = rpcRes.data;
+          usedAnonymizedSource = true;
+        } else if (!isSuperAdmin) {
+          const fallbackRpc = await supabase.rpc('get_admin_grievances', {
+            p_college_id: user?.college_id || null,
+            p_status: null,
+          });
+          if (!fallbackRpc.error && Array.isArray(fallbackRpc.data)) {
+            loadedIssues = fallbackRpc.data;
+            usedAnonymizedSource = true;
+          }
+        }
+      } catch (_) {}
+
+      const [suggRpcRes, fbRpcRes] = await Promise.all([
+        Promise.resolve(supabase.rpc('get_admin_support_suggestions', { p_college_id: isSuperAdmin ? null : effectiveCollegeId })).catch(() => ({ data: null, error: true })),
+        Promise.resolve(supabase.rpc('get_admin_support_feedbacks', { p_college_id: isSuperAdmin ? null : effectiveCollegeId })).catch(() => ({ data: null, error: true })),
+      ]);
+
       const [issuesRes, suggRes, fbRes] = await Promise.all([
-        issuesQuery,
-        suggQuery,
-        fbQuery
+        usedAnonymizedSource ? Promise.resolve({ data: loadedIssues, error: null }) : issuesQuery,
+        !suggRpcRes.error && Array.isArray(suggRpcRes.data) ? Promise.resolve({ data: suggRpcRes.data, error: null }) : suggQuery,
+        !fbRpcRes.error && Array.isArray(fbRpcRes.data) ? Promise.resolve({ data: fbRpcRes.data, error: null }) : fbQuery
       ]);
 
       if (issuesRes.error) {
         console.warn('[AdminIssues] Issues query warning:', issuesRes.error.message);
       }
 
-      let loadedIssues = issuesRes.data || [];
+      loadedIssues = issuesRes.data || [];
       let loadedSuggestions = suggRes.data || [];
       let loadedFeedbacks = fbRes.data || [];
 
-      // Enrich student roll numbers and submitter college IDs from public.students & public.users
+      // Enrich student roll numbers and submitter college IDs ONLY for non-anonymous items (preserve confidential whistleblower identity)
       const submitterIds = Array.from(new Set([
-        ...loadedIssues.map((i: any) => i.user_id),
-        ...loadedSuggestions.map((s: any) => s.user_id),
-        ...loadedFeedbacks.map((f: any) => f.user_id),
+        ...loadedIssues.filter((i: any) => !i.is_anonymous).map((i: any) => i.user_id),
+        ...loadedSuggestions.filter((s: any) => !s.is_anonymous).map((s: any) => s.user_id),
+        ...loadedFeedbacks.filter((f: any) => !f.is_anonymous).map((f: any) => f.user_id),
       ].filter(Boolean)));
 
       const studentMap: Record<string, any> = {};
@@ -362,6 +394,12 @@ export default function AdminIssuesConsole() {
       loadedIssues = loadedIssues.map((i: any) => {
         const st = studentMap[i.user_id];
         const collegeName = i.colleges?.college_name || i.colleges?.name;
+        if (i.is_anonymous) {
+          return {
+            ...i,
+            users: collegeName ? { college_name: collegeName } : undefined,
+          };
+        }
         return {
           ...i,
           users: i.users
@@ -457,7 +495,9 @@ export default function AdminIssuesConsole() {
     if (!isAdmin) return;
     const effectiveCollegeId = user?.college_id || null;
     if (!isSuperAdmin && !effectiveCollegeId) return;
-    fetchIssues();
+    const timer = setTimeout(() => {
+      fetchIssues();
+    }, 0);
     const rtFilter = (!isSuperAdmin && effectiveCollegeId) ? { filter: `college_id=eq.${effectiveCollegeId}` } : {};
     const channelName = `admin-issues-rt-${effectiveCollegeId || 'super'}-${Date.now()}`;
     const sub = supabase.channel(channelName)
@@ -465,17 +505,22 @@ export default function AdminIssuesConsole() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'support_suggestions', ...rtFilter }, fetchIssues)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'support_feedbacks', ...rtFilter }, fetchIssues)
       .subscribe();
-    return () => { supabase.removeChannel(sub); };
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(sub);
+    };
   }, [isAdmin, isSuperAdmin, user?.college_id]);
 
   // Real-time Chat Subscription when an issue is opened
   useEffect(() => {
     if (!selectedIssue?.id) {
-      setChatMessages([]);
-      return;
+      const timer = setTimeout(() => setChatMessages([]), 0);
+      return () => clearTimeout(timer);
     }
 
-    fetchChatTimeline(selectedIssue.id);
+    const initTimer = setTimeout(() => {
+      void fetchChatTimeline(selectedIssue.id);
+    }, 0);
 
     const chatChannel = supabase.channel(`issue-chat-${selectedIssue.id}-${Date.now()}`)
       .on('postgres_changes', {
@@ -484,11 +529,12 @@ export default function AdminIssuesConsole() {
         table: 'issue_timeline',
         filter: `issue_id=eq.${selectedIssue.id}`
       }, () => {
-        fetchChatTimeline(selectedIssue.id);
+        void fetchChatTimeline(selectedIssue.id);
       })
       .subscribe();
 
     return () => {
+      clearTimeout(initTimer);
       supabase.removeChannel(chatChannel);
     };
   }, [selectedIssue?.id]);
@@ -507,7 +553,7 @@ export default function AdminIssuesConsole() {
       );
       await fetchChatTimeline(selectedIssue.id);
     } catch (e: any) {
-      Alert.alert('Message Error', 'Could not send message: ' + e.message);
+      FeedxAlert.alert('Message Error', 'Could not send message: ' + e.message);
     } finally {
       setSendingMessage(false);
     }
@@ -517,11 +563,11 @@ export default function AdminIssuesConsole() {
     setActionLoading(true);
     try {
       await superAdminApproveIssue(issue.id, issue.college_id || user?.college_id, user?.id);
-      Alert.alert('Approved', `Issue #${issue.id.slice(0, 8)} approved & routed to College Admin desk.`);
+      FeedxAlert.alert('Approved', `Issue #${issue.id.slice(0, 8)} approved & routed to College Admin desk.`);
       setSelectedIssue(null);
       fetchIssues();
     } catch (e: any) {
-      Alert.alert('Action Failed', e.message);
+      FeedxAlert.alert('Action Failed', e.message);
     } finally {
       setActionLoading(false);
     }
@@ -531,12 +577,12 @@ export default function AdminIssuesConsole() {
     setActionLoading(true);
     try {
       await superAdminRejectIssue(issue.id, rejectReason.trim(), user?.id);
-      Alert.alert('Rejected', `Issue #${issue.id.slice(0, 8)} rejected.`);
+      FeedxAlert.alert('Rejected', `Issue #${issue.id.slice(0, 8)} rejected.`);
       setSelectedIssue(null);
       setRejectReason('');
       fetchIssues();
     } catch (e: any) {
-      Alert.alert('Action Failed', e.message);
+      FeedxAlert.alert('Action Failed', e.message);
     } finally {
       setActionLoading(false);
     }
@@ -544,18 +590,18 @@ export default function AdminIssuesConsole() {
 
   const handleMerge = async (sourceIssue: Issue) => {
     if (!targetMergeId.trim()) {
-      Alert.alert('Merge Error', 'Please enter a valid target main issue ID.');
+      FeedxAlert.alert('Merge Error', 'Please enter a valid target main issue ID.');
       return;
     }
     setActionLoading(true);
     try {
       await superAdminMergeIssues(sourceIssue.id, targetMergeId.trim(), user?.id);
-      Alert.alert('Merged', `Issue #${sourceIssue.id.slice(0, 8)} merged into #${targetMergeId.trim().slice(0, 8)}.`);
+      FeedxAlert.alert('Merged', `Issue #${sourceIssue.id.slice(0, 8)} merged into #${targetMergeId.trim().slice(0, 8)}.`);
       setSelectedIssue(null);
       setTargetMergeId('');
       fetchIssues();
     } catch (e: any) {
-      Alert.alert('Merge Failed', e.message);
+      FeedxAlert.alert('Merge Failed', e.message);
     } finally {
       setActionLoading(false);
     }
@@ -567,23 +613,21 @@ export default function AdminIssuesConsole() {
 
     setActionLoading(true);
     try {
-      const updatePayload: any = {
-        status: nextStatus,
-        updated_at: new Date().toISOString(),
-      };
-      if (isResolving && resolutionNote.trim()) {
-        updatePayload.response = resolutionNote.trim();
-      }
-
-      const { error: updateError } = await supabase.from('issues').update(updatePayload).eq('id', issue.id);
-      if (updateError) throw updateError;
+      const noteVal = isResolving && resolutionNote.trim() ? resolutionNote.trim() : null;
+      const { error: rpcErr } = await supabase.rpc('update_admin_grievance_status', {
+        p_issue_id: issue.id,
+        p_status: nextStatus,
+        p_triage_status: null,
+        p_response: noteVal,
+      });
+      if (rpcErr) throw rpcErr;
       await addIssueTimelineEntry(issue.id, nextStatus, finalNote, user?.id);
-      Alert.alert('Success', `Issue #${issue.id.slice(0, 8)} updated to ${nextStatus.replace('_', ' ').toUpperCase()}.`);
+      FeedxAlert.alert('Success', `Issue #${issue.id.slice(0, 8)} updated to ${nextStatus.replace('_', ' ').toUpperCase()}.`);
       setSelectedIssue(null);
       setResolutionNote('');
       fetchIssues();
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Could not update issue status.');
+      FeedxAlert.alert('Error', e.message || 'Could not update issue status.');
     } finally {
       setActionLoading(false);
     }
@@ -641,7 +685,7 @@ export default function AdminIssuesConsole() {
   const resolvedCount = issues.filter(i => i.status === 'resolved').length;
   const escalatedCount = issues.filter(i => i.priority === 'high' || i.priority === 'critical').length;
 
-  if (booting || !user || !user.id || !isAdmin) {
+  if (booting || !user || !user.id || user.is_active === false || !isAdmin) {
     return null;
   }
 
@@ -668,10 +712,10 @@ export default function AdminIssuesConsole() {
           disabled={exportingReport}
         >
           {exportingReport ? (
-            <ActivityIndicator size="small" color="#10B981" />
+            <ActivityIndicator size="small" color="#0055FF" />
           ) : (
             <>
-              <Feather name="download" size={15} color="#10B981" />
+              <Feather name="download" size={15} color="#0055FF" />
               <Text style={styles.exportTopText}>Export</Text>
             </>
           )}
@@ -709,10 +753,10 @@ export default function AdminIssuesConsole() {
           </TouchableOpacity>
           <View style={[styles.kpiDivider, { backgroundColor: colors.border }]} />
           <TouchableOpacity
-            style={[styles.kpiBox, statusFilter === 'resolved' && { backgroundColor: 'rgba(16, 185, 129, 0.14)' }]}
+            style={[styles.kpiBox, statusFilter === 'resolved' && { backgroundColor: 'rgba(0, 85, 255, 0.14)' }]}
             onPress={() => setStatusFilter('resolved')}
           >
-            <Text style={[styles.kpiNum, { color: '#10B981' }]}>{resolvedCount}</Text>
+            <Text style={[styles.kpiNum, { color: '#0055FF' }]}>{resolvedCount}</Text>
             <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>RESOLVED</Text>
           </TouchableOpacity>
         </View>
@@ -806,8 +850,8 @@ export default function AdminIssuesConsole() {
             ]}
             onPress={() => setStatusFilter(statusFilter === 'resolved' ? 'all' : 'resolved')}
           >
-            <View style={[styles.dotIndicator, { backgroundColor: '#10B981' }]} />
-            <Text style={[styles.chipText, { color: colors.textSecondary }, statusFilter === 'resolved' && { color: '#10B981', fontFamily: FONT_FAMILY.bodyBold }]}>
+            <View style={[styles.dotIndicator, { backgroundColor: '#0055FF' }]} />
+            <Text style={[styles.chipText, { color: colors.textSecondary }, statusFilter === 'resolved' && { color: '#0055FF', fontFamily: FONT_FAMILY.bodyBold }]}>
               Resolved ({resolvedCount})
             </Text>
           </TouchableOpacity>
@@ -842,7 +886,7 @@ export default function AdminIssuesConsole() {
           </View>
           <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
           <View style={styles.statBox}>
-            <Text style={[styles.statValue, { color: '#10B981' }]}>{analytics.approved}</Text>
+            <Text style={[styles.statValue, { color: '#0055FF' }]}>{analytics.approved}</Text>
             <Text style={[styles.statLabel, { color: colors.textMuted }]}>APPROVED</Text>
           </View>
         </View>
@@ -1030,7 +1074,7 @@ export default function AdminIssuesConsole() {
                   style={styles.modalExportIconBtn}
                   onPress={() => selectedIssue && handleExportSingleIssue(selectedIssue)}
                 >
-                  <Feather name="download" size={15} color="#10B981" />
+                  <Feather name="download" size={15} color="#0055FF" />
                 </TouchableOpacity>
                 <TriageBadge triageStatus={selectedIssue?.triage_status} status={selectedIssue?.status || 'pending'} />
               </View>
@@ -1159,14 +1203,14 @@ export default function AdminIssuesConsole() {
                     <MaterialCommunityIcons
                       name={selectedIssue?.status === 'resolved' ? 'lock-outline' : 'chat-processing-outline'}
                       size={18}
-                      color={selectedIssue?.status === 'resolved' ? '#10B981' : colors.primary}
+                      color={selectedIssue?.status === 'resolved' ? '#0055FF' : colors.primary}
                     />
                     <Text style={[styles.chatHeaderTitle, { color: colors.textPrimary }]}>
                       {selectedIssue?.status === 'resolved' ? 'RESOLVED CHAT ARCHIVE' : 'LIVE CHAT WITH STUDENT'}
                     </Text>
                   </View>
-                  <View style={[styles.chatStatusTag, { backgroundColor: selectedIssue?.status === 'resolved' ? 'rgba(16, 185, 129, 0.15)' : colors.blueTint }]}>
-                    <Text style={[styles.chatStatusTagText, { color: selectedIssue?.status === 'resolved' ? '#10B981' : colors.primary }]}>
+                  <View style={[styles.chatStatusTag, { backgroundColor: selectedIssue?.status === 'resolved' ? 'rgba(0, 85, 255, 0.15)' : colors.blueTint }]}>
+                    <Text style={[styles.chatStatusTagText, { color: selectedIssue?.status === 'resolved' ? '#0055FF' : colors.primary }]}>
                       {selectedIssue?.status === 'resolved' ? '🔒 Resolved' : '🟢 Open Session'}
                     </Text>
                   </View>
@@ -1237,7 +1281,7 @@ export default function AdminIssuesConsole() {
                   </View>
                 ) : (
                   <View style={styles.chatArchivedNotice}>
-                    <Feather name="lock" size={13} color="#10B981" />
+                    <Feather name="lock" size={13} color="#0055FF" />
                     <Text style={styles.chatArchivedText}>
                       Issue is resolved. This chat session is closed and preserved as official audit log.
                     </Text>
@@ -1275,7 +1319,7 @@ export default function AdminIssuesConsole() {
             ) : isSuperAdmin && (selectedIssue?.triage_status === 'pending_review' || !selectedIssue?.triage_status) ? (
               <View style={styles.superActionGroup}>
                 <TouchableOpacity
-                  style={[styles.actionBtn, { backgroundColor: '#10B981' }]}
+                  style={[styles.actionBtn, { backgroundColor: '#0055FF' }]}
                   onPress={() => selectedIssue && handleApprove(selectedIssue)}
                 >
                   <Feather name="check" size={16} color="#FFF" />
@@ -1331,7 +1375,7 @@ export default function AdminIssuesConsole() {
                     styles.actionBtn,
                     {
                       flex: 1.3,
-                      backgroundColor: selectedIssue?.status === 'resolved' ? colors.surface : '#10B981',
+                      backgroundColor: selectedIssue?.status === 'resolved' ? colors.surface : '#0055FF',
                       borderWidth: selectedIssue?.status === 'resolved' ? 1 : 0,
                       borderColor: colors.border,
                     }
@@ -1466,13 +1510,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 38,
     borderRadius: 999,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
     marginRight: 8,
   },
   exportTopText: {
-    color: '#10B981',
+    color: '#0055FF',
     fontSize: 12,
     fontFamily: FONT_FAMILY.bodyBold,
   },
@@ -1488,9 +1532,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1689,14 +1733,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    backgroundColor: 'rgba(0, 85, 255, 0.1)',
     padding: 8,
     borderRadius: 10,
     marginTop: 6,
   },
   chatArchivedText: {
     fontSize: 10.5,
-    color: '#10B981',
+    color: '#0055FF',
     fontFamily: FONT_FAMILY.bodySemiBold,
     flex: 1,
   },
@@ -1789,8 +1833,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipBtnActiveResolved: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderColor: '#10B981',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
+    borderColor: '#0055FF',
   },
   chipText: {
     fontSize: 11,

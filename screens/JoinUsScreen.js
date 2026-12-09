@@ -1,20 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Alert,
-  BackHandler,
-  Dimensions,
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  Share,
-  Image
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { BackHandler, Dimensions, FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Share, Image } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { FullScreenLoader, ButtonLoading } from '@/components/ui/Loaders';
@@ -121,14 +107,14 @@ export default function JoinUsScreen() {
     return parts.map((part, index) => {
       if (part.startsWith('@')) {
         return (
-          <Text key={index} style={{ color: '#38BDF8', fontWeight: '800' }}>
+          <Text key={index} style={{ color: '#0055FF', fontWeight: '800' }}>
             {part}
           </Text>
         );
       }
       if (part.startsWith('#')) {
         return (
-          <Text key={index} style={{ color: '#C084FC', fontWeight: '800' }}>
+          <Text key={index} style={{ color: '#0055FF', fontWeight: '800' }}>
             {part}
           </Text>
         );
@@ -249,9 +235,11 @@ export default function JoinUsScreen() {
   };
 
   useEffect(() => {
-    loadRealtimeData();
+    const initTimer = setTimeout(() => {
+      void loadRealtimeData();
+    }, 0);
 
-    if (!user?.id) return;
+    if (!user?.id) return () => clearTimeout(initTimer);
 
     // Realtime channel for JoinUsScreen community tables
     const channel = supabase.channel(`joinus-realtime-${Date.now()}`)
@@ -298,7 +286,7 @@ export default function JoinUsScreen() {
   const handleCreatePost = async () => {
     const contentCheck = validateText(newPostContent, { min: 5, max: 1000, fieldName: 'Post Content' });
     if (!contentCheck.isValid) {
-      Alert.alert('Validation Error', contentCheck.error);
+      FeedxAlert.alert('Validation Error', contentCheck.error);
       return;
     }
     setUploadingImage(true);
@@ -325,7 +313,7 @@ export default function JoinUsScreen() {
       setActiveModal(null);
       addXp(15);
       await loadRealtimeData();
-      Alert.alert('Post Shared!', 'You earned +15 XP for contributing to the feed!');
+      FeedxAlert.alert('Post Shared!', 'You earned +15 XP for contributing to the feed!');
     } catch (err) {
       console.error(err);
       // Local Fallback
@@ -347,7 +335,7 @@ export default function JoinUsScreen() {
       setSelectedPostImage(null);
       setActiveModal(null);
       addXp(15);
-      Alert.alert('Post Shared!', 'Created local draft. Run community_and_innovation.sql in Supabase for live sync.');
+      FeedxAlert.alert('Post Shared!', 'Created local draft. Run community_and_innovation.sql in Supabase for live sync.');
     } finally {
       setUploadingImage(false);
     }
@@ -428,12 +416,12 @@ export default function JoinUsScreen() {
   const handleAskQuestion = async () => {
     const titleCheck = validateText(newQuestionTitle, { min: 5, max: 150, fieldName: 'Question Title' });
     if (!titleCheck.isValid) {
-      Alert.alert('Validation Error', titleCheck.error);
+      FeedxAlert.alert('Validation Error', titleCheck.error);
       return;
     }
     const descCheck = validateText(newQuestionDesc, { min: 15, max: 1000, fieldName: 'Question Details' });
     if (!descCheck.isValid) {
-      Alert.alert('Validation Error', descCheck.error);
+      FeedxAlert.alert('Validation Error', descCheck.error);
       return;
     }
     try {
@@ -449,7 +437,7 @@ export default function JoinUsScreen() {
       setActiveModal(null);
       addXp(20);
       await loadRealtimeData();
-      Alert.alert('Question Posted!', 'You earned +20 XP for academic contribution!');
+      FeedxAlert.alert('Question Posted!', 'You earned +20 XP for academic contribution!');
     } catch {
       const newQ = {
         id: `f_${Date.now()}`,
@@ -465,7 +453,7 @@ export default function JoinUsScreen() {
       setNewQuestionDesc('');
       setActiveModal(null);
       addXp(20);
-      Alert.alert('Question Posted!', 'Created local draft. Run community_and_innovation.sql in Supabase for live sync.');
+      FeedxAlert.alert('Question Posted!', 'Created local draft. Run community_and_innovation.sql in Supabase for live sync.');
     }
   };
 
@@ -536,12 +524,12 @@ export default function JoinUsScreen() {
   const handleCreateCollab = async () => {
     const titleCheck = validateText(newColTitle, { min: 5, max: 100, fieldName: 'Project Title' });
     if (!titleCheck.isValid) {
-      Alert.alert('Validation Error', titleCheck.error);
+      FeedxAlert.alert('Validation Error', titleCheck.error);
       return;
     }
     const descCheck = validateText(newColDesc, { min: 15, max: 1000, fieldName: 'Project Description' });
     if (!descCheck.isValid) {
-      Alert.alert('Validation Error', descCheck.error);
+      FeedxAlert.alert('Validation Error', descCheck.error);
       return;
     }
     try {
@@ -604,12 +592,12 @@ export default function JoinUsScreen() {
   const handleCreateMarketItem = async () => {
     const titleCheck = validateText(newMarketTitle, { min: 3, max: 100, fieldName: 'Item Title' });
     if (!titleCheck.isValid) {
-      Alert.alert('Validation Error', titleCheck.error);
+      FeedxAlert.alert('Validation Error', titleCheck.error);
       return;
     }
     const priceCheck = validateNumberRange(newMarketPrice, 0, 100000, 'Price');
     if (!priceCheck.isValid) {
-      Alert.alert('Validation Error', priceCheck.error);
+      FeedxAlert.alert('Validation Error', priceCheck.error);
       return;
     }
     try {
@@ -724,7 +712,7 @@ export default function JoinUsScreen() {
               </View>
               <View style={styles.repRight}>
                 <View style={styles.trophyIcon}>
-                  <Feather name="award" size={32} color="#FBBF24" />
+                  <Feather name="award" size={32} color="#FF8000" />
                 </View>
               </View>
             </LinearGradient>
@@ -850,7 +838,7 @@ export default function JoinUsScreen() {
                       <Text style={styles.instaAuthorName}>{post.author}</Text>
                       {(post.role === 'Super Admin' || post.role === 'Admin') && (
                         <View style={styles.instaBadge}>
-                          <MaterialCommunityIcons name="shield-check" size={12} color="#A855F7" style={{ marginRight: 2 }} />
+                          <MaterialCommunityIcons name="shield-check" size={12} color="#0055FF" style={{ marginRight: 2 }} />
                           <Text style={styles.instaBadgeText}>Official</Text>
                         </View>
                       )}
@@ -874,7 +862,7 @@ export default function JoinUsScreen() {
                 <View style={styles.instaActionsBar}>
                   <View style={styles.instaActionsLeft}>
                     <TouchableOpacity style={styles.instaActionIconBtn} onPress={() => handleLikePost(post.id)}>
-                      <Ionicons name={post.hasLiked ? "heart" : "heart-outline"} size={24} color={post.hasLiked ? "#EF4444" : "#FFF"} />
+                      <Ionicons name={post.hasLiked ? "heart" : "heart-outline"} size={24} color={post.hasLiked ? "#FF8000" : "#FFF"} />
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.instaActionIconBtn} onPress={() => router.push(`/community/post/${post.id}`)}>
                       <Ionicons name="chatbubble-outline" size={22} color="#FFF" />
@@ -919,7 +907,7 @@ export default function JoinUsScreen() {
                         )}
                         <View style={styles.instaCommentInfo}>
                           <Text style={styles.instaCommentText}>
-                            <Text style={[styles.instaCommentAuthor, { color: '#818CF8' }]}>{c.author}</Text>
+                            <Text style={[styles.instaCommentAuthor, { color: '#0055FF' }]}>{c.author}</Text>
                             {"  "}{renderFormattedTaggedContent(c.content)}
                           </Text>
                           <TouchableOpacity
@@ -930,7 +918,7 @@ export default function JoinUsScreen() {
                             style={{ marginTop: 3 }}
                             activeOpacity={0.7}
                           >
-                            <Text style={{ fontSize: 11, color: '#38BDF8', fontWeight: '800' }}>Reply / Tag</Text>
+                            <Text style={{ fontSize: 11, color: '#0055FF', fontWeight: '800' }}>Reply / Tag</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -986,8 +974,8 @@ export default function JoinUsScreen() {
                     <Text style={styles.qCategoryText}>{q.category}</Text>
                   </View>
                   <TouchableOpacity style={styles.upvoteButton} onPress={() => handleUpvoteQuestion(q.id)}>
-                    <Feather name="chevron-up" size={18} color={q.hasUpvoted ? '#A855F7' : 'rgba(255,255,255,0.4)'} />
-                    <Text style={[styles.upvoteText, q.hasUpvoted && { color: '#A855F7' }]}>{q.upvotes}</Text>
+                    <Feather name="chevron-up" size={18} color={q.hasUpvoted ? '#0055FF' : 'rgba(255,255,255,0.4)'} />
+                    <Text style={[styles.upvoteText, q.hasUpvoted && { color: '#0055FF' }]}>{q.upvotes}</Text>
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.qTitle}>{q.title}</Text>
@@ -1065,7 +1053,7 @@ export default function JoinUsScreen() {
                     onPress={() => {
                       handleToggleApplyCollab(col.id);
                       if (!col.applied) {
-                        Alert.alert('Request Sent!', 'Your request to join the project has been sent to the coordinator.');
+                        FeedxAlert.alert('Request Sent!', 'Your request to join the project has been sent to the coordinator.');
                       }
                     }}
                   >
@@ -1106,7 +1094,7 @@ export default function JoinUsScreen() {
               <View key={group.id} style={styles.card}>
                 <View style={styles.groupHeader}>
                   <View style={styles.groupIconBg}>
-                    <Feather name="book" size={20} color="#06B6D4" />
+                    <Feather name="book" size={20} color="#0055FF" />
                   </View>
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.groupTitle}>{group.title}</Text>
@@ -1132,7 +1120,7 @@ export default function JoinUsScreen() {
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.viewHeading}>Placement Discussions</Text>
               <TouchableOpacity style={styles.composerBtn} onPress={() => {
-                Alert.alert('Share Experience', 'To maintain verified placement profiles, please submit your experience details to admin via Support tab.');
+                FeedxAlert.alert('Share Experience', 'To maintain verified placement profiles, please submit your experience details to admin via Support tab.');
               }}>
                 <Feather name="share-2" size={14} color="#FFF" style={{ marginRight: 6 }} />
                 <Text style={styles.composerBtnText}>Share Story</Text>
@@ -1191,7 +1179,7 @@ export default function JoinUsScreen() {
                 </View>
                 <Text style={styles.marketItemDesc}>{item.description}</Text>
                 <View style={styles.marketActions}>
-                  <TouchableOpacity style={styles.marketChatBtn} onPress={() => Alert.alert('Contact Seller', `Connection request sent. ${item.author} has been notified.`)}>
+                  <TouchableOpacity style={styles.marketChatBtn} onPress={() => FeedxAlert.alert('Contact Seller', `Connection request sent. ${item.author} has been notified.`)}>
                     <Feather name="message-circle" size={14} color="#FFF" style={{ marginRight: 6 }} />
                     <Text style={styles.marketChatBtnText}>Chat Seller</Text>
                   </TouchableOpacity>
@@ -1203,7 +1191,7 @@ export default function JoinUsScreen() {
                   )}
                   {item.sold && (
                     <View style={{ marginLeft: 12, justifyContent: 'center' }}>
-                      <Text style={{ color: '#EF4444', fontWeight: 'bold', fontSize: 12, letterSpacing: 0.5 }}>SOLD</Text>
+                      <Text style={{ color: '#FF8000', fontWeight: 'bold', fontSize: 12, letterSpacing: 0.5 }}>SOLD</Text>
                     </View>
                   )}
                 </View>
@@ -1226,14 +1214,14 @@ export default function JoinUsScreen() {
                 <View key={club.id} style={styles.card}>
                   <View style={styles.clubHeader}>
                     <View style={styles.clubIconBg}>
-                      <Feather name={club.icon || "users"} size={20} color="#EC4899" />
+                      <Feather name={club.icon || "users"} size={20} color="#FF8000" />
                     </View>
                     <View style={{ flex: 1, marginLeft: 12 }}>
                       <Text style={styles.clubTitle}>{club.name}</Text>
                       <Text style={styles.clubDesc}>{club.description || 'No description available'}</Text>
                       <Text style={styles.clubMeta}>{club.members_count || 0} active members</Text>
                     </View>
-                    <TouchableOpacity style={styles.clubActionBtn} onPress={() => Alert.alert('Connected', `You have subscribed to ${club.name} announcements.`)}>
+                    <TouchableOpacity style={styles.clubActionBtn} onPress={() => FeedxAlert.alert('Connected', `You have subscribed to ${club.name} announcements.`)}>
                       <Text style={styles.clubActionBtnText}>Enter</Text>
                     </TouchableOpacity>
                   </View>
@@ -1261,16 +1249,16 @@ export default function JoinUsScreen() {
                     </View>
                     <View style={{ flex: 1, marginLeft: 12 }}>
                       <Text style={styles.alumName}>{alum.name} (Class of {alum.class_of})</Text>
-                      <Text style={styles.alumJob}>{alum.role} at <Text style={{ color: '#4ADE80', fontWeight: '800' }}>{alum.company}</Text></Text>
+                      <Text style={styles.alumJob}>{alum.role} at <Text style={{ color: '#0055FF', fontWeight: '800' }}>{alum.company}</Text></Text>
                       <Text style={styles.alumSkills}>Focus: {alum.skills}</Text>
                     </View>
                   </View>
                   <View style={styles.alumActionsRow}>
-                    <TouchableOpacity style={styles.alumCtaBtn} onPress={() => Alert.alert('Referral Requested', `Senior referral request registered for ${alum.company}.`)}>
+                    <TouchableOpacity style={styles.alumCtaBtn} onPress={() => FeedxAlert.alert('Referral Requested', `Senior referral request registered for ${alum.company}.`)}>
                       <Feather name="briefcase" size={14} color="#FFF" style={{ marginRight: 6 }} />
                       <Text style={styles.alumCtaText}>Request Referral</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={[styles.alumCtaBtn, { backgroundColor: 'rgba(255,255,255,0.06)' }]} onPress={() => Alert.alert('Calendar Booking', `Calendar invitation sent to schedule mentorship slot.`)}>
+                    <TouchableOpacity style={[styles.alumCtaBtn, { backgroundColor: 'rgba(255,255,255,0.06)' }]} onPress={() => FeedxAlert.alert('Calendar Booking', `Calendar invitation sent to schedule mentorship slot.`)}>
                       <Feather name="calendar" size={14} color="#FFF" style={{ marginRight: 6 }} />
                       <Text style={styles.alumCtaText}>Book Session</Text>
                     </TouchableOpacity>
@@ -1329,12 +1317,12 @@ export default function JoinUsScreen() {
                     <View style={styles.imagePreviewContainer}>
                       <Image source={{ uri: selectedPostImage }} style={styles.imagePreview} />
                       <TouchableOpacity style={styles.removeImageBtn} onPress={() => setSelectedPostImage(null)}>
-                        <Ionicons name="close-circle" size={24} color="#EF4444" />
+                        <Ionicons name="close-circle" size={24} color="#FF8000" />
                       </TouchableOpacity>
                     </View>
                   ) : (
                     <TouchableOpacity style={styles.imageSelectBtn} onPress={handlePickPostImage}>
-                      <Feather name="image" size={16} color="#A855F7" style={{ marginRight: 8 }} />
+                      <Feather name="image" size={16} color="#0055FF" style={{ marginRight: 8 }} />
                       <Text style={styles.imageSelectBtnText}>Add Photo to Post</Text>
                     </TouchableOpacity>
                   )}
@@ -1470,7 +1458,7 @@ export default function JoinUsScreen() {
                     onPress={async () => {
                       const trimmed = newGroupName.trim();
                       if (!trimmed) {
-                        Alert.alert('Validation Error', 'Please enter a study group name.');
+                        FeedxAlert.alert('Validation Error', 'Please enter a study group name.');
                         return;
                       }
                       try {
@@ -1484,7 +1472,7 @@ export default function JoinUsScreen() {
                         await loadRealtimeData();
                         setActiveModal(null);
                       } catch {
-                        Alert.alert('Unable to Create Group', 'Please check your connection and try again.');
+                        FeedxAlert.alert('Unable to Create Group', 'Please check your connection and try again.');
                       }
                     }}
                   >
@@ -1505,7 +1493,7 @@ const styles = StyleSheet.create({
   glowBlob: { position: 'absolute', width: 350, height: 350, borderRadius: 175, opacity: 0.3 },
   headerBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 16, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   backBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  headerIconCircle: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(139, 92, 246, 0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 12, borderWidth: 1, borderColor: 'rgba(139, 92, 246, 0.2)' },
+  headerIconCircle: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(0, 85, 255, 0.12)', alignItems: 'center', justifyContent: 'center', marginRight: 12, borderWidth: 1, borderColor: 'rgba(0, 85, 255, 0.2)' },
   headerInfo: { flex: 1 },
   headerTitle: { fontSize: 18, fontWeight: '900', color: '#FFF', letterSpacing: -0.5 },
   headerSub: { fontSize: 11, color: 'rgba(255,255,255,0.4)', fontWeight: '600', marginTop: 1 },
@@ -1527,7 +1515,7 @@ const styles = StyleSheet.create({
   sectionHeading: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF', marginBottom: 12, letterSpacing: -0.2 },
   announcementScroll: { gap: 12, paddingRight: 20 },
   announcementCard: { width: 260, padding: 16, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: RADIUS.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', marginRight: 12 },
-  annCardTag: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full, backgroundColor: 'rgba(11, 99, 246, 0.16)', marginBottom: 8 },
+  annCardTag: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full, backgroundColor: 'rgba(0, 85, 255, 0.16)', marginBottom: 8 },
   annTagText: { fontSize: 8, fontFamily: FONT_FAMILY.bodyBold, color: COLORS.primary, letterSpacing: 1 },
   annCardTitle: { fontSize: 13, fontFamily: FONT_FAMILY.bodyBold, color: '#FFF', lineHeight: 18 },
   annCardDate: { fontSize: 10, color: 'rgba(255,255,255,0.3)', marginTop: 8, fontFamily: FONT_FAMILY.bodyBold },
@@ -1576,7 +1564,7 @@ const styles = StyleSheet.create({
   // Forum list cards
   qHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   qCategoryTag: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: 'rgba(168, 85, 247, 0.15)' },
-  qCategoryText: { fontSize: 9, fontWeight: '900', color: '#C084FC', letterSpacing: 0.5 },
+  qCategoryText: { fontSize: 9, fontWeight: '900', color: '#0055FF', letterSpacing: 0.5 },
   upvoteButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.04)' },
   upvoteText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.4)' },
   qTitle: { fontSize: 16, fontWeight: '800', color: '#FFF', marginBottom: 6 },
@@ -1588,17 +1576,17 @@ const styles = StyleSheet.create({
   backLink: { flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 14 },
   backLinkText: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
   detailCard: { padding: 24, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 20 },
-  detailCategory: { fontSize: 11, color: '#C084FC', fontWeight: '900', textTransform: 'uppercase', letterSpacing: 1 },
+  detailCategory: { fontSize: 11, color: '#0055FF', fontWeight: '900', textTransform: 'uppercase', letterSpacing: 1 },
   detailTitle: { fontSize: 20, fontWeight: '900', color: '#FFF', marginVertical: 8 },
   detailDesc: { fontSize: 15, color: 'rgba(255,255,255,0.7)', lineHeight: 22 },
   repliesHeading: { fontSize: 15, fontWeight: '800', color: '#FFF', marginBottom: 12 },
   replyCard: { padding: 16, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginBottom: 10 },
-  replyAuthor: { fontSize: 12, fontWeight: '800', color: '#C084FC', marginBottom: 4 },
+  replyAuthor: { fontSize: 12, fontWeight: '800', color: '#0055FF', marginBottom: 4 },
   replyContent: { fontSize: 13.5, color: 'rgba(255,255,255,0.75)', lineHeight: 18 },
   answerBox: { marginTop: 20, padding: 16, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)' },
   answerLabel: { fontSize: 13, fontWeight: '800', color: '#FFF', marginBottom: 8 },
   answerInput: { backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 12, padding: 12, color: '#FFF', fontSize: 14, minHeight: 80, textAlignVertical: 'top', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)', marginBottom: 12 },
-  answerSubmitBtn: { height: 44, borderRadius: 12, backgroundColor: '#A855F7', alignItems: 'center', justifyContent: 'center' },
+  answerSubmitBtn: { height: 44, borderRadius: 12, backgroundColor: '#0055FF', alignItems: 'center', justifyContent: 'center' },
   answerSubmitBtnText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
 
   // Collaboration styles
@@ -1606,7 +1594,7 @@ const styles = StyleSheet.create({
   colTitle: { fontSize: 16, fontWeight: '800', color: '#FFF' },
   colMeta: { fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 2 },
   applyBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: RADIUS.button, backgroundColor: COLORS.primary },
-  applyBtnSuccess: { backgroundColor: 'rgba(16, 185, 129, 0.2)' },
+  applyBtnSuccess: { backgroundColor: 'rgba(0, 85, 255, 0.2)' },
   applyBtnText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
   colDesc: { fontSize: 13, color: 'rgba(255,255,255,0.6)', lineHeight: 18, marginBottom: 12 },
   skillsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -1615,16 +1603,16 @@ const styles = StyleSheet.create({
 
   // Group styles
   groupHeader: { flexDirection: 'row', alignItems: 'center' },
-  groupIconBg: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(6, 182, 212, 0.12)', alignItems: 'center', justifyContent: 'center' },
+  groupIconBg: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(0, 85, 255, 0.12)', alignItems: 'center', justifyContent: 'center' },
   groupTitle: { fontSize: 15, fontWeight: '800', color: '#FFF' },
   groupMeta: { fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 2 },
-  groupActionBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, backgroundColor: '#06B6D4' },
-  groupActionBtnJoined: { backgroundColor: 'rgba(6, 182, 212, 0.2)' },
+  groupActionBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, backgroundColor: '#0055FF' },
+  groupActionBtnJoined: { backgroundColor: 'rgba(0, 85, 255, 0.2)' },
   groupActionBtnText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
 
   // Placement styles
-  companyBadge: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(239, 68, 68, 0.12)', alignItems: 'center', justifyContent: 'center' },
-  companyBadgeText: { fontSize: 18, fontWeight: '900', color: '#EF4444' },
+  companyBadge: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255, 128, 0, 0.12)', alignItems: 'center', justifyContent: 'center' },
+  companyBadgeText: { fontSize: 18, fontWeight: '900', color: '#FF8000' },
   placementTitle: { fontSize: 15, fontWeight: '800', color: '#FFF' },
   placementContent: { fontSize: 13, color: 'rgba(255,255,255,0.6)', lineHeight: 18, marginTop: 12 },
 
@@ -1640,7 +1628,7 @@ const styles = StyleSheet.create({
 
   // Club styles
   clubHeader: { flexDirection: 'row', alignItems: 'center' },
-  clubIconBg: { width: 44, height: 44, borderRadius: RADIUS.tile, backgroundColor: 'rgba(11, 99, 246, 0.12)', alignItems: 'center', justifyContent: 'center' },
+  clubIconBg: { width: 44, height: 44, borderRadius: RADIUS.tile, backgroundColor: 'rgba(0, 85, 255, 0.12)', alignItems: 'center', justifyContent: 'center' },
   clubTitle: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
   clubDesc: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
   clubMeta: { fontSize: 10, color: 'rgba(255,255,255,0.3)', marginTop: 6, fontFamily: FONT_FAMILY.bodyBold },
@@ -1649,7 +1637,7 @@ const styles = StyleSheet.create({
 
   // Alumni Connect
   alumHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
-  alumAvatar: { width: 44, height: 44, borderRadius: RADIUS.tile, backgroundColor: 'rgba(11, 99, 246, 0.12)', alignItems: 'center', justifyContent: 'center' },
+  alumAvatar: { width: 44, height: 44, borderRadius: RADIUS.tile, backgroundColor: 'rgba(0, 85, 255, 0.12)', alignItems: 'center', justifyContent: 'center' },
   alumName: { fontSize: 15, fontFamily: FONT_FAMILY.heading, color: '#FFF' },
   alumJob: { fontSize: 12, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
   alumSkills: { fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 4, fontFamily: FONT_FAMILY.bodyBold },
@@ -1659,7 +1647,7 @@ const styles = StyleSheet.create({
 
   // Modals
   modalCentered: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 },
-  modalView: { width: '100%', backgroundColor: '#162033', borderRadius: RADIUS.sheet, padding: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  modalView: { width: '100%', backgroundColor: '#242424', borderRadius: RADIUS.sheet, padding: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
   modalTitle: { fontSize: 18, fontFamily: FONT_FAMILY.display, color: '#FFF' },
   modalLabel: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
@@ -1695,7 +1683,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+    backgroundColor: 'rgba(0, 85, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center'
   },
@@ -1716,7 +1704,7 @@ const styles = StyleSheet.create({
   instaBadgeText: {
     fontSize: 8,
     fontWeight: '900',
-    color: '#C084FC',
+    color: '#0055FF',
     letterSpacing: 0.5
   },
   instaMeta: {
@@ -1866,7 +1854,7 @@ const styles = StyleSheet.create({
   },
   imageSelectBtnText: {
     fontSize: 13,
-    color: '#A855F7',
+    color: '#0055FF',
     fontWeight: '800'
   },
   imagePreviewContainer: {

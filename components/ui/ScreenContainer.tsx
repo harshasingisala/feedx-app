@@ -8,9 +8,9 @@ import {
   ViewStyle,
   StyleProp,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useResponsive } from '@/constants/responsive';
 import { useTheme } from '@/context/ThemeContext';
+import { useUIStore } from '@/store/useUIStore';
 import { StatusBar } from 'expo-status-bar';
 
 interface ScreenContainerProps {
@@ -33,8 +33,9 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   maxWidth,
 }) => {
   const { safeTop, safeBottom, horizontalPadding, contentMaxWidth } = useResponsive();
-  const { colors, isDark } = useTheme();
-  const resolvedGradient = gradientColors ?? (isDark ? ['#070A12', '#0F172A', '#131C31'] : ['#FFFFFF', '#F9FAFB']);
+  const { colors } = useTheme();
+  const notifyNavScroll = useUIStore((state) => state.notifyNavScroll);
+  const resolvedBg = gradientColors?.[0] ?? colors.background;
   const resolvedStatusBar = statusBarStyle ?? colors.statusBar;
   const resolvedMaxWidth = maxWidth === null ? undefined : (maxWidth ?? contentMaxWidth);
 
@@ -47,8 +48,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }, style]}>
-      <LinearGradient colors={resolvedGradient as any} style={StyleSheet.absoluteFill} />
+    <View style={[styles.container, { backgroundColor: resolvedBg }, style]}>
       <StatusBar style={resolvedStatusBar} />
 
       <KeyboardAvoidingView
@@ -59,6 +59,8 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
           <ScrollView
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            onScroll={notifyNavScroll}
+            scrollEventThrottle={100}
             contentContainerStyle={[
               styles.scrollContent,
               containerPadding,

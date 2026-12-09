@@ -1,19 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  ScrollView,
-  Image,
-  Dimensions,
-  Alert,
-  Share,
-  Platform,
-  Linking,
-  Modal,
-  ActivityIndicator,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Image, Dimensions, Share, Platform, Linking, Modal, ActivityIndicator } from 'react-native';
 import { copyOrShareText } from '@/utils/clipboard';
 import { scheduleAfterTransition } from '@/utils/scheduleIdle';
 import Animated, { FadeInDown, FadeInUp, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, Easing } from 'react-native-reanimated';
@@ -46,6 +33,7 @@ import {
   HelpCircle,
   Compass,
   Building2,
+  Trash2,
 } from 'lucide-react-native';
 import { COLORS, SHADOWS, FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { UserAvatar, getGenderAvatarUri } from '@/components/ui/UserAvatar';
@@ -60,7 +48,7 @@ import { uploadProfilePhoto } from '@/services/supabaseService';
 import { isAdminRole } from '@/utils/roles';
 import { calculateProfileCompletion } from '@/utils/profile';
 import { roadmapService } from '@/services/roadmapService';
-import { resolveStandardFeedXId, resolveQuizueId, getQrVerificationPayload } from '@/services/idService';
+import { resolveStandardFeedXId, resolveQuizueId, getQrVerificationPayload, issueSignedQrToken } from '@/services/idService';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useFocusEffect, useIsFocused } from 'expo-router';
 import { useUser } from '@/context/UserContext';
@@ -69,20 +57,20 @@ import { fetchDailyStreak } from '@/services/gamificationService';
 import { DAILY_TARGET_TOKENS } from '@/constants/rewardConfig';
 
 const AVATAR_PRESETS = [
-  { id: '1', name: 'Male Student 3D', url: 'https://api.dicebear.com/7.x/bottts/png?seed=MaleStudent&backgroundColor=3b82f6' },
-  { id: '2', name: 'Female Student 3D', url: 'https://api.dicebear.com/7.x/bottts/png?seed=FemaleStudent&backgroundColor=ec4899' },
-  { id: '3', name: 'Tech Innovator', url: 'https://api.dicebear.com/7.x/bottts/png?seed=TechInnovator&backgroundColor=8b5cf6' },
-  { id: '4', name: 'AI Scholar', url: 'https://api.dicebear.com/7.x/bottts/png?seed=AIScholar&backgroundColor=10b981' },
-  { id: '5', name: 'Cyber Specialist', url: 'https://api.dicebear.com/7.x/bottts/png?seed=CyberSpecialist&backgroundColor=06b6d4' },
-  { id: '6', name: 'Creative Designer', url: 'https://api.dicebear.com/7.x/bottts/png?seed=CreativeDesigner&backgroundColor=f59e0b' },
-  { id: '7', name: 'Lead Developer', url: 'https://api.dicebear.com/7.x/bottts/png?seed=LeadDeveloper&backgroundColor=ef4444' },
-  { id: '8', name: 'Academic Scholar', url: 'https://api.dicebear.com/7.x/avataaars/png?seed=AcademicScholar&backgroundColor=3b82f6' },
-  { id: '9', name: 'Polytechnic Executive', url: 'https://api.dicebear.com/7.x/avataaars/png?seed=PolytechnicExec&backgroundColor=1e293b' },
-  { id: '10', name: 'Code Prodigy', url: 'https://api.dicebear.com/7.x/bottts/png?seed=CodeProdigy&backgroundColor=6366f1' },
-  { id: '11', name: 'Engineering Hero', url: 'https://api.dicebear.com/7.x/adventurer/png?seed=EngineeringHero&backgroundColor=14b8a6' },
+  { id: '1', name: 'Cobalt Scholar', url: 'local://preset/cobalt', color: '#3b82f6' },
+  { id: '2', name: 'Magenta Spark', url: 'local://preset/magenta', color: '#ec4899' },
+  { id: '3', name: 'Violet Tech', url: 'local://preset/violet', color: '#8b5cf6' },
+  { id: '4', name: 'Emerald Mind', url: 'local://preset/emerald', color: '#10b981' },
+  { id: '5', name: 'Cyan Lab', url: 'local://preset/cyan', color: '#06b6d4' },
+  { id: '6', name: 'Amber Maker', url: 'local://preset/amber', color: '#f59e0b' },
+  { id: '7', name: 'Crimson Dev', url: 'local://preset/crimson', color: '#ef4444' },
+  { id: '8', name: 'Royal Academic', url: 'local://preset/royal', color: '#2563eb' },
+  { id: '9', name: 'Slate Exec', url: 'local://preset/slate', color: '#1e293b' },
+  { id: '10', name: 'Indigo Code', url: 'local://preset/indigo', color: '#6366f1' },
+  { id: '11', name: 'Teal Hero', url: 'local://preset/teal', color: '#14b8a6' },
 ];
 
-function PulsingFlame({ size = 16, color = '#FF963D' }) {
+function PulsingFlame({ size = 16, color = '#FF8000' }) {
   const scale = useSharedValue(1);
 
   useEffect(() => {
@@ -208,7 +196,7 @@ function LeetCodeStreakCard({ user }) {
           <PulsingFlame size={22} color={colors.orange} />
           <Text style={[styles.streakCardTitle, { color: colors.textPrimary }]}>Daily streak & activity</Text>
         </View>
-        <View style={[styles.currentStreakBadge, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(250,116,22,0.35)' : 'rgba(250,116,22,0.22)' }]}>
+        <View style={[styles.currentStreakBadge, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255, 128, 0,0.35)' : 'rgba(255, 128, 0,0.22)' }]}>
           <Text style={[styles.currentStreakBadgeText, { color: colors.orangeDark }]}>
             <AnimatedNumber value={streakCount} /> day streak
           </Text>
@@ -286,6 +274,8 @@ export default function ProfileScreen() {
 
   const lastProfileFocusSyncRef = React.useRef(0);
 
+  const userId = user?.id;
+
   // Auto-refresh gamification & real-time progress with 30s focus cooldown (avoids bypassing cache on every tab switch)
   useFocusEffect(
     useCallback(() => {
@@ -301,8 +291,8 @@ export default function ProfileScreen() {
         lastProfileFocusSyncRef.current = Date.now();
         if (refreshGamification) refreshGamification().catch(() => {});
         if (refreshDashboard) refreshDashboard(false).catch(() => {});
-        if (user?.id) {
-          roadmapService.fetchProgressFromSupabase(user.id)
+        if (userId) {
+          roadmapService.fetchProgressFromSupabase(userId)
             .then(() => {
               if (active) setActiveRoadmap(roadmapService.getActiveRoadmapSummary());
             })
@@ -313,7 +303,7 @@ export default function ProfileScreen() {
         active = false;
         task.cancel();
       };
-    }, [user?.id, refreshGamification, refreshDashboard])
+    }, [userId, refreshGamification, refreshDashboard])
   );
 
   const currentCoins = gamificationWallet?.gold_coins !== undefined ? gamificationWallet.gold_coins : (user?.gold_coins ?? 0);
@@ -388,7 +378,28 @@ export default function ProfileScreen() {
   const [avatarModalVisible, setAvatarModalVisible] = useState(false);
   const [avatarPickerVisible, setAvatarPickerVisible] = useState(false);
   const [qrModalVisible, setQrModalVisible] = useState(false);
+  const [signedQrPayload, setSignedQrPayload] = useState('');
   const [updatingAvatar, setUpdatingAvatar] = useState(false);
+
+  useEffect(() => {
+    if (!qrModalVisible || !user?.id) return;
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await issueSignedQrToken('student_id', null, 300);
+        if (mounted && res?.token) {
+          setSignedQrPayload(res.token);
+          return;
+        }
+      } catch (_) {}
+      if (mounted) {
+        setSignedQrPayload(getQrVerificationPayload(getFeedxId(), resolveQuizueId(user)));
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [qrModalVisible, user]);
 
   useEffect(() => {
     const unsubscribe = roadmapService.subscribe(() => {
@@ -418,10 +429,10 @@ export default function ProfileScreen() {
 
       setUser({ ...user, avatar_url: url });
       setAvatarPickerVisible(false);
-      Alert.alert('Avatar Updated', 'Your student profile avatar has been updated successfully!');
+      FeedxAlert.alert('Avatar Updated', 'Your student profile avatar has been updated successfully!');
     } catch (err) {
       console.error('[handleSelectAvatar] Error:', err);
-      Alert.alert('Update Failed', err?.message || 'Unable to update profile avatar.');
+      FeedxAlert.alert('Update Failed', err?.message || 'Unable to update profile avatar.');
     } finally {
       setUpdatingAvatar(false);
     }
@@ -445,15 +456,15 @@ export default function ProfileScreen() {
           const uploadedUrl = await uploadProfilePhoto(user.id, result.assets[0].uri);
           setUser({ ...user, avatar_url: uploadedUrl });
           setAvatarPickerVisible(false);
-          Alert.alert('Avatar Updated', 'Your student profile avatar has been uploaded successfully!');
+          FeedxAlert.alert('Avatar Updated', 'Your student profile avatar has been uploaded successfully!');
         } catch (uploadErr) {
-          Alert.alert('Upload Failed', uploadErr?.message || 'Unable to upload profile avatar.');
+          FeedxAlert.alert('Upload Failed', uploadErr?.message || 'Unable to upload profile avatar.');
         } finally {
           setUpdatingAvatar(false);
         }
       }
     } catch (err) {
-      Alert.alert('Image Selection Failed', 'Unable to pick image from gallery.');
+      FeedxAlert.alert('Image Selection Failed', 'Unable to pick image from gallery.');
     }
   };
 
@@ -494,12 +505,12 @@ export default function ProfileScreen() {
     const feedxId = getFeedxId();
     const res = await copyOrShareText(feedxId, 'FEEDX ID');
     if (res === 'copied') {
-      Alert.alert('Copied!', `FEEDX ID (${feedxId}) copied to your clipboard.`);
+      FeedxAlert.alert('Copied!', `FEEDX ID (${feedxId}) copied to your clipboard.`);
     }
   };
 
   const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to log out of FEEDX?', [
+    FeedxAlert.alert('Sign Out', 'Are you sure you want to log out of FEEDX?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Logout',
@@ -509,7 +520,7 @@ export default function ProfileScreen() {
             await signOut();
             router.replace('/login');
           } catch (e) {
-            Alert.alert('Logout Failed', e.message);
+            FeedxAlert.alert('Logout Failed', e.message);
           }
         },
       },
@@ -649,7 +660,7 @@ export default function ProfileScreen() {
                   activeOpacity={0.75}
                   style={[styles.horizontalIdPill, { backgroundColor: 'rgba(255,255,255,0.16)', borderColor: 'rgba(255,255,255,0.28)' }]}
                 >
-                  <Text style={[styles.idLabelText, { color: '#E0F2FE' }]}>ID:</Text>
+                  <Text style={[styles.idLabelText, { color: '#EDF3FF' }]}>ID:</Text>
                   <Text style={[styles.horizontalIdText, { color: '#FFFFFF' }]}>{getFeedxId()}</Text>
                   <QrCode size={13} color="#FFFFFF" style={{ marginLeft: 4, flexShrink: 0 }} strokeWidth={2} />
                 </TouchableOpacity>
@@ -657,8 +668,8 @@ export default function ProfileScreen() {
 
               {Boolean(rollNumber) && (
                 <View style={[styles.rollNoPill, { backgroundColor: 'rgba(255,255,255,0.16)', borderColor: 'rgba(255,255,255,0.28)' }]}>
-                  <Hash size={11} color="#FDE68A" style={{ flexShrink: 0 }} strokeWidth={2.2} />
-                  <Text style={[styles.rollNoLabel, { color: '#FEF3C7' }]}>PIN:</Text>
+                  <Hash size={11} color="#FFF1E2" style={{ flexShrink: 0 }} strokeWidth={2.2} />
+                  <Text style={[styles.rollNoLabel, { color: '#FFF1E2' }]}>PIN:</Text>
                   <Text style={[styles.rollNoText, { color: '#FFFFFF' }]}>{rollNumber}</Text>
                 </View>
               )}
@@ -669,14 +680,14 @@ export default function ProfileScreen() {
               {isAdmin ? (
                 <>
                   <View style={styles.academicDetailRow}>
-                    <Shield size={13} color="#E0F2FE" style={{ marginTop: 2, flexShrink: 0 }} strokeWidth={2} />
+                    <Shield size={13} color="#EDF3FF" style={{ marginTop: 2, flexShrink: 0 }} strokeWidth={2} />
                     <Text style={[styles.academicDetailText, { color: '#FFFFFF', fontWeight: '700' }]}>
                       {departmentName || 'Campus Administration'}
                     </Text>
                   </View>
                   <View style={styles.academicDetailRow}>
-                    <MapPin size={13} color="#A7F3D0" style={{ marginTop: 2, flexShrink: 0 }} strokeWidth={2} />
-                    <Text style={[styles.academicDetailText, { color: '#E0F2FE' }]}>
+                    <MapPin size={13} color="#DCE9FF" style={{ marginTop: 2, flexShrink: 0 }} strokeWidth={2} />
+                    <Text style={[styles.academicDetailText, { color: '#EDF3FF' }]}>
                       {collegeName}
                     </Text>
                   </View>
@@ -685,15 +696,15 @@ export default function ProfileScreen() {
                 <>
                   {Boolean(branchName) && (
                     <View style={styles.academicDetailRow}>
-                      <BookOpen size={12} color="#E0F2FE" style={{ marginTop: 2, flexShrink: 0 }} strokeWidth={2} />
+                      <BookOpen size={12} color="#EDF3FF" style={{ marginTop: 2, flexShrink: 0 }} strokeWidth={2} />
                       <Text style={[styles.academicDetailText, { color: '#FFFFFF' }]}>
                         {branchName}{yearText ? ` • ${yearText}` : ''}
                       </Text>
                     </View>
                   )}
                   <View style={styles.academicDetailRow}>
-                    <MapPin size={12} color="#A7F3D0" style={{ marginTop: 2, flexShrink: 0 }} strokeWidth={2} />
-                    <Text style={[styles.academicDetailText, { color: '#E0F2FE' }]}>
+                    <MapPin size={12} color="#DCE9FF" style={{ marginTop: 2, flexShrink: 0 }} strokeWidth={2} />
+                    <Text style={[styles.academicDetailText, { color: '#EDF3FF' }]}>
                       {collegeName}
                     </Text>
                   </View>
@@ -756,7 +767,7 @@ export default function ProfileScreen() {
               </View>
 
               <TouchableOpacity
-                style={[styles.refWalletBtn, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(250,116,22,0.35)' : 'rgba(250,116,22,0.22)' }]}
+                style={[styles.refWalletBtn, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255, 128, 0,0.35)' : 'rgba(255, 128, 0,0.22)' }]}
                 onPress={() => router.push('/rewards')}
                 activeOpacity={0.8}
               >
@@ -810,7 +821,7 @@ export default function ProfileScreen() {
 
             {/* Warm Orange Highlight Card: My Roadmap */}
             <TouchableOpacity
-              style={[styles.roadmapWarmCard, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(250,116,22,0.3)' : 'rgba(250,116,22,0.2)' }]}
+              style={[styles.roadmapWarmCard, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255, 128, 0,0.3)' : 'rgba(255, 128, 0,0.2)' }]}
               onPress={() => router.push('/roadmap')}
               activeOpacity={0.85}
             >
@@ -844,7 +855,7 @@ export default function ProfileScreen() {
             {/* Today's Progress */}
             <View style={styles.refProgressSection}>
               <View style={styles.refProgressHeaderRow}>
-                <Text style={[styles.refProgressTitle, { color: colors.textPrimary }]}>Today's progress</Text>
+                <Text style={[styles.refProgressTitle, { color: colors.textPrimary }]}>Today&apos;s progress</Text>
                 <Text style={[styles.refProgressValText, { color: colors.textSecondary }]}>
                   <AnimatedNumber value={currentTodayPoints} /> / {dailyTarget} pts
                 </Text>
@@ -933,6 +944,16 @@ export default function ProfileScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              style={[styles.accountRow, { borderBottomWidth: 1, borderBottomColor: colors.border }]}
+              onPress={() => router.push('/account-deletion')}
+              activeOpacity={0.75}
+            >
+              <Trash2 size={17} color={colors.danger} strokeWidth={1.9} />
+              <Text style={[styles.accountRowLabel, { color: colors.danger }]}>Account & data deletion</Text>
+              <ChevronRight size={17} color={colors.danger} strokeWidth={1.9} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
               style={styles.accountRow}
               onPress={handleLogout}
               activeOpacity={0.75}
@@ -979,9 +1000,9 @@ export default function ProfileScreen() {
 
               <View style={styles.qrBody}>
                 <QRCode
-                  value={getQrVerificationPayload(getFeedxId(), resolveQuizueId(user))}
+                  value={signedQrPayload || getQrVerificationPayload(getFeedxId(), resolveQuizueId(user))}
                   size={Math.min(200, Math.max(140, width - 128))}
-                  color="#101626"
+                  color="#111111"
                   backgroundColor="#FFFFFF"
                 />
                 <Text style={[styles.qrIdText, { color: colors.primary }]}>{getFeedxId()}</Text>
@@ -1042,7 +1063,11 @@ export default function ProfileScreen() {
                     disabled={updatingAvatar}
                     activeOpacity={0.8}
                   >
-                    <Image source={{ uri: preset.url }} style={styles.presetImg} />
+                    <View style={[styles.presetImg, { backgroundColor: preset.color, alignItems: 'center', justifyContent: 'center' }]}>
+                      <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 18 }}>
+                        {(userName || preset.name || 'FX').trim().slice(0, 2).toUpperCase()}
+                      </Text>
+                    </View>
                     <Text style={[styles.presetName, { color: colors.textPrimary }]} numberOfLines={1}>
                       {preset.name}
                     </Text>
@@ -1103,7 +1128,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -2,
     right: -2,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#FF8000',
     minWidth: 16,
     height: 16,
     borderRadius: 8,
@@ -1152,7 +1177,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0055FF',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -1188,7 +1213,7 @@ const styles = StyleSheet.create({
   horizontalRoleText: {
     fontSize: 9.5,
     fontWeight: '900',
-    color: '#2563EB',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   identifiersRow: {
@@ -1288,7 +1313,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   completionTitle: { fontFamily: FONT_FAMILY.heading, fontSize: 13 },
-  completionPercentage: { fontFamily: FONT_FAMILY.heading, fontSize: 13, color: '#0B63F6' },
+  completionPercentage: { fontFamily: FONT_FAMILY.heading, fontSize: 13, color: '#0055FF' },
   progressTrack: {
     height: 6,
     borderRadius: 3,
@@ -1298,7 +1323,7 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: '100%',
-    backgroundColor: '#0B63F6',
+    backgroundColor: '#0055FF',
     borderRadius: 3,
   },
   completionSub: { fontSize: 11, fontWeight: '600' },
@@ -1336,8 +1361,8 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#FF963D',
-    backgroundColor: '#FFF1E5',
+    borderColor: '#FF8000',
+    backgroundColor: '#FFF1E2',
   },
   refWalletText: {
     fontFamily: FONT_FAMILY.bodyBold,
@@ -1368,19 +1393,19 @@ const styles = StyleSheet.create({
   refCoinsVal: {
     fontFamily: FONT_FAMILY.display,
     fontSize: 19,
-    color: '#FF963D',
+    color: '#FF8000',
     marginBottom: 4,
   },
   refStreakVal: {
     fontSize: 19,
     fontWeight: '900',
-    color: '#EF4444',
+    color: '#FF8000',
     marginBottom: 4,
   },
   refLevelVal: {
     fontSize: 19,
     fontWeight: '900',
-    color: '#38BDF8',
+    color: '#0055FF',
     marginBottom: 4,
   },
   refStatLblRow: {
@@ -1466,13 +1491,13 @@ const styles = StyleSheet.create({
   seasonBadgeText: {
     fontSize: 9.5,
     fontWeight: '900',
-    color: '#D97706',
+    color: '#FF8000',
     letterSpacing: 0.5,
   },
   seasonProgressTrack: {
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: 'rgba(255, 128, 0, 0.15)',
     overflow: 'hidden',
     marginTop: 2,
   },
@@ -1502,7 +1527,7 @@ const styles = StyleSheet.create({
   seasonRewardsBtnText: {
     fontSize: 12.5,
     fontWeight: '800',
-    color: '#D97706',
+    color: '#FF8000',
   },
 
   // Streak Card Styles
@@ -1529,12 +1554,12 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   currentStreakBadge: {
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#FF963D',
+    borderColor: '#FF8000',
   },
   currentStreakBadgeText: {
     fontFamily: FONT_FAMILY.bodyBold,
@@ -1751,7 +1776,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   presetItemActive: {
-    borderColor: '#3B82F6',
+    borderColor: '#0055FF',
     borderWidth: 2,
   },
   presetImg: {
@@ -1793,7 +1818,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   savedBookmarksBadge: {
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1801,7 +1826,7 @@ const styles = StyleSheet.create({
   savedBookmarksBadgeText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   savedBookmarksSubtitle: {

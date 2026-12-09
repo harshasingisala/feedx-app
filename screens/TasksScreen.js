@@ -39,8 +39,8 @@ const TaskItem = React.memo(function TaskItem({ task, onToggle, index }) {
     <Animated.View entering={FadeInRight.delay(Math.min(index * 30, 150)).duration(220)}>
       <Pressable
         onPress={() => onToggle(task.id, task.status === 'Completed' ? 'Pending' : 'Completed')}
-        onPressIn={() => { scale.value = withSpring(0.97); }}
-        onPressOut={() => { scale.value = withSpring(1); }}
+        onPressIn={() => { scale.set(withSpring(0.97)); }}
+        onPressOut={() => { scale.set(withSpring(1)); }}
       >
         <Animated.View style={[styles.taskCard, task.status === 'Completed' && styles.taskCardCompleted, animStyle]}>
           <View style={[styles.checkbox, task.status === 'Completed' && styles.checkboxCompleted]}>
@@ -91,7 +91,8 @@ export default function TasksScreen() {
 
   useEffect(() => {
     if (serverTasks) {
-      setTasks(serverTasks);
+      const t = setTimeout(() => setTasks(serverTasks), 0);
+      return () => clearTimeout(t);
     }
   }, [serverTasks]);
 
@@ -322,7 +323,7 @@ const styles = StyleSheet.create({
   saveBtnGradient: { height: 52, borderRadius: RADIUS.button, alignItems: 'center', justifyContent: 'center' },
   saveBtnText: { color: '#FFF', fontSize: 16, fontFamily: FONT_FAMILY.bodyBold },
   emptyBox: { alignItems: 'center', marginTop: 100, paddingHorizontal: 40 },
-  emptyIconCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: 'rgba(11, 99, 246, 0.08)', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  emptyIconCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: 'rgba(0, 85, 255, 0.08)', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
   emptyTitle: { fontSize: 20, fontFamily: FONT_FAMILY.heading, color: '#FFF', marginBottom: 8 },
   emptySubtitle: { fontSize: 14, fontFamily: FONT_FAMILY.body, color: COLORS.textMuted, textAlign: 'center', lineHeight: 20 },
 });

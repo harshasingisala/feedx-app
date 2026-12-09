@@ -1,15 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  TextInput,
-  ActivityIndicator,
-  Alert,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, ActivityIndicator, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { safeBack } from '@/utils/navigation';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -52,7 +43,7 @@ export default function BookmarksScreen() {
       queryClient.invalidateQueries({ queryKey: ['raw_bookmarks', user.id] });
       queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] });
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Failed to remove bookmark.');
+      FeedxAlert.alert('Error', e.message || 'Failed to remove bookmark.');
     }
   };
 
@@ -118,7 +109,8 @@ export default function BookmarksScreen() {
     } else if (itemType === 'events') {
       title = item.title || 'Event';
       subtitle = item.venue || 'Venue';
-      meta = new Date(item.event_date || item.date || Date.now()).toDateString();
+      const rawEventDate = item.event_date || item.date;
+      meta = rawEventDate ? new Date(rawEventDate).toDateString() : 'TBA';
       iconName = 'calendar';
       route = `/event-detail?id=${item.id}`;
     } else if (itemType === 'posts') {

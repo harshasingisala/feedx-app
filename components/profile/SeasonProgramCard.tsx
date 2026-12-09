@@ -1,15 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Modal,
-  ScrollView,
-  Platform,
-  Alert
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Platform } from 'react-native';
 import { Feather, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -37,8 +28,8 @@ const SEASON_TIERS: SeasonTier[] = [
     badge: 'BRONZE TIER',
     minXP: 0,
     maxXP: 250,
-    color: '#D97706',
-    gradient: ['#78350F', '#B45309'],
+    color: '#FF8000',
+    gradient: ['#B45309', '#B45309'],
     icon: 'shield-outline',
   },
   {
@@ -46,8 +37,8 @@ const SEASON_TIERS: SeasonTier[] = [
     badge: 'SILVER TIER',
     minXP: 250,
     maxXP: 600,
-    color: '#3B82F6',
-    gradient: ['#1E3A8A', '#2563EB'],
+    color: '#0055FF',
+    gradient: ['#0044CC', '#0055FF'],
     icon: 'star-four-points',
   },
   {
@@ -55,8 +46,8 @@ const SEASON_TIERS: SeasonTier[] = [
     badge: 'GOLD TIER',
     minXP: 600,
     maxXP: 1200,
-    color: '#F59E0B',
-    gradient: ['#78350F', '#F59E0B'],
+    color: '#FF8000',
+    gradient: ['#B45309', '#FF8000'],
     icon: 'trophy-award',
   },
   {
@@ -64,8 +55,8 @@ const SEASON_TIERS: SeasonTier[] = [
     badge: 'PLATINUM TIER',
     minXP: 1200,
     maxXP: 2500,
-    color: '#10B981',
-    gradient: ['#064E3B', '#10B981'],
+    color: '#0055FF',
+    gradient: ['#0044CC', '#0055FF'],
     icon: 'crown-outline',
   },
   {
@@ -73,8 +64,8 @@ const SEASON_TIERS: SeasonTier[] = [
     badge: 'DIAMOND TIER',
     minXP: 2500,
     maxXP: 5000,
-    color: '#8B5CF6',
-    gradient: ['#4C1D95', '#8B5CF6'],
+    color: '#0055FF',
+    gradient: ['#0055FF', '#0044CC'],
     icon: 'diamond-stone',
   },
 ];
@@ -120,7 +111,7 @@ export function SeasonProgramCard() {
 
   const handleConvert = async () => {
     if (currentXP < 1000) {
-      Alert.alert('Tokens Required', 'You need at least 1,000 XP Tokens to mint 1 Gold Coin.');
+      FeedxAlert.alert('Tokens Required', 'You need at least 1,000 XP Tokens to mint 1 Gold Coin.');
       return;
     }
     setConverting(true);
@@ -128,12 +119,12 @@ export function SeasonProgramCard() {
       const res = await convertTokensToGold();
       if (res.success) {
         try { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); } catch (_) {}
-        Alert.alert('Conversion Successful! 🎉', 'Minted 1 FEEDX Gold Coin from 1,000 XP Tokens.');
+        FeedxAlert.alert('Conversion Successful! 🎉', 'Minted 1 FEEDX Gold Coin from 1,000 XP Tokens.');
       } else {
-        Alert.alert('Conversion Notice', res.message || 'Could not convert tokens at this moment.');
+        FeedxAlert.alert('Conversion Notice', res.message || 'Could not convert tokens at this moment.');
       }
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Conversion failed.');
+      FeedxAlert.alert('Error', e.message || 'Conversion failed.');
     } finally {
       setConverting(false);
     }
@@ -146,21 +137,18 @@ export function SeasonProgramCard() {
           scaleTo={0.98}
           haptic
           onPress={handleOpenModal}
-          style={[styles.card, { backgroundColor: isDark ? '#0B0F19' : '#FFFFFF', borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }]}
+          style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
         >
-          {/* Ambient Cyber Gradient Backdrop */}
-          <LinearGradient
-            colors={isDark ? ['rgba(245, 158, 11, 0.14)', 'rgba(59, 130, 246, 0.05)', 'transparent'] : ['#FFFBEB', '#EFF6FF', '#FFFFFF']}
-            style={StyleSheet.absoluteFill}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
+          {/* Ambient Tint Backdrop */}
+          <View
+            style={[StyleSheet.absoluteFill, { backgroundColor: colors.orangeTint }]}
           />
 
           {/* Top Status & Season Header Row */}
           <View style={styles.topRow}>
             <View style={styles.seasonTitleGroup}>
-              <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7' }]}>
-                <MaterialCommunityIcons name="trophy-award" size={20} color="#F59E0B" />
+              <View style={[styles.iconBox, { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.15)' : '#FFF1E2' }]}>
+                <MaterialCommunityIcons name="trophy-award" size={20} color="#FF8000" />
               </View>
               <View>
                 <View style={styles.seasonTagRow}>
@@ -172,8 +160,8 @@ export function SeasonProgramCard() {
               </View>
             </View>
 
-            <View style={[styles.tierPill, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7', borderColor: 'rgba(245, 158, 11, 0.4)' }]}>
-              <MaterialCommunityIcons name={currentTier.icon as any} size={12} color="#F59E0B" />
+            <View style={[styles.tierPill, { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.15)' : '#FFF1E2', borderColor: 'rgba(255, 128, 0, 0.4)' }]}>
+              <MaterialCommunityIcons name={currentTier.icon as any} size={12} color="#FF8000" />
               <Text style={styles.tierPillText}>{currentTier.badge}</Text>
             </View>
           </View>
@@ -189,29 +177,26 @@ export function SeasonProgramCard() {
               </Text>
             </View>
 
-            <View style={[styles.progressBarTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }]}>
-              <LinearGradient
-                colors={['#F59E0B', '#3B82F6']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={[styles.progressBarFill, { width: `${tierProgressPercent}%` }]}
-              />
+            <View style={[styles.progressBarTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E5EB' }]}>
+              <View
+                style={[styles.progressBarFill, { width: `${tierProgressPercent}%` }, { backgroundColor: '#FF8000' }]}
+               />
             </View>
 
             <View style={styles.progressFooterRow}>
               <Text style={[styles.objectivesText, { color: colors.textMuted }]}>
                 {completedObjectives} of {totalObjectives} Objectives Completed
               </Text>
-              <Text style={[styles.daysLeftText, { color: '#F59E0B' }]}>
-                <Feather name="clock" size={11} color="#F59E0B" /> {daysLeft} Days Left
+              <Text style={[styles.daysLeftText, { color: '#FF8000' }]}>
+                <Feather name="clock" size={11} color="#FF8000" /> {daysLeft} Days Left
               </Text>
             </View>
           </View>
 
           {/* 3 Real-time Quick Currency / Activity Stats */}
-          <View style={[styles.metricsRow, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC', borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E8F0' }]}>
+          <View style={[styles.metricsRow, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F6F8', borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E5EB' }]}>
             <View style={styles.metricItem}>
-              <Text style={[styles.metricNumber, { color: '#F59E0B' }]}>
+              <Text style={[styles.metricNumber, { color: '#FF8000' }]}>
                 <AnimatedNumber value={currentCoins} />
               </Text>
               <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Gold Coins</Text>
@@ -220,7 +205,7 @@ export function SeasonProgramCard() {
             <View style={[styles.metricDivider, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#CBD5E1' }]} />
 
             <View style={styles.metricItem}>
-              <Text style={[styles.metricNumber, { color: '#3B82F6' }]}>
+              <Text style={[styles.metricNumber, { color: '#0055FF' }]}>
                 <AnimatedNumber value={currentXP} />
               </Text>
               <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Season XP</Text>
@@ -230,8 +215,8 @@ export function SeasonProgramCard() {
 
             <View style={styles.metricItem}>
               <View style={styles.streakWrap}>
-                <MaterialCommunityIcons name="fire" size={14} color="#EF4444" />
-                <Text style={[styles.metricNumber, { color: '#EF4444' }]}>{currentStreak}d</Text>
+                <MaterialCommunityIcons name="fire" size={14} color="#FF8000" />
+                <Text style={[styles.metricNumber, { color: '#FF8000' }]}>{currentStreak}d</Text>
               </View>
               <Text style={[styles.metricLabel, { color: colors.textMuted }]}>Streak</Text>
             </View>
@@ -239,7 +224,7 @@ export function SeasonProgramCard() {
 
           {/* CTA Row */}
           <View style={styles.ctaRow}>
-            <Text style={styles.ctaHint}>Tap to view Season Pass Milestones & Rewards</Text>
+            <Text style={[styles.ctaHint, { color: colors.textMuted }]}>Tap to view Season Pass Milestones & Rewards</Text>
             <View style={styles.ctaBtnPill}>
               <Text style={styles.ctaBtnText}>Ascent Pass</Text>
               <Feather name="arrow-right" size={13} color="#FFF" />
@@ -256,12 +241,12 @@ export function SeasonProgramCard() {
         onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: isDark ? '#0F172A' : '#FFFFFF' }]}>
+          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
             {/* Modal Header */}
-            <View style={styles.modalHeader}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View style={[styles.modalIconBox, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
-                  <MaterialCommunityIcons name="trophy-award" size={24} color="#F59E0B" />
+                <View style={[styles.modalIconBox, { backgroundColor: 'rgba(255, 128, 0, 0.15)' }]}>
+                  <MaterialCommunityIcons name="trophy-award" size={24} color="#FF8000" />
                 </View>
                 <View>
                   <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Season 01: Innovator Ascent</Text>
@@ -275,11 +260,8 @@ export function SeasonProgramCard() {
 
             <ScrollView contentContainerStyle={styles.modalScrollContent} showsVerticalScrollIndicator={false}>
               {/* Active Tier Highlight Hero Card */}
-              <LinearGradient
-                colors={currentTier.gradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.heroTierCard}
+              <View
+                style={[styles.heroTierCard, { backgroundColor: (currentTier.gradient)?.[0] }]}
               >
                 <View style={styles.heroTierTop}>
                   <View>
@@ -299,7 +281,7 @@ export function SeasonProgramCard() {
                   </Text>
                   <Text style={styles.heroFooterText}>{tierProgressPercent}% Complete</Text>
                 </View>
-              </LinearGradient>
+              </View>
 
               {/* Season Objectives Sprint */}
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Active Season Sprints</Text>
@@ -379,7 +361,7 @@ export function SeasonProgramCard() {
               {/* Token Conversion & Leaderboard Actions */}
               <View style={styles.modalActionsRow}>
                 <TouchableOpacity
-                  style={[styles.modalActionBtn, { backgroundColor: '#F59E0B' }]}
+                  style={[styles.modalActionBtn, { backgroundColor: '#FF8000' }]}
                   onPress={handleConvert}
                   disabled={converting}
                   activeOpacity={0.85}
@@ -391,7 +373,7 @@ export function SeasonProgramCard() {
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.modalActionBtn, { backgroundColor: '#3B82F6' }]}
+                  style={[styles.modalActionBtn, { backgroundColor: '#0055FF' }]}
                   onPress={() => {
                     setModalVisible(false);
                     router.push('/leaderboard');
@@ -412,9 +394,9 @@ export function SeasonProgramCard() {
 
 function SprintItem({ title, description, reward, isComplete, progress, isDark, colors }: any) {
   return (
-    <View style={[styles.sprintCard, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC', borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E8F0' }]}>
+    <View style={[styles.sprintCard, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F6F8', borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E5EB' }]}>
       <View style={styles.sprintLeft}>
-        <View style={[styles.sprintCheck, { backgroundColor: isComplete ? '#10B981' : (isDark ? 'rgba(255,255,255,0.1)' : '#E2E8F0') }]}>
+        <View style={[styles.sprintCheck, { backgroundColor: isComplete ? '#0055FF' : (isDark ? 'rgba(255,255,255,0.1)' : '#E2E5EB') }]}>
           <Feather name={isComplete ? 'check' : 'circle'} size={13} color={isComplete ? '#FFF' : colors.textMuted} />
         </View>
         <View style={{ flex: 1 }}>
@@ -433,19 +415,19 @@ function SprintItem({ title, description, reward, isComplete, progress, isDark, 
 function MilestoneTierRow({ tier, title, unlocked, icon, isDark, colors, onPress }: any) {
   return (
     <TouchableOpacity
-      style={[styles.milestoneRow, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC', borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E8F0' }]}
+      style={[styles.milestoneRow, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F6F8', borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#E2E5EB' }]}
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <View style={[styles.milestoneIconBox, { backgroundColor: unlocked ? 'rgba(245, 158, 11, 0.15)' : (isDark ? 'rgba(255,255,255,0.05)' : '#E2E8F0') }]}>
-        <FontAwesome5 name={icon} size={15} color={unlocked ? '#F59E0B' : colors.textMuted} />
+      <View style={[styles.milestoneIconBox, { backgroundColor: unlocked ? 'rgba(255, 128, 0, 0.15)' : (isDark ? 'rgba(255,255,255,0.05)' : '#E2E5EB') }]}>
+        <FontAwesome5 name={icon} size={15} color={unlocked ? '#FF8000' : colors.textMuted} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={[styles.milestoneTierLabel, { color: unlocked ? '#F59E0B' : colors.textMuted }]}>{tier}</Text>
+        <Text style={[styles.milestoneTierLabel, { color: unlocked ? '#FF8000' : colors.textMuted }]}>{tier}</Text>
         <Text style={[styles.milestoneTitle, { color: colors.textPrimary }]}>{title}</Text>
       </View>
-      <View style={[styles.milestoneStatusBadge, { backgroundColor: unlocked ? 'rgba(16, 185, 129, 0.15)' : (isDark ? 'rgba(255,255,255,0.05)' : '#E2E8F0') }]}>
-        <Text style={[styles.milestoneStatusText, { color: unlocked ? '#10B981' : colors.textMuted }]}>
+      <View style={[styles.milestoneStatusBadge, { backgroundColor: unlocked ? 'rgba(0, 85, 255, 0.15)' : (isDark ? 'rgba(255,255,255,0.05)' : '#E2E5EB') }]}>
+        <Text style={[styles.milestoneStatusText, { color: unlocked ? '#0055FF' : colors.textMuted }]}>
           {unlocked ? 'CLAIMABLE' : 'LOCKED'}
         </Text>
       </View>
@@ -493,19 +475,19 @@ const styles = StyleSheet.create({
   seasonNumTag: {
     fontSize: 9.5,
     fontWeight: '900',
-    color: '#F59E0B',
+    color: '#FF8000',
     letterSpacing: 0.8,
   },
   activeDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#10B981',
+    backgroundColor: '#0055FF',
   },
   activeStatusText: {
     fontSize: 8.5,
     fontWeight: '800',
-    color: '#10B981',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   mainSeasonHeading: {
@@ -524,7 +506,7 @@ const styles = StyleSheet.create({
   tierPillText: {
     fontSize: 9.5,
     fontWeight: '900',
-    color: '#F59E0B',
+    color: '#FF8000',
     letterSpacing: 0.5,
   },
   progressContainer: {
@@ -605,7 +587,6 @@ const styles = StyleSheet.create({
   },
   ctaHint: {
     fontSize: 10.5,
-    color: '#94A3B8',
     fontWeight: '600',
     flex: 1,
   },
@@ -613,7 +594,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0055FF',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
@@ -643,7 +624,6 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
   },
   modalIconBox: {
     width: 44,
@@ -760,7 +740,7 @@ const styles = StyleSheet.create({
   sprintReward: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#F59E0B',
+    color: '#FF8000',
   },
   sprintProgress: {
     fontSize: 10,

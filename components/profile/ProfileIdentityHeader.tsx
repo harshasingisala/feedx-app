@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -40,12 +41,12 @@ export function ProfileIdentityHeader({
     } catch (_) {}
     const res = await copyOrShareText(feedxId, 'FEEDX ID');
     if (res === 'copied') {
-      Alert.alert('Copied to Clipboard', `FEEDX ID: ${feedxId}`);
+      FeedxAlert.alert('Copied to Clipboard', `FEEDX ID: ${feedxId}`);
     }
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}>
       {/* Top Identity Block */}
       <View style={styles.topRow}>
         <TouchableOpacity
@@ -64,7 +65,7 @@ export function ProfileIdentityHeader({
             <Text style={[styles.fullName, { color: colors.textPrimary }]}>
               {userName}
             </Text>
-            <MaterialCommunityIcons name="check-decagram" size={16} color="#2563EB" style={{ marginLeft: 4 }} />
+            <MaterialCommunityIcons name="check-decagram" size={16} color="#0055FF" style={{ marginLeft: 4 }} />
           </View>
 
           {/* FEEDX ID Badge */}
@@ -93,7 +94,7 @@ export function ProfileIdentityHeader({
       ) : null}
 
       {/* Target Career & Readiness Row */}
-      <View style={[styles.targetCareerRow, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC', borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9' }]}>
+      <View style={[styles.targetCareerRow, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F5F6F8', borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9' }]}>
         <View style={{ flex: 1 }}>
           <Text style={styles.careerTrackLabel}>TARGET CAREER TRACK</Text>
           <Text style={[styles.careerTrackName, { color: colors.textPrimary }]}>
@@ -102,18 +103,18 @@ export function ProfileIdentityHeader({
         </View>
 
         <TouchableOpacity 
-          style={[styles.readinessPill, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF', borderColor: 'rgba(37, 99, 235, 0.25)' }]}
+          style={[styles.readinessPill, { backgroundColor: isDark ? 'rgba(37, 99, 235, 0.15)' : '#EDF3FF', borderColor: 'rgba(37, 99, 235, 0.25)' }]}
           onPress={() => router.push('/roadmap')}
           activeOpacity={0.8}
         >
-          <Feather name="trending-up" size={12} color="#2563EB" />
+          <Feather name="trending-up" size={12} color="#0055FF" />
           <Text style={styles.readinessPillText}>{readinessPct}% Readiness</Text>
         </TouchableOpacity>
       </View>
 
       {/* Edit Profile Action CTA */}
       <TouchableOpacity
-        style={[styles.editProfileBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9', borderColor: isDark ? colors.cardBorder : '#E2E8F0' }]}
+        style={[styles.editProfileBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9', borderColor: isDark ? colors.cardBorder : '#E2E5EB' }]}
         onPress={() => {
           try { Haptics.selectionAsync(); } catch (_) {}
           router.push('/profile-edit');
@@ -153,7 +154,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0055FF',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -193,7 +194,7 @@ const styles = StyleSheet.create({
   institutionalText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#0055FF',
   },
   collegeText: {
     fontSize: 11.5,
@@ -242,7 +243,7 @@ const styles = StyleSheet.create({
   readinessPillText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#2563EB',
+    color: '#0055FF',
   },
   editProfileBtn: {
     flexDirection: 'row',

@@ -22,8 +22,8 @@ export default function NotFoundScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {isDark && <LinearGradient colors={['#090D16', '#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
-      <View style={[styles.iconRing, { borderColor: isDark ? 'rgba(59,130,246,0.35)' : '#BFDBFE' }]}>
-        <Feather name="compass" size={38} color="#3B82F6" />
+      <View style={[styles.iconRing, { borderColor: isDark ? 'rgba(0, 85, 255,0.35)' : '#BFDBFE' }]}>
+        <Feather name="compass" size={38} color="#0055FF" />
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]}>Page Not Found</Text>
       <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    backgroundColor: 'rgba(0, 85, 255, 0.1)',
     marginBottom: 18,
   },
   title: {
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     height: 50,
     borderRadius: 14,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#0055FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

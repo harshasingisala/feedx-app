@@ -27,15 +27,20 @@ export default function GlobalSearchModal({ visible, onClose, userId }) {
 
   useEffect(() => {
     if (!visible) {
-      setQuery('');
-      setResults(null);
+      const timer = setTimeout(() => {
+        setQuery('');
+        setResults(null);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [visible]);
 
   useEffect(() => {
     if (query.trim().length < 2) {
-      setResults(null);
-      return;
+      const clearTimer = setTimeout(() => {
+        setResults(null);
+      }, 0);
+      return () => clearTimeout(clearTimer);
     }
     const timer = setTimeout(async () => {
       setLoading(true);

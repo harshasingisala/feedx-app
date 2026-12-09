@@ -13,8 +13,8 @@ export interface DailyChallenge {
   estimated_minutes: number;
   question: string;
   options?: string[];
-  correct_answer: string;
-  explanation: string;
+  correct_answer?: string;
+  explanation?: string;
   code_snippet?: string;
   status: string;
   target_branch?: string;
@@ -40,13 +40,16 @@ export interface ChallengeAttemptResult {
   currentStreak: number;
 }
 
+const SAFE_CHALLENGE_COLUMNS =
+  'id, title, description, category, subcategory, challenge_type, difficulty, xp_reward, estimated_minutes, question, options, code_snippet, status, target_branch, target_year, publish_at, created_at';
+
 // 1. Get Today's Targeted Challenge for Student
 export async function getTodayChallenge(userId?: string): Promise<DailyChallenge | null> {
   try {
     const { data: challenges, error } = await supabase
       .from('daily_challenges')
-      .select('*')
-      .eq('status', 'Published')
+      .select(SAFE_CHALLENGE_COLUMNS)
+      .ilike('status', 'published')
       .order('created_at', { ascending: false })
       .limit(1);
 
@@ -85,7 +88,7 @@ export async function getChallengeById(challengeId?: string, userId?: string): P
   try {
     const { data: challenge, error } = await supabase
       .from('daily_challenges')
-      .select('*')
+      .select(SAFE_CHALLENGE_COLUMNS)
       .eq('id', challengeId)
       .maybeSingle();
 
@@ -120,8 +123,8 @@ export async function getAvailableChallenges(userId?: string): Promise<DailyChal
   try {
     const { data, error } = await supabase
       .from('daily_challenges')
-      .select('*')
-      .eq('status', 'Published')
+      .select(SAFE_CHALLENGE_COLUMNS)
+      .ilike('status', 'published')
       .order('created_at', { ascending: false })
       .limit(10);
 

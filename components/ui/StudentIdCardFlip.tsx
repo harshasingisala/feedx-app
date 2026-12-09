@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -17,7 +17,6 @@ import Animated, {
   withTiming,
   interpolate,
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 import * as Haptics from 'expo-haptics';
@@ -28,7 +27,7 @@ import { rf, rs } from '@/constants/responsive';
 import { FONT_FAMILY, RADIUS } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { useRouter } from 'expo-router';
-import { resolveStandardFeedXId, resolveQuizueId, getQrVerificationPayload } from '@/services/idService';
+import { resolveStandardFeedXId, resolveQuizueId, getQrVerificationPayload, issueSignedQrToken } from '@/services/idService';
 
 export interface StudentIdCardFlipProps {
   user: any;
@@ -61,7 +60,19 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
   const isVerified = String(profile.verification_status || 'verified').toLowerCase() === 'verified';
   
   const quizueId = resolveQuizueId(profile);
-  const qrPayload = getQrVerificationPayload(feedxId, quizueId);
+  const [signedQrToken, setSignedQrToken] = useState<string>('');
+  const qrPayload = signedQrToken || getQrVerificationPayload(feedxId, quizueId);
+
+  useEffect(() => {
+    let active = true;
+    if (!profile?.id) return;
+    issueSignedQrToken('student_id', null, 300)
+      .then((res) => {
+        if (active && res?.token) setSignedQrToken(res.token);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [profile?.id]);
 
   const router = useRouter();
   const { colors } = useTheme();
@@ -105,11 +116,8 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
       <Pressable onPress={toggleFlip} style={styles.pressContainer}>
         {/* FRONT SIDE */}
         <Animated.View style={[styles.cardSide, frontAnimatedStyle]}>
-          <LinearGradient
-            colors={[colors.primary, colors.pressedBlue, '#053A99']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.cardInner}
+          <View
+            style={[styles.cardInner, { backgroundColor: '#0055FF' }]}
           >
             {/* Header */}
             <View style={styles.cardHeader}>
@@ -123,7 +131,7 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
                 </View>
               </View>
 
-              <View style={[styles.verifiedBadge, { backgroundColor: isVerified ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 150, 61, 0.24)' }]}>
+              <View style={[styles.verifiedBadge, { backgroundColor: isVerified ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 128, 0, 0.24)' }]}>
                 <Feather name={isVerified ? 'check-circle' : 'clock'} size={11} color={isVerified ? '#FFFFFF' : colors.orangeSecondary} />
                 <Text style={[styles.verifiedBadgeText, { color: isVerified ? '#FFFFFF' : colors.orangeSecondary }]}>
                   {isVerified ? 'VERIFIED' : 'PENDING'}
@@ -154,8 +162,8 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
                   <Text style={styles.value}>{year} • {semester}</Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={[styles.label, { color: '#E2E8F0' }]}>FEEDX ID:</Text>
-                  <Text style={[styles.value, { color: '#FACC15', fontWeight: '900' }]}>
+                  <Text style={[styles.label, { color: '#E2E5EB' }]}>FEEDX ID:</Text>
+                  <Text style={[styles.value, { color: '#FFFFFF', fontWeight: '800' }]}>
                     {feedxId}
                   </Text>
                 </View>
@@ -165,23 +173,20 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
             {/* Footer */}
             <View style={styles.cardFooter}>
               <Text style={[styles.tapFlipNotice, { flex: 1, marginRight: 4 }]} numberOfLines={1}>
-                <Feather name="refresh-cw" size={10} color="#E0F2FE" /> Tap to view QR verification side
+                <Feather name="refresh-cw" size={10} color="#EDF3FF" /> Tap to view QR verification side
               </Text>
               <View style={styles.authBadge}>
-                <MaterialCommunityIcons name="shield-check" size={12} color="#60A5FA" />
+                <MaterialCommunityIcons name="shield-check" size={12} color="#0055FF" />
                 <Text style={styles.authText}>DIGITAL SECURE</Text>
               </View>
             </View>
-          </LinearGradient>
+          </View>
         </Animated.View>
 
         {/* BACK SIDE (QR & VERIFICATION SIDE) */}
         <Animated.View style={[styles.cardSide, styles.cardSideBack, backAnimatedStyle]}>
-          <LinearGradient
-            colors={['#101626', '#162033', colors.pressedBlue]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.cardInner, { borderColor: 'rgba(220, 233, 255, 0.32)' }]}
+          <View
+            style={[styles.cardInner, { backgroundColor: '#171717', borderColor: 'rgba(220, 233, 255, 0.32)' }]}
           >
             {/* Header */}
             <View style={styles.cardHeader}>
@@ -192,7 +197,7 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
                   <Text style={styles.cardType} numberOfLines={1}>INSTITUTIONAL QR TOKEN</Text>
                 </View>
               </View>
-              <View style={[styles.verifiedBadge, { backgroundColor: 'rgba(11, 99, 246, 0.28)', flexShrink: 0 }]}>
+              <View style={[styles.verifiedBadge, { backgroundColor: 'rgba(0, 85, 255, 0.28)', flexShrink: 0 }]}>
                 <Feather name="check" size={11} color="#FFFFFF" />
                 <Text style={[styles.verifiedBadgeText, { color: '#FFFFFF' }]}>ACTIVE ID</Text>
               </View>
@@ -234,11 +239,11 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
             {/* Footer */}
             <View style={styles.cardFooter}>
               <Text style={[styles.tapFlipNotice, { flex: 1, marginRight: 6 }]} numberOfLines={1}>
-                <Feather name="refresh-cw" size={10} color="#E0F2FE" /> Tap to flip back to front
+                <Feather name="refresh-cw" size={10} color="#EDF3FF" /> Tap to flip back to front
               </Text>
               <Text style={[styles.validText, { flexShrink: 0 }]} numberOfLines={1}>OFFICIAL STUDENT CREDENTIAL</Text>
             </View>
-          </LinearGradient>
+          </View>
         </Animated.View>
       </Pressable>
 
@@ -350,7 +355,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   cardType: {
-    color: '#E0F2FE',
+    color: '#EDF3FF',
     fontSize: rf(8.5),
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -409,7 +414,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   label: {
-    color: '#E0F2FE',
+    color: '#EDF3FF',
     fontSize: rf(9),
     fontWeight: '800',
   },
@@ -431,7 +436,7 @@ const styles = StyleSheet.create({
   tapFlipNotice: {
     fontSize: rf(9),
     fontWeight: '700',
-    color: '#E0F2FE',
+    color: '#EDF3FF',
   },
   authBadge: {
     flexDirection: 'row',
@@ -440,7 +445,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   authText: {
-    color: '#60A5FA',
+    color: '#0055FF',
     fontSize: rf(8),
     fontWeight: '900',
   },
@@ -466,7 +471,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   backIdText: {
-    color: '#60A5FA',
+    color: '#0055FF',
     fontSize: rf(12),
     fontWeight: '900',
     letterSpacing: 0.5,

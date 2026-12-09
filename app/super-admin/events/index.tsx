@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator, Alert, Platform } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator, Platform } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useUser } from '@/context/UserContext';
@@ -63,7 +64,7 @@ export default function SuperAdminEventsDashboard() {
       
     } catch (err: any) {
       console.error(err);
-      Alert.alert('Error', 'Failed to load events.');
+      FeedxAlert.alert('Error', 'Failed to load events.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -71,26 +72,31 @@ export default function SuperAdminEventsDashboard() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
     const channelId = `events-sa-realtime-${Date.now()}`;
     const channel = supabase.channel(channelId)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, () => loadData())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'event_registrations' }, () => loadData())
       .subscribe();
       
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
   }, [user]);
 
   const handleDelete = (id: string, title: string) => {
-    Alert.alert('Delete Event', `Are you sure you want to delete "${title}"? This cannot be undone.`, [
+    FeedxAlert.alert('Delete Event', `Are you sure you want to delete "${title}"? This cannot be undone.`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try {
           await adminDeleteEvent(id);
-          Alert.alert('Success', 'Event deleted.');
+          FeedxAlert.alert('Success', 'Event deleted.');
           loadData();
         } catch (err: any) {
-          Alert.alert('Error', err.message);
+          FeedxAlert.alert('Error', err.message);
         }
       }}
     ]);
@@ -106,8 +112,8 @@ export default function SuperAdminEventsDashboard() {
             <View style={{ flex: 1 }}>
               <View style={styles.titleRow}>
                 <Text style={[styles.eventTitle, { color: colors.textPrimary }]} numberOfLines={1}>{item.title}</Text>
-                <View style={[styles.statusBadge, { backgroundColor: isLive ? 'rgba(16, 185, 129, 0.15)' : colors.dangerTint }]}>
-                  <Text style={[styles.statusText, { color: isLive ? '#10B981' : colors.danger }]}>{item.status}</Text>
+                <View style={[styles.statusBadge, { backgroundColor: isLive ? 'rgba(0, 85, 255, 0.15)' : colors.dangerTint }]}>
+                  <Text style={[styles.statusText, { color: isLive ? '#0055FF' : colors.danger }]}>{item.status}</Text>
                 </View>
               </View>
               <Text style={[styles.eventSub, { color: colors.textSecondary }]}>{new Date(item.date).toDateString()} | {item.time || 'TBA'} | {item.venue}</Text>
@@ -142,18 +148,18 @@ export default function SuperAdminEventsDashboard() {
 
             {item.status === 'Draft' ? (
               <TouchableOpacity 
-                style={[styles.actionBtn, { backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.25)' }]} 
+                style={[styles.actionBtn, { backgroundColor: 'rgba(0, 85, 255, 0.12)', borderColor: 'rgba(0, 85, 255, 0.25)' }]} 
                 onPress={async () => {
                   try {
                     const { error } = await supabase.from('events').update({ status: 'Published' }).eq('id', item.id);
                     if (error) throw error;
-                    Alert.alert('Published', 'Event is now visible to students!');
+                    FeedxAlert.alert('Published', 'Event is now visible to students!');
                     loadData();
-                  } catch (e: any) { Alert.alert('Error', e.message); }
+                  } catch (e: any) { FeedxAlert.alert('Error', e.message); }
                 }}
               >
-                <Feather name="check" size={16} color="#10B981" />
-                <Text style={[styles.actionText, { color: '#10B981' }]}>Publish</Text>
+                <Feather name="check" size={16} color="#0055FF" />
+                <Text style={[styles.actionText, { color: '#0055FF' }]}>Publish</Text>
               </TouchableOpacity>
             ) : item.status === 'Published' ? (
               <TouchableOpacity 
@@ -162,9 +168,9 @@ export default function SuperAdminEventsDashboard() {
                   try {
                     const { error } = await supabase.from('events').update({ status: 'Closed' }).eq('id', item.id);
                     if (error) throw error;
-                    Alert.alert('Closed', 'Registrations closed.');
+                    FeedxAlert.alert('Closed', 'Registrations closed.');
                     loadData();
-                  } catch (e: any) { Alert.alert('Error', e.message); }
+                  } catch (e: any) { FeedxAlert.alert('Error', e.message); }
                 }}
               >
                 <Feather name="x" size={16} color={colors.orangeDark} />

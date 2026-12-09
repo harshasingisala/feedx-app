@@ -18,10 +18,18 @@ import {
   checkLoginEligibility,
   sendOtpToEmail,
   verifyOtpCode,
-  enrichUser
+  enrichUser,
+  recordLegalAcceptance,
+  getLegalAcceptanceStatus,
+  submitAccountDeletionRequest,
+  getAccountDeletionStatus,
 } from '@/services/supabaseService';
+import { isAdminRole, isSuperAdminRole } from '@/utils/roles';
 import { roadmapService } from '@/services/roadmapService';
 import { resolveStandardFeedXId } from '@/services/idService';
+import { cacheService } from '@/services/cacheService';
+import { cacheManager } from '@/services/cacheManager';
+import { swrCache } from '@/services/swrCacheService';
 
 export const CURRENT_BUILD_SIGNATURE = 'feedx_v1.2.8_build_14_otp_reset_2026';
 
@@ -45,14 +53,18 @@ interface UserContextType {
   completeActivation: (token: string, password: string, confirm: string) => Promise<any>;
   sendPasswordReset: (identifier: string) => Promise<any>;
   checkActivationStatus: (identifier: string) => Promise<any>;
-  sendOtp: (studentId: string, email: string, options?: { skipEmailCheck?: boolean }) => Promise<any>;
-  verifyOtp: (studentId: string, otp: string) => Promise<any>;
+  sendOtp: (studentId: string, email: string, options?: { skipEmailCheck?: boolean; purpose?: 'activation' | 'recovery' }) => Promise<any>;
+  verifyOtp: (studentId: string, otp: string, email?: string, purpose?: string) => Promise<any>;
   isSuperAdmin: boolean;
   isCollegeAdmin: boolean;
   isFaculty: boolean;
   globalSettings: Record<string, any>;
   refreshSettings: () => Promise<void>;
   refreshProfile: (targetId?: string) => Promise<any>;
+  recordLegalAcceptance: (documentType: string, documentVersion: string, consentType?: string, accepted?: boolean) => Promise<any>;
+  getLegalAcceptanceStatus: () => Promise<any>;
+  submitAccountDeletionRequest: (reason?: string | null, requestedVia?: string) => Promise<any>;
+  getAccountDeletionStatus: (trackingId?: string | null) => Promise<any>;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -185,7 +197,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
               setUser(null);
               useAuthStore.getState().clearAuth();
             } else {
-              const isAdmin = ['admin', 'inst_admin', 'super_admin', 'campus_admin', 'college_admin'].includes(String(cachedUser?.role || '').toLowerCase().trim());
+              const isAdmin = isAdminRole(cachedUser);
               const hasRealName = cachedUser && cachedUser.full_name && cachedUser.full_name !== 'User' && cachedUser.full_name !== 'Student';
               const hasCompletedOnboarding = isAdmin || (cachedUser && cachedUser.first_login_completed === true);
               
@@ -267,10 +279,13 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
             setUser(null);
             useAuthStore.getState().clearAuth();
           } else {
-            // Offline fallback: only allow if user had a valid local cached session
+            // Offline fallback: require a locally cached session with a non-expired token (VULN-018)
             const cachedUser = useAuthStore.getState().user;
-            if (cachedUser?.id) {
-              if (__DEV__) console.log('[UserProvider] Offline startup with cached user:', cachedUser.id);
+            const localSession = await supabase.auth.getSession().then(r => r.data?.session).catch(() => null);
+            const expiresAtMs = localSession?.expires_at ? localSession.expires_at * 1000 : 0;
+            const hasValidOfflineToken = Boolean(localSession?.access_token && expiresAtMs > Date.now());
+            if (cachedUser?.id && hasValidOfflineToken && cachedUser.is_active !== false) {
+              if (__DEV__) console.log('[UserProvider] Offline startup with valid non-expired token:', cachedUser.id);
               setUser(cachedUser);
               useAuthStore.getState().setAuthStatus('AUTHENTICATED');
             } else {
@@ -297,11 +312,19 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       console.log('[UserProvider] Auth state changed:', event);
       if (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION')) {
         console.log('[UserProvider] Explicit SIGNED_OUT or empty session event received. Clearing session.');
+        const prevUid = useAuthStore.getState().user?.id;
         setUser(null);
         useAuthStore.getState().clearAuth();
         setDashboard(null);
         setTasks([]);
         setNotifications([]);
+        cacheService.clearAll();
+        swrCache.clear();
+        cacheManager.clear();
+        storage.remove('adaptive-ui-store');
+        storage.remove('account_deletion_request_status');
+        if (prevUid) clearUserQueryCache(prevUid);
+        queryClient.clear();
       } else if (session?.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')) {
         // Avoid duplicate Supabase enrichment storm when init() or signIn() just hydrated this exact user
         const recentlyEnriched =
@@ -313,14 +336,27 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
         const cachedUser = useAuthStore.getState().user;
         const hasRealName = cachedUser && cachedUser.full_name && cachedUser.full_name !== 'User' && cachedUser.full_name !== 'Student';
         if (cachedUser && cachedUser.id === session.user.id && hasRealName) {
+          if (cachedUser.is_active === false) {
+            await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+            setUser(null);
+            useAuthStore.getState().clearAuth();
+            return;
+          }
           if (!recentlyEnriched) {
             setUser(cachedUser);
             useAuthStore.getState().setAuthStatus('AUTHENTICATED');
             const netState = await NetInfo.fetch();
             if (netState.isConnected) {
               lastEnrichedRef.current = { uid: session.user.id, ts: Date.now() };
-              enrichUser(session.user).then(enriched => {
-                if (mounted && enriched) setUser(enriched);
+              enrichUser(session.user).then(async (enriched) => {
+                if (!mounted || !enriched) return;
+                if (enriched.is_active === false || enriched.is_password_set === false) {
+                  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+                  setUser(null);
+                  useAuthStore.getState().clearAuth();
+                  return;
+                }
+                setUser(enriched);
               }).catch(err => console.warn('[onAuthStateChange] Background enrich error:', err));
             }
           }
@@ -377,9 +413,11 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, [loadGlobalSettings]);
 
+  const userId = user?.id;
+
   const refreshDashboard = useCallback(async (bypassCache = false) => {
-    if (user?.id) {
-      const data = await getDashboard(user.id, bypassCache);
+    if (userId) {
+      const data = await getDashboard(userId, bypassCache);
       setDashboard(data);
       setTasks(data?.tasks || []);
       setNotifications(data?.notifications || []);
@@ -403,7 +441,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
         });
       }
     }
-  }, [user?.id, setUser]);
+  }, [userId, setUser]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -489,6 +527,12 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
         queryClient.invalidateQueries({ queryKey: ['polls'] });
       },
       onProfile: (updatedProfile: any) => {
+        if (updatedProfile?.is_active === false) {
+          supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+          setUser(null);
+          useAuthStore.getState().clearAuth();
+          return;
+        }
         setUser((prev: any) => ({ ...prev, ...updatedProfile }));
       },
       onEventRegistrations: () => {
@@ -599,7 +643,12 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       storage.remove('auth-store');
       storage.remove('auth-store-v2');
       storage.remove('auth-store-v3');
+      storage.remove('adaptive-ui-store');
+      storage.remove('account_deletion_request_status');
       roadmapService.clearAllRoadmapProgress();
+      cacheService.clearAll();
+      swrCache.clear();
+      cacheManager.clear();
       if (currentUid) {
         clearUserQueryCache(currentUid);
       }
@@ -607,11 +656,14 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const AsyncStorage = require('@react-native-async-storage/async-storage').default;
       const keys = await AsyncStorage.getAllKeys();
-      const authKeys = keys.filter((k: string) => 
-        k.startsWith('sb-') || 
-        k.includes('supabase') || 
-        k.includes('auth') || 
-        k.includes('session')
+      const authKeys = keys.filter((k: string) =>
+        k.startsWith('sb-') ||
+        k.includes('supabase') ||
+        k.includes('auth') ||
+        k.includes('session') ||
+        k.startsWith('@feedx_') ||
+        k.startsWith('@quiz_') ||
+        k.startsWith('@completed_quiz_')
       );
       if (authKeys.length > 0) {
         await AsyncStorage.multiRemove(authKeys);
@@ -628,10 +680,16 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const refreshProfile = useCallback(async (targetId?: string) => {
     try {
       const { data: { user: authUser } } = await supabase.auth.getUser();
-      const idToFetch = targetId || authUser?.id || user?.id;
+      const idToFetch = targetId || authUser?.id || userId;
       if (!idToFetch) return null;
       const enriched = await enrichUser(authUser || { id: idToFetch });
       if (enriched) {
+        if (enriched.is_active === false) {
+          await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+          setUser(null);
+          useAuthStore.getState().clearAuth();
+          return null;
+        }
         setUser(enriched);
         useAuthStore.getState().setUser(enriched);
         queryClient.invalidateQueries({ queryKey: ['dashboard', idToFetch] });
@@ -642,7 +700,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       console.warn('[UserContext] refreshProfile error:', err);
       return null;
     }
-  }, [user?.id, setUser, queryClient]);
+  }, [userId, setUser, queryClient]);
 
   const unreadNotificationsCount = useMemo(() => {
     return (notifications || []).filter((n: any) => !n.is_read).length;
@@ -704,20 +762,27 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     signOut,
     changePassword,
     mustChangePassword:
-      Boolean(user?.id && user?.role === 'student' && user?.is_password_set === false),
+      Boolean(user?.id && String(user?.role || '').toLowerCase() === 'student' && user?.is_password_set === false),
     verifyIdentity: verifyStudentIdentity,
     completeActivation: completeAccountActivation,
     sendPasswordReset: requestPasswordReset,
     checkActivationStatus: checkLoginEligibility,
     sendOtp: sendOtpToEmail,
     verifyOtp: verifyOtpCode,
-    isSuperAdmin: String(user?.role || '').trim().toLowerCase() === 'super_admin',
-    isCollegeAdmin: ['admin', 'super_admin', 'inst_admin'].includes(String(user?.role || '').trim().toLowerCase()),
+    isSuperAdmin: isSuperAdminRole(user),
+    isCollegeAdmin: isAdminRole(user),
     isFaculty: String(user?.role || '').trim().toLowerCase() === 'faculty',
     globalSettings,
     refreshSettings: loadGlobalSettings,
     refreshDashboard,
     refreshProfile,
+    recordLegalAcceptance: (documentType: string, documentVersion: string, consentType?: string, accepted?: boolean) =>
+      recordLegalAcceptance(documentType, documentVersion, consentType, accepted),
+    getLegalAcceptanceStatus: () => getLegalAcceptanceStatus(),
+    submitAccountDeletionRequest: (reason?: string | null, requestedVia?: string) =>
+      submitAccountDeletionRequest(reason as any, requestedVia),
+    getAccountDeletionStatus: (trackingId?: string | null) =>
+      getAccountDeletionStatus(trackingId as any),
   }), [user, booting, dashboard, tasks, notifications, unreadNotificationsCount, markNotificationAsRead, markAllNotificationsAsRead, signIn, signOut, changePassword, globalSettings, loadGlobalSettings, refreshDashboard, refreshProfile]);
 
   return (

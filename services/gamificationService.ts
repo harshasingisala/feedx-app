@@ -223,9 +223,6 @@ export async function fetchStudentWallet(studentId: string): Promise<StudentWall
         updated_at: new Date().toISOString(),
       };
 
-      try {
-        await supabase.from('student_wallets').upsert(initWallet);
-      } catch (_) {}
       await AsyncStorage.setItem(cacheKey, JSON.stringify(initWallet));
       return initWallet;
     }
@@ -236,54 +233,8 @@ export async function fetchStudentWallet(studentId: string): Promise<StudentWall
   return localWallet;
 }
 
-async function persistDailyStreakToDb(studentId: string, updatedStreak: DailyStreak): Promise<void> {
-  const historyObj = (updatedStreak.activity_history && typeof updatedStreak.activity_history === 'object')
-    ? updatedStreak.activity_history
-    : {};
-  const computedTotalActive = Math.max(
-    Number(updatedStreak.total_active_days || 0),
-    Object.keys(historyObj).length,
-    Number(updatedStreak.current_streak || 0)
-  );
-  const basePayload: Record<string, any> = {
-    student_id: studentId,
-    current_streak: updatedStreak.current_streak,
-    longest_streak: updatedStreak.longest_streak,
-    last_active_date: normalizeCalendarDate(updatedStreak.last_active_date) || getCalendarDateString(),
-    xp_points: updatedStreak.xp_points || 0,
-    updated_at: updatedStreak.updated_at || new Date().toISOString(),
-  };
-
-  try {
-    const syncStreak = async () => {
-      const { error } = await supabase.from('daily_streaks').upsert(
-        { ...basePayload, total_active_days: computedTotalActive, activity_history: historyObj },
-        { onConflict: 'student_id' }
-      );
-      if (error) {
-        // Retry with core columns if optional columns (total_active_days / activity_history) differ on DB schema
-        const { error: fallbackErr } = await supabase
-          .from('daily_streaks')
-          .upsert(basePayload, { onConflict: 'student_id' });
-        if (fallbackErr && __DEV__) {
-          console.warn('[GamificationService] daily_streaks fallback upsert notice:', fallbackErr.message);
-        }
-      }
-    };
-    await Promise.allSettled([
-      syncStreak(),
-      supabase
-        .from('users')
-        .update({
-          streak_count: updatedStreak.current_streak,
-          max_streak: updatedStreak.longest_streak,
-        })
-        .eq('id', studentId),
-    ]);
-  } catch (err) {
-    console.warn('[GamificationService] Streak DB sync warning:', err);
-  }
-}
+// Direct client-side streak/wallet table writes removed (VULN-012):
+// all gamification mutations execute exclusively via hardened server-side RPCs.
 
 // 2. Fetch Daily Streak State (Evaluates active status against calendar dates)
 export async function fetchDailyStreak(studentId: string): Promise<DailyStreak> {
@@ -337,30 +288,6 @@ export async function fetchDailyStreak(studentId: string): Promise<DailyStreak> 
       const historyDaysCount = Object.keys(historyObj).length;
       const computedTotalDays = Math.max(Number(data.total_active_days || 0), historyDaysCount, activeCurrentStreak);
 
-      // Heal stale DB streak if local cache recorded a verified completion today while old RPC/upsert stalled
-      const localLast = localStreak.last_active_date ? String(localStreak.last_active_date).slice(0, 10) : '';
-      if (
-        localLast === todayStr &&
-        (lastActive !== todayStr ||
-          (localStreak.current_streak || 0) > activeCurrentStreak ||
-          (localStreak.total_active_days || 0) > computedTotalDays)
-      ) {
-        const healed: DailyStreak = {
-          ...data,
-          ...localStreak,
-          current_streak: localStreak.current_streak,
-          longest_streak: Math.max(longestStreak, localStreak.longest_streak || 0),
-          total_active_days: Math.max(computedTotalDays, localStreak.total_active_days || 0),
-          last_active_date: todayStr,
-          xp_points: Math.max(Number(data.xp_points || 0), Number(localStreak.xp_points || 0)),
-          activity_history: { ...historyObj, ...(localStreak.activity_history || {}), [todayStr]: true },
-          updated_at: new Date().toISOString(),
-        };
-        await AsyncStorage.setItem(cacheKey, JSON.stringify(healed));
-        persistDailyStreakToDb(studentId, healed);
-        return healed;
-      }
-
       const merged: DailyStreak = {
         ...data,
         last_active_date: lastActive,
@@ -381,9 +308,9 @@ export async function fetchDailyStreak(studentId: string): Promise<DailyStreak> 
 }
 
 // Track RPC status to avoid redundant slow network roundtrips if SQL function has schema mismatch
-let isAwardStudentActivityRpcBroken = false;
+// Canonical gamification mutations use hardened Supabase RPCs exclusively.
 
-// 3. Award Activity (Awards FEEDX Tokens & Gold Coins via Atomic RPC with Client Fallback)
+// 3. Award Activity (Awards FEEDX Task Tokens via Authoritative Atomic RPC)
 export async function awardActivity(
   studentId: string,
   activityType: string,
@@ -405,8 +332,8 @@ export async function awardActivity(
   const todayStr = getCalendarDateString();
   const refId = referenceId || `${activityType}_${todayStr}`;
 
-  // 1. Authoritative SSOT Tokens Determination
-  let tokensGained = Math.max(tokenReward, xpReward, 0);
+  // 1. Display-only preview aligned with server SSOT (server ignores client amounts)
+  let tokensGained = 0;
   if (['home_daily_quick_learn', 'daily_mission_quick_learn', 'daily_quick_learn'].includes(activityType)) {
     tokensGained = 50;
   } else if (['home_daily_quiz', 'daily_mission_quiz', 'daily_quiz', 'daily_task_quiz'].includes(activityType)) {
@@ -419,17 +346,17 @@ export async function awardActivity(
     tokensGained = 10;
   } else if (['roadmap_task', 'roadmap_completed', 'phase_completed', 'home_daily_roadmap'].includes(activityType)) {
     tokensGained = 40;
-  } else if (['daily_task', 'task_completed', 'task_desk', 'daily_mission'].includes(activityType)) {
-    tokensGained = Math.max(tokenReward, 20);
-  } else if (tokensGained <= 0) {
-    tokensGained = 10;
+  } else if (['daily_task', 'daily_mission'].includes(activityType)) {
+    tokensGained = 50;
+  } else if (activityType === 'poll_voted') {
+    tokensGained = 5;
+  } else {
+    console.warn('[GamificationService] Unsupported activityType:', activityType);
+    return { success: false, tokens_awarded: 0, coins_awarded: 0, xp_awarded: 0 };
   }
 
-  // Compute baseline streak state before invoking RPC or fallback
-  const [baselineStreakState, preCheckTxs] = await Promise.all([
-    fetchDailyStreak(studentId),
-    fetchCoinTransactions(studentId),
-  ]);
+  // Compute baseline streak state before invoking authoritative RPC
+  const baselineStreakState = await fetchDailyStreak(studentId);
   const expectedStreakCalc = computeStreakUpdate(
     normalizeCalendarDate(baselineStreakState.last_active_date),
     baselineStreakState.current_streak,
@@ -437,261 +364,100 @@ export async function awardActivity(
     todayStr
   );
 
-  const hasLocalTodayMatch = preCheckTxs.some((t) => {
-    const isSameAct = t.activity_type === activityType;
-    if (!isSameAct) return false;
-    if (referenceId && (t.reference_id === refId || t.reference_id === referenceId)) return true;
-    return normalizeCalendarDate(t.created_at) === todayStr;
-  });
+  // 2. Execute atomic Supabase RPC award_student_activity (SSOT, VULN-012)
+  try {
+    const { data, error } = await supabase.rpc('award_student_activity', {
+      p_student_id: studentId,
+      p_activity_type: activityType,
+      p_coin_reward: 0,
+      p_xp_reward: tokensGained,
+      p_reference_id: refId,
+    });
 
-  // 2. Try atomic Supabase RPC procedure award_student_activity only if known functional
-  if (!isAwardStudentActivityRpcBroken) {
-    try {
-      const { data, error } = await supabase.rpc('award_student_activity', {
-        p_student_id: studentId,
-        p_activity_type: activityType,
-        p_coin_reward: 0,
-        p_xp_reward: tokensGained,
-        p_reference_id: refId,
-      });
-
-      if (!error && data) {
-        const res = data as any;
-        const rpcMarkedDone = Boolean(res.already_completed || res.already_earned);
-        const baselineIsToday = normalizeCalendarDate(baselineStreakState.last_active_date) === todayStr;
-
-        // Guard against UTC-midnight false positives in Postgres CURRENT_DATE when user is on a new local calendar day
-        if (rpcMarkedDone && (baselineIsToday || hasLocalTodayMatch)) {
-          const existingStreak = Math.max(
-            Number(res.current_streak || 0),
-            Number(baselineStreakState.current_streak || 0)
-          );
-          const existingLongest = Math.max(
-            Number(res.longest_streak || 0),
-            Number(baselineStreakState.longest_streak || 0),
-            existingStreak
-          );
-          const existingTotal = Math.max(
-            Number(res.total_active_days || 0),
-            Number(baselineStreakState.total_active_days || 0),
-            existingStreak
-          );
-          return {
-            success: true,
-            already_earned: true,
-            tokens_awarded: 0,
-            coins_awarded: 0,
-            current_streak: existingStreak,
-            longest_streak: existingLongest,
-            total_active_days: existingTotal,
-          };
-        }
-
-        if (!rpcMarkedDone) {
-          const rpcStreak = Number(res.current_streak || 0);
-          const resolvedStreak =
-            rpcStreak > 0 && (rpcStreak >= expectedStreakCalc.newCurrentStreak || expectedStreakCalc.wasReset)
-              ? rpcStreak
-              : expectedStreakCalc.newCurrentStreak;
-          const resolvedLongest = Math.max(
-            Number(res.longest_streak || 0),
-            expectedStreakCalc.newLongestStreak,
-            resolvedStreak
-          );
-          const rpcTotalActive = Number(res.total_active_days || 0);
-          const expectedTotalActive = Math.max(
-            Number(baselineStreakState.total_active_days || 0) + (expectedStreakCalc.isSameDay ? 0 : 1),
-            resolvedStreak
-          );
-          const resolvedTotalActive = Math.max(rpcTotalActive, expectedTotalActive);
-
-          const updatedRpcStreak: DailyStreak = {
-            ...baselineStreakState,
-            xp_points: (baselineStreakState.xp_points || 0) + (res.xp_awarded ?? res.tokens_awarded ?? tokensGained),
-            current_streak: resolvedStreak,
-            longest_streak: resolvedLongest,
-            last_active_date: todayStr,
-            total_active_days: resolvedTotalActive,
-            activity_history: { ...(baselineStreakState.activity_history || {}), [todayStr]: true },
-            updated_at: new Date().toISOString(),
-          };
-
-          const needsStreakDbHeal =
-            rpcStreak !== resolvedStreak ||
-            rpcTotalActive < resolvedTotalActive ||
-            !baselineIsToday;
-          const [, currentWallet] = await Promise.all([
-            AsyncStorage.setItem(`@feedx_streak_${studentId}`, JSON.stringify(updatedRpcStreak)),
-            fetchStudentWallet(studentId),
-            needsStreakDbHeal ? persistDailyStreakToDb(studentId, updatedRpcStreak) : Promise.resolve(),
-          ]);
-
-          const finalTokens = res.new_tokens !== undefined
-            ? Number(res.new_tokens)
-            : (res.new_xp !== undefined ? Number(res.new_xp) : ((currentWallet.tokens || 0) + tokensGained));
-          const updatedWallet: StudentWallet = {
-            ...currentWallet,
-            tokens: finalTokens,
-            total_earned: (currentWallet.total_earned || 0) + tokensGained,
-            updated_at: new Date().toISOString(),
-          };
-          await AsyncStorage.setItem(`@feedx_wallet_${studentId}`, JSON.stringify(updatedWallet));
-
-          return {
-            success: true,
-            already_earned: false,
-            tokens_awarded: res.tokens_awarded ?? tokensGained,
-            coins_awarded: res.coins_awarded ?? 0,
-            xp_awarded: res.xp_awarded ?? tokensGained,
-            current_streak: resolvedStreak,
-            longest_streak: resolvedLongest,
-            total_active_days: resolvedTotalActive,
-            new_tokens: finalTokens,
-            new_coins: updatedWallet.gold_coins || 0,
-          };
-        }
-      } else if (error) {
-        if (error.code === '42703' || String(error.message || '').includes('gold_coins')) {
-          isAwardStudentActivityRpcBroken = true;
-        }
-      }
-    } catch (rpcErr: any) {
-      if (String(rpcErr?.message || '').includes('gold_coins') || rpcErr?.code === '42703') {
-        isAwardStudentActivityRpcBroken = true;
-      }
+    if (error || !data) {
+      return {
+        success: false,
+        already_earned: false,
+        tokens_awarded: 0,
+        coins_awarded: 0,
+        current_streak: baselineStreakState.current_streak || 0,
+        longest_streak: baselineStreakState.longest_streak || 0,
+        total_active_days: baselineStreakState.total_active_days || 0,
+      };
     }
-  }
 
-  // 3. High-Speed Direct Table Synchronization (Concurrent Client-Side Fallback)
-  const [currentWallet, currentTxs] = await Promise.all([
-    fetchStudentWallet(studentId),
-    fetchCoinTransactions(studentId),
-  ]);
-  const currentStreakState = baselineStreakState;
-
-  const isHomeQuickLearn = (type: string) =>
-    ['home_daily_quick_learn', 'daily_mission_quick_learn', 'daily_quick_learn'].includes(type);
-  const isHomeDailyQuiz = (type: string) =>
-    ['home_daily_quiz', 'daily_mission_quiz', 'daily_quiz', 'daily_task_quiz'].includes(type);
-
-  // Check idempotency across all alias activity types and reference keys
-  const alreadyDone = currentTxs.some((t) => {
-    const isMatchingType =
-      t.activity_type === activityType ||
-      (isHomeQuickLearn(activityType) && isHomeQuickLearn(t.activity_type)) ||
-      (isHomeDailyQuiz(activityType) && isHomeDailyQuiz(t.activity_type));
-    if (!isMatchingType) return false;
-    if (referenceId) {
-      return t.reference_id === refId || t.reference_id === referenceId;
+    const res = data as any;
+    const rpcMarkedDone = Boolean(res.already_completed || res.already_earned);
+    if (rpcMarkedDone) {
+      return {
+        success: true,
+        already_earned: true,
+        tokens_awarded: 0,
+        coins_awarded: 0,
+        current_streak: Number(res.current_streak ?? baselineStreakState.current_streak ?? 0),
+        longest_streak: Number(res.longest_streak ?? baselineStreakState.longest_streak ?? 0),
+        total_active_days: Number(res.total_active_days ?? baselineStreakState.total_active_days ?? 0),
+      };
     }
-    return t.reference_id === refId || (t.created_at && (t.created_at.startsWith(todayStr) || t.created_at.includes(todayStr)));
-  });
 
-  if (alreadyDone) {
+    const resolvedStreak = Number(res.current_streak || expectedStreakCalc.newCurrentStreak || 1);
+    const resolvedLongest = Math.max(Number(res.longest_streak || 0), resolvedStreak);
+    const resolvedTotalActive = Math.max(
+      Number(res.total_active_days || 0),
+      Number(baselineStreakState.total_active_days || 0) + (expectedStreakCalc.isSameDay ? 0 : 1),
+      resolvedStreak
+    );
+
+    const updatedRpcStreak: DailyStreak = {
+      ...baselineStreakState,
+      xp_points: (baselineStreakState.xp_points || 0) + (res.xp_awarded ?? res.tokens_awarded ?? tokensGained),
+      current_streak: resolvedStreak,
+      longest_streak: resolvedLongest,
+      last_active_date: todayStr,
+      total_active_days: resolvedTotalActive,
+      activity_history: { ...(baselineStreakState.activity_history || {}), [todayStr]: true },
+      updated_at: new Date().toISOString(),
+    };
+
+    const [, currentWallet] = await Promise.all([
+      AsyncStorage.setItem(`@feedx_streak_${studentId}`, JSON.stringify(updatedRpcStreak)),
+      fetchStudentWallet(studentId),
+    ]);
+
+    const finalTokens = res.new_tokens !== undefined
+      ? Number(res.new_tokens)
+      : (res.new_xp !== undefined ? Number(res.new_xp) : ((currentWallet.tokens || 0) + tokensGained));
+    const updatedWallet: StudentWallet = {
+      ...currentWallet,
+      tokens: finalTokens,
+      total_earned: (currentWallet.total_earned || 0) + (res.tokens_awarded ?? tokensGained),
+      updated_at: new Date().toISOString(),
+    };
+    await AsyncStorage.setItem(`@feedx_wallet_${studentId}`, JSON.stringify(updatedWallet));
+
     return {
       success: true,
-      already_earned: true,
+      already_earned: false,
+      tokens_awarded: res.tokens_awarded ?? tokensGained,
+      coins_awarded: res.coins_awarded ?? 0,
+      xp_awarded: res.xp_awarded ?? tokensGained,
+      current_streak: resolvedStreak,
+      longest_streak: resolvedLongest,
+      total_active_days: resolvedTotalActive,
+      new_tokens: finalTokens,
+      new_coins: updatedWallet.gold_coins || 0,
+    };
+  } catch {
+    return {
+      success: false,
+      already_earned: false,
       tokens_awarded: 0,
       coins_awarded: 0,
-      current_streak: currentStreakState.current_streak || 0,
-      longest_streak: currentStreakState.longest_streak || 0,
+      current_streak: baselineStreakState.current_streak || 0,
+      longest_streak: baselineStreakState.longest_streak || 0,
+      total_active_days: baselineStreakState.total_active_days || 0,
     };
   }
-
-  // Compute streak update according to FeedX SSOT rules
-  const streakCalc = computeStreakUpdate(
-    currentStreakState.last_active_date ? String(currentStreakState.last_active_date).slice(0, 10) : '',
-    currentStreakState.current_streak,
-    currentStreakState.longest_streak,
-    todayStr
-  );
-  const newStreak = streakCalc.newCurrentStreak;
-  const newLongest = streakCalc.newLongestStreak;
-  const newXp = (currentStreakState.xp_points || 0) + tokensGained;
-
-  const newWalletTokens = (currentWallet.tokens || 0) + tokensGained;
-  const newTotalEarned = (currentWallet.total_earned || 0) + tokensGained;
-  const currentGoldCoins = currentWallet.gold_coins || 0;
-
-  const updatedWallet: StudentWallet = {
-    ...currentWallet,
-    tokens: newWalletTokens,
-    gold_coins: currentGoldCoins,
-    total_earned: newTotalEarned,
-    updated_at: new Date().toISOString(),
-  };
-
-  const updatedStreak: DailyStreak = {
-    ...currentStreakState,
-    xp_points: newXp,
-    current_streak: newStreak,
-    longest_streak: newLongest,
-    last_active_date: todayStr,
-    total_active_days: (currentStreakState.total_active_days || 0) + (streakCalc.isSameDay ? 0 : 1),
-    activity_history: { ...(currentStreakState.activity_history || {}), [todayStr]: true },
-    updated_at: new Date().toISOString(),
-  };
-
-  const newTx: CoinTransaction = {
-    id: `act_tx_${activityType}_${Date.now()}`,
-    student_id: studentId,
-    amount: tokensGained,
-    activity_type: activityType,
-    reference_id: refId,
-    description: `Earned +${tokensGained} Task Tokens for ${activityType}`,
-    created_at: new Date().toISOString(),
-  };
-
-  const updatedTxs = [newTx, ...currentTxs];
-
-  // Update AsyncStorage local caches concurrently
-  await Promise.all([
-    AsyncStorage.setItem(`@feedx_wallet_${studentId}`, JSON.stringify(updatedWallet)),
-    AsyncStorage.setItem(`@feedx_streak_${studentId}`, JSON.stringify(updatedStreak)),
-    AsyncStorage.setItem(`@feedx_transactions_${studentId}`, JSON.stringify(updatedTxs)),
-  ]);
-
-  // Persist directly to Supabase tables using valid schema columns before returning (prevents refresh race)
-  await Promise.allSettled([
-    supabase.from('student_wallets').upsert(
-      {
-        student_id: studentId,
-        gold_coins: currentGoldCoins,
-        tokens: newWalletTokens,
-        total_earned: newTotalEarned,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'student_id' }
-    ),
-    persistDailyStreakToDb(studentId, updatedStreak),
-    supabase.from('coin_transactions').insert({
-      student_id: studentId,
-      amount: tokensGained,
-      activity_type: activityType,
-      reference_id: refId,
-      description: `Earned +${tokensGained} Task Tokens for ${activityType}`,
-    }),
-    supabase.from('reward_transactions').insert({
-      user_id: studentId,
-      student_id: studentId,
-      source_type: activityType,
-      source_id: refId,
-      coins: 0,
-      points: tokensGained,
-    }),
-  ]).catch(() => {});
-
-  return {
-    success: true,
-    already_earned: false,
-    tokens_awarded: tokensGained,
-    coins_awarded: 0,
-    current_streak: newStreak,
-    longest_streak: newLongest,
-    total_active_days: updatedStreak.total_active_days,
-    new_tokens: newWalletTokens,
-    new_coins: currentGoldCoins,
-  };
 }
 
 // 3b. Complete Daily Login Task (Awards +10 Tokens via awardActivity)
@@ -733,13 +499,25 @@ export async function completeDailyLoginTask(
   // Award 10 Tokens and 0 Gold Coins
   const res = await awardActivity(studentId, 'daily_login', 0, 10, `daily_login_${todayStr}`);
 
+  if (!res.success) {
+    return {
+      success: false,
+      task_completed: false,
+      already_completed: false,
+      tokens_awarded: 0,
+      coins_awarded: 0,
+      new_balance: currentWallet.tokens || 0,
+      current_streak: res.current_streak ?? 0,
+    };
+  }
+
   return {
     success: true,
     task_completed: true,
-    already_completed: false,
-    tokens_awarded: 10,
+    already_completed: Boolean(res.already_earned),
+    tokens_awarded: res.tokens_awarded ?? (res.already_earned ? 0 : 10),
     coins_awarded: 0,
-    new_balance: res.new_tokens ?? ((currentWallet.tokens || 0) + 10),
+    new_balance: res.new_tokens ?? ((currentWallet.tokens || 0) + (res.tokens_awarded ?? 10)),
     current_streak: res.current_streak ?? 1,
   };
 }
@@ -796,41 +574,12 @@ export async function convertTokensToGoldCoins(
         rpcSucceeded = true;
       }
     } catch (rpcErr) {
-      console.warn('[convertTokensToGoldCoins] RPC failed, using direct table fallback:', rpcErr);
+      console.warn('[convertTokensToGoldCoins] RPC failed:', rpcErr);
     }
 
-    // Direct table update fallback if RPC is not available or errored
     if (!rpcSucceeded) {
-      awardedCoins = Math.floor(targetTokens / 1000);
-      convertedTokens = awardedCoins * 1000;
-      resultingTokens = availableTokens - convertedTokens;
-      resultingCoins = (localWallet.gold_coins || 0) + awardedCoins;
-
-      await supabase.from('student_wallets').upsert({
-        student_id: studentId,
-        tokens: resultingTokens,
-        gold_coins: resultingCoins,
-        total_earned: (localWallet.total_earned || 0) + awardedCoins,
-        updated_at: new Date().toISOString(),
-      });
-
-      await supabase.from('coin_transactions').insert({
-        student_id: studentId,
-        amount: -convertedTokens,
-        activity_type: 'token_conversion',
-        reference_id: `conv_${Date.now()}`,
-        description: `Converted ${convertedTokens.toLocaleString()} Tokens into ${awardedCoins} Gold Coin(s)`,
-      });
+      return { success: false, message: 'Token conversion service unavailable. Please try again.' };
     }
-
-    // Keep users table in sync with wallet
-    try {
-      await supabase.from('users').update({
-        tokens: resultingTokens,
-        gold_coins: resultingCoins,
-        coins: resultingCoins,
-      }).eq('id', studentId);
-    } catch (_) {}
 
     // Update local cache
     const updatedWallet: StudentWallet = {
@@ -1024,8 +773,10 @@ export async function fetchUserRedemptions(studentId: string): Promise<UserRedem
   try {
     const { data, error } = await supabase
       .from('reward_redemptions')
-      .select('*')
-      .eq('student_id', studentId);
+      .select('id, student_id, reward_id, coin_cost, status, certificate_id, created_at')
+      .eq('student_id', studentId)
+      .order('created_at', { ascending: false })
+      .limit(100);
 
     if (!error && data) {
       await AsyncStorage.setItem(cacheKey, JSON.stringify(data));
@@ -1056,23 +807,8 @@ export async function redeemReward(
       return { success: false, message: 'Reward item not found' };
     }
 
-    const isFallbackId = rewardId.startsWith('cat_');
-
-    if (isFallbackId) {
-      // Offline/local fallback logic
-      const localWallet = await fetchStudentWallet(studentId);
-      if ((localWallet.gold_coins || 0) < item.coin_cost) {
-        return { success: false, message: `Insufficient Gold Coins. You need ${item.coin_cost} Gold Coins to redeem this item.` };
-      }
-      const newCoins = localWallet.gold_coins - item.coin_cost;
-      const updatedWallet: StudentWallet = {
-        ...localWallet,
-        gold_coins: newCoins,
-        total_redeemed: (localWallet.total_redeemed || 0) + item.coin_cost,
-        updated_at: new Date().toISOString(),
-      };
-      await AsyncStorage.setItem(`@feedx_wallet_${studentId}`, JSON.stringify(updatedWallet));
-      return { success: true, message: `Successfully redeemed ${item.title}!` };
+    if (rewardId.startsWith('cat_')) {
+      return { success: false, message: 'This reward is unavailable. Please refresh the catalog.' };
     }
 
     // Call atomic RPC function in Database
@@ -1113,13 +849,6 @@ export async function redeemReward(
       description: `Redeemed reward: ${res.reward_title}`,
       created_at: new Date().toISOString(),
     };
-
-    try {
-      await supabase.from('users').update({
-        gold_coins: newCoins,
-        coins: newCoins,
-      }).eq('id', studentId);
-    } catch (_) {}
 
     const currentTxs = await fetchCoinTransactions(studentId);
     await AsyncStorage.setItem(`@feedx_wallet_${studentId}`, JSON.stringify(updatedWallet));

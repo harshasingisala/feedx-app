@@ -1,6 +1,7 @@
 import { Tabs, Redirect, useRouter, usePathname, useFocusEffect, useNavigation } from 'expo-router';
+import { FeedxAlert } from '@/context/DialogContext';
 import React, { useEffect, useCallback } from 'react';
-import { StyleSheet, Platform, BackHandler, Alert, View } from 'react-native';
+import { StyleSheet, Platform, BackHandler, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONT_FAMILY } from '@/constants/theme';
@@ -14,6 +15,7 @@ import {
   LayoutGrid,
 } from 'lucide-react-native';
 import HapticTab from '@/components/haptic-tab';
+import { FloatingTabBarBackground } from '@/components/ui/FloatingTabBarBackground';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useQueryClient } from '@tanstack/react-query';
@@ -48,12 +50,12 @@ const TabIcon = React.memo(function TabIcon({ icon, focused }: TabIconProps) {
       : 'transparent',
     borderColor: focused
       ? isDark
-        ? 'rgba(11, 99, 246, 0.36)'
-        : 'rgba(11, 99, 246, 0.16)'
+        ? 'rgba(0, 85, 255, 0.36)'
+        : 'rgba(0, 85, 255, 0.16)'
       : 'transparent',
   }));
 
-  const iconColor = focused ? colors.primary : colors.tabInactive;
+  const iconColor = focused ? colors.primaryText : colors.tabInactive;
   const strokeWidth = focused ? 2.2 : 1.85;
   const size = 22;
 
@@ -188,7 +190,7 @@ export default function TabLayout() {
           return true;
         }
 
-        Alert.alert(
+        FeedxAlert.alert(
           'Exit FEEDX?',
           'Are you sure you want to exit the application?',
           [
@@ -242,28 +244,7 @@ export default function TabLayout() {
         tabBarInactiveTintColor: colors.tabInactive,
         tabBarButton: (props: any) => <HapticTab {...props} />,
         tabBarShowLabel: true,
-        tabBarBackground: () => (
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                borderRadius: 33,
-                overflow: 'hidden',
-                backgroundColor: colors.navBg,
-                borderWidth: 1,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            {Platform.OS !== 'web' && (
-              <BlurView
-                intensity={55}
-                tint={isDark ? 'dark' : 'light'}
-                style={StyleSheet.absoluteFill}
-              />
-            )}
-          </View>
-        ),
+        tabBarBackground: () => <FloatingTabBarBackground />,
         tabBarLabelStyle: {
           fontFamily: FONT_FAMILY.bodyMedium,
           fontSize: isSmallPhone ? 10 : 11,
@@ -381,8 +362,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderWidth: 0,
     borderRadius: 33,
-    elevation: 10,
-    shadowColor: '#101626',
+    shadowColor: '#111111',
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 18,
   },
@@ -395,9 +375,9 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   iconBox: {
-    width: 48,
-    height: 30,
-    borderRadius: 15,
+    width: 42,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

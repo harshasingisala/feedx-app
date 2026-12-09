@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export interface FeedxTokenProps {
@@ -34,10 +33,7 @@ export function FeedxToken({ size = 'md', customSize, showGlow = false }: FeedxT
         showGlow && styles.glowShadow,
       ]}
     >
-      <LinearGradient
-        colors={['#FCD34D', '#F59E0B', '#D97706']}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
+      <View
         style={[
           styles.outerRing,
           {
@@ -45,30 +41,29 @@ export function FeedxToken({ size = 'md', customSize, showGlow = false }: FeedxT
             height: diameter,
             borderRadius: diameter / 2,
             borderWidth: borderWidth,
-            borderColor: '#FEF3C7',
+            borderColor: '#FFF1E2',
+            backgroundColor: '#FF8000',
           },
         ]}
       >
-        <LinearGradient
-          colors={['#F59E0B', '#B45309']}
-          start={{ x: 0.3, y: 0.1 }}
-          end={{ x: 0.8, y: 0.9 }}
+        <View
           style={[
             styles.innerCore,
             {
               width: diameter - borderWidth * 3.5,
               height: diameter - borderWidth * 3.5,
               borderRadius: (diameter - borderWidth * 3.5) / 2,
+              backgroundColor: '#FF8000',
             },
           ]}
         >
           <MaterialCommunityIcons
             name="alpha-f-circle"
             size={iconSize}
-            color="#FEF3C7"
+            color="#FFFFFF"
           />
-        </LinearGradient>
-      </LinearGradient>
+        </View>
+      </View>
     </View>
   );
 }
@@ -79,9 +74,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   glowShadow: {
-    shadowColor: '#F59E0B',
+    shadowColor: '#FF8000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.45,
+    shadowOpacity: 0.35,
     shadowRadius: 8,
     elevation: 4,
   },
@@ -93,7 +88,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 0.5,
-    borderColor: 'rgba(254, 243, 199, 0.4)',
+    borderColor: 'rgba(255, 241, 229, 0.55)',
   },
 });
 

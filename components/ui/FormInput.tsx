@@ -67,13 +67,13 @@ export const FormInput: React.FC<FormInputProps> = ({
     const isFocused = focusProgress.value > 0.5;
     return {
       borderColor: error
-        ? '#EF4444'
+        ? colors.danger
         : isFocused
         ? colors.primary
         : colors.inputBorder,
       shadowColor: colors.primary,
       shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: focusProgress.value * 0.25,
+      shadowOpacity: focusProgress.value * 0.16,
       shadowRadius: 6,
       elevation: isFocused ? 2 : 0,
     };
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   asterisk: {
-    color: '#DC2626',
+    color: '#A94300',
     fontWeight: '700',
   },
   charCount: {
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     color: '#A94300',
   },
   charCountError: {
-    color: '#DC2626',
+    color: '#A94300',
   },
   inputWrapper: {
     flexDirection: 'row',
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     height: 50,
   },
   inputErrorBorder: {
-    borderColor: '#DC2626',
+    borderColor: '#A94300',
   },
   input: {
     flex: 1,

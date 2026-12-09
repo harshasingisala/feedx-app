@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Linking, Platform } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Linking, Platform } from 'react-native';
 import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { adminDeleteOpportunity, adminListOpportunities, adminUpsertOpportunity } from '@/services/supabaseService';
@@ -54,22 +55,27 @@ export default function PlacementHub() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
     // Real-time Corporate Sync
     const channel = supabase.channel('placement-sync-rt')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'opportunities' }, loadData)
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
   }, [user?.college_id]);
 
   const handleSave = async () => {
     if (!form.title.trim() || !form.company.trim()) {
-      Alert.alert('Incomplete Draft', 'Position and Company are mandatory for placement sync.');
+      FeedxAlert.alert('Incomplete Draft', 'Position and Company are mandatory for placement sync.');
       return;
     }
     const finalType = selectedOppType === 'Other' ? customOppType.trim() : selectedOppType;
     if (selectedOppType === 'Other' && !finalType) {
-      Alert.alert('Validation Error', 'Please specify the custom opportunity category.');
+      FeedxAlert.alert('Validation Error', 'Please specify the custom opportunity category.');
       return;
     }
 
@@ -87,13 +93,13 @@ export default function PlacementHub() {
         description: form.description.trim(),
         college_id: user?.college_id || null,
       });
-      Alert.alert('Corporate Sync Success', 'Career opportunity successfully published to student feed.');
+      FeedxAlert.alert('Corporate Sync Success', 'Career opportunity successfully published to student feed.');
       setForm({ id: '', title: '', company: '', type: 'Full-time', stipend: '', deadline: '', eligible_branches: 'All', apply_link: '', description: '' });
       setSelectedOppType('Full-time');
       setCustomOppType('');
       loadData();
     } catch (e: any) {
-      Alert.alert('Sync Failed', e.message);
+      FeedxAlert.alert('Sync Failed', e.message);
     } finally {
       setSyncing(false);
     }
@@ -328,7 +334,7 @@ const styles = StyleSheet.create({
   headerInfo: { flex: 1 },
   headerTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#10B981' },
+  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#0055FF' },
   statusText: { fontSize: 10, fontFamily: FONT_FAMILY.bodyBold, letterSpacing: 1 },
   logoBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   formSection: { padding: 20 },

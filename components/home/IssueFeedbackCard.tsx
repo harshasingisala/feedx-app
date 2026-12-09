@@ -19,7 +19,7 @@ export function IssueFeedbackCard() {
       >
         <View style={styles.innerRow}>
           <View style={styles.iconCircle}>
-            <MaterialCommunityIcons name="shield-alert" size={24} color="#14B8A6" />
+            <MaterialCommunityIcons name="shield-alert" size={24} color="#0055FF" />
           </View>
 
           <View style={styles.textWrap}>
@@ -36,7 +36,7 @@ export function IssueFeedbackCard() {
 
           <View style={styles.openBtn}>
             <Text style={styles.openBtnText}>Open</Text>
-            <Feather name="arrow-right" size={14} color="#14B8A6" />
+            <Feather name="arrow-right" size={14} color="#0055FF" />
           </View>
         </View>
       </TouchableOpacity>
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#14B8A6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   title: {
@@ -101,6 +101,6 @@ const styles = StyleSheet.create({
   openBtnText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#14B8A6',
+    color: '#0055FF',
   },
 });

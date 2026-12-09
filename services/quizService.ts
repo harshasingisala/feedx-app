@@ -524,10 +524,13 @@ function getMockDataStructuresQuiz(): DailyQuiz {
 // 2. Get or Create Student Quiz Attempt
 export async function getOrCreateAttempt(userId: string, quizId: string): Promise<QuizAttempt | null> {
   try {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(quizId) && 
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(quizId) &&
                    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId);
 
     if (!isUuid) {
+      if (!__DEV__) {
+        return null;
+      }
       const fallbackId = `attempt_${quizId}_${userId}`;
       const cached = await AsyncStorage.getItem(`@quiz_attempt_${fallbackId}`);
       if (cached) {
@@ -546,66 +549,21 @@ export async function getOrCreateAttempt(userId: string, quizId: string): Promis
       return fallbackAttempt;
     }
 
-    const { data: existing, error } = await supabase
-      .from('daily_quiz_attempts')
-      .select('*')
-      .or(`user_id.eq.${userId},student_id.eq.${userId}`)
-      .eq('quiz_id', quizId)
-      .maybeSingle();
-
-    if (existing) {
-      return existing;
+    const { data, error } = await supabase.rpc('start_or_get_quiz_attempt', {
+      p_quiz_id: quizId,
+    });
+    if (error) {
+      console.error('[QuizService] start_or_get_quiz_attempt failed:', error.message);
+      return null;
     }
-
-    const { data: created, error: createErr } = await supabase
-      .from('daily_quiz_attempts')
-      .insert({
-        user_id: userId,
-        student_id: userId,
-        quiz_id: quizId,
-        status: 'IN_PROGRESS',
-        current_question: 1,
-      })
-      .select('*')
-      .single();
-
-    if (createErr) {
-      console.error('[QuizService] Error creating attempt, falling back:', createErr.message);
-      const fallbackId = `attempt_${quizId}_${userId}`;
-      const fallbackAttempt: QuizAttempt = {
-        id: fallbackId,
-        quiz_id: quizId,
-        user_id: userId,
-        current_question: 1,
-        score: 0,
-        status: 'IN_PROGRESS',
-        coins_awarded: 0,
-      };
-      await AsyncStorage.setItem(`@quiz_attempt_${fallbackId}`, JSON.stringify(fallbackAttempt));
-      return fallbackAttempt;
-    }
-
-    return created;
+    return data as QuizAttempt;
   } catch (err) {
-    console.error('[QuizService] getOrCreateAttempt exception, falling back:', err);
-    const fallbackId = `attempt_${quizId}_${userId}`;
-    const fallbackAttempt: QuizAttempt = {
-      id: fallbackId,
-      quiz_id: quizId,
-      user_id: userId,
-      current_question: 1,
-      score: 0,
-      status: 'IN_PROGRESS',
-      coins_awarded: 0,
-    };
-    try {
-      await AsyncStorage.setItem(`@quiz_attempt_${fallbackId}`, JSON.stringify(fallbackAttempt));
-    } catch (_) {}
-    return fallbackAttempt;
+    console.error('[QuizService] getOrCreateAttempt exception:', err);
+    return null;
   }
 }
 
-// 3. Save Question Answer Progress (Idempotent)
+// 3. Save Question Answer Progress (Idempotent, server-authorized RPC)
 export async function saveQuizAnswer(
   attemptId: string,
   questionId: string,
@@ -614,13 +572,11 @@ export async function saveQuizAnswer(
   questionNumber: number
 ): Promise<boolean> {
   try {
-    // Save to Local Cache for Offline Resume
     await AsyncStorage.setItem(
       `@quiz_answer_${attemptId}_${questionId}`,
       selectedOption
     );
 
-    // Update attempt current_question in AsyncStorage if it is cached
     const cachedAttempt = await AsyncStorage.getItem(`@quiz_attempt_${attemptId}`);
     if (cachedAttempt) {
       const att = JSON.parse(cachedAttempt);
@@ -632,25 +588,13 @@ export async function saveQuizAnswer(
                    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(questionId);
 
     if (isUuid) {
-      // Save to Database
-      const { error: ansErr } = await supabase.from('daily_quiz_answers').upsert(
-        {
-          attempt_id: attemptId,
-          question_id: questionId,
-          user_id: userId,
-          student_id: userId,
-          selected_option: selectedOption,
-        },
-        { onConflict: 'attempt_id,question_id' }
-      );
-      if (ansErr) throw ansErr;
-
-      // Update current question number progress on attempt
-      const { error: attErr } = await supabase
-        .from('daily_quiz_attempts')
-        .update({ current_question: questionNumber, updated_at: new Date().toISOString() })
-        .eq('id', attemptId);
-      if (attErr) throw attErr;
+      const { error: rpcErr } = await supabase.rpc('save_quiz_answer_secure', {
+        p_attempt_id: attemptId,
+        p_question_id: questionId,
+        p_selected_option: selectedOption,
+        p_question_number: questionNumber,
+      });
+      if (rpcErr) throw rpcErr;
     }
 
     return true;
@@ -660,111 +604,54 @@ export async function saveQuizAnswer(
   }
 }
 
-// 4. Submit Quiz Attempt & Award Coins (RPC with resilient client fallback)
+// 4. Submit Quiz Attempt & Award Coins (Server-authoritative grading & reward RPC)
 export async function submitQuizAttempt(
   attemptId: string,
   options?: { isDaily?: boolean; source?: string }
 ): Promise<{ success: boolean; score?: number; coins_awarded?: number; already_completed?: boolean }> {
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(attemptId);
+  const isDaily = options?.isDaily !== undefined
+    ? options.isDaily
+    : (options?.source === 'daily_mission' || options?.source !== 'explore');
+
   try {
     if (isUuid) {
       const { data, error } = await supabase.rpc('submit_daily_quiz_attempt', {
         p_attempt_id: attemptId,
+        p_is_daily: isDaily,
       });
 
-      if (!error && data) {
-        return data;
+      if (error || !data) {
+        console.error('[QuizService] submit_daily_quiz_attempt failed:', error?.message);
+        return { success: false, score: 0, coins_awarded: 0 };
       }
-    }
-  } catch (rpcErr) {
-    console.warn('[QuizService] RPC submit failed, using client fallback:', rpcErr);
-  }
 
-  // Resilient Client Fallback Strategy (used for both mock quizzes and if RPC fails)
-  try {
-    let userId = 'guest';
-    let quizId = '';
-    let status = 'IN_PROGRESS';
+      if (data.success) {
+        await AsyncStorage.setItem(`@quiz_attempt_${attemptId}`, JSON.stringify({
+          id: attemptId,
+          status: 'COMPLETED',
+          score: data.score || 0,
+          coins_awarded: data.coins_awarded || 0,
+          completed_at: new Date().toISOString(),
+        }));
+      }
+
+      return data;
+    }
+
+    // Non-UUID sample fallback is strictly offline/practice in __DEV__ and never calls awardActivity.
+    if (!__DEV__) {
+      return { success: false, score: 0, coins_awarded: 0 };
+    }
 
     const cachedAttempt = await AsyncStorage.getItem(`@quiz_attempt_${attemptId}`);
-    if (cachedAttempt) {
-      const att = JSON.parse(cachedAttempt);
-      userId = att.user_id;
-      quizId = att.quiz_id;
-      status = att.status;
-    }
-
-    // Determine whether this is a Daily Mission quiz (50 tokens) or Explore quiz (15 tokens)
-    const isDaily = options?.isDaily !== undefined 
-      ? options.isDaily 
-      : (options?.source === 'daily_mission' || options?.source !== 'explore');
-    const tokenReward = isDaily ? 50 : 15;
-    const activityType = isDaily ? 'home_daily_quiz' : 'explore_quiz';
-    const todayStr = getCalendarDateString();
-    const refId = isDaily ? `daily_quiz_${userId}_${todayStr}` : `explore_quiz_${quizId}_${userId}_${todayStr}`;
-
-    if (status === 'COMPLETED') {
-      const att = cachedAttempt ? JSON.parse(cachedAttempt) : {};
+    const att = cachedAttempt ? JSON.parse(cachedAttempt) : {};
+    if (att.status === 'COMPLETED') {
       return { success: true, score: att.score || 0, coins_awarded: 0, already_completed: true };
     }
-
-    // Retrieve the quiz to check correct options
-    const quiz = await fetchTodayQuiz(quizId);
-    const questions = quiz?.questions || [];
-    let correctCount = 0;
-
-    if (questions.length > 0) {
-      for (const q of questions) {
-        const stored = await AsyncStorage.getItem(`@quiz_answer_${attemptId}_${q.id}`);
-        const selected = String(stored || '').trim().toUpperCase();
-        const target = String(q.correct_option || '').trim().toUpperCase();
-        if (selected && target && selected === target) {
-          correctCount++;
-        }
-      }
-    }
-
-    const calculatedScore = correctCount;
-
-    // Update in database if it is UUID
-    if (isUuid) {
-      await supabase
-        .from('daily_quiz_attempts')
-        .update({
-          status: 'COMPLETED',
-          score: calculatedScore,
-          completed_at: new Date().toISOString(),
-          coins_awarded: tokenReward,
-        })
-        .eq('id', attemptId);
-    }
-
-    // Update in AsyncStorage
-    const updatedAttempt = {
-      id: attemptId,
-      quiz_id: quizId,
-      user_id: userId,
-      current_question: questions.length,
-      score: calculatedScore,
-      status: 'COMPLETED' as const,
-      coins_awarded: tokenReward,
-      completed_at: new Date().toISOString(),
-    };
-    await AsyncStorage.setItem(`@quiz_attempt_${attemptId}`, JSON.stringify(updatedAttempt));
-    await AsyncStorage.setItem(`@completed_quiz_${userId || 'guest'}_${quizId}`, 'true');
-
-    // Award FEEDX Tokens authoritatively according to matrix (Today's Mission: 50, Explore: 15)
-    if (userId && userId !== 'guest' && userId !== 'guest_user') {
-      await awardActivity(userId, activityType, tokenReward, tokenReward, refId);
-    }
-
-    return {
-      success: true,
-      score: calculatedScore,
-      coins_awarded: tokenReward,
-    };
+    return { success: true, score: 0, coins_awarded: 0 };
   } catch (err) {
-    console.error('[QuizService] submitQuizAttempt fallback exception:', err);
+    console.error('[QuizService] submitQuizAttempt exception:', err);
     return {
       success: false,
       score: 0,

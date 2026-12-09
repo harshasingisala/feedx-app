@@ -183,14 +183,14 @@ export default function GamificationDashboard() {
       {/* Header Info */}
       <View style={styles.headerRow}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <FontAwesome5 name="chart-line" size={14} color="#3B82F6" />
+          <FontAwesome5 name="chart-line" size={14} color="#0055FF" />
           <Text style={[styles.seasonTitle, { color: colors.textPrimary }]}>STUDENT PERFORMANCE</Text>
         </View>
         <TouchableOpacity 
           style={[styles.walletBtn, { backgroundColor: isDark ? 'rgba(234, 179, 8, 0.12)' : '#FEF08A' }]}
           onPress={() => router.push('/rewards')}
-          onPressIn={() => { scale.value = withSpring(0.97); }}
-          onPressOut={() => { scale.value = withSpring(1); }}
+          onPressIn={() => { scale.set(withSpring(0.97)); }}
+          onPressOut={() => { scale.set(withSpring(1)); }}
         >
           <MaterialCommunityIcons name="wallet-outline" size={13} color="#854D0E" />
           <Text style={styles.walletBtnText}>Wallet</Text>
@@ -199,7 +199,7 @@ export default function GamificationDashboard() {
 
       {/* Grid Stats */}
       <View style={styles.statsGrid}>
-        <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC', borderColor: colors.border }]}>
+        <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F5F6F8', borderColor: colors.border }]}>
           <Text style={[styles.statValue, { color: colors.textPrimary }]}>{xpPoints}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
             <MaterialCommunityIcons name="star-outline" size={12} color={colors.textMuted} />
@@ -207,26 +207,26 @@ export default function GamificationDashboard() {
           </View>
         </View>
 
-        <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC', borderColor: colors.border }]}>
-          <Text style={[styles.statValue, { color: '#EAB308' }]}>{coins}</Text>
+        <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F5F6F8', borderColor: colors.border }]}>
+          <Text style={[styles.statValue, { color: '#FF8000' }]}>{coins}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <MaterialCommunityIcons name="circle-multiple-outline" size={12} color="#EAB308" />
+            <MaterialCommunityIcons name="circle-multiple-outline" size={12} color="#FF8000" />
             <Text style={[styles.statLabel, { color: colors.textMuted }]}>Coins</Text>
           </View>
         </View>
 
-        <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC', borderColor: colors.border }]}>
-          <Text style={[styles.statValue, { color: '#EF4444' }]}>{currentStreak}d</Text>
+        <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F5F6F8', borderColor: colors.border }]}>
+          <Text style={[styles.statValue, { color: '#FF8000' }]}>{currentStreak}d</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <MaterialCommunityIcons name="fire" size={12} color="#EF4444" />
+            <MaterialCommunityIcons name="fire" size={12} color="#FF8000" />
             <Text style={[styles.statLabel, { color: colors.textMuted }]}>Streak</Text>
           </View>
         </View>
 
-        <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F8FAFC', borderColor: colors.border }]}>
-          <Text style={[styles.statValue, { color: '#3B82F6' }]}>{userLevel}</Text>
+        <View style={[styles.statBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#F5F6F8', borderColor: colors.border }]}>
+          <Text style={[styles.statValue, { color: '#0055FF' }]}>{userLevel}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <MaterialCommunityIcons name="shield-star-outline" size={12} color="#3B82F6" />
+            <MaterialCommunityIcons name="shield-star-outline" size={12} color="#0055FF" />
             <Text style={[styles.statLabel, { color: colors.textMuted }]}>Level</Text>
           </View>
         </View>
@@ -249,8 +249,8 @@ export default function GamificationDashboard() {
           </View>
           <Text style={[styles.sectionValue, { color: colors.textSecondary }]}>{todayPoints} / {dailyGoal} Points</Text>
         </View>
-        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }]}>
-          <View style={[styles.progressBar, { width: `${progressPercent}%`, backgroundColor: '#10B981' }]} />
+        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E5EB' }]}>
+          <View style={[styles.progressBar, { width: `${progressPercent}%`, backgroundColor: '#0055FF' }]} />
         </View>
         <Text style={[styles.sectionFooter, { color: colors.textMuted }]}>
           {todayPoints >= dailyGoal ? `Daily Goal Complete! +${todayPoints} Points earned` : `${remainingPoints} Points remaining`}
@@ -270,8 +270,8 @@ export default function GamificationDashboard() {
           </View>
           <Text style={[styles.sectionValue, { color: colors.textSecondary }]}>{roadmapData.progressPercent}% Completed</Text>
         </View>
-        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }]}>
-          <View style={[styles.progressBar, { width: `${roadmapData.progressPercent}%`, backgroundColor: '#3B82F6' }]} />
+        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E5EB' }]}>
+          <View style={[styles.progressBar, { width: `${roadmapData.progressPercent}%`, backgroundColor: '#0055FF' }]} />
         </View>
         <Text style={[styles.sectionFooter, { color: colors.textMuted }]}>
           {roadmapData.hasRoadmap ? `${roadmapData.daysRemaining} Days Remaining (${roadmapData.progressPercent}% Done)` : 'Create your career plan now'}
@@ -289,12 +289,12 @@ export default function GamificationDashboard() {
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Progress to Next Gold Coin</Text>
             <Ionicons name="chevron-forward" size={12} color={colors.textMuted} />
           </View>
-          <Text style={[styles.sectionValue, { color: '#F59E0B' }]}>
+          <Text style={[styles.sectionValue, { color: '#FF8000' }]}>
             {(tokens % 1000)} / 1,000 Tokens ({Math.round(((tokens % 1000) / 1000) * 100)}%)
           </Text>
         </View>
-        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }]}>
-          <View style={[styles.progressBar, { width: `${Math.min(((tokens % 1000) / 1000) * 100, 100)}%`, backgroundColor: '#F59E0B' }]} />
+        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E5EB' }]}>
+          <View style={[styles.progressBar, { width: `${Math.min(((tokens % 1000) / 1000) * 100, 100)}%`, backgroundColor: '#FF8000' }]} />
         </View>
         <Text style={[styles.sectionFooter, { color: colors.textMuted }]}>
           {Math.floor(tokens / 1000)} Earned Coins • {1000 - (tokens % 1000)} Tokens remaining for next coin
@@ -314,8 +314,8 @@ export default function GamificationDashboard() {
           </View>
           <Text style={[styles.sectionValue, { color: colors.textSecondary }]}>{coins} / {nextMilestone.coinsRequired} Coins</Text>
         </View>
-        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }]}>
-          <View style={[styles.progressBar, { width: `${nextMilestone.progressPercent}%`, backgroundColor: '#F59E0B' }]} />
+        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E5EB' }]}>
+          <View style={[styles.progressBar, { width: `${nextMilestone.progressPercent}%`, backgroundColor: '#FF8000' }]} />
         </View>
         <Text style={[styles.sectionFooter, { color: colors.textMuted }]}>
           {coins >= nextMilestone.coinsRequired 
@@ -337,8 +337,8 @@ export default function GamificationDashboard() {
           </View>
           <Text style={[styles.sectionValue, { color: colors.textSecondary }]}>{weeklyProgress.percent}%</Text>
         </View>
-        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }]}>
-          <View style={[styles.progressBar, { width: `${weeklyProgress.percent}%`, backgroundColor: '#8B5CF6' }]} />
+        <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#E2E5EB' }]}>
+          <View style={[styles.progressBar, { width: `${weeklyProgress.percent}%`, backgroundColor: '#0055FF' }]} />
         </View>
         <Text style={[styles.sectionFooter, { color: colors.textMuted }]}>
           {weeklyProgress.daysComplete} / 7 Days Complete (Current Bonus: +{weeklyProgress.percent >= 100 ? '1000' : weeklyProgress.percent >= 80 ? '850' : weeklyProgress.percent >= 60 ? '600' : '0'} Points)
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   walletBtnText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#D97706',
+    color: '#FF8000',
   },
   statsGrid: {
     flexDirection: 'row',

@@ -27,10 +27,11 @@ export function OptimizedImage({
   const rawUri = typeof source === 'string' ? source.trim() : (source?.uri ? String(source.uri).trim() : '');
   
   React.useEffect(() => {
-    setError(false);
+    const timer = setTimeout(() => setError(false), 0);
     if (rawUri && rawUri.startsWith('http')) {
       Image.prefetch(rawUri).catch(() => {});
     }
+    return () => clearTimeout(timer);
   }, [rawUri]);
 
   const processedUri = (rawUri.includes('drive.google.com') || rawUri.includes('googleusercontent.com'))

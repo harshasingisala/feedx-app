@@ -28,6 +28,15 @@ import { resolveCommunityMedia, resolveSingleMediaUrl, isVideoFormat } from '@/u
 // Global audio state shared across the community feed (matching Instagram behavior)
 let globalFeedMuted = false;
 
+function configureVideoPlayer(
+  p: ReturnType<typeof useVideoPlayer>,
+  opts: { loop?: boolean; muted?: boolean; volume?: number }
+) {
+  if (opts.loop !== undefined) p.loop = opts.loop;
+  if (opts.muted !== undefined) p.muted = opts.muted;
+  if (opts.volume !== undefined) p.volume = opts.volume;
+}
+
 interface VideoPostCardProps {
   videoUrl?: string;
   thumbnailUrl?: string;
@@ -124,7 +133,7 @@ export function VideoPostCard({
   // Reset buffering and pause if card is scrolled off-screen
   useEffect(() => {
     if (!isActive) {
-      setIsBuffering(false);
+      const resetTimer = setTimeout(() => setIsBuffering(false), 0);
       if (bufferingTimerRef.current) {
         clearTimeout(bufferingTimerRef.current);
         bufferingTimerRef.current = null;
@@ -132,6 +141,7 @@ export function VideoPostCard({
       try {
         if (player) player.pause();
       } catch (_) {}
+      return () => clearTimeout(resetTimer);
     }
   }, [isActive, player]);
 
@@ -214,8 +224,7 @@ export function VideoPostCard({
     lastSyncedSourceRef.current = activeStreamSource;
     try {
       player.replace(activeStreamSource);
-      player.loop = true;
-      player.muted = isMuted;
+      configureVideoPlayer(player, { loop: true, muted: isMuted });
       if (isActive && !isUserPaused) {
         player.play();
       }
@@ -230,10 +239,11 @@ export function VideoPostCard({
 
     if (isActive && !isUserPaused) {
       try {
-        player.muted = globalFeedMuted;
-        setIsMuted(globalFeedMuted);
+        configureVideoPlayer(player, { muted: globalFeedMuted });
         player.play();
       } catch (_) {}
+      const syncTimer = setTimeout(() => setIsMuted(globalFeedMuted), 0);
+      return () => clearTimeout(syncTimer);
     } else {
       try {
         player.pause();
@@ -373,10 +383,12 @@ export function VideoPostCard({
     setIsMuted(nextMuted);
 
     try {
-      player.muted = nextMuted;
-      if (!nextMuted) {
-        player.volume = 1.0;
-        if (!isPlaying && !isUserPaused) player.play();
+      configureVideoPlayer(
+        player,
+        nextMuted ? { muted: nextMuted } : { muted: nextMuted, volume: 1.0 }
+      );
+      if (!nextMuted && !isPlaying && !isUserPaused) {
+        player.play();
       }
     } catch (_) {}
 
@@ -495,7 +507,7 @@ export function VideoPostCard({
             {/* Subtle Buffering Indicator - only when active, not playing, and not in error */}
             {isBuffering && isActive && !hasPlaybackError && !isPlaying && (
               <View style={styles.bufferingOverlay} pointerEvents="none">
-                <ActivityIndicator size="small" color="#3B82F6" />
+                <ActivityIndicator size="small" color="#0055FF" />
               </View>
             )}
 

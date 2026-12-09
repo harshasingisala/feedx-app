@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 
 export interface CategoryItem {
   id: string;
@@ -13,22 +12,22 @@ export interface CategoryItem {
 }
 
 export const INNOVATION_CATEGORIES: CategoryItem[] = [
-  { id: 'ai', name: 'Artificial Intelligence', icon: 'robot-industrial', iconType: 'mci', gradient: ['#3B82F6', '#1D4ED8'], desc: 'LLMs, Neural Networks, Computer Vision' },
-  { id: 'ml', name: 'Machine Learning', icon: 'brain', iconType: 'mci', gradient: ['#8B5CF6', '#6D28D9'], desc: 'Predictive Models, Analytics, AutoML' },
-  { id: 'datascience', name: 'Data Science', icon: 'chart-box-outline', iconType: 'mci', gradient: ['#0284C7', '#0369A1'], desc: 'Big Data, Visualizations, Statistics' },
-  { id: 'cybersecurity', name: 'Cyber Security', icon: 'shield-lock-outline', iconType: 'mci', gradient: ['#EF4444', '#B91C1C'], desc: 'Ethical Hacking, Network Defense, Cryptography' },
-  { id: 'cloud', name: 'Cloud Computing', icon: 'cloud-tags', iconType: 'mci', gradient: ['#06B6D4', '#0E7490'], desc: 'Serverless, Microservices, DevOps' },
-  { id: 'iot', name: 'IoT', icon: 'chip', iconType: 'mci', gradient: ['#10B981', '#047857'], desc: 'Embedded Hardware, Smart Sensors, Microcontrollers' },
-  { id: 'robotics', name: 'Robotics', icon: 'robot', iconType: 'mci', gradient: ['#F59E0B', '#B45309'], desc: 'Drones, Mechatronics, Autonomous Systems' },
-  { id: 'electronics', name: 'Electronics', icon: 'memory', iconType: 'mci', gradient: ['#F43F5E', '#BE123C'], desc: 'VLSI, Circuit Design, PCBs, Microprocessors' },
+  { id: 'ai', name: 'Artificial Intelligence', icon: 'robot-industrial', iconType: 'mci', gradient: ['#0055FF', '#064CC4'], desc: 'LLMs, Neural Networks, Computer Vision' },
+  { id: 'ml', name: 'Machine Learning', icon: 'brain', iconType: 'mci', gradient: ['#0055FF', '#064CC4'], desc: 'Predictive Models, Analytics, AutoML' },
+  { id: 'datascience', name: 'Data Science', icon: 'chart-box-outline', iconType: 'mci', gradient: ['#064CC4', '#0369A1'], desc: 'Big Data, Visualizations, Statistics' },
+  { id: 'cybersecurity', name: 'Cyber Security', icon: 'shield-lock-outline', iconType: 'mci', gradient: ['#FF8000', '#A94300'], desc: 'Ethical Hacking, Network Defense, Cryptography' },
+  { id: 'cloud', name: 'Cloud Computing', icon: 'cloud-tags', iconType: 'mci', gradient: ['#0055FF', '#0E7490'], desc: 'Serverless, Microservices, DevOps' },
+  { id: 'iot', name: 'IoT', icon: 'chip', iconType: 'mci', gradient: ['#0055FF', '#064CC4'], desc: 'Embedded Hardware, Smart Sensors, Microcontrollers' },
+  { id: 'robotics', name: 'Robotics', icon: 'robot', iconType: 'mci', gradient: ['#FF8000', '#A94300'], desc: 'Drones, Mechatronics, Autonomous Systems' },
+  { id: 'electronics', name: 'Electronics', icon: 'memory', iconType: 'mci', gradient: ['#FF8000', '#BE123C'], desc: 'VLSI, Circuit Design, PCBs, Microprocessors' },
   { id: 'mechanical', name: 'Mechanical', icon: 'cog', iconType: 'mci', gradient: ['#64748B', '#334155'], desc: 'CAD, Thermal, Automotive, Manufacturing' },
-  { id: 'civil', name: 'Civil', icon: 'office-building', iconType: 'mci', gradient: ['#78350F', '#451A03'], desc: 'Smart Infrastructure, Surveying, Structural' },
+  { id: 'civil', name: 'Civil', icon: 'office-building', iconType: 'mci', gradient: ['#A94300', '#451A03'], desc: 'Smart Infrastructure, Surveying, Structural' },
   { id: 'agriculture', name: 'Agriculture', icon: 'leaf', iconType: 'mci', gradient: ['#84CC16', '#4D7C0F'], desc: 'Precision Farming, Hydroponics, Agri-IoT' },
-  { id: 'healthcare', name: 'Healthcare', icon: 'hospital-building', iconType: 'mci', gradient: ['#14B8A6', '#0F766E'], desc: 'Telemedicine, Medical Devices, Health-Tech' },
-  { id: 'smart_campus', name: 'Smart Campus', icon: 'school-outline', iconType: 'mci', gradient: ['#A855F7', '#7E22CE'], desc: 'Campus Automation, Attendance AI, Digital ID' },
+  { id: 'healthcare', name: 'Healthcare', icon: 'hospital-building', iconType: 'mci', gradient: ['#0055FF', '#064CC4'], desc: 'Telemedicine, Medical Devices, Health-Tech' },
+  { id: 'smart_campus', name: 'Smart Campus', icon: 'school-outline', iconType: 'mci', gradient: ['#0055FF', '#7E22CE'], desc: 'Campus Automation, Attendance AI, Digital ID' },
   { id: 'blockchain', name: 'Blockchain', icon: 'currency-btc', iconType: 'mci', gradient: ['#F97316', '#C2410C'], desc: 'Smart Contracts, Web3, Distributed Ledgers' },
-  { id: 'arvr', name: 'AR/VR', icon: 'glasses', iconType: 'mci', gradient: ['#EC4899', '#BE185D'], desc: 'Spatial Computing, Virtual Labs, Metaverse' },
-  { id: 'open_innovation', name: 'Open Innovation', icon: 'lightbulb-on-outline', iconType: 'mci', gradient: ['#EAB308', '#A16207'], desc: 'Cross-disciplinary Startups & Moonshots' },
+  { id: 'arvr', name: 'AR/VR', icon: 'glasses', iconType: 'mci', gradient: ['#FF8000', '#A94300'], desc: 'Spatial Computing, Virtual Labs, Metaverse' },
+  { id: 'open_innovation', name: 'Open Innovation', icon: 'lightbulb-on-outline', iconType: 'mci', gradient: ['#FF8000', '#A94300'], desc: 'Cross-disciplinary Startups & Moonshots' },
   { id: 'others', name: 'Others', icon: 'hexagon-multiple-outline', iconType: 'mci', gradient: ['#475569', '#1E293B'], desc: 'General Innovations & Interdisciplinary' },
 ];
 
@@ -53,9 +52,9 @@ export default function InnovationCategories({ selectedCategory, onSelectCategor
               onPress={() => onSelectCategory(isSelected ? 'All' : cat.name)}
               activeOpacity={0.8}
             >
-              <LinearGradient colors={cat.gradient} style={styles.iconGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+              <View style={[styles.iconGradient, { backgroundColor: (cat.gradient)?.[0] }]}>
                 <MaterialCommunityIcons name={cat.icon as any} size={22} color="#FFF" />
-              </LinearGradient>
+              </View>
               <Text style={styles.categoryName} numberOfLines={1}>{cat.name}</Text>
               <Text style={styles.categoryDesc} numberOfLines={2}>{cat.desc}</Text>
             </TouchableOpacity>
@@ -96,8 +95,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   selectedCategoryCard: {
-    borderColor: '#3B82F6',
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    borderColor: '#0055FF',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
   },
   iconGradient: {
     width: 42,

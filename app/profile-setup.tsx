@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: COLORS.primary || '#3b82f6',
+    backgroundColor: COLORS.primary || '#0055FF',
     width: 28,
     height: 28,
     borderRadius: 14,
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   textAreaWrapper: { height: 110, alignItems: 'flex-start', paddingTop: 14 },
   textAreaIcon: { marginTop: 2 },
   textArea: { height: 80 },
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(239,68,68,0.1)', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)', marginBottom: 20 },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255, 128, 0,0.1)', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255, 128, 0,0.2)', marginBottom: 20 },
   errorText: { color: COLORS.danger, fontFamily: FONT_FAMILY.bodySemiBold, fontSize: 13, flex: 1 },
   cta: { height: 52, borderRadius: RADIUS.button, overflow: 'hidden', marginTop: 12, shadowColor: COLORS.primary, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 8 },
   ctaGradient: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.03)',
   },
   optionItemActive: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
   },
   optionText: {
     color: 'rgba(255,255,255,0.7)',
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   optionTextActive: {
-    color: '#0B63F6',
+    color: '#0055FF',
     fontFamily: FONT_FAMILY.bodyBold,
   },
 });

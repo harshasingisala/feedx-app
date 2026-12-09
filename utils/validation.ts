@@ -141,11 +141,12 @@ export function validateGoogleDriveOrImageUrl(url: string, fieldName: string = '
   }
 
   const isDrive = hostMatches(host, ['drive.google.com', 'docs.google.com', 'drive.usercontent.google.com']);
-  const isImageExt = /\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i.test(cleanUrl);
-  const isImageHost = hostMatches(host, ['imgur.com', 'i.imgur.com', 'cloudinary.com', 'res.cloudinary.com', 'postimg.cc', 'i.ibb.co']);
+  const isHttps = cleanUrl.toLowerCase().startsWith('https://');
+  const isImageExt = /\.(jpg|jpeg|png|webp)(\?.*)?$/i.test(cleanUrl);
+  const isImageHost = hostMatches(host, ['supabase.co', 'supabase.in']);
 
-  if (!isDrive && !isImageExt && !isImageHost) {
-    return { isValid: false, error: `${fieldName} must be a valid Google Drive link or image URL` };
+  if (!isHttps || (!isDrive && !isImageExt && !isImageHost)) {
+    return { isValid: false, error: `${fieldName} must be a valid HTTPS Google Drive or approved image URL` };
   }
 
   return { isValid: true, error: null };
@@ -482,10 +483,17 @@ export const INNOVATION_VALIDATION = {
 };
 
 /**
- * Strips PostgREST query filter characters (commas, parentheses, colons, quotes)
- * to prevent filter clause injection in string-interpolated .or() queries.
+ * Validates UUID v4/standard format before interpolating into PostgREST .or() filters
+ */
+export function isValidUUID(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.trim());
+}
+
+/**
+ * Strips PostgREST query filter operators and LIKE wildcards (commas, parens, colons, quotes, %, _, *)
+ * to prevent filter clause injection and wildcard DoS in .or() / .ilike() queries.
  */
 export function sanitizeFilterString(value: string | any): string {
   if (typeof value !== 'string') return '';
-  return value.replace(/[,():"'\\]/g, ' ').replace(/\s+/g, ' ').trim();
+  return value.replace(/[,():"'\\.*%_]/g, ' ').replace(/\s+/g, ' ').trim();
 }

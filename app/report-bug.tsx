@@ -1,15 +1,6 @@
 import React, { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -52,16 +43,16 @@ export default function ReportBugScreen() {
 
   const handleSubmitBug = async () => {
     if (!title.trim()) {
-      return Alert.alert('Validation Error', 'Please enter a bug title.');
+      return FeedxAlert.alert('Validation Error', 'Please enter a bug title.');
     }
     if (title.trim().length < 5) {
-      return Alert.alert('Validation Error', 'Bug title must be at least 5 characters.');
+      return FeedxAlert.alert('Validation Error', 'Bug title must be at least 5 characters.');
     }
     if (!description.trim()) {
-      return Alert.alert('Validation Error', 'Please describe the bug details.');
+      return FeedxAlert.alert('Validation Error', 'Please describe the bug details.');
     }
     if (description.trim().length < 15) {
-      return Alert.alert('Validation Error', 'Please provide a detailed description (minimum 15 characters).');
+      return FeedxAlert.alert('Validation Error', 'Please provide a detailed description (minimum 15 characters).');
     }
 
     setSubmitting(true);
@@ -91,7 +82,7 @@ export default function ReportBugScreen() {
       };
 
       const showSuccessAlert = () => {
-        Alert.alert(
+        FeedxAlert.alert(
           'Thank You!',
           'Your bug report has been successfully submitted and routed to the engineering team.',
           [{ text: 'OK', onPress: () => safeBack('/(tabs)') }]
@@ -168,7 +159,7 @@ export default function ReportBugScreen() {
       // Gracefully finish submission if RLS restricts public table writes
       showSuccessAlert();
     } catch (e: any) {
-      Alert.alert('Submission Failed', e.message || 'Unable to register bug report.');
+      FeedxAlert.alert('Submission Failed', e.message || 'Unable to register bug report.');
     } finally {
       setSubmitting(false);
     }
@@ -305,7 +296,7 @@ const styles = StyleSheet.create({
   scroll: { padding: 20, paddingBottom: 60 },
   noticeBanner: {
     flexDirection: 'row',
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
     borderWidth: 1,
     borderColor: '#FFB36B',
     borderRadius: RADIUS.card,
@@ -330,7 +321,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.card,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
     marginBottom: 20,
   },
   fieldGroup: { width: '100%', marginBottom: 16 },
@@ -345,21 +336,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 52,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
   },
-  input: { flex: 1, color: '#101626', fontSize: 14, fontFamily: FONT_FAMILY.bodyMedium },
+  input: { flex: 1, color: '#111111', fontSize: 14, fontFamily: FONT_FAMILY.bodyMedium },
   attachBtn: {
     width: '100%',
     height: 52,
     borderWidth: 1,
-    borderColor: '#FF963D',
+    borderColor: '#FF8000',
     borderStyle: 'dashed',
     borderRadius: RADIUS.button,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFF1E5',
+    backgroundColor: '#FFF1E2',
   },
   attachBtnText: { color: '#A94300', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13 },
   screenshotPreview: {

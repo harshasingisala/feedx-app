@@ -42,7 +42,7 @@ export const HomeContextCard: React.FC<HomeContextCardProps> = ({
                 <Calendar size={12} color={colors.primary} strokeWidth={2} />
                 <Text style={[styles.eventPillText, { color: colors.primary }]}>Upcoming event</Text>
               </View>
-              <Text style={[styles.statusBadge, { color: '#10B981' }]}>Registered</Text>
+              <Text style={[styles.statusBadge, { color: '#0055FF' }]}>Registered</Text>
             </View>
 
             <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -115,9 +115,9 @@ export const HomeContextCard: React.FC<HomeContextCardProps> = ({
     return (
       <Animated.View entering={FadeInDown.duration(300).springify()} style={styles.outer}>
         <PressableCard scaleTo={0.98} haptic onPress={() => router.push('/profile-edit' as any)}>
-          <View style={[styles.cardInner, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(250, 116, 22, 0.35)' : 'rgba(250, 116, 22, 0.25)' }]}>
+          <View style={[styles.cardInner, { backgroundColor: colors.orangeTint, borderColor: isDark ? 'rgba(255, 128, 0, 0.35)' : 'rgba(255, 128, 0, 0.25)' }]}>
             <View style={styles.badgeRow}>
-              <View style={[styles.eventPill, { backgroundColor: isDark ? 'rgba(250, 116, 22, 0.22)' : '#FFE4CC' }]}>
+              <View style={[styles.eventPill, { backgroundColor: isDark ? 'rgba(255, 128, 0, 0.22)' : '#FFE4CC' }]}>
                 <UserCheck size={12} color={colors.orange} strokeWidth={2} />
                 <Text style={[styles.eventPillText, { color: colors.orangeDark }]}>Profile setup</Text>
               </View>
@@ -133,7 +133,7 @@ export const HomeContextCard: React.FC<HomeContextCardProps> = ({
               <View style={[styles.progressFill, { width: `${profileCompletion}%`, backgroundColor: colors.orange }]} />
             </View>
 
-            <View style={[styles.footerRow, { borderTopColor: isDark ? 'rgba(250,116,22,0.2)' : 'rgba(250,116,22,0.18)' }]}>
+            <View style={[styles.footerRow, { borderTopColor: isDark ? 'rgba(255, 128, 0,0.2)' : 'rgba(255, 128, 0,0.18)' }]}>
               <Text style={[styles.footerHint, { color: colors.textSecondary }]}>Takes less than a minute</Text>
               <View style={[styles.actionBtnMini, { backgroundColor: colors.orange }]}>
                 <Text style={styles.actionBtnText}>Complete now</Text>
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -178,13 +178,13 @@ const styles = StyleSheet.create({
   eventPillText: {
     fontSize: 10,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   statusBadge: {
     fontSize: 11,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
   },
   title: {
     fontSize: 16,
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#10B981',
+    backgroundColor: '#0055FF',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 10,

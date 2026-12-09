@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp, useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence, Easing } from 'react-native-reanimated';
@@ -27,13 +28,13 @@ export default function VerifyQRScreen() {
 
   useEffect(() => {
     if (booting) return;
-    if (!user || !user.id) {
-      Alert.alert('Authentication Required', 'Please log in to verify student credentials.');
+    if (!user || !user.id || user.is_active === false) {
+      FeedxAlert.alert('Authentication Required', 'Please log in with an active account to verify student credentials.');
       router.replace('/login');
       return;
     }
     if (!isAdmin) {
-      Alert.alert('Restricted Access', 'Identity verification is restricted to administrators and event staff.');
+      FeedxAlert.alert('Restricted Access', 'Identity verification is restricted to administrators and event staff.');
       router.replace('/(tabs)');
     }
   }, [user, booting, isAdmin, router]);
@@ -47,7 +48,7 @@ export default function VerifyQRScreen() {
     top: `${scanLinePos.value * 80}%`,
   }));
 
-  if (booting || !user || !user.id || !isAdmin) {
+  if (booting || !user || !user.id || user.is_active === false || !isAdmin) {
     return null;
   }
 
@@ -55,7 +56,7 @@ export default function VerifyQRScreen() {
     const rawTarget = idToTest || queryId;
     const targetId = String(rawTarget || '').trim().replace(/[^a-zA-Z0-9_\-\.\@]/g, '');
     if (!targetId) {
-      Alert.alert('Missing ID', 'Please enter a valid FEEDX ID or Roll Number to verify.');
+      FeedxAlert.alert('Missing ID', 'Please enter a valid FEEDX ID or Roll Number to verify.');
       return;
     }
 
@@ -90,7 +91,7 @@ export default function VerifyQRScreen() {
       } catch {}
     } catch (e: any) {
       setStage('idle');
-      Alert.alert('Verification Failed', e.message || 'Student identity record not found in database.');
+      FeedxAlert.alert('Verification Failed', e.message || 'Student identity record not found in database.');
     }
   };
 
@@ -98,7 +99,7 @@ export default function VerifyQRScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0B0F19', '#0F172A', '#1E1B4B']} style={StyleSheet.absoluteFill} />}
+      {isDark && <LinearGradient colors={['#0B0F19', '#0F172A', '#064CC4']} style={StyleSheet.absoluteFill} />}
 
       {/* Header */}
       <View style={[styles.topNav, { borderBottomColor: colors.border, backgroundColor: colors.background }]}>
@@ -113,8 +114,8 @@ export default function VerifyQRScreen() {
         {/* Verification Input Card */}
         <GlassCard style={{ padding: 20, gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(59, 130, 246, 0.15)', alignItems: 'center', justifyContent: 'center' }}>
-              <MaterialCommunityIcons name="qrcode-scan" size={22} color="#60A5FA" />
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(0, 85, 255, 0.15)', alignItems: 'center', justifyContent: 'center' }}>
+              <MaterialCommunityIcons name="qrcode-scan" size={22} color="#0055FF" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 16, fontWeight: '900', color: colors.textPrimary }}>Verify Student FEEDX ID</Text>
@@ -136,7 +137,7 @@ export default function VerifyQRScreen() {
           </View>
 
           <TouchableOpacity style={styles.verifyBtn} onPress={() => handleVerify()} disabled={isLoading} activeOpacity={0.85}>
-            <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.verifyGradient}>
+            <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.verifyGradient}>
               {isLoading ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <ActivityIndicator color="#FFF" size="small" />
@@ -158,7 +159,7 @@ export default function VerifyQRScreen() {
         {isLoading && (
           <Animated.View entering={FadeInUp.duration(200)} style={[styles.statusBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.scanAnimationBox}>
-              <MaterialCommunityIcons name="qrcode-scan" size={32} color="#60A5FA" />
+              <MaterialCommunityIcons name="qrcode-scan" size={32} color="#0055FF" />
               <Animated.View style={[styles.scanLaser, scanLineAnimatedStyle]} />
             </View>
             <View style={{ flex: 1 }}>
@@ -175,17 +176,17 @@ export default function VerifyQRScreen() {
         {/* Verification Result Card */}
         {stage === 'verified' && studentInfo && (
           <Animated.View entering={FadeInDown.duration(300)}>
-            <GlassCard style={{ padding: 20, marginTop: 20, gap: 14, borderColor: '#10B981', borderWidth: 1.5 }}>
+            <GlassCard style={{ padding: 20, marginTop: 20, gap: 14, borderColor: '#0055FF', borderWidth: 1.5 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <SuccessCheckmark size={36} color="#10B981" />
+                  <SuccessCheckmark size={36} color="#0055FF" />
                   <View>
-                    <Text style={{ fontSize: 15, fontWeight: '900', color: '#10B981' }}>STUDENT VERIFIED</Text>
+                    <Text style={{ fontSize: 15, fontWeight: '900', color: '#0055FF' }}>STUDENT VERIFIED</Text>
                     <Text style={{ fontSize: 11, color: colors.textMuted }}>Official credentials valid</Text>
                   </View>
                 </View>
-                <View style={{ backgroundColor: 'rgba(16, 185, 129, 0.15)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
-                  <Text style={{ fontSize: 10, fontWeight: '900', color: '#34D399' }}>ACTIVE ID</Text>
+                <View style={{ backgroundColor: 'rgba(0, 85, 255, 0.15)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                  <Text style={{ fontSize: 10, fontWeight: '900', color: '#0055FF' }}>ACTIVE ID</Text>
                 </View>
               </View>
 
@@ -218,7 +219,9 @@ export default function VerifyQRScreen() {
 
               <View style={{ marginTop: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
                 <Text style={{ fontSize: 10, color: colors.textMuted }}>Security Token: Authenticated</Text>
-                <Text style={{ fontSize: 10, color: colors.textMuted }}>Timestamp: {new Date(studentInfo.verified_at || Date.now()).toLocaleTimeString()}</Text>
+                <Text style={{ fontSize: 10, color: colors.textMuted }}>
+                  Timestamp: {studentInfo.verified_at ? new Date(studentInfo.verified_at).toLocaleTimeString() : 'Just now'}
+                </Text>
               </View>
             </GlassCard>
           </Animated.View>
@@ -306,7 +309,7 @@ const styles = StyleSheet.create({
     left: 4,
     right: 4,
     height: 2,
-    backgroundColor: '#38BDF8',
+    backgroundColor: '#0055FF',
   },
   statusTitle: {
     fontSize: 13,

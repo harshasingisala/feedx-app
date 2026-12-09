@@ -1,19 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  Dimensions,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Modal, Pressable, Dimensions, ScrollView, Platform } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
@@ -119,7 +106,9 @@ export default function AdminEventsScreen() {
   };
 
   useEffect(() => {
-    loadItems();
+    const timer = setTimeout(() => {
+      loadItems();
+    }, 0);
 
     // Subscribe to events table changes in real-time
     const channelName = `admin-events-rt-${effectiveCollegeId || 'all'}-${Date.now()}`;
@@ -139,13 +128,14 @@ export default function AdminEventsScreen() {
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [effectiveCollegeId, isSuperAdmin]);
 
   const handleSave = async () => {
     if (!form.title.trim() || !form.date.trim()) {
-      Alert.alert('Required Fields Missing', 'Please enter Event Title and Date to publish.');
+      FeedxAlert.alert('Required Fields Missing', 'Please enter Event Title and Date to publish.');
       return;
     }
     setSyncing(true);
@@ -191,7 +181,7 @@ export default function AdminEventsScreen() {
         if (!isSuperAdmin) {
           const existing = items.find(i => i.id === form.id);
           if (existing && existing.college_id && existing.college_id !== effectiveCollegeId) {
-            Alert.alert('Permission Denied', 'You cannot edit events hosted by another college.');
+            FeedxAlert.alert('Permission Denied', 'You cannot edit events hosted by another college.');
             setSyncing(false);
             return;
           }
@@ -204,7 +194,7 @@ export default function AdminEventsScreen() {
       const { error } = await supabase.from('events').upsert(payload);
       if (error) throw error;
       
-      Alert.alert(
+      FeedxAlert.alert(
         'Success 🎉', 
         form.id ? 'Event details updated successfully.' : 'Event published to campus student feed.',
         [
@@ -226,7 +216,7 @@ export default function AdminEventsScreen() {
         ]
       );
     } catch (e: any) {
-      Alert.alert('Sync Error', e.message || String(e));
+      FeedxAlert.alert('Sync Error', e.message || String(e));
     } finally {
       setSyncing(false);
     }
@@ -234,7 +224,7 @@ export default function AdminEventsScreen() {
 
   const setFromRow = (item: EventItem) => {
     if (!isSuperAdmin && item.college_id && item.college_id !== effectiveCollegeId) {
-      Alert.alert('Permission Denied', 'You can only edit events hosted by your own college.');
+      FeedxAlert.alert('Permission Denied', 'You can only edit events hosted by your own college.');
       return;
     }
     const isExt = !!item.registration_url || item.registration_method === 'external' || item.event_source === 'external';
@@ -265,10 +255,10 @@ export default function AdminEventsScreen() {
 
   const handleDelete = async (item: EventItem) => {
     if (!isSuperAdmin && item.college_id && item.college_id !== effectiveCollegeId) {
-      Alert.alert('Permission Denied', 'You can only delete events hosted by your own college.');
+      FeedxAlert.alert('Permission Denied', 'You can only delete events hosted by your own college.');
       return;
     }
-    Alert.alert('Delete Event?', 'This will permanently remove it from the campus student feed.', [
+    FeedxAlert.alert('Delete Event?', 'This will permanently remove it from the campus student feed.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => {
         let deleteQuery = supabase.from('events').delete().eq('id', item.id);
@@ -276,7 +266,7 @@ export default function AdminEventsScreen() {
           deleteQuery = deleteQuery.eq('college_id', effectiveCollegeId);
         }
         const { error } = await deleteQuery;
-        if (error) Alert.alert('Error', error.message);
+        if (error) FeedxAlert.alert('Error', error.message);
         loadItems();
       }},
     ]);
@@ -579,7 +569,7 @@ export default function AdminEventsScreen() {
                 <MaterialCommunityIcons
                   name={Number(form.price) > 0 ? "cash" : "tag-outline"}
                   size={16}
-                  color={Number(form.price) > 0 ? colors.orangeDark : "#10B981"}
+                  color={Number(form.price) > 0 ? colors.orangeDark : "#0055FF"}
                 />
                 <Text style={[styles.pricingHintText, { color: colors.textSecondary }]}>
                   {Number(form.price) > 0
@@ -592,8 +582,8 @@ export default function AdminEventsScreen() {
             {/* SECTION 4: REGISTRATION & CERTIFICATION */}
             <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <View style={styles.sectionHeader}>
-                <View style={[styles.sectionStepBadge, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-                  <Text style={[styles.sectionStepText, { color: '#10B981' }]}>4</Text>
+                <View style={[styles.sectionStepBadge, { backgroundColor: 'rgba(0, 85, 255, 0.15)' }]}>
+                  <Text style={[styles.sectionStepText, { color: '#0055FF' }]}>4</Text>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>REGISTRATION & CERTIFICATION RULES</Text>
@@ -684,7 +674,7 @@ export default function AdminEventsScreen() {
                     style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.certificate_available && styles.toggleBtnActiveCert]}
                     onPress={() => setForm((f) => ({ ...f, certificate_available: true }))}
                   >
-                    <Text style={[styles.toggleBtnText, { color: colors.textSecondary }, form.certificate_available && { color: '#10B981', fontFamily: FONT_FAMILY.bodyBold }]}>
+                    <Text style={[styles.toggleBtnText, { color: colors.textSecondary }, form.certificate_available && { color: '#0055FF', fontFamily: FONT_FAMILY.bodyBold }]}>
                       📜 Official Certificate Provided
                     </Text>
                   </TouchableOpacity>
@@ -786,7 +776,7 @@ export default function AdminEventsScreen() {
                       <Text style={[styles.categoryBadgeText, { color: colors.primary }]}>{item.category || 'Workshop'}</Text>
                     </View>
                     <View style={[styles.priceBadge, Number(item.price) > 0 ? { backgroundColor: colors.orangeTint } : styles.priceBadgeFree]}>
-                      <Text style={[styles.priceBadgeText, Number(item.price) > 0 ? { color: colors.orangeDark } : { color: '#10B981' }]}>
+                      <Text style={[styles.priceBadgeText, Number(item.price) > 0 ? { color: colors.orangeDark } : { color: '#0055FF' }]}>
                         {item.price && Number(item.price) > 0 ? `₹${item.price}` : 'FREE ENTRY'}
                       </Text>
                     </View>
@@ -1139,7 +1129,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   imagePreviewText: {
-    color: '#10B981',
+    color: '#0055FF',
     fontSize: 11,
     fontFamily: FONT_FAMILY.bodyBold,
   },
@@ -1169,8 +1159,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   toggleBtnActiveCert: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderColor: '#10B981',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
+    borderColor: '#0055FF',
   },
   toggleBtnText: {
     fontSize: 11.5,
@@ -1296,7 +1286,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   priceBadgeFree: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
   },
   priceBadgeText: {
     fontSize: 9.5,
@@ -1334,14 +1324,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
   },
   certPillText: {
     fontSize: 9,
     fontFamily: FONT_FAMILY.bodyBold,
-    color: '#10B981',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   regPill: {

@@ -45,11 +45,11 @@ export function OfficialUpdatesSection({ updates = [], selectedCategory = 'All' 
 
   const getCategoryColor = (cat: string) => {
     const c = String(cat).toLowerCase();
-    if (c.includes('important') || c.includes('exam')) return '#EF4444';
-    if (c.includes('academic')) return '#3B82F6';
-    if (c.includes('event')) return '#8B5CF6';
-    if (c.includes('placement') || c.includes('opp')) return '#10B981';
-    return '#F59E0B';
+    if (c.includes('important') || c.includes('exam')) return '#FF8000';
+    if (c.includes('academic')) return '#0055FF';
+    if (c.includes('event')) return '#0055FF';
+    if (c.includes('placement') || c.includes('opp')) return '#0055FF';
+    return '#FF8000';
   };
 
   return (
@@ -66,7 +66,7 @@ export function OfficialUpdatesSection({ updates = [], selectedCategory = 'All' 
 
       {filteredUpdates.length === 0 ? (
         <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-          <Feather name="check-circle" size={24} color="#10B981" />
+          <Feather name="check-circle" size={24} color="#0055FF" />
           <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No new official updates</Text>
           <Text style={[styles.emptySub, { color: colors.textMuted }]}>
             You&apos;re all caught up for {selectedCategory === 'All' ? 'all categories' : selectedCategory}.
@@ -91,7 +91,7 @@ export function OfficialUpdatesSection({ updates = [], selectedCategory = 'All' 
                   <View style={styles.sourceGroup}>
                     {item.is_verified && (
                       <View style={styles.officialPill}>
-                        <Feather name="shield" size={10} color="#3B82F6" />
+                        <Feather name="shield" size={10} color="#0055FF" />
                         <Text style={styles.officialPillText}>Official</Text>
                       </View>
                     )}
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   countBadge: {
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   countBadgeText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   emptyCard: {
     padding: SPACING.lg,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   officialPillText: {
     fontSize: 8,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   sourceText: {
     fontSize: 11,
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   modalCategoryBadge: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   modalCategoryText: {
     fontSize: 10,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   modalBody: {
     maxHeight: 300,

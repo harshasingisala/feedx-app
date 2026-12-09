@@ -97,15 +97,15 @@ export function TodaySchedule({ timetable = [] }: TodayScheduleProps) {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ONGOING':
-        return { text: 'ONGOING', color: '#10B981', bg: 'rgba(16, 185, 129, 0.15)' };
+        return { text: 'ONGOING', color: '#0055FF', bg: 'rgba(0, 85, 255, 0.15)' };
       case 'UPCOMING':
-        return { text: 'UPCOMING', color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.15)' };
+        return { text: 'UPCOMING', color: '#0055FF', bg: 'rgba(0, 85, 255, 0.15)' };
       case 'COMPLETED':
         return { text: 'COMPLETED', color: '#64748B', bg: 'rgba(100, 116, 139, 0.12)' };
       case 'CANCELLED':
-        return { text: 'CANCELLED', color: '#EF4444', bg: 'rgba(239, 68, 68, 0.15)' };
+        return { text: 'CANCELLED', color: '#FF8000', bg: 'rgba(255, 128, 0, 0.15)' };
       default:
-        return { text: status, color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.15)' };
+        return { text: status, color: '#0055FF', bg: 'rgba(0, 85, 255, 0.15)' };
     }
   };
 
@@ -114,13 +114,13 @@ export function TodaySchedule({ timetable = [] }: TodayScheduleProps) {
       {/* Next Class Highlight Card */}
       {nextClass && (
         <TouchableOpacity
-          style={[styles.nextCard, { backgroundColor: isDark ? '#1E293B' : '#EFF6FF', borderColor: '#3B82F6' }]}
+          style={[styles.nextCard, { backgroundColor: isDark ? '#1E293B' : '#EDF3FF', borderColor: '#0055FF' }]}
           onPress={() => router.push('/(tabs)/timetable')}
           activeOpacity={0.8}
         >
           <View style={styles.nextHeader}>
             <View style={styles.nextTag}>
-              <Feather name="bell" size={12} color="#3B82F6" />
+              <Feather name="bell" size={12} color="#0055FF" />
               <Text style={styles.nextTagText}>NEXT CLASS</Text>
             </View>
             <Text style={styles.nextCountdownText}>{nextClassCountdown}</Text>
@@ -177,7 +177,7 @@ export function TodaySchedule({ timetable = [] }: TodayScheduleProps) {
                 key={item.id || idx}
                 style={[
                   styles.classCard,
-                  { backgroundColor: colors.card, borderColor: isOngoing ? '#10B981' : colors.cardBorder },
+                  { backgroundColor: colors.card, borderColor: isOngoing ? '#0055FF' : colors.cardBorder },
                   isOngoing && { borderWidth: 1.5 },
                 ]}
                 onPress={() => router.push('/(tabs)/timetable')}
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -245,13 +245,13 @@ const styles = StyleSheet.create({
   nextTagText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#3B82F6',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   nextCountdownText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   nextSubject: {
     fontSize: 16,

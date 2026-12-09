@@ -1,17 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import GlassCard from '@/components/ui/GlassCard';
 import { useTheme } from '@/context/ThemeContext';
 import { FONT_FAMILY } from '@/constants/theme';
@@ -32,7 +23,7 @@ export default function AdminDailyChallengesScreen() {
   useEffect(() => {
     if (booting) return;
     if (!user || !isSuperAdmin) {
-      Alert.alert('Access Denied', 'Super Admin privileges are required to manage Daily Challenges.');
+      FeedxAlert.alert('Access Denied', 'Super Admin privileges are required to manage Daily Challenges.');
       router.replace((isAdminRole(user) ? '/(tabs)/admin' : '/(tabs)') as any);
     }
   }, [booting, user, isSuperAdmin, router]);
@@ -56,25 +47,21 @@ export default function AdminDailyChallengesScreen() {
   const [correctAnswer, setCorrectAnswer] = useState('');
   const [explanation, setExplanation] = useState('');
 
-  useEffect(() => {
-    if (!isSuperAdmin) return;
-    loadChallengesList();
-  }, [isSuperAdmin]);
-
-  if (booting || !user || !isSuperAdmin) {
-    return null;
-  }
-
   const loadChallengesList = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('daily_challenges')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const rpcRes = await supabase.rpc('get_admin_daily_challenges');
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        setChallenges(rpcRes.data);
+      } else {
+        const { data, error } = await supabase
+          .from('daily_challenges')
+          .select('id, title, description, category, difficulty, xp_reward, question, options, status, created_at')
+          .order('created_at', { ascending: false });
 
-      if (!error && data) {
-        setChallenges(data);
+        if (!error && data) {
+          setChallenges(data);
+        }
       }
     } catch (e) {
       console.warn('Admin load challenges error:', e);
@@ -83,9 +70,21 @@ export default function AdminDailyChallengesScreen() {
     }
   };
 
+  useEffect(() => {
+    if (!isSuperAdmin) return;
+    const timer = setTimeout(() => {
+      loadChallengesList();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [isSuperAdmin]);
+
+  if (booting || !user || !isSuperAdmin) {
+    return null;
+  }
+
   const handleCreateChallenge = async () => {
     if (!title || !question || !correctAnswer) {
-      Alert.alert('Required Fields Missing', 'Please fill in Title, Question, and Correct Answer.');
+      FeedxAlert.alert('Required Fields Missing', 'Please fill in Title, Question, and Correct Answer.');
       return;
     }
 
@@ -108,17 +107,17 @@ export default function AdminDailyChallengesScreen() {
       });
 
       if (res.success) {
-        Alert.alert('Success! 🎉', 'Daily Challenge created and published successfully!');
+        FeedxAlert.alert('Success! 🎉', 'Daily Challenge created and published successfully!');
         setShowCreateModal(false);
         setTitle('');
         setQuestion('');
         setCorrectAnswer('');
         loadChallengesList();
       } else {
-        Alert.alert('Creation Failed', res.message || 'Unable to create challenge.');
+        FeedxAlert.alert('Creation Failed', res.message || 'Unable to create challenge.');
       }
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Something went wrong.');
+      FeedxAlert.alert('Error', e.message || 'Something went wrong.');
     } finally {
       setSubmitting(false);
     }
@@ -258,9 +257,9 @@ const styles = StyleSheet.create({
   itemCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 18, borderWidth: 1, gap: 10 },
   badgeCategory: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   badgeDiff: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  statusPublished: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, color: '#10B981', backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  statusPublished: { fontSize: 9.5, fontFamily: FONT_FAMILY.bodyBold, color: '#0055FF', backgroundColor: 'rgba(0, 85, 255,0.15)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   itemTitle: { fontSize: 14, fontFamily: FONT_FAMILY.subheading },
   itemQuestion: { fontSize: 12, fontFamily: FONT_FAMILY.body, marginTop: 2 },
-  xpBox: { backgroundColor: 'rgba(16,185,129,0.15)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  xpText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#10B981' },
+  xpBox: { backgroundColor: 'rgba(0, 85, 255,0.15)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  xpText: { fontSize: 11, fontFamily: FONT_FAMILY.bodyBold, color: '#0055FF' },
 });

@@ -1,19 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  Modal,
-  Alert,
-  ActivityIndicator,
-  Switch,
-  Platform,
-  Dimensions,
-  KeyboardAvoidingView,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Modal, ActivityIndicator, Switch, Platform, Dimensions, KeyboardAvoidingView } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
@@ -66,7 +53,7 @@ export default function SuperAdminCommunityScreen() {
   const [pinned, setPinned] = useState(false);
   const [featured, setFeatured] = useState(false);
   const [isScheduled, setIsScheduled] = useState(false);
-  const [scheduledDateTime, setScheduledDateTime] = useState<Date>(new Date(Date.now() + 86400000));
+  const [scheduledDateTime, setScheduledDateTime] = useState<Date>(() => new Date(Date.now() + 86400000));
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [scheduledDate, setScheduledDate] = useState('');
@@ -77,10 +64,6 @@ export default function SuperAdminCommunityScreen() {
   // Live URL validation state
   const isUrlValid = driveUrl.trim() ? isValidDriveUrl(driveUrl) : true;
   const processedPreviewUrl = driveUrl.trim() ? convertDriveUrlToImageUrl(driveUrl) : '';
-
-  useEffect(() => {
-    fetchPosts();
-  }, [activeTab]);
 
   const fetchPosts = async () => {
     setLoading(true);
@@ -103,6 +86,13 @@ export default function SuperAdminCommunityScreen() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchPosts();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [activeTab]);
 
   const handleOpenCreateModal = () => {
     const defaultDate = new Date(Date.now() + 86400000);
@@ -167,13 +157,13 @@ export default function SuperAdminCommunityScreen() {
 
   const handleSubmit = async (submitStatus: 'Published' | 'Draft' | 'Scheduled') => {
     if (!title.trim()) {
-      return Alert.alert('Validation Error', 'Post Title is required.');
+      return FeedxAlert.alert('Validation Error', 'Post Title is required.');
     }
     if (!description.trim()) {
-      return Alert.alert('Validation Error', 'Post Description is required.');
+      return FeedxAlert.alert('Validation Error', 'Post Description is required.');
     }
     if (driveUrl.trim() && !isValidDriveUrl(driveUrl)) {
-      return Alert.alert(
+      return FeedxAlert.alert(
         'Invalid Google Drive URL',
         'Please enter a valid Google Drive image sharing URL (e.g., https://drive.google.com/file/d/FILE_ID/view).'
       );
@@ -209,10 +199,10 @@ export default function SuperAdminCommunityScreen() {
 
       if (editingPostId) {
         await updateCommunityPostAdmin(editingPostId, payload);
-        Alert.alert('Success', 'Post updated successfully.');
+        FeedxAlert.alert('Success', 'Post updated successfully.');
       } else {
         await createCommunityPostAdmin(payload);
-        Alert.alert(
+        FeedxAlert.alert(
           'Success',
           finalScheduled
             ? `Post scheduled for ${scheduledDate || 'selected date'}.`
@@ -223,14 +213,14 @@ export default function SuperAdminCommunityScreen() {
       setModalVisible(false);
       fetchPosts();
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Operation failed.');
+      FeedxAlert.alert('Error', e.message || 'Operation failed.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = (postId: string) => {
-    Alert.alert('Delete Post', 'Are you sure you want to delete this community post?', [
+    FeedxAlert.alert('Delete Post', 'Are you sure you want to delete this community post?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -240,7 +230,7 @@ export default function SuperAdminCommunityScreen() {
             await deleteCommunityPostAdmin(postId);
             fetchPosts();
           } catch (e: any) {
-            Alert.alert('Error', e.message);
+            FeedxAlert.alert('Error', e.message);
           }
         },
       },
@@ -253,7 +243,7 @@ export default function SuperAdminCommunityScreen() {
     setPosts(prev => prev.map(p => p.id === item.id ? { ...p, pinned: newState } : p));
     try {
       await updateCommunityPostAdmin(item.id, { pinned: newState });
-      Alert.alert(
+      FeedxAlert.alert(
         newState ? 'Post Pinned! 📌' : 'Pin Removed',
         newState
           ? `"${item.title || 'Post'}" is now pinned to the absolute top of the student community feed.`
@@ -261,7 +251,7 @@ export default function SuperAdminCommunityScreen() {
       );
     } catch (e: any) {
       setPosts(prev => prev.map(p => p.id === item.id ? { ...p, pinned: previousState } : p));
-      Alert.alert('Action Failed', e.message || 'Could not update pin status.');
+      FeedxAlert.alert('Action Failed', e.message || 'Could not update pin status.');
     }
   };
 
@@ -272,7 +262,7 @@ export default function SuperAdminCommunityScreen() {
     setPosts(prev => prev.map(p => p.id === item.id ? { ...p, featured: newState } : p));
     try {
       await updateCommunityPostAdmin(item.id, { featured: newState });
-      Alert.alert(
+      FeedxAlert.alert(
         newState ? 'Post Featured! 🌟' : 'Spotlight Removed',
         newState
           ? `"${item.title || 'Post'}" is now featured as a Spotlight item at the top of the student community feed with a gold badge.`
@@ -281,7 +271,7 @@ export default function SuperAdminCommunityScreen() {
     } catch (e: any) {
       // Revert on error
       setPosts(prev => prev.map(p => p.id === item.id ? { ...p, featured: previousState } : p));
-      Alert.alert('Action Failed', e.message || 'Could not update starred status.');
+      FeedxAlert.alert('Action Failed', e.message || 'Could not update starred status.');
     }
   };
 
@@ -657,7 +647,7 @@ export default function SuperAdminCommunityScreen() {
                       activeOpacity={0.8}
                       onPress={() => setShowDatePicker(true)}
                     >
-                      <View style={[styles.pickerIconWrap, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5' }]}>
+                      <View style={[styles.pickerIconWrap, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.14)' : '#EDF3FF' }]}>
                         <Feather name="calendar" size={18} color={colors.secondary} />
                       </View>
                       <View style={{ flex: 1 }}>
@@ -680,7 +670,7 @@ export default function SuperAdminCommunityScreen() {
                       activeOpacity={0.8}
                       onPress={() => setShowTimePicker(true)}
                     >
-                      <View style={[styles.pickerIconWrap, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.14)' : '#ECFDF5' }]}>
+                      <View style={[styles.pickerIconWrap, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.14)' : '#EDF3FF' }]}>
                         <Feather name="clock" size={18} color={colors.secondary} />
                       </View>
                       <View style={{ flex: 1 }}>
@@ -698,7 +688,7 @@ export default function SuperAdminCommunityScreen() {
                   </View>
 
                   {/* Scheduled Summary Badge */}
-                  <View style={[styles.scheduledSummaryBadge, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.12)' : '#ECFDF5', borderColor: colors.secondary + '40' }]}>
+                  <View style={[styles.scheduledSummaryBadge, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.12)' : '#EDF3FF', borderColor: colors.secondary + '40' }]}>
                     <Feather name="check-circle" size={13} color={colors.secondary} />
                     <Text style={[styles.scheduledSummaryText, { color: colors.secondary }]}>
                       Will automatically publish on{' '}

@@ -36,19 +36,19 @@ export function CampusHubCard({ dashboard }: CampusHubCardProps) {
           </View>
 
           <View style={styles.verifiedTag}>
-            <Feather name="check-circle" size={11} color="#10B981" />
+            <Feather name="check-circle" size={11} color="#0055FF" />
             <Text style={styles.verifiedTagText}>Verified</Text>
           </View>
         </View>
 
         <View style={styles.actionsRow}>
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(59, 130, 246, 0.08)' }]}
+            style={[styles.actionBtn, { backgroundColor: isDark ? 'rgba(0, 85, 255, 0.12)' : 'rgba(0, 85, 255, 0.08)' }]}
             onPress={() => router.push('/(tabs)/updates')}
             activeOpacity={0.8}
           >
-            <Feather name="bell" size={16} color="#3B82F6" />
-            <Text style={[styles.actionBtnText, { color: '#3B82F6' }]}>Notices</Text>
+            <Feather name="bell" size={16} color="#0055FF" />
+            <Text style={[styles.actionBtnText, { color: '#0055FF' }]}>Notices</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -56,8 +56,8 @@ export function CampusHubCard({ dashboard }: CampusHubCardProps) {
             onPress={() => router.push('/support')}
             activeOpacity={0.8}
           >
-            <Feather name="message-circle" size={16} color="#14B8A6" />
-            <Text style={[styles.actionBtnText, { color: '#14B8A6' }]}>Grievance & Feedback</Text>
+            <Feather name="message-circle" size={16} color="#0055FF" />
+            <Text style={[styles.actionBtnText, { color: '#0055FF' }]}>Grievance & Feedback</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    backgroundColor: 'rgba(0, 85, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   verifiedTagText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
   },
   actionsRow: {
     flexDirection: 'row',

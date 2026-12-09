@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, Dimensions, Alert, Platform } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, Dimensions, Platform } from 'react-native';
 import { COLORS, FONT, FONT_FAMILY, RADIUS, SHADOWS, SPACING } from '@/constants/theme';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -163,7 +164,9 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    fetchStats();
+    const timer = setTimeout(() => {
+      fetchStats();
+    }, 0);
 
     // Subscribe to all metric-influencing tables for real-time dashboard updates
     const channel = supabase.channel(`admin-dashboard-metrics-${Date.now()}`)
@@ -176,6 +179,7 @@ export default function AdminDashboard() {
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [scopeMode, user?.college_id]);
@@ -209,7 +213,7 @@ export default function AdminDashboard() {
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
                 <View style={styles.syncIndicator}>
-                  <View style={[styles.syncDot, { backgroundColor: isSyncing ? colors.orange : '#10B981' }]} />
+                  <View style={[styles.syncDot, { backgroundColor: isSyncing ? colors.orange : '#0055FF' }]} />
                   <Text style={[styles.syncText, { color: colors.textMuted }]}>{isSyncing ? 'SYNCING...' : 'SYSTEM STABLE'}</Text>
                   <Text style={[styles.roleScopeBadge, { color: isSuperAdmin ? colors.orangeDark : colors.primary }]}>
                     {isSuperAdmin ? '• SUPER ADMIN' : '• CAMPUS ADMIN'}
@@ -228,7 +232,7 @@ export default function AdminDashboard() {
               <TouchableOpacity 
                 style={[styles.actionBtn, { backgroundColor: colors.dangerTint, borderWidth: 1, borderColor: colors.border }]} 
                 onPress={() => {
-                  Alert.alert(
+                  FeedxAlert.alert(
                     'Admin Portal Session',
                     'Choose an action:',
                     [
@@ -298,8 +302,8 @@ export default function AdminDashboard() {
             <View style={[styles.supportPill, { backgroundColor: colors.orangeTint, borderColor: colors.border }]}>
               <Text style={[styles.supportPillText, { color: colors.orangeDark }]}>{stats.reviewGrievances} Review</Text>
             </View>
-            <View style={[styles.supportPill, { backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: colors.border }]}>
-              <Text style={[styles.supportPillText, { color: '#10B981' }]}>{stats.resolvedGrievances} Resolved</Text>
+            <View style={[styles.supportPill, { backgroundColor: 'rgba(0, 85, 255, 0.12)', borderColor: colors.border }]}>
+              <Text style={[styles.supportPillText, { color: '#0055FF' }]}>{stats.resolvedGrievances} Resolved</Text>
             </View>
             <View style={[styles.supportPill, { backgroundColor: colors.blueTint, borderColor: colors.border }]}>
               <Text style={[styles.supportPillText, { color: colors.primary }]}>{stats.suggestionCount} Ideas</Text>

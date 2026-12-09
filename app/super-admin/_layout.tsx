@@ -1,9 +1,11 @@
 import { Tabs, Redirect } from 'expo-router';
 import React from 'react';
 import { View, StyleSheet, Text, Platform } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import HapticTab from '@/components/haptic-tab';
+import { FloatingTabBarBackground } from '@/components/ui/FloatingTabBarBackground';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
 import { FONT_FAMILY } from '@/constants/theme';
@@ -31,7 +33,7 @@ function TabIcon({ icon, focused, label, family = 'Feather' }: TabIconProps) {
         <IconComponent
           name={icon}
           size={20}
-          color={focused ? colors.primary : colors.tabInactive}
+          color={focused ? colors.primaryText : colors.tabInactive}
         />
       </View>
       <Text
@@ -42,7 +44,7 @@ function TabIcon({ icon, focused, label, family = 'Feather' }: TabIconProps) {
         style={[
           styles.tabLabel,
           {
-            color: focused ? colors.primary : colors.tabInactive,
+            color: focused ? colors.primaryText : colors.tabInactive,
             fontFamily: focused ? FONT_FAMILY.bodySemiBold : FONT_FAMILY.bodyMedium,
           }
         ]}
@@ -75,23 +77,31 @@ export default function SuperAdminLayout() {
   }
 
   const safeBottom = Math.max(insets.bottom, Platform.OS === 'ios' ? 12 : 8);
-  const tabHeight = (Platform.OS === 'ios' ? 56 : 58) + safeBottom;
+  const tabHeight = 66;
+  const sideInset = 12;
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryText,
         tabBarInactiveTintColor: colors.tabInactive,
         tabBarButton: (props: any) => <HapticTab {...props} />,
         tabBarShowLabel: false,
+        tabBarBackground: () => <FloatingTabBarBackground />,
         tabBarStyle: [
           styles.tabBar,
           {
             height: tabHeight,
-            paddingBottom: safeBottom,
-            backgroundColor: isDark ? colors.surface : colors.background,
-            borderTopColor: colors.border,
+            bottom: safeBottom + 8,
+            left: sideInset,
+            right: sideInset,
+            backgroundColor: 'transparent',
+            borderTopWidth: 0,
+            paddingTop: 4,
+            paddingBottom: 4,
+            paddingHorizontal: 6,
+            shadowOpacity: isDark ? 0.30 : 0.10,
           }
         ],
         tabBarItemStyle: styles.tabBarItem,
@@ -195,19 +205,12 @@ export default function SuperAdminLayout() {
 const styles = StyleSheet.create({
   tabBar: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#000000',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
+    borderWidth: 0,
+    borderRadius: 33,
+    elevation: 6,
+    shadowColor: '#111111',
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 18,
   },
   tabBarItem: {
     justifyContent: 'center',

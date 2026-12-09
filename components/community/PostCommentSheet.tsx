@@ -1,18 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  Dimensions,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, Modal, TouchableOpacity, TextInput, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/context/ThemeContext';
@@ -91,12 +79,15 @@ export function PostCommentSheet({
   };
 
   useEffect(() => {
-    if (visible && postId) {
-      loadComments();
-    } else {
-      setReplyingTo(null);
-      setCommentText('');
-    }
+    const timer = setTimeout(() => {
+      if (visible && postId) {
+        loadComments();
+      } else {
+        setReplyingTo(null);
+        setCommentText('');
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [visible, postId]);
 
   const handleSend = async () => {
@@ -130,12 +121,12 @@ export function PostCommentSheet({
     } catch (err: any) {
       const msg = err?.message || 'Could not post comment. Please try again.';
       if (msg.includes('is_deleted') || msg.includes('fix_community_comments_is_deleted')) {
-        Alert.alert(
+        FeedxAlert.alert(
           'Database Setup Required',
           'Please execute the script "supabase/fix_community_comments_is_deleted.sql" in your Supabase SQL Editor to enable comments.'
         );
       } else {
-        Alert.alert('Notice', msg);
+        FeedxAlert.alert('Notice', msg);
       }
     } finally {
       setSubmitting(false);
@@ -170,7 +161,7 @@ export function PostCommentSheet({
   };
 
   const handleDeleteComment = async (commentId: string) => {
-    Alert.alert('Delete Comment', 'Are you sure you want to delete this comment?', [
+    FeedxAlert.alert('Delete Comment', 'Are you sure you want to delete this comment?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -180,7 +171,7 @@ export function PostCommentSheet({
             await deleteCommunityComment(commentId);
             setComments((prev) => prev.filter((c) => c.id !== commentId));
           } catch (e) {
-            Alert.alert('Error', 'Could not delete comment.');
+            FeedxAlert.alert('Error', 'Could not delete comment.');
           }
         },
       },
@@ -213,7 +204,7 @@ export function PostCommentSheet({
           style={[
             styles.sheetContainer,
             {
-              backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+              backgroundColor: colors.card,
               height: Math.min(screenHeight * 0.78, 680),
               paddingBottom: Math.max(safeBottom, 8),
             },
@@ -222,11 +213,11 @@ export function PostCommentSheet({
         >
           {/* Grab Handle */}
           <View style={styles.grabHandleWrap}>
-            <View style={[styles.grabHandle, { backgroundColor: isDark ? '#334155' : '#E2E8F0' }]} />
+            <View style={[styles.grabHandle, { backgroundColor: colors.borderStrong }]} />
           </View>
 
           {/* Header */}
-          <View style={[styles.headerRow, { borderBottomColor: isDark ? '#1E293B' : '#F1F5F9' }]}>
+          <View style={[styles.headerRow, { borderBottomColor: colors.border }]}>
             <View style={{ width: 32 }} />
             <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
               Comments {comments.length > 0 ? `(${comments.length})` : ''}
@@ -289,14 +280,14 @@ export function PostCommentSheet({
                           {authorName}
                         </Text>
                         {isOfficial && (
-                          <MaterialCommunityIcons name="check-decagram" size={14} color="#3B82F6" style={{ marginLeft: 4 }} />
+                          <MaterialCommunityIcons name="check-decagram" size={14} color="#0055FF" style={{ marginLeft: 4 }} />
                         )}
                         <Text style={[styles.timeAgo, { color: colors.textMuted }]}>
                           • {formatRelativeTime(c.created_at)}
                         </Text>
                       </View>
 
-                      <Text style={[styles.commentText, { color: isDark ? '#E2E8F0' : '#1E293B' }]}>
+                      <Text style={[styles.commentText, { color: colors.textPrimary }]}>
                         {c.content || c.comment_text}
                       </Text>
 
@@ -319,8 +310,8 @@ export function PostCommentSheet({
                             onPress={() => handleDeleteComment(c.id)}
                             style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 16 }}
                           >
-                            <Feather name="trash-2" size={13} color="#EF4444" />
-                            <Text style={[styles.actionLink, { color: '#EF4444' }]}>Delete</Text>
+                            <Feather name="trash-2" size={13} color={colors.danger} />
+                            <Text style={[styles.actionLink, { color: colors.danger }]}>Delete</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -366,13 +357,13 @@ export function PostCommentSheet({
                                           {repAuthor}
                                         </Text>
                                         {isRepOfficial && (
-                                          <MaterialCommunityIcons name="check-decagram" size={12} color="#3B82F6" style={{ marginLeft: 3 }} />
+                                          <MaterialCommunityIcons name="check-decagram" size={12} color="#0055FF" style={{ marginLeft: 3 }} />
                                         )}
                                         <Text style={[styles.timeAgo, { color: colors.textMuted }]}>
                                           • {formatRelativeTime(rep.created_at)}
                                         </Text>
                                       </View>
-                                      <Text style={[styles.commentText, { fontSize: 13, color: isDark ? '#E2E8F0' : '#1E293B' }]}>
+                                      <Text style={[styles.commentText, { fontSize: 13, color: colors.textPrimary }]}>
                                         {rep.content || rep.comment_text}
                                       </Text>
                                       {repIsSelf && (
@@ -380,7 +371,7 @@ export function PostCommentSheet({
                                           onPress={() => handleDeleteComment(rep.id)}
                                           style={{ marginTop: 4 }}
                                         >
-                                          <Text style={[styles.actionLink, { color: '#EF4444' }]}>Delete</Text>
+                                          <Text style={[styles.actionLink, { color: colors.danger }]}>Delete</Text>
                                         </TouchableOpacity>
                                       )}
                                     </View>
@@ -401,7 +392,7 @@ export function PostCommentSheet({
                       <Ionicons
                         name={isLiked ? 'heart' : 'heart-outline'}
                         size={16}
-                        color={isLiked ? '#EF4444' : colors.textMuted}
+                        color={isLiked ? '#FF8000' : colors.textMuted}
                       />
                       {commentLikesCount > 0 && (
                         <Text style={[styles.commentLikesCount, { color: colors.textMuted }]}>
@@ -417,7 +408,7 @@ export function PostCommentSheet({
 
           {/* Replying Banner */}
           {replyingTo && (
-            <View style={[styles.replyingBanner, { backgroundColor: isDark ? '#1E293B' : '#F1F5F9' }]}>
+            <View style={[styles.replyingBanner, { backgroundColor: colors.surface }]}>
               <Text style={[styles.replyingText, { color: colors.textMuted }]}>
                 Replying to <Text style={{ fontWeight: '800', color: colors.primary }}>@{replyingTo.author}</Text>
               </Text>
@@ -428,7 +419,7 @@ export function PostCommentSheet({
           )}
 
           {/* Sticky Composer */}
-          <View style={[styles.composerWrap, { backgroundColor: isDark ? '#1E293B' : '#FFFFFF', borderTopColor: isDark ? '#334155' : '#E2E8F0' }]}>
+          <View style={[styles.composerWrap, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
             <UserAvatar
               size={34}
               avatarUrl={user?.avatar_url}

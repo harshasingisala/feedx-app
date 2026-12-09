@@ -14,12 +14,12 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Feather } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { BlurView } from 'expo-blur';
-import { verifyEventRegistrationQR, verifyQrAttendance } from '@/services/supabaseService';
+import { verifyEventRegistrationQR } from '@/services/supabaseService';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
 import { FONT_FAMILY } from '@/constants/theme';
 import { safeBack } from '@/utils/navigation';
-import { isSuperAdminRole } from '@/utils/roles';
+import { isAdminRole, isSuperAdminRole } from '@/utils/roles';
 import { useResponsive } from '@/constants/responsive';
 
 // Class Error Boundary to catch any Camera initialization / native rendering crashes gracefully
@@ -48,7 +48,7 @@ class CameraErrorBoundary extends React.Component<{ children: React.ReactNode; f
 export default function QRScannerScreen() {
   const router = useRouter();
   const { eventId } = useLocalSearchParams();
-  const { user } = useUser();
+  const { user, booting } = useUser();
   const { colors } = useTheme();
   const { safeTop, horizontalPadding, width: windowWidth } = useResponsive();
   const scannerBoxSize = Math.min(Math.round(windowWidth * 0.68), 320);
@@ -56,18 +56,28 @@ export default function QRScannerScreen() {
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
-  const [mode, setMode] = useState<'camera' | 'manual'>('camera');
+  const [mode, setMode] = useState<'camera' | 'manual'>(Platform.OS === 'web' ? 'manual' : 'camera');
   const [manualCode, setManualCode] = useState('');
   const [cameraError, setCameraError] = useState(false);
 
+  const hasScannerAccess = Boolean(user?.id && user?.is_active !== false && isAdminRole(user));
+
   useEffect(() => {
-    if (Platform.OS === 'web') {
-      // On web, default to manual verification fallback if camera has permissions issues
-      setMode('manual');
-    } else if (!permission?.granted) {
+    if (booting) return;
+    if (!hasScannerAccess) {
+      router.replace(!user ? '/login' : '/(tabs)');
+    }
+  }, [booting, hasScannerAccess, user, router]);
+
+  useEffect(() => {
+    if (hasScannerAccess && Platform.OS !== 'web' && !permission?.granted && mode === 'camera') {
       requestPermission();
     }
-  }, [permission]);
+  }, [hasScannerAccess, permission, mode]);
+
+  if (booting || !hasScannerAccess) {
+    return null;
+  }
 
   const processQrVerification = async (token: string) => {
     setScanned(true);
@@ -76,15 +86,9 @@ export default function QRScannerScreen() {
       if (!token || token.trim().length === 0) {
         throw new Error('Please enter or scan a valid QR ticket code.');
       }
-      
-      const cleanToken = token.trim();
-      let response: any;
 
-      try {
-        response = await verifyEventRegistrationQR(cleanToken, user, eventId as string);
-      } catch (e1) {
-        response = await verifyQrAttendance(cleanToken, user?.id);
-      }
+      const cleanToken = token.trim();
+      const response: any = await verifyEventRegistrationQR(cleanToken, user, eventId as string);
       
       const studentName = response?.student?.full_name || response?.studentName || response?.registration?.students?.full_name || 'Student';
       const rollNum = response?.student?.roll_number || response?.rollNumber || response?.registration?.students?.roll_number || 'N/A';
@@ -220,24 +224,24 @@ export default function QRScannerScreen() {
         <BlurView intensity={90} tint="dark" style={styles.resultContainer}>
           {loading ? (
             <View style={styles.resultBox}>
-              <ActivityIndicator size="large" color="#3B82F6" />
+              <ActivityIndicator size="large" color={colors.primary} />
               <Text style={styles.resultText}>Verifying ticket in database...</Text>
             </View>
           ) : (
-            <View style={[styles.resultBox, { borderColor: result?.success ? '#10B981' : '#EF4444' }]}>
+            <View style={[styles.resultBox, { borderColor: result?.success ? colors.primary : colors.danger }]}>
               <Feather 
                 name={result?.success ? 'check-circle' : 'x-circle'} 
                 size={64} 
-                color={result?.success ? '#10B981' : '#EF4444'} 
+                color={result?.success ? colors.primary : colors.danger} 
                 style={{ marginBottom: 16 }}
               />
               <Text style={styles.resultTitle}>
-                {result?.success ? 'Access Granted' : 'Verification Status'}
+                {result?.success ? 'Access Granted' : 'Verification Failed'}
               </Text>
               <Text style={styles.resultMessage}>{result?.message}</Text>
               
               <TouchableOpacity 
-                style={[styles.nextBtn, { backgroundColor: result?.success ? '#10B981' : '#EF4444' }]} 
+                style={[styles.nextBtn, { backgroundColor: result?.success ? colors.primary : colors.danger }]} 
                 onPress={() => {
                   setResult(null);
                   setScanned(false);
@@ -285,14 +289,14 @@ const styles = StyleSheet.create({
 
   scannerBody: { flex: 1, justifyContent: 'center', alignItems: 'center', zIndex: 5 },
   scannerFrame: { width: 260, height: 260, position: 'relative' },
-  frameCornerTopLeft: { position: 'absolute', top: 0, left: 0, width: 35, height: 35, borderColor: '#10B981', borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 16 },
-  frameCornerTopRight: { position: 'absolute', top: 0, right: 0, width: 35, height: 35, borderColor: '#10B981', borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 16 },
-  frameCornerBottomLeft: { position: 'absolute', bottom: 0, left: 0, width: 35, height: 35, borderColor: '#10B981', borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 16 },
-  frameCornerBottomRight: { position: 'absolute', bottom: 0, right: 0, width: 35, height: 35, borderColor: '#10B981', borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 16 },
-  scannerLine: { width: '90%', height: 2, backgroundColor: '#10B981', position: 'absolute', top: '50%', alignSelf: 'center' },
+  frameCornerTopLeft: { position: 'absolute', top: 0, left: 0, width: 35, height: 35, borderColor: '#0055FF', borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 16 },
+  frameCornerTopRight: { position: 'absolute', top: 0, right: 0, width: 35, height: 35, borderColor: '#0055FF', borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 16 },
+  frameCornerBottomLeft: { position: 'absolute', bottom: 0, left: 0, width: 35, height: 35, borderColor: '#0055FF', borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 16 },
+  frameCornerBottomRight: { position: 'absolute', bottom: 0, right: 0, width: 35, height: 35, borderColor: '#0055FF', borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 16 },
+  scannerLine: { width: '90%', height: 2, backgroundColor: '#0055FF', position: 'absolute', top: '50%', alignSelf: 'center' },
 
   resultContainer: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center', padding: 20, zIndex: 50 },
-  resultBox: { width: '100%', backgroundColor: 'rgba(15, 23, 42, 0.96)', padding: 28, borderRadius: 24, alignItems: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)' },
+  resultBox: { width: '100%', backgroundColor: 'rgba(23, 23, 23, 0.94)', padding: 28, borderRadius: 24, alignItems: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)' },
   resultTitle: { fontSize: 22, fontFamily: FONT_FAMILY.heading, color: '#FFF', marginBottom: 8 },
   resultMessage: { fontSize: 14, fontFamily: FONT_FAMILY.body, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginBottom: 24, lineHeight: 22 },
   resultText: { color: '#FFF', marginTop: 16, fontSize: 16, fontFamily: FONT_FAMILY.bodySemiBold },

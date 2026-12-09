@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  Platform,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
@@ -68,7 +61,7 @@ export default function AdminTimetableScreen() {
 
   useEffect(() => {
     if (user && !isSuperAdmin) {
-      Alert.alert('Permission Denied', 'Academic Roadmap is reserved for Super Administrators.');
+      FeedxAlert.alert('Permission Denied', 'Academic Roadmap is reserved for Super Administrators.');
       router.replace('/(tabs)/admin');
     }
   }, [user, isSuperAdmin]);
@@ -81,7 +74,7 @@ export default function AdminTimetableScreen() {
 
   const handleNotifyToggle = () => {
     setNotified(!notified);
-    Alert.alert(
+    FeedxAlert.alert(
       !notified ? 'Notification Registered' : 'Preference Updated',
       !notified 
         ? 'You will be notified via admin push notifications as soon as Academic Timetables v3.5 launches!' 
@@ -168,7 +161,7 @@ export default function AdminTimetableScreen() {
               <View style={[styles.highlightContainer, { backgroundColor: colors.surface }]}>
                 {item.highlights.map((h, hIdx) => (
                   <View key={hIdx} style={styles.highlightItem}>
-                    <Feather name="check-circle" size={13} color="#10B981" />
+                    <Feather name="check-circle" size={13} color="#0055FF" />
                     <Text style={[styles.highlightText, { color: colors.textPrimary }]}>{h}</Text>
                   </View>
                 ))}
@@ -179,7 +172,7 @@ export default function AdminTimetableScreen() {
 
         {/* Notify Me Button */}
         <TouchableOpacity
-          style={[styles.notifyBtn, { backgroundColor: notified ? '#10B981' : colors.primary }]}
+          style={[styles.notifyBtn, { backgroundColor: notified ? '#0055FF' : colors.primary }]}
           onPress={handleNotifyToggle}
         >
           <Feather name={notified ? 'check' : 'bell'} size={18} color="#FFF" />

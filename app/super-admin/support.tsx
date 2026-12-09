@@ -1,16 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  StyleSheet, 
-  Text, 
-  View, 
-  TouchableOpacity, 
-  Alert, 
-  ActivityIndicator, 
-  RefreshControl, 
-  TextInput, 
-  Modal, 
-  Platform 
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { StyleSheet, Text, View, TouchableOpacity, ActivityIndicator, RefreshControl, TextInput, Modal, Platform } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -97,7 +87,7 @@ export default function SuperAdminSupportTriage() {
       setIssues(data || []);
     } catch (err: any) {
       console.error(err);
-      Alert.alert('Database Error', 'Could not load triage queue: ' + err.message);
+      FeedxAlert.alert('Database Error', 'Could not load triage queue: ' + err.message);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -105,7 +95,9 @@ export default function SuperAdminSupportTriage() {
   };
 
   useEffect(() => {
-    fetchIssues();
+    const timer = setTimeout(() => {
+      fetchIssues();
+    }, 0);
 
     // Subscribe to issues changes in real-time
     const channel = supabase.channel(`super-admin-triage-realtime-${Date.now()}`)
@@ -119,6 +111,7 @@ export default function SuperAdminSupportTriage() {
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [activeTab]);
@@ -129,7 +122,7 @@ export default function SuperAdminSupportTriage() {
   };
 
   const handleApprove = async (issueId: string, itemCollegeId?: string) => {
-    Alert.alert(
+    FeedxAlert.alert(
       'Approve Ticket',
       'This will forward the issue to the respective College Admin queue for resolution. Proceed?',
       [
@@ -140,10 +133,10 @@ export default function SuperAdminSupportTriage() {
             setActionLoading(true);
             try {
               await superAdminApproveIssue(issueId, itemCollegeId, user?.id);
-              Alert.alert('Success', 'Ticket approved and dispatched to college desk.');
+              FeedxAlert.alert('Success', 'Ticket approved and dispatched to college desk.');
               fetchIssues();
             } catch (err: any) {
-              Alert.alert('Action Failed', err.message);
+              FeedxAlert.alert('Action Failed', err.message);
             } finally {
               setActionLoading(false);
             }
@@ -161,18 +154,18 @@ export default function SuperAdminSupportTriage() {
 
   const handleRejectSubmit = async () => {
     if (!rejectReason.trim()) {
-      return Alert.alert('Error', 'Please provide a reason for rejection.');
+      return FeedxAlert.alert('Error', 'Please provide a reason for rejection.');
     }
     if (!selectedIssueId) return;
 
     setActionLoading(true);
     try {
       await superAdminRejectIssue(selectedIssueId, rejectReason.trim(), user?.id);
-      Alert.alert('Success', 'Ticket rejected and returned to student.');
+      FeedxAlert.alert('Success', 'Ticket rejected and returned to student.');
       setRejectModalVisible(false);
       fetchIssues();
     } catch (err: any) {
-      Alert.alert('Action Failed', err.message);
+      FeedxAlert.alert('Action Failed', err.message);
     } finally {
       setActionLoading(false);
     }
@@ -221,8 +214,8 @@ export default function SuperAdminSupportTriage() {
                   onPress={(e) => { e.stopPropagation(); handleApprove(item.id, item.college_id || undefined); }}
                   disabled={actionLoading}
                 >
-                  <Feather name="check" size={16} color="#10B981" />
-                  <Text style={[styles.actionBtnText, { color: '#10B981' }]}>Approve</Text>
+                  <Feather name="check" size={16} color="#0055FF" />
+                  <Text style={[styles.actionBtnText, { color: '#0055FF' }]}>Approve</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -280,7 +273,7 @@ export default function SuperAdminSupportTriage() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Feather name="check-circle" size={48} color="#10B981" style={{ marginBottom: 15 }} />
+              <Feather name="check-circle" size={48} color="#0055FF" style={{ marginBottom: 15 }} />
               <Text style={[styles.emptyText, { color: colors.textPrimary }]}>Queue is Clean!</Text>
               <Text style={[styles.emptySubText, { color: colors.textSecondary }]}>No tickets in the {activeTab.toLowerCase()} list.</Text>
             </View>
@@ -362,7 +355,7 @@ export default function SuperAdminSupportTriage() {
                       </View>
                       <View style={styles.gridItem}>
                         <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Triage Status</Text>
-                        <Text style={[styles.gridValue, { color: selectedIssue.triage_status === 'approved' ? '#10B981' : selectedIssue.triage_status === 'rejected' ? colors.danger : colors.orangeDark }]}>
+                        <Text style={[styles.gridValue, { color: selectedIssue.triage_status === 'approved' ? '#0055FF' : selectedIssue.triage_status === 'rejected' ? colors.danger : colors.orangeDark }]}>
                           {(selectedIssue.triage_status || 'pending_review').toUpperCase()}
                         </Text>
                       </View>
@@ -371,7 +364,7 @@ export default function SuperAdminSupportTriage() {
                     <View style={styles.detailGrid}>
                       <View style={styles.gridItem}>
                         <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>Ticket Status</Text>
-                        <Text style={[styles.gridValue, { color: selectedIssue.status === 'resolved' ? '#10B981' : colors.primary }]}>
+                        <Text style={[styles.gridValue, { color: selectedIssue.status === 'resolved' ? '#0055FF' : colors.primary }]}>
                           {(selectedIssue.status || 'pending').toUpperCase()}
                         </Text>
                       </View>
@@ -466,7 +459,7 @@ const styles = StyleSheet.create({
   
   actionGroup: { flexDirection: 'row', gap: 10 },
   actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 25, borderWidth: 1 },
-  approveBtn: { backgroundColor: 'rgba(16, 185, 129, 0.08)', borderColor: 'rgba(16, 185, 129, 0.25)' },
+  approveBtn: { backgroundColor: 'rgba(0, 85, 255, 0.08)', borderColor: 'rgba(0, 85, 255, 0.25)' },
   actionBtnText: { fontSize: 12, fontFamily: FONT_FAMILY.bodyBold },
 
   emptyContainer: { alignItems: 'center', marginTop: 100, padding: 30 },

@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity, StyleProp, ViewStyle, TextStyle, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/context/ThemeContext';
@@ -32,7 +33,7 @@ export const FeedXId: React.FC<FeedXIdProps> = ({
       const res = await copyOrShareText(feedxId, 'FEEDX ID');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       if (res === 'copied') {
-        Alert.alert('Copied!', `FEEDX ID (${feedxId}) copied to clipboard.`);
+        FeedxAlert.alert('Copied!', `FEEDX ID (${feedxId}) copied to clipboard.`);
       }
     } catch {}
   };
@@ -75,7 +76,7 @@ export const FeedXId: React.FC<FeedXIdProps> = ({
           styles.idText,
           {
             fontSize: s.fontSize,
-            color: isDark ? '#38BDF8' : '#0284C7',
+            color: isDark ? '#0055FF' : '#064CC4',
           },
           textStyle,
         ]}
@@ -83,7 +84,7 @@ export const FeedXId: React.FC<FeedXIdProps> = ({
         {feedxId}
       </Text>
       {showCopy && (
-        <Feather name="copy" size={s.iconSize - 2} color={isDark ? '#38BDF8' : '#0284C7'} style={{ marginLeft: 5, opacity: 0.8, flexShrink: 0 }} />
+        <Feather name="copy" size={s.iconSize - 2} color={isDark ? '#0055FF' : '#064CC4'} style={{ marginLeft: 5, opacity: 0.8, flexShrink: 0 }} />
       )}
     </TouchableOpacity>
   );

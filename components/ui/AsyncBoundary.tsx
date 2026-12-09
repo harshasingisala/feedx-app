@@ -42,8 +42,10 @@ export const AsyncBoundary: React.FC<AsyncBoundaryProps> = ({
 
   useEffect(() => {
     if (!isLoading) {
-      setTimedOut(false);
-      return;
+      const resetTimer = setTimeout(() => {
+        setTimedOut(false);
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
 
     const timer = setTimeout(() => {

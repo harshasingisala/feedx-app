@@ -13,9 +13,14 @@ const isExpoGo =
 if (!isExpoGo && Platform.OS !== 'web') {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { MMKV } = require('react-native-mmkv');
-    nativeStorage = new MMKV();
-    isMMKVAvailable = true;
+    const mmkvMod = require('react-native-mmkv');
+    if (typeof mmkvMod.createMMKV === 'function') {
+      nativeStorage = mmkvMod.createMMKV();
+      isMMKVAvailable = true;
+    } else if (typeof mmkvMod.MMKV === 'function') {
+      nativeStorage = new mmkvMod.MMKV();
+      isMMKVAvailable = true;
+    }
   } catch (e) {
     // Graceful fallback to AsyncStorage
   }
@@ -80,7 +85,11 @@ export const storage = {
   },
   remove: (key: string) => {
     if (isMMKVAvailable && nativeStorage) {
-      nativeStorage.delete(key);
+      if (typeof nativeStorage.remove === 'function') {
+        nativeStorage.remove(key);
+      } else if (typeof nativeStorage.delete === 'function') {
+        nativeStorage.delete(key);
+      }
     } else {
       delete memoryCache[key];
       if (!isWebServer) {

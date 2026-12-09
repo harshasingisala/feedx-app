@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Share, Alert, TextInput, Modal, KeyboardAvoidingView, Platform } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Share, TextInput, Modal, KeyboardAvoidingView, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -11,7 +12,7 @@ import { supabase } from '@/lib/supabase';
 import QRCode from 'react-native-qrcode-svg';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import StudentIdCardFlip from '@/components/ui/StudentIdCardFlip';
-import { resolveStandardFeedXId, resolveQuizueId, getQrVerificationPayload } from '@/services/idService';
+import { resolveStandardFeedXId, resolveQuizueId, getQrVerificationPayload, issueSignedQrToken } from '@/services/idService';
 import { useTheme } from '@/context/ThemeContext';
 import { ButtonLoading } from '@/components/ui/Loaders';
 import { safeBack } from '@/utils/navigation';
@@ -69,6 +70,7 @@ export default function IDGeneratorScreen() {
 
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [fullQrVisible, setFullQrVisible] = useState(false);
+  const [signedQrPayload, setSignedQrPayload] = useState('');
   const [colleges, setColleges] = useState([]);
   const [branches, setBranches] = useState([]);
   const [years, setYears] = useState([]);
@@ -82,6 +84,26 @@ export default function IDGeneratorScreen() {
   const roll = user?.roll_no || user?.roll_number;
   // Details are only missing if there is no valid roll number
   const isMissingDetails = !roll || roll === 'PENDING';
+
+  useEffect(() => {
+    if (!fullQrVisible || !user?.id) return;
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await issueSignedQrToken('student_id', null, 300);
+        if (mounted && res?.token) {
+          setSignedQrPayload(res.token);
+          return;
+        }
+      } catch (_) {}
+      if (mounted) {
+        setSignedQrPayload(getQrVerificationPayload(resolveStandardFeedXId(user), resolveQuizueId(user)));
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [fullQrVisible, user]);
 
   // Automatically fetch & synchronize student profile details from Supabase database
   useEffect(() => {
@@ -141,27 +163,27 @@ export default function IDGeneratorScreen() {
   const handleSaveDetails = async () => {
     const cleanRoll = rollNumber.trim().toUpperCase();
     if (!cleanRoll || cleanRoll === 'PENDING') {
-      Alert.alert('Validation Error', 'Please enter a valid Roll Number.');
+      FeedxAlert.alert('Validation Error', 'Please enter a valid Roll Number.');
       return;
     }
     if (cleanRoll.length < 4 || cleanRoll.length > 20) {
-      Alert.alert('Validation Error', 'Roll Number must be between 4 and 20 characters.');
+      FeedxAlert.alert('Validation Error', 'Roll Number must be between 4 and 20 characters.');
       return;
     }
     if (!/^[A-Z0-9\-\/]+$/.test(cleanRoll)) {
-      Alert.alert('Validation Error', 'Roll Number can only contain letters, numbers, hyphens, or slashes.');
+      FeedxAlert.alert('Validation Error', 'Roll Number can only contain letters, numbers, hyphens, or slashes.');
       return;
     }
     if (!selectedCollege) {
-      Alert.alert('Validation Error', 'Please select a College.');
+      FeedxAlert.alert('Validation Error', 'Please select a College.');
       return;
     }
     if (!selectedBranch) {
-      Alert.alert('Validation Error', 'Please select a Branch.');
+      FeedxAlert.alert('Validation Error', 'Please select a Branch.');
       return;
     }
     if (!selectedYear) {
-      Alert.alert('Validation Error', 'Please select an Academic Year.');
+      FeedxAlert.alert('Validation Error', 'Please select an Academic Year.');
       return;
     }
 
@@ -210,10 +232,10 @@ export default function IDGeneratorScreen() {
         refreshDashboard(true).catch(() => {});
       }
 
-      Alert.alert('Success', 'Your ID details have been updated successfully.');
+      FeedxAlert.alert('Success', 'Your ID details have been updated successfully.');
       setEditModalVisible(false);
     } catch (err) {
-      Alert.alert('Save Failed', err.message || 'Unable to update details in the database.');
+      FeedxAlert.alert('Save Failed', err.message || 'Unable to update details in the database.');
     } finally {
       setSaving(false);
     }
@@ -246,11 +268,11 @@ export default function IDGeneratorScreen() {
               const currentFeedxId = resolveStandardFeedXId(user);
               const res = await copyOrShareText(currentFeedxId, 'FEEDX ID');
               if (res === 'copied') {
-                Alert.alert('Copied!', `FEEDX ID (${currentFeedxId}) copied successfully.`);
+                FeedxAlert.alert('Copied!', `FEEDX ID (${currentFeedxId}) copied successfully.`);
               }
             }}
           >
-             <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.btnInner} start={{x:0,y:0}} end={{x:1,y:0}}>
+             <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.btnInner} start={{x:0,y:0}} end={{x:1,y:0}}>
                 <Feather name="copy" size={18} color="#FFF" />
                 <Text style={styles.btnText} numberOfLines={1}>Copy FEEDX ID</Text>
              </LinearGradient>
@@ -261,7 +283,7 @@ export default function IDGeneratorScreen() {
             onPress={() => {
               const currentFeedxId = resolveStandardFeedXId(user);
               const message = `📜 FEEDX Verified Student Identity Card\n\n👤 Name: ${user?.full_name || 'Student'}\n🆔 FEEDX ID: ${currentFeedxId}\n🏛️ Institution: ${user?.college_name || 'FEEDX Polytechnic'}\n📚 Branch: ${user?.branch || 'N/A'}\n🎓 Academic Year: ${user?.year || '1st Year'}\n✅ Status: Verified Polytechnic Student\n🔗 Verification: https://feedxpolytechnic.com/verify/${currentFeedxId}`;
-              Alert.alert(
+              FeedxAlert.alert(
                 'Digital ID Export',
                 'Your verified digital identity is ready to share.',
                 [
@@ -300,14 +322,14 @@ export default function IDGeneratorScreen() {
 
             <View style={{ backgroundColor: '#FFF', padding: 16, borderRadius: 16, marginVertical: 12 }}>
               <QRCode
-                value={getQrVerificationPayload(resolveStandardFeedXId(user), resolveQuizueId(user))}
+                value={signedQrPayload || getQrVerificationPayload(resolveStandardFeedXId(user), resolveQuizueId(user))}
                 size={220}
                 color="#000"
                 backgroundColor="#FFF"
               />
             </View>
 
-            <Text style={{ fontSize: 14, fontWeight: '800', color: '#60A5FA', letterSpacing: 0.5 }}>
+            <Text style={{ fontSize: 14, fontWeight: '800', color: '#0055FF', letterSpacing: 0.5 }}>
               {resolveStandardFeedXId(user)}
             </Text>
             <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', textAlign: 'center' }}>
@@ -320,11 +342,11 @@ export default function IDGeneratorScreen() {
                 const currentId = resolveStandardFeedXId(user);
                 const res = await copyOrShareText(currentId, 'FEEDX ID');
                 if (res === 'copied') {
-                  Alert.alert('Copied!', 'FEEDX ID copied successfully.');
+                  FeedxAlert.alert('Copied!', 'FEEDX ID copied successfully.');
                 }
               }}
             >
-              <LinearGradient colors={['#3B82F6', '#1D4ED8']} style={styles.btnInner} start={{x:0,y:0}} end={{x:1,y:0}}>
+              <LinearGradient colors={['#0055FF', '#064CC4']} style={styles.btnInner} start={{x:0,y:0}} end={{x:1,y:0}}>
                 <Feather name="copy" size={18} color="#FFF" />
                 <Text style={styles.btnText}>Copy FEEDX ID</Text>
               </LinearGradient>
@@ -419,7 +441,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: rs(12), marginBottom: rs(16), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', paddingBottom: rs(12) },
   logo: { width: rs(32), height: rs(32), borderRadius: rs(8) },
   instName: { color: '#FFFFFF', fontSize: rf(14), fontWeight: '900' },
-  cardType: { color: '#E0F2FE', fontSize: rf(10), fontWeight: '900', letterSpacing: 1 },
+  cardType: { color: '#EDF3FF', fontSize: rf(10), fontWeight: '900', letterSpacing: 1 },
   cardBody: { flexDirection: 'row', gap: rs(16) },
   photoContainer: { width: rs(74), height: rs(74), borderRadius: rs(12), borderWidth: 2, borderColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
   studentPhoto: { width: '100%', height: '100%' },
@@ -427,11 +449,11 @@ const styles = StyleSheet.create({
   name: { color: '#FFFFFF', fontSize: rf(18), fontWeight: '900', marginBottom: rs(2) },
   roll: { color: '#F0F9FF', fontSize: rf(12), fontWeight: '800', marginBottom: rs(8) },
   detailRow: { flexDirection: 'row', gap: rs(8), marginBottom: rs(4) },
-  label: { color: '#E0F2FE', fontSize: rf(10), fontWeight: '800' },
+  label: { color: '#EDF3FF', fontSize: rf(10), fontWeight: '800' },
   value: { color: '#FFFFFF', fontSize: rf(10), fontWeight: '900' },
   cardFooter: { flexDirection: 'row', alignItems: 'center', marginTop: rs(12), paddingTop: rs(12), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.2)' },
   validText: { color: '#FFFFFF', fontSize: rf(10), fontWeight: '900' },
-  authText: { color: '#E0F2FE', fontSize: rf(8.5), fontWeight: '800' },
+  authText: { color: '#EDF3FF', fontSize: rf(8.5), fontWeight: '800' },
   downloadBtn: { marginBottom: rs(24) },
   btnInner: { minHeight: rs(54), borderRadius: rs(20), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: rs(12) },
   btnText: { color: '#FFF', fontSize: rf(16), fontWeight: '800' },
@@ -452,9 +474,9 @@ const styles = StyleSheet.create({
   dropdownHeaderText: { flex: 1, marginLeft: rs(12), color: '#FFF', fontSize: rf(14), fontWeight: '600' },
   dropdownList: { marginTop: rs(6), maxHeight: rs(150), backgroundColor: 'rgba(15, 23, 42, 0.95)', borderRadius: rs(14), borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
   dropdownItem: { padding: rs(14), borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.02)' },
-  dropdownItemActive: { backgroundColor: 'rgba(59,130,246,0.15)' },
+  dropdownItemActive: { backgroundColor: 'rgba(0, 85, 255,0.15)' },
   dropdownItemText: { color: 'rgba(255,255,255,0.7)', fontSize: rf(13), fontWeight: '600' },
-  dropdownItemTextActive: { color: '#3B82F6', fontWeight: '800' },
-  saveBtn: { backgroundColor: '#3B82F6', minHeight: rs(50), borderRadius: rs(14), alignItems: 'center', justifyContent: 'center', marginTop: rs(24), marginBottom: rs(40) },
+  dropdownItemTextActive: { color: '#0055FF', fontWeight: '800' },
+  saveBtn: { backgroundColor: '#0055FF', minHeight: rs(50), borderRadius: rs(14), alignItems: 'center', justifyContent: 'center', marginTop: rs(24), marginBottom: rs(40) },
   saveBtnText: { color: '#FFF', fontSize: rf(14), fontWeight: '800' }
 });

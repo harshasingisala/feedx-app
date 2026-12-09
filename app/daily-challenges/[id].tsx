@@ -1,16 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import GlassCard from '@/components/ui/GlassCard';
 import { useUser } from '@/context/UserContext';
@@ -39,18 +31,6 @@ export default function ChallengeDetailScreen() {
   const [secondsRemaining, setSecondsRemaining] = useState<number>(300); // 5 min timer
   const [result, setResult] = useState<ChallengeAttemptResult | null>(null);
 
-  useEffect(() => {
-    loadChallenge();
-  }, [params.id]);
-
-  useEffect(() => {
-    if (secondsRemaining <= 0 || result) return;
-    const timer = setInterval(() => {
-      setSecondsRemaining((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [secondsRemaining, result]);
-
   const loadChallenge = async () => {
     setLoading(true);
     try {
@@ -67,12 +47,27 @@ export default function ChallengeDetailScreen() {
     }
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadChallenge();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [params.id]);
+
+  useEffect(() => {
+    if (secondsRemaining <= 0 || result) return;
+    const timer = setInterval(() => {
+      setSecondsRemaining((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [secondsRemaining, result]);
+
   const handleSubmit = async () => {
     if (!challenge) return;
     const answerToSubmit = selectedOption || textAnswer;
 
     if (!answerToSubmit) {
-      Alert.alert('Answer Required', 'Please select or enter an answer before submitting.');
+      FeedxAlert.alert('Answer Required', 'Please select or enter an answer before submitting.');
       return;
     }
 
@@ -95,7 +90,7 @@ export default function ChallengeDetailScreen() {
         });
       }
     } catch (e) {
-      Alert.alert('Error', 'Unable to submit attempt. Please try again.');
+      FeedxAlert.alert('Error', 'Unable to submit attempt. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -110,7 +105,7 @@ export default function ChallengeDetailScreen() {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color="#3B82F6" />
+        <ActivityIndicator size="large" color="#0055FF" />
         <Text style={{ color: colors.textMuted, marginTop: 12, fontSize: 13 }}>Loading Challenge Details...</Text>
       </View>
     );
@@ -122,7 +117,7 @@ export default function ChallengeDetailScreen() {
         <Ionicons name="alert-circle-outline" size={44} color={colors.textMuted} />
         <Text style={{ color: colors.textPrimary, marginTop: 12, fontSize: 16, fontWeight: '700' }}>Challenge not found</Text>
         <TouchableOpacity
-          style={{ marginTop: 16, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: '#3B82F6' }}
+          style={{ marginTop: 16, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: '#0055FF' }}
           onPress={() => safeBack('/daily-challenges')}
         >
           <Text style={{ color: '#FFF', fontWeight: '700' }}>Back to Challenges</Text>
@@ -133,7 +128,7 @@ export default function ChallengeDetailScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0F172A' }]}  />}
 
       {/* Header Bar */}
       <View
@@ -152,9 +147,9 @@ export default function ChallengeDetailScreen() {
         </View>
 
         {/* Live Timer */}
-        <View style={[styles.timerBadge, secondsRemaining < 60 && { backgroundColor: 'rgba(239,68,68,0.15)', borderColor: '#EF4444' }]}>
-          <Ionicons name="timer-outline" size={14} color={secondsRemaining < 60 ? '#EF4444' : '#F59E0B'} />
-          <Text style={[styles.timerText, secondsRemaining < 60 && { color: '#EF4444' }]}>{formatTimer(secondsRemaining)}</Text>
+        <View style={[styles.timerBadge, secondsRemaining < 60 && { backgroundColor: 'rgba(255, 128, 0,0.15)', borderColor: '#FF8000' }]}>
+          <Ionicons name="timer-outline" size={14} color={secondsRemaining < 60 ? '#FF8000' : '#FF8000'} />
+          <Text style={[styles.timerText, secondsRemaining < 60 && { color: '#FF8000' }]}>{formatTimer(secondsRemaining)}</Text>
         </View>
       </View>
 
@@ -185,8 +180,8 @@ export default function ChallengeDetailScreen() {
                     disabled={!!result}
                     style={[
                       styles.optionBox,
-                      { backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#F8FAFC', borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E8F0' },
-                      isSelected && { backgroundColor: 'rgba(59, 130, 246, 0.15)', borderColor: '#3B82F6' },
+                      { backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#F5F6F8', borderColor: isDark ? 'rgba(255,255,255,0.1)' : '#E2E5EB' },
+                      isSelected && { backgroundColor: 'rgba(0, 85, 255, 0.15)', borderColor: '#0055FF' },
                     ]}
                     onPress={() => {
                       try {
@@ -198,9 +193,9 @@ export default function ChallengeDetailScreen() {
                     <Ionicons
                       name={isSelected ? 'radio-button-on' : 'radio-button-off'}
                       size={18}
-                      color={isSelected ? '#3B82F6' : colors.textMuted}
+                      color={isSelected ? '#0055FF' : colors.textMuted}
                     />
-                    <Text style={[styles.optionText, { color: isSelected ? '#3B82F6' : colors.textPrimary }]}>{opt}</Text>
+                    <Text style={[styles.optionText, { color: isSelected ? '#0055FF' : colors.textPrimary }]}>{opt}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -219,10 +214,10 @@ export default function ChallengeDetailScreen() {
             </TouchableOpacity>
           ) : (
             /* RESULT & EXPLANATION OVERLAY */
-            <View style={[styles.resultOverlay, { backgroundColor: result.isCorrect ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)', borderColor: result.isCorrect ? '#10B981' : '#EF4444' }]}>
+            <View style={[styles.resultOverlay, { backgroundColor: result.isCorrect ? 'rgba(0, 85, 255, 0.12)' : 'rgba(255, 128, 0, 0.12)', borderColor: result.isCorrect ? '#0055FF' : '#FF8000' }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name={result.isCorrect ? 'checkmark-circle' : 'close-circle'} size={24} color={result.isCorrect ? '#10B981' : '#EF4444'} />
-                <Text style={[styles.resultTitle, { color: result.isCorrect ? '#10B981' : '#EF4444' }]}>
+                <Ionicons name={result.isCorrect ? 'checkmark-circle' : 'close-circle'} size={24} color={result.isCorrect ? '#0055FF' : '#FF8000'} />
+                <Text style={[styles.resultTitle, { color: result.isCorrect ? '#0055FF' : '#FF8000' }]}>
                   {result.isCorrect ? `Challenge Completed! 🎉 +${result.xpEarned} XP Earned` : 'Incorrect Attempt'}
                 </Text>
               </View>
@@ -249,24 +244,24 @@ const styles = StyleSheet.create({
   backBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 15, fontWeight: '900' },
   headerSub: { fontSize: 11, fontWeight: '600' },
-  timerBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.3)', backgroundColor: 'rgba(245, 158, 11, 0.1)' },
-  timerText: { fontSize: 12, fontWeight: '900', color: '#F59E0B' },
+  timerBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255, 128, 0, 0.3)', backgroundColor: 'rgba(255, 128, 0, 0.1)' },
+  timerText: { fontSize: 12, fontWeight: '900', color: '#FF8000' },
   scrollContent: { padding: 16, paddingBottom: 100 },
   card: { padding: 18, gap: 12 },
   challengeTitle: { fontSize: 18, fontWeight: '900' },
   challengeDesc: { fontSize: 13, lineHeight: 20 },
   codeSnippetBox: { backgroundColor: '#020617', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#334155', marginVertical: 6 },
-  codeSnippetText: { color: '#38BDF8', fontSize: 11, fontFamily: 'monospace', lineHeight: 18 },
+  codeSnippetText: { color: '#0055FF', fontSize: 11, fontFamily: 'monospace', lineHeight: 18 },
   divider: { height: 1, marginVertical: 4 },
   questionText: { fontSize: 14, fontWeight: '800' },
   optionBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 12, borderWidth: 1 },
   optionText: { flex: 1, fontSize: 13, fontWeight: '700' },
-  submitBtn: { backgroundColor: '#3B82F6', paddingVertical: 14, borderRadius: 14, alignItems: 'center', marginTop: 12 },
+  submitBtn: { backgroundColor: '#0055FF', paddingVertical: 14, borderRadius: 14, alignItems: 'center', marginTop: 12 },
   submitBtnText: { color: '#FFF', fontSize: 14, fontWeight: '900' },
   resultOverlay: { padding: 14, borderRadius: 14, borderWidth: 1, marginTop: 10 },
   resultTitle: { fontSize: 14, fontWeight: '900' },
   explanationLabel: { fontSize: 12, fontWeight: '800', marginTop: 6 },
   explanationText: { fontSize: 12, lineHeight: 18, marginTop: 2 },
-  backDashboardBtn: { backgroundColor: '#10B981', paddingVertical: 10, borderRadius: 10, alignItems: 'center', marginTop: 10 },
+  backDashboardBtn: { backgroundColor: '#0055FF', paddingVertical: 10, borderRadius: 10, alignItems: 'center', marginTop: 10 },
   backDashboardText: { color: '#FFF', fontSize: 12, fontWeight: '900' },
 });

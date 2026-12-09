@@ -59,80 +59,17 @@ export default function FirstTimeLoginScreen() {
     setError('');
     setIsAlreadyActivated(false);
     try {
-      console.log('[FirstTimeLogin] Looking up email:', mail);
-
-      // Check if it is a superadmin/admin in the base users table (case-insensitive)
-      const { data: userProfile, error: profileErr } = await supabase
-        .from('users')
-        .select('*')
-        .ilike('email', mail)
-        .maybeSingle();
-
-      if (profileErr) throw profileErr;
-
-
-
-      // 1. Verify that email exists in the pre-registered students list (case-insensitive)
-      let { data, error: dbError } = await supabase
-        .from('students')
-        .select('*')
-        .ilike('email', mail)
-        .maybeSingle();
-
-      if (dbError) throw dbError;
-
-      // Fallback: If not found in students table directly, check userProfile from users table
-      if (!data && userProfile) {
-        console.log('[FirstTimeLogin] Found profile in users table without students row, using as fallback');
-        data = {
-          id: userProfile.id,
-          roll_number: userProfile.pin_number || userProfile.roll_no || userProfile.admin_code || mail.split('@')[0].toUpperCase(),
-          full_name: userProfile.full_name || 'Student',
-          email: userProfile.email || mail,
-          is_password_set: userProfile.is_password_set === true,
-        };
-      }
-
-      if (!data) {
-        setError('Email not found in student registry. Please check your spelling or contact feedxhub@gmail.com for assistance.');
-        return;
-      }
-
-      // Check whether password is set in either record
-      const isPasswordAlreadySet = Boolean(data?.is_password_set === true || userProfile?.is_password_set === true);
-
-      if (isPasswordAlreadySet) {
-        setIsAlreadyActivated(true);
-        setError('This account has already been activated with a password. If you forgot your password, please reset it.');
-        return;
-      }
-
-      // If password is not set, ALWAYS enforce fresh OTP verification.
-      // Invalidate any old unused activation sessions for this user so they cannot be reused.
-      const targetUserId = data.id || userProfile?.id;
-      if (targetUserId) {
-        try {
-          await supabase
-            .from('activation_sessions')
-            .update({ used: true })
-            .eq('user_id', targetUserId)
-            .eq('used', false);
-        } catch (sessionCleanErr) {
-          console.warn('[FirstTimeLogin] Non-critical activation sessions cleanup notice:', sessionCleanErr);
-        }
-      }
-
-      console.log('[FirstTimeLogin] Account found with password unset:', data.roll_number, '| Dispatching fresh OTP...');
-
-      // 2. Dispatch OTP to target email address
-      await sendOtp(data.roll_number, mail, { skipEmailCheck: true });
-      setStudent(data);
+      await sendOtp(mail, mail, { purpose: 'activation' });
+      setStudent({ roll_number: mail, email: mail, full_name: 'Student' });
       setOtp('');
       setStep(2);
       setCooldown(30);
     } catch (e) {
-      console.error('[FirstTimeLogin] handleSendOtp error:', e);
-      setError(e.message || 'Failed to send verification code.');
+      const msg = e?.message || 'Failed to send verification code.';
+      if (msg.toLowerCase().includes('already')) {
+        setIsAlreadyActivated(true);
+      }
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -143,7 +80,7 @@ export default function FirstTimeLoginScreen() {
     setLoading(true);
     setError('');
     try {
-      await sendOtp(student.roll_number, email.trim().toLowerCase(), { skipEmailCheck: true });
+      await sendOtp(student.roll_number, email.trim().toLowerCase(), { purpose: 'activation' });
       setCooldown(30);
     } catch (e) {
       setError(e.message || 'Failed to resend code.');
@@ -161,44 +98,19 @@ export default function FirstTimeLoginScreen() {
     setLoading(true);
     setError('');
     try {
-      console.log('[FirstTimeLogin] Verifying OTP for:', student.roll_number);
-      const result = await verifyOtp(student.roll_number, code);
-      if (result?.verified) {
-        console.log('[FirstTimeLogin] OTP verified! Generating secure activation session via DB RPC...');
-
-        // Call the secure RPC function to create/merge user and generate session token in one transaction
-        const { data: sessionData, error: sessionError } = await supabase.rpc(
-          'create_activation_session',
-          {
-            p_roll_number: student.roll_number.trim().toUpperCase(),
-            p_email: student.email.trim().toLowerCase(),
-          }
-        );
-
-        if (sessionError) {
-          console.error('[FirstTimeLogin] RPC Session creation failed:', sessionError.message);
-          throw new Error('Failed to create activation session: ' + sessionError.message);
-        }
-
-        if (!sessionData || !sessionData.activation_token) {
-          console.error('[FirstTimeLogin] RPC returned empty session data:', sessionData);
-          throw new Error('Failed to generate activation token.');
-        }
-
-        console.log('[FirstTimeLogin] ✅ Session created securely. Token:', sessionData.activation_token.substring(0, 8) + '...');
-
+      const result = await verifyOtp(student.roll_number, code, email.trim().toLowerCase(), 'activation');
+      if (result?.verified && result?.activation_token) {
         router.push({
           pathname: '/create-password',
           params: {
-            token: sessionData.activation_token,
-            name: sessionData.name || student.full_name || '',
+            token: result.activation_token,
+            name: result.name || student.full_name || '',
           },
         });
       } else {
         setError('Incorrect or expired verification code.');
       }
     } catch (e) {
-      console.error('[FirstTimeLogin] handleVerifyOtp error:', e);
       setError(e.message || 'OTP Verification failed.');
     } finally {
       setLoading(false);
@@ -352,10 +264,10 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.input,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E2E5EB',
     backgroundColor: '#FFFFFF',
   },
-  input: { flex: 1, marginLeft: 12, color: '#101626', fontSize: 15, fontFamily: FONT_FAMILY.bodyMedium },
+  input: { flex: 1, marginLeft: 12, color: '#111111', fontSize: 15, fontFamily: FONT_FAMILY.bodyMedium },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -372,7 +284,7 @@ const styles = StyleSheet.create({
   ctaGradient: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 16, letterSpacing: 0.5 },
   welcomeText: { color: '#FFF', fontSize: 18, fontFamily: FONT_FAMILY.heading, marginBottom: 4, textAlign: 'center' },
-  maskedEmailText: { color: '#0B63F6', fontSize: 13.5, fontFamily: FONT_FAMILY.bodySemiBold, marginBottom: 20, textAlign: 'center' },
+  maskedEmailText: { color: '#0055FF', fontSize: 13.5, fontFamily: FONT_FAMILY.bodySemiBold, marginBottom: 20, textAlign: 'center' },
   otpActionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -385,7 +297,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
-  resendText: { color: '#0B63F6', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13.5 },
+  resendText: { color: '#0055FF', fontFamily: FONT_FAMILY.bodyBold, fontSize: 13.5 },
   resendDisabled: { opacity: 0.5 },
   changeEmailBtn: {
     flexDirection: 'row',
@@ -416,10 +328,10 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.button,
     borderWidth: 1.5,
     borderColor: '#DCE9FF',
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
   },
   actionBtnOutlineText: {
-    color: '#0B63F6',
+    color: '#0055FF',
     fontSize: 13,
     fontFamily: FONT_FAMILY.bodyBold,
   },

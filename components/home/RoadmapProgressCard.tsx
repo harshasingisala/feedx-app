@@ -90,7 +90,7 @@ export function RoadmapProgressCard({ roadmapProgress }: RoadmapProgressCardProp
           <View style={[styles.skillsContainer, { borderTopColor: colors.border }]}>
             <View style={styles.skillSection}>
               <Text style={[styles.skillLabel, { color: colors.textMuted }]}>Completed</Text>
-              <Text style={[styles.skillValue, { color: '#10B981' }]} numberOfLines={1}>
+              <Text style={[styles.skillValue, { color: '#0055FF' }]} numberOfLines={1}>
                 {Array.isArray(completedSkills) ? completedSkills.slice(0, 2).join(', ') : completedSkills}
               </Text>
             </View>
@@ -175,16 +175,16 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+    backgroundColor: 'rgba(0, 85, 255, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderColor: 'rgba(0, 85, 255, 0.3)',
   },
   scoreValue: {
     fontSize: 13,
     fontWeight: '900',
-    color: '#06B6D4',
+    color: '#0055FF',
   },
   barTrack: {
     height: 6,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   },
   barFill: {
     height: '100%',
-    backgroundColor: '#06B6D4',
+    backgroundColor: '#0055FF',
     borderRadius: 3,
   },
   skillsContainer: {
@@ -230,12 +230,12 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: '#0055FF',
   },
   statusPillText: {
     fontSize: 9,
     fontWeight: '900',
-    color: '#10B981',
+    color: '#0055FF',
     letterSpacing: 0.5,
   },
   actionRow: {

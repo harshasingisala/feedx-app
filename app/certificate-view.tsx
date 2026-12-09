@@ -1,16 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  Share,
-  Platform,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Share, Platform, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -99,7 +89,7 @@ export default function CertificateViewScreen() {
               issueDate: new Date(item.created_at || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
               certificateId: item.certificate_id || `FX-RD-${item.id.slice(0, 8).toUpperCase()}`,
               issuer: 'FEEDX Academic Board',
-              badgeColor: isExcellence ? '#0B63F6' : '#FF963D',
+              badgeColor: isExcellence ? '#0055FF' : '#FF8000',
               icon: 'award',
               isUnlocked: true,
             });
@@ -124,7 +114,7 @@ export default function CertificateViewScreen() {
                 issueDate: new Date(reg.created_at || Date.now()).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
                 certificateId: `FX-EV-${reg.id.slice(0, 8).toUpperCase()}`,
                 issuer: collegeName,
-                badgeColor: '#0B63F6',
+                badgeColor: '#0055FF',
                 icon: 'calendar',
                 isUnlocked: true,
               });
@@ -202,7 +192,7 @@ export default function CertificateViewScreen() {
     } catch {}
 
     if (!cert.isUnlocked) {
-      Alert.alert(
+      FeedxAlert.alert(
         'Certificate Locked 🔒',
         `The "${cert.title}" requires ${cert.requiredCoins || 5} Gold Coins (${(cert.requiredTokens || 5000).toLocaleString()} Task Tokens).\n\nRedeem it in the FEEDX Rewards Store once you meet the required balance.`,
         [
@@ -380,9 +370,9 @@ export default function CertificateViewScreen() {
                       <Text style={[styles.verifiedBadgeText, { color: cert.badgeColor }]}>VERIFIED</Text>
                     </View>
                   ) : (
-                    <View style={[styles.verifiedBadge, { backgroundColor: 'rgba(239, 68, 68, 0.12)' }]}>
-                      <Feather name="lock" size={11} color="#EF4444" />
-                      <Text style={[styles.verifiedBadgeText, { color: '#EF4444' }]}>
+                    <View style={[styles.verifiedBadge, { backgroundColor: 'rgba(255, 128, 0, 0.12)' }]}>
+                      <Feather name="lock" size={11} color="#FF8000" />
+                      <Text style={[styles.verifiedBadgeText, { color: '#FF8000' }]}>
                         {cert.requiredCoins} COINS NEEDED
                       </Text>
                     </View>
@@ -420,7 +410,7 @@ export default function CertificateViewScreen() {
                       </TouchableOpacity>
 
                       <TouchableOpacity
-                        style={[styles.actionBtnSecondary, { borderColor: colors.border, backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#F8FAFC' }]}
+                        style={[styles.actionBtnSecondary, { borderColor: colors.border, backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#F5F6F8' }]}
                         onPress={() => handleShareCert(cert)}
                         activeOpacity={0.7}
                       >
@@ -498,7 +488,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#F0F5FF',
+    backgroundColor: '#EDF3FF',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.full,
@@ -506,7 +496,7 @@ const styles = StyleSheet.create({
   badgeCountText: {
     fontSize: 12,
     fontFamily: FONT_FAMILY.bodyBold,
-    color: '#0B63F6',
+    color: '#0055FF',
   },
   scrollContent: {
     padding: 16,

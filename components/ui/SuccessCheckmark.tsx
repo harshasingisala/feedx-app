@@ -19,8 +19,8 @@ export interface SuccessCheckmarkProps {
 
 export const SuccessCheckmark: React.FC<SuccessCheckmarkProps> = ({
   size = 64,
-  color = '#10B981',
-  backgroundColor = 'rgba(16, 185, 129, 0.12)',
+  color = '#16A34A',
+  backgroundColor = '#E8F8ED',
   onAnimationComplete,
 }) => {
   const ringScale = useSharedValue(0.6);

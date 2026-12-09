@@ -1,4 +1,5 @@
-import { Alert, Image, Platform } from 'react-native';
+import { Image, Platform } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
 import * as Sharing from 'expo-sharing';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as LegacyFileSystem from 'expo-file-system/legacy';
@@ -251,11 +252,11 @@ export async function shareRenderedCardAsImage({
       return true;
     }
 
-    Alert.alert('Image Saved', 'Your visual card was generated and saved locally.');
+    FeedxAlert.alert('Image Saved', 'Your visual card was generated and saved locally.');
     return true;
   } catch (err: any) {
     console.warn('[shareCardImage] Export error:', err);
-    Alert.alert('Share Failed', 'Could not prepare image for sharing. Please try again.');
+    FeedxAlert.alert('Share Failed', 'Could not prepare image for sharing. Please try again.');
     return false;
   }
 }

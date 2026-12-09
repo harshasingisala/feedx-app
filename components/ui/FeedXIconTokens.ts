@@ -7,13 +7,13 @@ export interface FeedXColorPalette {
 }
 
 export const FEEDX_COLOR_PALETTE: Record<FeedXCategoryColor, FeedXColorPalette> = {
-  green: { primary: '#18D68C', secondary: '#20E59A', glow: 'rgba(24, 214, 140, 0.45)' },
-  blue: { primary: '#168BFF', secondary: '#36A3FF', glow: 'rgba(22, 139, 255, 0.45)' },
-  purple: { primary: '#9B5CFF', secondary: '#B06CFF', glow: 'rgba(155, 92, 255, 0.45)' },
-  pink: { primary: '#FF3F9F', secondary: '#FF5CAD', glow: 'rgba(255, 63, 159, 0.45)' },
-  orange: { primary: '#FF8A18', secondary: '#FF9D2E', glow: 'rgba(255, 138, 24, 0.45)' },
-  yellow: { primary: '#FFD42A', secondary: '#FFE169', glow: 'rgba(255, 212, 42, 0.45)' },
-  cyan: { primary: '#18D8E8', secondary: '#50E6F2', glow: 'rgba(24, 216, 232, 0.45)' },
+  green: { primary: '#16A34A', secondary: '#166534', glow: 'rgba(22, 163, 74, 0.24)' },
+  blue: { primary: '#0055FF', secondary: '#0044CC', glow: 'rgba(0, 85, 255, 0.24)' },
+  purple: { primary: '#0055FF', secondary: '#0044CC', glow: 'rgba(0, 85, 255, 0.24)' },
+  pink: { primary: '#FF8000', secondary: '#B45309', glow: 'rgba(255, 128, 0, 0.24)' },
+  orange: { primary: '#FF8000', secondary: '#B45309', glow: 'rgba(255, 128, 0, 0.24)' },
+  yellow: { primary: '#FF8000', secondary: '#B45309', glow: 'rgba(255, 128, 0, 0.24)' },
+  cyan: { primary: '#0055FF', secondary: '#0044CC', glow: 'rgba(0, 85, 255, 0.24)' },
 };
 
 export const FEEDX_ICON_TOKENS = {

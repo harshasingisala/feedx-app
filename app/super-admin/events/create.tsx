@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Switch, Alert, ActivityIndicator, Platform } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Switch, ActivityIndicator, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -97,7 +98,7 @@ export default function CreateEventScreen() {
             });
           }
         } catch (e: any) {
-          Alert.alert('Error Loading Event', e.message);
+          FeedxAlert.alert('Error Loading Event', e.message);
         } finally {
           setLoading(false);
         }
@@ -127,7 +128,7 @@ export default function CreateEventScreen() {
         }
       }
     } catch (err: any) {
-      Alert.alert('Upload Failed', err?.message || 'Could not upload image.');
+      FeedxAlert.alert('Upload Failed', err?.message || 'Could not upload image.');
     } finally {
       setUploadingImage(false);
     }
@@ -135,18 +136,18 @@ export default function CreateEventScreen() {
 
   const handleCreate = async () => {
     if (!form.title.trim() || !form.date.trim() || !form.venue.trim()) {
-      return Alert.alert('Validation Error', 'Title, Date, and Venue are required.');
+      return FeedxAlert.alert('Validation Error', 'Title, Date, and Venue are required.');
     }
 
     if (form.registration_url.trim()) {
       const trimmedUrl = form.registration_url.trim();
       if (!trimmedUrl.startsWith('http://') && !trimmedUrl.startsWith('https://')) {
-        return Alert.alert('Validation Error', 'Registration URL must begin with http:// or https://');
+        return FeedxAlert.alert('Validation Error', 'Registration URL must begin with http:// or https://');
       }
     }
 
     if (form.event_source === 'external' && !form.registration_url.trim()) {
-      return Alert.alert('Validation Error', 'External opportunity requires a valid registration URL.');
+      return FeedxAlert.alert('Validation Error', 'External opportunity requires a valid registration URL.');
     }
 
     setLoading(true);
@@ -186,7 +187,7 @@ export default function CreateEventScreen() {
           alert('Event updated successfully!');
           safeBack('/super-admin/events');
         } else {
-          Alert.alert('Success', 'Event updated successfully!', [{ text: 'OK', onPress: () => safeBack('/super-admin/events') }]);
+          FeedxAlert.alert('Success', 'Event updated successfully!', [{ text: 'OK', onPress: () => safeBack('/super-admin/events') }]);
         }
       } else {
         const insertPromise = supabase.from('events').insert({
@@ -202,7 +203,7 @@ export default function CreateEventScreen() {
           alert('Event created successfully!');
           safeBack('/super-admin/events');
         } else {
-          Alert.alert('Success', 'Event created successfully!', [{ text: 'OK', onPress: () => safeBack('/super-admin/events') }]);
+          FeedxAlert.alert('Success', 'Event created successfully!', [{ text: 'OK', onPress: () => safeBack('/super-admin/events') }]);
         }
       }
     } catch (err: any) {
@@ -212,7 +213,7 @@ export default function CreateEventScreen() {
       if (Platform.OS === 'web') {
         alert('Error: ' + errMsg);
       } else {
-        Alert.alert('Error', errMsg);
+        FeedxAlert.alert('Error', errMsg);
       }
     }
   };
@@ -407,7 +408,7 @@ export default function CreateEventScreen() {
           {['Draft', 'Published'].map(st => (
             <TouchableOpacity 
               key={st} 
-              style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.status === st && { backgroundColor: st === 'Published' ? '#10B981' : colors.orange, borderColor: 'transparent' }]}
+              style={[styles.toggleBtn, { backgroundColor: colors.surface, borderColor: colors.border }, form.status === st && { backgroundColor: st === 'Published' ? '#0055FF' : colors.orange, borderColor: 'transparent' }]}
               onPress={() => setForm({...form, status: st})}
             >
               <Text style={[styles.toggleText, { color: colors.textSecondary }, form.status === st && { color: '#FFF', fontFamily: FONT_FAMILY.bodyBold }]}>{st}</Text>
@@ -448,7 +449,7 @@ const SwitchRow = ({ label, value, onValueChange, colors }: any) => (
     <Switch
       value={value}
       onValueChange={onValueChange}
-      trackColor={{ false: colors.borderStrong, true: '#10B981' }}
+      trackColor={{ false: colors.borderStrong, true: '#0055FF' }}
       thumbColor="#FFF"
     />
   </View>

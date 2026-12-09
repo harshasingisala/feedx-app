@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import GlassCard from '@/components/ui/GlassCard';
 import { useUser } from '@/context/UserContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -26,10 +25,6 @@ export default function ChallengeHistoryScreen() {
   const [attempts, setAttempts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'All' | 'Completed' | 'Failed'>('All');
-
-  useEffect(() => {
-    loadHistory();
-  }, [user?.id]);
 
   const loadHistory = async () => {
     setLoading(true);
@@ -66,6 +61,13 @@ export default function ChallengeHistoryScreen() {
     }
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadHistory();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [user?.id]);
+
   const filteredAttempts = attempts.filter((a) => {
     if (filter === 'All') return true;
     if (filter === 'Completed') return a.is_correct;
@@ -75,7 +77,7 @@ export default function ChallengeHistoryScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {isDark && <LinearGradient colors={['#0F172A', '#020617']} style={StyleSheet.absoluteFill} />}
+      {isDark && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0F172A' }]}  />}
 
       {/* Header */}
       <View
@@ -96,7 +98,7 @@ export default function ChallengeHistoryScreen() {
         {(['All', 'Completed', 'Failed'] as const).map((tab) => (
           <TouchableOpacity
             key={tab}
-            style={[styles.filterTab, filter === tab && { backgroundColor: '#3B82F6', borderColor: '#3B82F6' }]}
+            style={[styles.filterTab, filter === tab && { backgroundColor: '#0055FF', borderColor: '#0055FF' }]}
             onPress={() => setFilter(tab)}
           >
             <Text style={[styles.filterTabText, filter === tab && { color: '#FFF' }]}>{tab}</Text>
@@ -113,7 +115,7 @@ export default function ChallengeHistoryScreen() {
         showsVerticalScrollIndicator={false}
       >
         {loading ? (
-          <ActivityIndicator size="large" color="#3B82F6" style={{ marginVertical: 30 }} />
+          <ActivityIndicator size="large" color="#0055FF" style={{ marginVertical: 30 }} />
         ) : filteredAttempts.length === 0 ? (
           <GlassCard style={styles.emptyBox}>
             <Ionicons name="document-text-outline" size={32} color={colors.textMuted} />
@@ -124,8 +126,8 @@ export default function ChallengeHistoryScreen() {
           filteredAttempts.map((item) => (
             <View key={item.id} style={[styles.itemCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={styles.itemLeft}>
-                <View style={[styles.statusIconBox, { backgroundColor: item.is_correct ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)' }]}>
-                  <Ionicons name={item.is_correct ? 'checkmark' : 'close'} size={18} color={item.is_correct ? '#10B981' : '#EF4444'} />
+                <View style={[styles.statusIconBox, { backgroundColor: item.is_correct ? 'rgba(0, 85, 255, 0.15)' : 'rgba(255, 128, 0, 0.15)' }]}>
+                  <Ionicons name={item.is_correct ? 'checkmark' : 'close'} size={18} color={item.is_correct ? '#0055FF' : '#FF8000'} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>{item.daily_challenges?.title || 'Daily Challenge'}</Text>
@@ -136,7 +138,7 @@ export default function ChallengeHistoryScreen() {
               </View>
 
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={[styles.itemXp, { color: item.is_correct ? '#10B981' : '#EF4444' }]}>
+                <Text style={[styles.itemXp, { color: item.is_correct ? '#0055FF' : '#FF8000' }]}>
                   {item.is_correct ? `+${item.xp_earned} XP` : '0 XP'}
                 </Text>
                 <Text style={[styles.itemScore, { color: colors.textMuted }]}>{item.score}%</Text>

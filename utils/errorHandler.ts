@@ -1,5 +1,6 @@
 import { logger } from './logger';
-import { Alert } from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+
 
 /**
  * Standardized Error Response interface for FeedX
@@ -23,7 +24,11 @@ export class ErrorHandler {
     let isNetworkError = false;
 
     if (error?.message) {
-      message = error.message;
+      const raw = String(error.message);
+      const looksInternal = !__DEV__ && /(postgres|pgrst|sqlstate|relation "|column "|constraint "|violates row-level|stack|supabase\.co)/i.test(raw);
+      message = looksInternal
+        ? 'Request could not be completed. Please try again.'
+        : raw;
     }
     if (error?.code) {
       code = error.code;
@@ -51,7 +56,7 @@ export class ErrorHandler {
     logger.error(`Error in ${context}: ${parsedError.message}`, error, { code: parsedError.code });
 
     if (showUI) {
-      Alert.alert(
+      FeedxAlert.alert(
         parsedError.isNetworkError ? 'Network Error' : 'Error',
         parsedError.message
       );

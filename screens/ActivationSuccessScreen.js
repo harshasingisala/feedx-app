@@ -58,7 +58,7 @@ function AnimatedAmbientGlow({ isDark }) {
           {
             top: -height * 0.12,
             left: -width * 0.18,
-            backgroundColor: '#FF963D',
+            backgroundColor: '#FF8000',
             width: width * 0.88,
             height: width * 0.88,
           },
@@ -71,7 +71,7 @@ function AnimatedAmbientGlow({ isDark }) {
           {
             bottom: -height * 0.14,
             right: -width * 0.2,
-            backgroundColor: '#0B63F6',
+            backgroundColor: '#0055FF',
             width: width * 0.9,
             height: width * 0.9,
           },
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     height: 104,
     borderRadius: 52,
     borderWidth: 2,
-    borderColor: 'rgba(11, 99, 246, 0.35)',
+    borderColor: 'rgba(0, 85, 255, 0.35)',
   },
   successCircle: {
     width: 104,

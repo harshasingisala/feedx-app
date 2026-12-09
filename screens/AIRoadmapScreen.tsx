@@ -1,16 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  BackHandler,
-  Linking,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { FeedxAlert } from '@/context/DialogContext';
+import { BackHandler, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
@@ -187,14 +177,19 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
       } catch { }
 
       if (user?.id && triggerActivity) {
-        triggerActivity(
-          'roadmap_completed',
-          20,
-          20,
-          `roadmap_${sectorId}_${user.id}_${todayStr}`
-        )
-          .then(() => refreshGamification?.(true))
-          .catch(() => {});
+        const refId = `roadmap_${sectorId}_${user.id}_${todayStr}`;
+        (async () => {
+          try {
+            const { supabase } = require('@/lib/supabase');
+            await supabase.rpc('record_roadmap_step_completion', {
+              p_career_id: sectorId,
+              p_step_index: idx,
+              p_reference_id: refId,
+            });
+          } catch (_) {}
+          await triggerActivity('roadmap_completed', 20, 20, refId);
+          refreshGamification?.(true);
+        })().catch(() => {});
       }
     }
   };
@@ -204,7 +199,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
     try {
       await Linking.openURL(url);
     } catch {
-      Alert.alert(
+      FeedxAlert.alert(
         'Unable to Open Portal',
         `Please verify and visit ${url.replace(/^https?:\/\//, '')} in your browser.`
       );
@@ -212,8 +207,8 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
   };
 
   const surfaceBg = isDark ? 'rgba(15, 23, 42, 0.85)' : '#FFFFFF';
-  const surfaceBorder = isDark ? 'rgba(148, 163, 184, 0.16)' : '#E2E8F0';
-  const subtleBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8FAFC';
+  const surfaceBorder = isDark ? 'rgba(148, 163, 184, 0.16)' : '#E2E5EB';
+  const subtleBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#F5F6F8';
 
   const renderSectorDetail = (sector: CareerDirectionRoadmap) => {
     const visibleBranches =
@@ -288,7 +283,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
               onPress={() => setSelectedSectorId(null)}
               activeOpacity={0.8}
             >
-              <Feather name="layers" size={14} color="#3B82F6" />
+              <Feather name="layers" size={14} color="#0055FF" />
               <Text style={[styles.allSectorsPillText, { color: colors.textPrimary }]}>
                 View All 10 Career Roadmaps
               </Text>
@@ -432,7 +427,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
             style={[styles.card, { backgroundColor: surfaceBg, borderColor: surfaceBorder }]}
           >
             <View style={styles.cardTitleRow}>
-              <MaterialCommunityIcons name="routes" size={18} color="#3B82F6" />
+              <MaterialCommunityIcons name="routes" size={18} color="#0055FF" />
               <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
                 Step-by-step pathway
               </Text>
@@ -495,7 +490,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
             style={[styles.card, { backgroundColor: surfaceBg, borderColor: surfaceBorder }]}
           >
             <View style={styles.cardTitleRow}>
-              <Feather name="globe" size={16} color="#06B6D4" />
+              <Feather name="globe" size={16} color="#0055FF" />
               <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
                 Reference portals
               </Text>
@@ -509,14 +504,14 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
                     style={[
                       styles.portalChip,
                       {
-                        backgroundColor: isDark ? 'rgba(59, 130, 246, 0.14)' : '#EFF6FF',
+                        backgroundColor: isDark ? 'rgba(0, 85, 255, 0.14)' : '#EDF3FF',
                         borderColor: isDark ? 'rgba(96, 165, 250, 0.35)' : '#BFDBFE',
                       },
                     ]}
                     onPress={() => handleOpenPortal(portal.url)}
                     activeOpacity={0.8}
                   >
-                    <Feather name="external-link" size={13} color="#3B82F6" />
+                    <Feather name="external-link" size={13} color="#0055FF" />
                     <View>
                       <Text style={styles.portalLabel}>{portal.label}</Text>
                       {Boolean(portal.note) && (
@@ -546,18 +541,18 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
             style={[
               styles.noticeCard,
               {
-                backgroundColor: isDark ? 'rgba(245, 158, 11, 0.10)' : '#FFFBEB',
-                borderColor: isDark ? 'rgba(245, 158, 11, 0.30)' : '#FDE68A',
+                backgroundColor: isDark ? 'rgba(255, 128, 0, 0.10)' : '#FFF1E2',
+                borderColor: isDark ? 'rgba(255, 128, 0, 0.30)' : '#FFF1E2',
               },
             ]}
           >
             <View style={styles.cardTitleRow}>
-              <Feather name="alert-circle" size={16} color="#D97706" />
-              <Text style={[styles.cardTitle, { color: isDark ? '#FBBF24' : '#92400E' }]}>
+              <Feather name="alert-circle" size={16} color="#FF8000" />
+              <Text style={[styles.cardTitle, { color: isDark ? '#FF8000' : '#A94300' }]}>
                 {CAREER_ROADMAPS_META.importantEligibilityTitle}
               </Text>
             </View>
-            <Text style={[styles.bodyText, { color: isDark ? '#FDE68A' : '#78350F' }]}>
+            <Text style={[styles.bodyText, { color: isDark ? '#FFF1E2' : '#A94300' }]}>
               {CAREER_ROADMAPS_META.importantEligibilityText}
             </Text>
           </View>
@@ -567,7 +562,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
             onPress={() => router.push('/support')}
             activeOpacity={0.82}
           >
-            <Feather name="message-square" size={16} color="#3B82F6" />
+            <Feather name="message-square" size={16} color="#0055FF" />
             <Text style={[styles.feedbackBtnText, { color: colors.textPrimary }]}>
               Report Incorrect Info or Suggest a Correction
             </Text>
@@ -591,19 +586,19 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
           styles.heroBanner,
           {
             backgroundColor: surfaceBg,
-            borderColor: isDark ? 'rgba(59, 130, 246, 0.25)' : '#DBEAFE',
+            borderColor: isDark ? 'rgba(0, 85, 255, 0.25)' : '#DCE9FF',
           },
         ]}
       >
         <View style={styles.communityPill}>
-          <MaterialCommunityIcons name="compass-outline" size={14} color="#3B82F6" />
+          <MaterialCommunityIcons name="compass-outline" size={14} color="#0055FF" />
           <Text style={styles.communityPillText}>{CAREER_ROADMAPS_META.community}</Text>
         </View>
 
         <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
           {CAREER_ROADMAPS_META.title}
         </Text>
-        <Text style={[styles.heroSubtitle, { color: isDark ? '#93C5FD' : '#2563EB' }]}>
+        <Text style={[styles.heroSubtitle, { color: isDark ? '#93C5FD' : '#0055FF' }]}>
           {CAREER_ROADMAPS_META.subtitle}
         </Text>
 
@@ -649,8 +644,8 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
                 style={[
                   styles.filterChip,
                   {
-                    backgroundColor: active ? '#2563EB' : surfaceBg,
-                    borderColor: active ? '#2563EB' : surfaceBorder,
+                    backgroundColor: active ? '#0055FF' : surfaceBg,
+                    borderColor: active ? '#0055FF' : surfaceBorder,
                   },
                 ]}
                 activeOpacity={0.8}
@@ -674,18 +669,18 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
         style={[
           styles.noticeCard,
           {
-            backgroundColor: isDark ? 'rgba(245, 158, 11, 0.10)' : '#FFFBEB',
-            borderColor: isDark ? 'rgba(245, 158, 11, 0.30)' : '#FDE68A',
+            backgroundColor: isDark ? 'rgba(255, 128, 0, 0.10)' : '#FFF1E2',
+            borderColor: isDark ? 'rgba(255, 128, 0, 0.30)' : '#FFF1E2',
           },
         ]}
       >
         <View style={styles.cardTitleRow}>
-          <Feather name="alert-triangle" size={16} color="#D97706" />
-          <Text style={[styles.cardTitle, { color: isDark ? '#FBBF24' : '#92400E' }]}>
+          <Feather name="alert-triangle" size={16} color="#FF8000" />
+          <Text style={[styles.cardTitle, { color: isDark ? '#FF8000' : '#A94300' }]}>
             {CAREER_ROADMAPS_META.importantEligibilityTitle}
           </Text>
         </View>
-        <Text style={[styles.bodyText, { color: isDark ? '#FDE68A' : '#78350F' }]}>
+        <Text style={[styles.bodyText, { color: isDark ? '#FFF1E2' : '#A94300' }]}>
           {CAREER_ROADMAPS_META.importantEligibilityText}
         </Text>
       </View>
@@ -788,7 +783,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
       {/* Application implementation */}
       <View style={[styles.card, { backgroundColor: surfaceBg, borderColor: surfaceBorder }]}>
         <View style={styles.cardTitleRow}>
-          <Feather name="layers" size={16} color="#3B82F6" />
+          <Feather name="layers" size={16} color="#0055FF" />
           <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
             Application implementation
           </Text>
@@ -846,7 +841,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
           onPress={() => router.push('/support')}
           activeOpacity={0.82}
         >
-          <Feather name="message-square" size={16} color="#3B82F6" />
+          <Feather name="message-square" size={16} color="#0055FF" />
           <Text style={[styles.feedbackBtnText, { color: colors.textPrimary }]}>
             Send Feedback / Report Correction
           </Text>
@@ -883,7 +878,7 @@ export default function AIRoadmapScreen({ embedded = false }: AIRoadmapScreenPro
           <Feather name="arrow-left" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.topBarEyebrow, { color: '#3B82F6' }]}>
+          <Text style={[styles.topBarEyebrow, { color: '#0055FF' }]}>
             FEEDX POLYTECHNIC COMMUNITY
           </Text>
           <Text style={[styles.topBarTitle, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -948,12 +943,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
-    backgroundColor: 'rgba(11, 99, 246, 0.12)',
+    backgroundColor: 'rgba(0, 85, 255, 0.12)',
   },
   communityPillText: {
     fontFamily: FONT_FAMILY.bodyBold,
     fontSize: 11,
-    color: '#0B63F6',
+    color: '#0055FF',
   },
   heroTitle: {
     fontFamily: FONT_FAMILY.display,
@@ -1125,7 +1120,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#0055FF',
     marginTop: 7,
   },
   bulletText: {
@@ -1275,7 +1270,7 @@ const styles = StyleSheet.create({
   portalLabel: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#3B82F6',
+    color: '#0055FF',
   },
   portalNote: {
     fontSize: 10.5,
