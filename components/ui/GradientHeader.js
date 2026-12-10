@@ -24,7 +24,7 @@ const GradientHeader = ({ title, subtitle }) => {
           onPress={() => router.push('/about-feedx')}
           activeOpacity={0.8}
         >
-          <FeedxBrandMark variant="fx" tone="white" size={26} />
+          <FeedxBrandMark variant="fx" tone="white" height={20} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.title, { fontSize: rf(24) }]} numberOfLines={2}>{title}</Text>
@@ -46,12 +46,13 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     marginRight: 12,
-    borderRadius: 22,
+    borderRadius: 11,
     backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.24)',
     padding: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
   title: {
     fontSize: 28,

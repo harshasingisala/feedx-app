@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Image, DimensionValue, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, DimensionValue, ViewStyle } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence, Easing } from 'react-native-reanimated';
 import { COLORS, FONT, SPACING, RADIUS, SHADOWS, Colors } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
+import { FeedxAppLogo } from './FeedxAppLogo';
 
 // ==========================================
 // REUSABLE LOADING MESSAGES
@@ -53,7 +54,7 @@ export const FullScreenLoader = ({ message = LoadingMessages.DEFAULT, isDark: ex
   return (
     <View style={[styles.fullScreenContainer, { backgroundColor: bgColor }]}>
       <Animated.View style={[styles.logoContainer, animatedStyle]}>
-        <Image source={require('../../assets/images/icon.png')} style={styles.logo} resizeMode="contain" />
+        <FeedxAppLogo size={88} shape="rounded" borderWidth={1} glow />
       </Animated.View>
       <ActivityIndicator size="large" color={COLORS.primary} style={styles.spinner} />
       <Text style={[styles.message, { color: textColor }]}>{message}</Text>
@@ -83,7 +84,7 @@ export const GlobalLoading = ({ visible, message, isDark: explicitDark }: Global
     <View style={styles.globalOverlay}>
       <View style={[styles.globalBox, { backgroundColor: boxBg }]}>
         <View style={styles.smallLogoContainer}>
-          <Image source={require('../../assets/images/icon.png')} style={styles.smallLogo} resizeMode="contain" />
+          <FeedxAppLogo size={54} shape="rounded" borderWidth={1} glow />
         </View>
         <ActivityIndicator size="small" color={COLORS.primary} style={{ marginTop: 8 }} />
         {message && <Text style={[styles.globalMessage, { color: textColor }]}>{message}</Text>}
@@ -109,7 +110,7 @@ export const InlineLoader = ({ message = 'Loading...', color, isDark: explicitDa
   return (
     <View style={styles.inlineContainer}>
       <View style={styles.tinyLogoContainer}>
-        <Image source={require('../../assets/images/icon.png')} style={styles.tinyLogo} resizeMode="contain" />
+        <FeedxAppLogo size={28} shape="rounded" borderWidth={1} />
       </View>
       <ActivityIndicator size="small" color={finalColor} style={{ marginLeft: 8 }} />
       {message ? <Text style={[styles.inlineMessage, { color: textColor }]}>{message}</Text> : null}
@@ -170,17 +171,10 @@ export const ButtonLoading = ({ color = COLORS.white, size = 'small' }: ButtonLo
 const styles = StyleSheet.create({
   fullScreenContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   logoContainer: { 
-    width: 96, 
-    height: 96, 
-    borderRadius: 48, 
-    backgroundColor: 'transparent',
-    overflow: 'hidden', 
     marginBottom: SPACING.xl, 
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 0,
   },
-  logo: { width: '100%', height: '100%' },
   spinner: { marginBottom: SPACING.lg },
   message: { fontSize: FONT.size.lg, fontWeight: FONT.weight.bold, marginBottom: SPACING.sm, letterSpacing: 0.5 },
   subMessage: { fontSize: FONT.size.xs, fontWeight: FONT.weight.medium, textTransform: 'uppercase', letterSpacing: 1.5 },
@@ -202,28 +196,14 @@ const styles = StyleSheet.create({
   },
   globalMessage: { marginTop: SPACING.md, fontSize: FONT.size.sm, fontWeight: FONT.weight.semibold },
   smallLogoContainer: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: 'transparent',
-    overflow: 'hidden',
     marginBottom: SPACING.xs,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 0,
   },
-  smallLogo: { width: '100%', height: '100%' },
   tinyLogoContainer: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'transparent',
-    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 0,
   },
-  tinyLogo: { width: '100%', height: '100%' },
   
   inlineContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: SPACING.md },
   inlineMessage: { marginLeft: SPACING.sm, fontSize: FONT.size.sm, fontWeight: FONT.weight.medium },

@@ -214,8 +214,18 @@ export default function LoginScreen() {
               <Feather name="chevron-left" size={22} color={colors.textPrimary} />
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => router.push('/about-feedx')} activeOpacity={0.85}>
-              <FeedxAppLogo size={38} shape="circle" borderWidth={1.5} padding={0} glow />
+            <TouchableOpacity
+              onPress={() => router.push('/about-feedx')}
+              activeOpacity={0.85}
+              accessibilityLabel="About FEEDX"
+            >
+              <FeedxAppLogo
+                size={42}
+                shape="rounded"
+                borderWidth={1}
+                backgroundColor={isDark ? 'rgba(255,255,255,0.06)' : '#FFFFFF'}
+                glow
+              />
             </TouchableOpacity>
           </Animated.View>
 

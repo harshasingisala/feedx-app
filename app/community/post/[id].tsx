@@ -410,7 +410,7 @@ export default function PostDetailScreen() {
           {/* Post Author Header Row */}
           <View style={styles.authorRow}>
             {isFeedxOfficial ? (
-              <FeedxAppLogo size={44} shape="circle" borderWidth={2} glow />
+              <FeedxAppLogo size={44} shape="rounded" borderWidth={1.5} glow />
             ) : (
               <UserAvatar
                 size={44}

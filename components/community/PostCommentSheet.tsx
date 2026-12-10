@@ -264,7 +264,7 @@ export function PostCommentSheet({
                   <View key={c.id} style={styles.commentItem}>
                     {/* Avatar */}
                     {isFeedxComment ? (
-                      <FeedxAppLogo size={36} shape="circle" borderWidth={1.5} glow />
+                      <FeedxAppLogo size={36} shape="rounded" borderWidth={1} glow />
                     ) : (
                       <UserAvatar
                         size={36}
@@ -343,7 +343,7 @@ export function PostCommentSheet({
                                 return (
                                   <View key={rep.id} style={styles.replyItem}>
                                     {isRepOfficial ? (
-                                      <FeedxAppLogo size={28} shape="circle" borderWidth={1} />
+                                      <FeedxAppLogo size={28} shape="rounded" borderWidth={1} />
                                     ) : (
                                       <UserAvatar
                                         size={28}

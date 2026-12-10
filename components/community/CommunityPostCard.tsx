@@ -382,7 +382,7 @@ function CommunityPostCardComponent({
             onPress={() => router.push(`/community/post/${post.id}` as any)}
           >
             {isFeedxOfficial ? (
-              <FeedxAppLogo size={38} shape="circle" borderWidth={1.5} glow />
+              <FeedxAppLogo size={38} shape="rounded" borderWidth={1} glow />
             ) : (
               <UserAvatar
                 size={38}

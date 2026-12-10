@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, SPACING } from '@/constants/theme';
 import { getSafeTopPadding } from '@/constants/responsive';
 import { useTheme } from '@/context/ThemeContext';
+import FeedxAppLogo from '@/components/ui/FeedxAppLogo';
 
 export default function AuthShell({
   title,
@@ -80,6 +81,19 @@ export default function AuthShell({
               >
                 <Feather name="chevron-left" size={22} color={colors.textPrimary} />
               </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => router.push('/about-feedx')}
+                activeOpacity={0.85}
+                accessibilityLabel="About FEEDX"
+              >
+                <FeedxAppLogo
+                  size={42}
+                  shape="rounded"
+                  borderWidth={1}
+                  backgroundColor={isDark ? 'rgba(255,255,255,0.06)' : '#FFFFFF'}
+                />
+              </TouchableOpacity>
             </View>
           ) : null}
 
@@ -120,6 +134,7 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: SPACING.md,
   },
   backBtnCircle: {

@@ -22,6 +22,7 @@ import QRCode from 'react-native-qrcode-svg';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { UserAvatar } from '@/components/ui/UserAvatar';
+import { FeedxBrandMark } from '@/components/ui/FeedxBrandMark';
 import { MOTION_DURATIONS, MOTION_EASINGS } from '@/constants/motion';
 import { rf, rs } from '@/constants/responsive';
 import { FONT_FAMILY, RADIUS } from '@/constants/theme';
@@ -122,7 +123,9 @@ export const StudentIdCardFlip: React.FC<StudentIdCardFlipProps> = ({
             {/* Header */}
             <View style={styles.cardHeader}>
               <View style={styles.logoRow}>
-                <Image source={require('@/assets/images/icon.png')} style={styles.logo} />
+                <View style={styles.logo}>
+                  <FeedxBrandMark variant="fx" tone="white" height={rs(14)} />
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.instName} adjustsFontSizeToFit minimumFontScale={0.8}>
                     {collegeName}
@@ -343,11 +346,14 @@ const styles = StyleSheet.create({
     marginRight: rs(8),
   },
   logo: {
-    width: rs(28),
-    height: rs(28),
-    borderRadius: rs(14),
-    backgroundColor: 'transparent',
-    overflow: 'hidden',
+    width: rs(30),
+    height: rs(30),
+    borderRadius: rs(8),
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.24)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   instName: {
     color: '#FFFFFF',

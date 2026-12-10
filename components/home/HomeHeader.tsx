@@ -77,11 +77,12 @@ export function HomeHeader({ user: propUser, dashboard, onNotificationPress }: H
     <Animated.View entering={FadeInDown.duration(400).springify()} style={[styles.container, { paddingTop: getSafeTopPadding(insets.top, 8) }]}>
       <View style={styles.leftGroup}>
         <TouchableOpacity 
-          style={[styles.logoWrap, { backgroundColor: 'transparent', borderColor: 'transparent' }]} 
+          style={styles.logoWrap} 
           onPress={() => router.push('/about-feedx')}
           activeOpacity={0.8}
+          accessibilityLabel="FEEDX Brand"
         >
-          <FeedxBrandMark variant="fx" tone="auto" size={26} />
+          <FeedxBrandMark variant="fx" tone="auto" height={24} />
         </TouchableOpacity>
         <View style={styles.textWrap}>
           <Text style={[styles.greetingSubtitle, { color: colors.primary }]}>
@@ -162,11 +163,9 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   logoWrap: {
-    width: 38,
+    minWidth: 38,
     height: 38,
-    borderRadius: 19,
-    overflow: 'hidden',
-    borderWidth: 1.5,
+    paddingHorizontal: 3,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

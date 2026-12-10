@@ -189,14 +189,14 @@ export default function AppLoader({
         <Animated.View
           style={[
             styles.logoWrapper,
-            { width: logoDimension, height: logoDimension },
+            { minWidth: logoDimension * 1.1, height: logoDimension },
             animatedLogoStyle,
           ]}
         >
           <FeedxBrandMark
             variant="fx"
             tone={isDark ? 'dark' : 'primary'}
-            size={logoDimension * 0.72}
+            height={logoDimension * 0.68}
           />
         </Animated.View>
 
