@@ -308,7 +308,15 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     };
     init();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    // NOTE: callback MUST be synchronous. GoTrueClient awaits subscribers while holding its auth lock;
+    // any supabase call awaited inside would deadlock. All async work is deferred via setTimeout.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setTimeout(() => {
+        void handleAuthChange(event, session);
+      }, 0);
+    });
+
+    const handleAuthChange = async (event: string, session: any) => {
       console.log('[UserProvider] Auth state changed:', event);
       if (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION')) {
         console.log('[UserProvider] Explicit SIGNED_OUT or empty session event received. Clearing session.');
@@ -379,7 +387,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
           }
         }
       }
-    });
+    };
 
     // Subscribe to settings changes dynamically
     const settingsChannel = supabase.channel('global-settings-realtime')
@@ -558,7 +566,10 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(logged);
       
       try {
-        const data = await getDashboard(logged.id);
+        const data: any = await Promise.race([
+          getDashboard(logged.id),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('dashboard_timeout')), 4000)),
+        ]);
         setDashboard(data);
         setTasks(data?.tasks || []);
       } catch (e) {

@@ -549,12 +549,11 @@ export async function loginWithRollNo(identifier, password) {
 
     if (!fnErr && fnData?.session?.access_token && fnData?.session?.refresh_token) {
       clearFailedLoginAttempts(trimmed);
-      await supabase.auth.setSession({
+      const { data: sessionRes } = await supabase.auth.setSession({
         access_token: fnData.session.access_token,
         refresh_token: fnData.session.refresh_token,
       });
-      const { data: authRes } = await supabase.auth.getUser();
-      const user = await enrichUser(authRes?.user || fnData.user);
+      const user = await enrichUser(sessionRes?.user || fnData.user);
       await recordUserSessionLogin(user.id);
       return user;
     }
@@ -563,7 +562,10 @@ export async function loginWithRollNo(identifier, password) {
       recordFailedLoginAttempt(trimmed);
       throw new Error(fnData.error);
     }
-    if (fnErr && !String(fnErr.message || '').includes('FunctionsFetchError')) {
+    const fnMissing =
+      fnErr?.context?.status === 404 ||
+      /404|not[_\s-]?found|FunctionsFetchError|Network/i.test(String(fnErr?.message || ''));
+    if (fnErr && !fnMissing) {
       recordFailedLoginAttempt(trimmed);
       let serverMsg = '';
       try {
